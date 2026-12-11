@@ -21,6 +21,9 @@ describe('chordNotes', () => {
     expect(spell(chordNotes(n('C'), 'm7b5'))).toBe('C E♭ G♭ B♭');
     expect(spell(chordNotes(n('E'), '7-sustenido-9'))).toBe('E G♯ B D F𝄪');
     expect(spell(chordNotes(n('C'), 'dim7'))).toBe('C E♭ G♭ B𝄫');
+    // raízes com acidente dobrado (antes viravam "F#𝄪"/"Bb𝄫" e o tonal não entendia)
+    expect(spell(chordNotes(n('F𝄪'), 'maior'))).toBe('F𝄪 A𝄪 C𝄪');
+    expect(spell(chordNotes(n('B𝄫'), 'menor'))).toBe('B𝄫 D𝄫 F♭');
   });
 });
 

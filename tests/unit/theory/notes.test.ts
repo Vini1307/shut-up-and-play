@@ -6,6 +6,7 @@ import {
   parseNote,
   spellPitchClass,
   toPitchClass,
+  tonalName,
   toUnicode,
 } from '../../../src/theory/notes';
 
@@ -90,5 +91,16 @@ describe('toUnicode', () => {
     expect(toUnicode('B/D#')).toBe('B/D♯');
     expect(toUnicode('Cm7(b5)')).toBe('Cm7(♭5)');
     expect(toUnicode('G13b13')).toBe('G13♭13');
+  });
+});
+
+describe('tonalName', () => {
+  it('escreve acidentes em ASCII, inclusive dobrados', () => {
+    const t = (x: string) => tonalName(parseNote(x)!);
+    expect(t('E')).toBe('E');
+    expect(t('F#')).toBe('F#');
+    expect(t('Bb')).toBe('Bb');
+    expect(t('F𝄪')).toBe('F##');
+    expect(t('B𝄫')).toBe('Bbb');
   });
 });

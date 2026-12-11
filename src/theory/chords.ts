@@ -1,5 +1,5 @@
 import { Chord } from 'tonal';
-import { noteSymbol, notePt, parseNote, type SpelledNote } from './notes';
+import { noteSymbol, notePt, parseNote, tonalName, type SpelledNote } from './notes';
 
 export type ChordQualityId =
   | 'maior'
@@ -90,7 +90,7 @@ export const ROOTS: readonly { slug: string; note: SpelledNote }[] = ROOT_DEFS.m
 );
 
 export function chordNotes(root: SpelledNote, id: ChordQualityId): SpelledNote[] {
-  const chord = Chord.getChord(quality(id).tonal, noteSymbol(root).replace('♯', '#').replace('♭', 'b'));
+  const chord = Chord.getChord(quality(id).tonal, tonalName(root));
   return chord.notes.map((n) => {
     const p = parseNote(n);
     if (!p) throw new Error(`Nota inesperada do tonal: ${n}`);

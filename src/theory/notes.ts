@@ -81,6 +81,11 @@ export function noteSymbol(n: SpelledNote): string {
   return n.letter + ALT_SYMBOL[n.alt];
 }
 
+/** Nome ASCII que o tonal entende: letra + '#'/'b' repetidos (F𝄪 → "F##", B𝄫 → "Bbb"). */
+export function tonalName(n: SpelledNote): string {
+  return n.letter + (n.alt > 0 ? '#'.repeat(n.alt) : 'b'.repeat(-n.alt));
+}
+
 export function notePt(n: SpelledNote): string {
   return PT_NAMES[n.letter] + ALT_SYMBOL[n.alt];
 }
