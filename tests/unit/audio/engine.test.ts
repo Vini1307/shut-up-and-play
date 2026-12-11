@@ -20,16 +20,32 @@ type SamplerOpts = {
   onload?: () => void;
   onerror?: (e: Error) => void;
 };
+type PartLike = {
+  cb: (time: number, v: unknown) => void;
+  events: [number, unknown][];
+  loop: boolean;
+  loopEnd: number;
+  disposed: boolean;
+};
 type Attack = { freq: unknown; dur: number; time: number; vel: number };
 
 /** Tone falso: um Sampler que conta ataques; `start` e o carregamento podem ser trocados por teste. */
 function mockTone(
   start: () => Promise<void>,
-  opts: { samplerThrows?: boolean; loadError?: boolean; neverLoads?: boolean; now?: number } = {},
+  opts: {
+    samplerThrows?: boolean;
+    loadError?: boolean;
+    neverLoads?: boolean;
+    now?: number;
+  } = {},
 ) {
   const attacks: Attack[] = [];
   const draws: { time: number; cb: () => void }[] = [];
   const created: SamplerOpts[] = [];
+  const parts: PartLike[] = [];
+  const synths: unknown[] = [];
+  const clicks: { freq: number; dur: number; time: number }[] = [];
+  const transport = { start: vi.fn(), stop: vi.fn() };
   vi.doMock('tone', () => {
     class Sampler {
       volume = { value: 0 };
@@ -46,15 +62,55 @@ function mockTone(
         attacks.push({ freq, dur, time, vel });
       }
     }
+    class Synth {
+      envelope = { release: 0.03 };
+      constructor(o: unknown) {
+        synths.push(o);
+      }
+      toDestination() {
+        return this;
+      }
+      triggerAttackRelease(freq: number, dur: number, time: number) {
+        clicks.push({ freq, dur, time });
+      }
+    }
+    class Part {
+      loop = false;
+      loopEnd = 0;
+      disposed = false;
+      constructor(
+        public cb: (time: number, v: unknown) => void,
+        public events: [number, unknown][],
+      ) {
+        parts.push(this);
+      }
+      start() {
+        return this;
+      }
+      stop() {
+        return this;
+      }
+      dispose() {
+        this.disposed = true;
+        return this;
+      }
+    }
     return {
       start,
+      getTransport: () => transport,
+      Part,
+      Synth,
       now: () => opts.now ?? 0,
       Sampler,
-      Frequency: (midi: number, unit: string) => ({ toFrequency: () => ({ midi, unit }) }),
-      getDraw: () => ({ schedule: (cb: () => void, time: number) => draws.push({ time, cb }) }),
+      Frequency: (midi: number, unit: string) => ({
+        toFrequency: () => ({ midi, unit }),
+      }),
+      getDraw: () => ({
+        schedule: (cb: () => void, time: number) => draws.push({ time, cb }),
+      }),
     };
   });
-  return { attacks, draws, created };
+  return { attacks, draws, created, parts, synths, clicks, transport };
 }
 
 const FAILED = { ok: false, reason: 'load-failed' };
@@ -66,7 +122,10 @@ describe('playStrum', () => {
       throw new Error('boom');
     });
     const { playStrum } = await import('../../../src/audio/engine');
-    await expect(playStrum(events)).resolves.toEqual({ ok: false, reason: 'load-failed' });
+    await expect(playStrum(events)).resolves.toEqual({
+      ok: false,
+      reason: 'load-failed',
+    });
   });
 
   it('agenda um ataque por evento com velocidade decrescente e chama onNote', async () => {
@@ -169,9 +228,7 @@ describe('playStrum', () => {
     vi.resetModules();
     vi.useFakeTimers();
     const { attacks } = mockTone(() => new Promise<void>(() => {}));
-    const { playStrum, preloadAudio, START_TIMEOUT_MS } = await import(
-      '../../../src/audio/engine'
-    );
+    const { playStrum, preloadAudio, START_TIMEOUT_MS } = await import('../../../src/audio/engine');
     await preloadAudio();
     let result: unknown = null;
     void playStrum(events).then((r) => (result = r));
@@ -228,5 +285,83 @@ describe('playStrum', () => {
     const { preloadAudio } = await import('../../../src/audio/engine');
     await expect(preloadAudio()).resolves.toBeUndefined();
     await expect(preloadAudio()).resolves.toBeUndefined();
+  });
+});
+
+describe('loop da progressão', () => {
+  const cycle = {
+    beats: [
+      {
+        timeSec: 0,
+        barIndex: 0,
+        chordIndex: 0 as const,
+        beat: 0,
+        accent: true,
+      },
+      {
+        timeSec: 0.5,
+        barIndex: 0,
+        chordIndex: 0 as const,
+        beat: 1,
+        accent: false,
+      },
+    ],
+    durationSec: 1,
+  };
+  const strums = [[events]];
+
+  it('startLoop inicia o Transport uma vez, em loop, e toca batida + clique a cada tempo', async () => {
+    vi.resetModules();
+    const { attacks, draws, parts, clicks, transport, synths } = mockTone(async () => {}, {
+      now: 0,
+    });
+    const { startLoop, isLooping } = await import('../../../src/audio/engine');
+    const onBeat = vi.fn();
+    expect(await startLoop(cycle, strums, { onBeat })).toEqual({ ok: true });
+    expect(transport.start).toHaveBeenCalledOnce();
+    expect(isLooping()).toBe(true);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]!.loop).toBe(true);
+    expect(parts[0]!.loopEnd).toBe(1);
+    expect(synths).toHaveLength(1);
+    parts[0]!.events.forEach(([t, v]) => parts[0]!.cb(5 + t, v));
+    expect(attacks).toHaveLength(events.length * 2);
+    expect(attacks.slice(0, 3).map((a) => a.time)).toEqual([5, 5.025, 5.05]);
+    expect(clicks.map((c) => c.freq)).toEqual([1500, 1000]);
+    expect(clicks.map((c) => c.time)).toEqual([5, 5.5]);
+    draws.forEach((d) => d.cb());
+    expect(onBeat.mock.calls.map((c) => c[0].beat)).toEqual([0, 1]);
+  });
+
+  it('segundo startLoop descarta a Part anterior e deixa uma só ativa', async () => {
+    vi.resetModules();
+    const { parts } = mockTone(async () => {});
+    const { startLoop } = await import('../../../src/audio/engine');
+    await startLoop(cycle, strums);
+    await startLoop(cycle, strums);
+    expect(parts).toHaveLength(2);
+    expect(parts[0]!.disposed).toBe(true);
+    expect(parts.filter((p) => !p.disposed)).toHaveLength(1);
+  });
+
+  it('stopLoop para o Transport, descarta a Part e isLooping vira false', async () => {
+    vi.resetModules();
+    const { parts, transport } = mockTone(async () => {});
+    const { startLoop, stopLoop, isLooping } = await import('../../../src/audio/engine');
+    await startLoop(cycle, strums);
+    stopLoop();
+    expect(transport.stop).toHaveBeenCalled();
+    expect(parts[0]!.disposed).toBe(true);
+    expect(isLooping()).toBe(false);
+  });
+
+  it('startLoop com tone falhando resolve load-failed', async () => {
+    vi.resetModules();
+    vi.doMock('tone', () => {
+      throw new Error('boom');
+    });
+    const { startLoop, isLooping } = await import('../../../src/audio/engine');
+    await expect(startLoop(cycle, strums)).resolves.toEqual(FAILED);
+    expect(isLooping()).toBe(false);
   });
 });
