@@ -1,0 +1,97 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.resetModules();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const DEFAULTS = {
+  leftHanded: false,
+  reducedMotion: 'system',
+  fontScale: 1,
+  accidentals: 'auto',
+  labelMode: 'dedos',
+  tuning: 'padrao',
+  iosNoticeDismissed: false,
+};
+
+describe('stores', () => {
+  it('sem nada salvo usa os padrões e não grava nada', async () => {
+    const { $settings, $theme, isFirstVisit } = await import('../../../src/stores/settings');
+    expect($theme.get()).toBe('sg-cherry');
+    expect($settings.get()).toEqual(DEFAULTS);
+    expect(localStorage.length).toBe(0);
+    expect(isFirstVisit()).toBe(true);
+  });
+
+  it('JSON corrompido em sup:settings:v1 usa os padrões', async () => {
+    localStorage.setItem('sup:settings:v1', '{nope');
+    const { $settings } = await import('../../../src/stores/settings');
+    expect($settings.get()).toEqual(DEFAULTS);
+  });
+
+  it('configurações parciais completam com padrões por campo', async () => {
+    localStorage.setItem('sup:settings:v1', '{"leftHanded":true,"fontScale":7}');
+    const { $settings } = await import('../../../src/stores/settings');
+    expect($settings.get()).toEqual({ ...DEFAULTS, leftHanded: true });
+  });
+
+  it('tema inválido cai em sg-cherry; válido é lido cru', async () => {
+    localStorage.setItem('sup:theme', 'nope');
+    let m = await import('../../../src/stores/settings');
+    expect(m.$theme.get()).toBe('sg-cherry');
+    vi.resetModules();
+    localStorage.setItem('sup:theme', 'seafoam');
+    m = await import('../../../src/stores/settings');
+    expect(m.$theme.get()).toBe('seafoam');
+  });
+
+  it('localStorage que lança exceção: padrões e sem erro', async () => {
+    const boom = () => {
+      throw new Error('SecurityError');
+    };
+    vi.stubGlobal('localStorage', {
+      getItem: boom,
+      setItem: boom,
+      key: boom,
+      get length(): number {
+        return boom();
+      },
+    });
+    const m = await import('../../../src/stores/settings');
+    const p = await import('../../../src/stores/progress');
+    expect(m.$settings.get()).toEqual(DEFAULTS);
+    expect(m.$theme.get()).toBe('sg-cherry');
+    expect(p.$progress.get()).toEqual({ criteria: {}, quizzes: {} });
+    expect(() => m.$settings.set({ ...DEFAULTS, leftHanded: true } as never)).not.toThrow();
+    expect(() => m.$theme.set('seafoam')).not.toThrow();
+    expect(m.isFirstVisit()).toBe(true);
+  });
+
+  it('$settings.set grava em sup:settings:v1', async () => {
+    const { $settings } = await import('../../../src/stores/settings');
+    $settings.set({ ...DEFAULTS, leftHanded: true } as never);
+    expect(JSON.parse(localStorage.getItem('sup:settings:v1')!).leftHanded).toBe(true);
+  });
+
+  it('isFirstVisit vira false depois de mudar o tema', async () => {
+    const { $theme, isFirstVisit } = await import('../../../src/stores/settings');
+    expect(isFirstVisit()).toBe(true);
+    $theme.set('sunburst');
+    expect(localStorage.getItem('sup:theme')).toBe('sunburst');
+    expect(isFirstVisit()).toBe(false);
+  });
+
+  it('progresso: padrão, leitura e gravação', async () => {
+    localStorage.setItem('sup:progress:v1', '{"criteria":{"c1":["2026-01-01"]}}');
+    const { $progress } = await import('../../../src/stores/progress');
+    expect($progress.get()).toEqual({ criteria: { c1: ['2026-01-01'] }, quizzes: {} });
+    $progress.set({ criteria: {}, quizzes: { q: [1] } });
+    expect(JSON.parse(localStorage.getItem('sup:progress:v1')!).quizzes).toEqual({ q: [1] });
+  });
+});
