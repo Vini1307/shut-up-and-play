@@ -1,0 +1,232 @@
+# Shut Up & Play: Arquitetura (Etapa 2)
+
+Data: 11/12/2026. Fonte dos requisitos: `PROMPT.md`. Este documento fixa as **decisões de estrutura** (pastas, modelo de dados, rotas, esquemas e estado). O plano de implementação da Fundação, em tarefas, está em `docs/superpowers/plans/2026-12-11-fundacao.md`.
+
+---
+
+## 1. Ambiente e versões
+
+| Item | Versão | Observação |
+|---|---|---|
+| Node | **24** (`.nvmrc`) | O Astro 7 exige Node ≥ 22.23.4. O Node 20 padrão desta máquina não serve; o 24 já está instalado (`nvm use 24`) |
+| Astro | 7.x | Geração estática, `@astrojs/react`, `@astrojs/mdx`, `@astrojs/sitemap` |
+| React | 19.x | Só nas ilhas |
+| TypeScript | `strict` | `astro/tsconfigs/strictest` |
+| tonal | 6.19.x | Motor de teoria |
+| Tone.js | 15.x | Import dinâmico, só no primeiro toque |
+| nanostores | 1.x | + `@nanostores/react` |
+| Zod | o do Astro (`astro/zod`) | Uma versão só no projeto |
+| Vitest | 5.x | Motor de teoria, esquemas, stores e componentes (happy-dom) |
+| Playwright | 1.66 | Fluxos, celular e regressão visual dos temas |
+| Fontes | Fontsource (`@fontsource/big-shoulders-display`, `ibm-plex-sans`, `ibm-plex-mono`, `ibm-plex-sans-jp`, `noto-music`) | Hospedadas no projeto |
+
+**Site no GitHub Pages:** `https://<usuário>.github.io/shut-up-and-play/`. Por isso `base: '/shut-up-and-play'` no `astro.config.mjs`, e **todo link interno passa pelo helper `url()`**. Link escrito como `"/acordes"` quebra em produção.
+
+## 2. Pastas
+
+```
+shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
+├─ .github/
+│  ├─ workflows/ci.yml            PR e push: check, testes, build, Playwright
+│  ├─ workflows/deploy.yml        main → GitHub Pages
+│  └─ ISSUE_TEMPLATE/             sugerir-musica.yml, corrigir-acorde.yml
+├─ .nvmrc                         24
+├─ astro.config.mjs
+├─ src/
+│  ├─ theory/                     MOTOR DE TEORIA: TS puro, sem DOM, sem React
+│  │  ├─ notes.ts                 classes de altura, grafia ♯/♭, nomes PT, parse de nota
+│  │  ├─ tunings.ts               catálogo de afinações (fonte única dos IDs)
+│  │  ├─ chords.ts                catálogo de tipos de acorde, notas, símbolo BR, parse de cifra
+│  │  ├─ voicings.ts              geração de digitações + dedos, para qualquer afinação/nº de cordas
+│  │  └─ index.ts
+│  ├─ audio/                      Tone.js (lazy) + agenda da palhetada + aviso de modo silencioso
+│  ├─ stores/                     nanostores + persistência em localStorage
+│  ├─ design/themes.ts            valores dos 6 temas (fonte única; gera o CSS e alimenta o teste de contraste)
+│  ├─ styles/                     tokens.css, typography.css, global.css
+│  ├─ components/
+│  │  ├─ fretboard/Fretboard.tsx  ÚNICO componente de braço (diagrama vertical e braço horizontal)
+│  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
+│  │  ├─ settings/                SettingsSheet, ThemeSwitcher, LeftyToggle
+│  │  └─ layout/                  BaseLayout.astro, ThemeScript.astro, BottomNav.astro
+│  ├─ content/
+│  │  ├─ schemas.ts               esquemas Zod (testáveis fora do Astro)
+│  │  ├─ songs/*.yaml             uma música por arquivo
+│  │  ├─ concepts/*.mdx           um conceito por arquivo
+│  │  └─ levels/*.yaml            um nível da trilha por arquivo (0–7)
+│  ├─ content.config.ts           liga os esquemas às coleções
+│  ├─ lib/url.ts                  helper de link com base path
+│  └─ pages/                      rotas (seção 5)
+├─ scripts/import-playlists.ts    CSV + 04-titulos → rascunhos de música (verified: false)
+├─ tests/
+│  ├─ unit/                       Vitest (espelha src/)
+│  └─ e2e/                        Playwright
+├─ public/                        favicon, ícones PWA (V2)
+├─ LICENSE                        MIT
+├─ LICENSE-CONTENT                CC BY-SA 4.0
+├─ README.md
+└─ CONTRIBUTING.md
+```
+
+**Regra de dependência:** `theory/` não importa nada do projeto; `audio/` e `components/` importam `theory/`; `pages/` importam tudo. Isso mantém o motor testável e reutilizável.
+
+## 3. Modelo de dados da teoria (`src/theory`)
+
+```ts
+type PitchClass = 0|1|2|3|4|5|6|7|8|9|10|11;          // 0 = Dó
+type Accidentals = 'sharp' | 'flat' | 'auto';          // 'auto' = grafia correta do tom/acorde
+interface SpelledNote { letter: 'C'|'D'|'E'|'F'|'G'|'A'|'B'; alt: -2|-1|0|1|2 }
+type Midi = number;                                    // 40 = Mi grave da guitarra (E2)
+
+interface Tuning {
+  id: TuningId;            // 'padrao' | 'meio-tom-abaixo' | 'd-padrao' | 'do-padrao' | 'si-padrao'
+                           // | 'drop-d' | 'drop-c-sustenido' | 'drop-c' | 'drop-b' | 'drop-a'
+                           // | 'open-g' | 'open-d' | 'open-e' | '7-cordas-padrao' | '7-cordas-la'
+  name: string;            // "Drop C♯ (= Drop D♭)"
+  aliases: string[];       // ['drop-d-bemol'] → mesma afinação, outro nome (enarmonia)
+  strings: Midi[];         // da corda mais grave para a mais aguda; length 6 ou 7
+  family: 'padrao' | 'abaixada' | 'drop' | 'aberta' | '7-cordas';
+  heavierStrings: boolean; // avisar "precisa de cordas mais grossas"
+}
+
+interface ChordQuality {
+  id: ChordQualityId;      // slug da URL: 'maior','menor','dim','aum','5','7','7m','m7','m7b5','dim7','sus2','sus4','add9','9','11','13','7-sustenido-9'
+  tonal: string;           // símbolo que o tonal entende: '', 'm', 'dim', 'aug', '5', '7', 'maj7', 'm7', 'm7b5', 'dim7', 'sus2', 'sus4', 'add9', '9', '11', '13', '7#9'
+  symbol: string;          // símbolo BR exibido: '', 'm', 'dim', '+', '5', '7', '7M', 'm7', 'm7(♭5)', '°7', 'sus2', 'sus4', 'add9', '9', '11', '13', '7(♯9)'
+  namePt: string;          // "menor com sétima"
+  formula: string[];       // ['1','♭3','5','♭7']
+  group: 'triade' | 'power' | 'tetrade' | 'sus-add' | 'extensao';
+  omittable: string[];     // graus que a digitação pode omitir: ['5'] nas tétrades, ['5','11'] no 13…
+}
+
+interface Voicing {
+  frets: (number | null)[];          // por corda, grave → agudo; null = abafada (X); 0 = solta
+  fingers: (0|1|2|3|4|null)[];       // 0 = solta, null = abafada
+  barre?: { fret: number; fromString: number; toString: number };
+  baseFret: number;                  // primeira casa mostrada no diagrama de 4 casas
+  degrees: (string | null)[];        // grau de cada corda: '1','3','5'…
+}
+```
+
+**Decisões fixas do motor:**
+- A afinação é um array de MIDI, então **N cordas** sai de graça (6 e 7). O motor nunca assume 6.
+- **Enarmonia:** a grafia vem da raiz e da fórmula (B♭ = B♭–D–F, nunca A♯). Drop C♯ e Drop D♭ têm os **mesmos `strings`**: são uma afinação com dois nomes (`aliases`).
+- **Digitações** são geradas por busca, não por tabela. O algoritmo está no plano (Tarefa 5).
+- **Canhoto não existe no motor.** É só desenho: o `Fretboard` espelha. Dedos, notas e nomes continuam iguais.
+- Nomes em português na tela (`Dó`, `Ré♯`) e cifra (`C`, `D♯`) lado a lado. O parse aceita `C#`, `Db`, `C♯`, `D♭`, `Dó`, `do`, `Dó#`, `C7M`, `Cmaj7`, `CM7`, `Cm7b5`, `Cm7(b5)`, `Cø`, `C°`, `Cº`, `Cdim7`.
+
+## 4. Modelo de dados do conteúdo (`src/content/schemas.ts`)
+
+### 4.1 Música (`src/content/songs/<artista>--<titulo>.yaml`)
+Nome do arquivo em slug ASCII (`lisa--gurenge.yaml`). O ID da coleção é o nome do arquivo.
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `titleOriginal` | string | Obrigatório. Kanji/kana para JP, título normal para ocidental |
+| `titleLatin` | string? | Obrigatório se `titleOriginal` tiver caractere japonês |
+| `titleLatinOfficial` | boolean | Padrão `true` |
+| `artist` | string | Nome do canal oficial (`ZUTOMAYO`, `CiON`) |
+| `genre` | enum | `metal`, `nu-metal`, `grunge`, `punk`, `rock`, `blues`, `funk`, `j-rock`, `j-pop`, `city-pop`, `anisong` |
+| `key` | string | Tom em cifra: `Em`, `B♭`, `F♯m` (aceita `#`/`b`; validado pelo parse de nota) |
+| `tuning` | `TuningId` | Um dos IDs de `theory/tunings.ts`. Para "microafinado" (Walk), a afinação mais próxima + `notes` |
+| `capo` | int 0–12 | Padrão 0 |
+| `examples` | lista | Pelo menos 1. Cada um: `{ conceptId, section, level (0–7) }`. Uma música pode ilustrar vários conceitos em trechos diferentes |
+| `version` | enum? | `estudio`, `ao-vivo`, `unplugged`, `remaster` |
+| `fromPlaylist` | boolean | `false` = "fora da playlist" (mostrar o aviso) |
+| `searchTerms` | string[] | Romaji/kana para a busca (`gurenge`, `ぐれんげ`) |
+| `searchLinks` | `{ youtube?, spotify? }` | Opcional: se ausente, gerado de `artist + titleOriginal` |
+| `sources` | `{ title, url, kind }[]` | `kind`: `tab`, `cifra`, `licao`, `artigo`, `wiki`, `oficial` |
+| `verified` | boolean | **Se `true`, exige `sources.length ≥ 2`** (regra "duas fontes") |
+| `notes` | string? | Avisos: "microafinação do Dimebag", "versão de 1947" |
+
+> **Mudança em relação ao PROMPT:** o PROMPT tem `conceptIds[]`, `level` e `section` soltos. Aqui eles viram a lista `examples`, porque a mesma música aparece em níveis e trechos diferentes (Chop Suey!: Drop C no nível 2 opcional e no 6; Blue Bird: Royal Road na Bメロ e dominante secundária no refrão). Os campos são os mesmos; só ficam agrupados.
+
+### 4.2 Conceito (`src/content/concepts/<id>.mdx`)
+Frontmatter: `title`, `kind` (`acorde`, `escala`, `tecnica`, `progressao`, `afinacao`, `ritmo`, `teoria`, `ouvido`), `level` (0–7), `summary` (1 frase), `tool?` (rota da ferramenta, ex.: `acordes?tipo=5`), `related?` (IDs). O corpo MDX é o texto "teoria para iniciante".
+
+### 4.3 Nível da trilha (`src/content/levels/<n>.yaml`)
+```yaml
+level: 2
+name: Power chords, palm mute e shuffle
+tracks:
+  acordes-ritmo:  { items: [...], conceptIds: [...], criterion: { id, text, bpm?, kind: execucao } }
+  riffs-solo:     { ... }
+  teoria:         { ..., criterion: { id, text, kind: quiz, minScore: 0.8, rounds: 2, questions: 10 } }
+  ouvido:         { ... }
+```
+- Execução: vale só se marcada **em dois dias diferentes**. Quiz: `minScore` 0,9 nos níveis 0–1, 0,8 nos demais.
+- Textos e BPMs: copiados de `docs/pesquisa/02-teoria-e-trilha.md` §2.2–2.3.
+
+### 4.4 Validação cruzada
+Um teste Vitest (`tests/unit/content/integrity.test.ts`) lê todos os YAML/MDX e falha se: um `conceptId` não existir, um `tuning` não existir, dois arquivos tiverem o mesmo título+artista, ou um `verified: true` tiver menos de 2 fontes. Roda no CI: **uma contribuição errada quebra o build, não o site.**
+
+## 5. Rotas
+
+URLs em português, sem acento, com o **estado na URL** via query string (link compartilhável).
+
+| Rota | Conteúdo | Marco |
+|---|---|---|
+| `/` | Home: primeira visita × painel | MVP |
+| `/acordes/` | Dicionário: escolher raiz, tipo, afinação | MVP |
+| `/acordes/[raiz]/[tipo]/` | Uma página por acorde (12 raízes × 17 tipos = 204 páginas estáticas). Ex.: `/acordes/la/menor/`, `/acordes/si-bemol/7m/`. `?afinacao=drop-d` recalcula na ilha | MVP |
+| `/afinacoes/` e `/afinacoes/[id]/` | Catálogo e página de cada afinação, com músicas | MVP |
+| `/afinador/`, `/metronomo/` | Ferramentas (`?bpm=80&compasso=12-8&swing=60`) | MVP |
+| `/musicas/`, `/musicas/[id]/`, `/artistas/[slug]/` | Lista com busca, página da música, página do artista | MVP |
+| `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2) | MVP |
+| `/conceitos/[id]/` | Página de conceito | MVP |
+| `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
+| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/`, `/transpositor/`, `/treino/` | — | V1 |
+| `/diario/` | — | V2 |
+
+Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, `mi` E, `fa` F, `fa-sustenido` F♯, `sol` G, `la-bemol` A♭, `la` A, `si-bemol` B♭, `si` B. Uma grafia canônica por raiz (a mais usada na guitarra). A grafia de cada nota dentro do acorde segue a regra de enarmonia da seção 3.
+
+## 6. Estado e persistência
+
+| Store (nanostores) | Chave `localStorage` | Conteúdo |
+|---|---|---|
+| `$theme` | `sup:theme` | `'sg-cherry'` (padrão) e os outros 5 IDs. Chave separada porque o script inline do `<head>` lê só ela |
+| `$settings` | `sup:settings:v1` | `{ leftHanded: false, reducedMotion: 'system' \| 'on' \| 'off', fontScale: 1 \| 1.125 \| 1.25, accidentals: 'auto', labelMode: 'dedos' \| 'notas' \| 'graus', tuning: 'padrao' }` |
+| `$progress` | `sup:progress:v1` | `{ criteria: Record<criterionId, string[] /* datas ISO */>, quizzes: Record<criterionId, number[]>, lastVisited?: { path, title, at } }` (MVP); diário no V2 |
+
+- Toda leitura passa por `readJSON(key, schema, fallback)`, com **try/catch e validação Zod**. Se o `localStorage` estiver bloqueado (aba anônima do Safari), corrompido ou numa versão antiga, o site usa o padrão e não quebra.
+- O `:v1` no nome permite migrar depois. Exportar/importar (V1) é só serializar essas chaves.
+- "Primeira visita" = não existe nenhuma chave `sup:*`.
+
+## 7. Temas, fontes e acessibilidade
+
+- `src/design/themes.ts` guarda os 6 temas (valores da tabela do PROMPT). Um componente Astro gera o CSS `[data-theme="…"] { --bg: … }`. **O mesmo arquivo alimenta o teste de contraste WCAG AA** (≥ 4,5:1 em text/bg, text/surface, muted/bg, on-primary/primary).
+- `ThemeScript.astro`: script inline no `<head>`, antes de qualquer CSS, que lê `sup:theme` e põe `data-theme` no `<html>` (com try/catch). Reaplicado em `astro:before-swap`.
+- Canhoto: atributo `data-lefty` no `<html>` (aplicado pelo mesmo script) **e** prop do `Fretboard`. A ilustração da home espelha com CSS (`transform: scaleX(-1)`) via `data-lefty`.
+- Reduzir animações: `prefers-reduced-motion` **ou** `$settings.reducedMotion === 'on'` → atributo `data-reduced-motion` no `<html>`; CSS e JS consultam só esse atributo.
+- Tamanho de fonte: `--font-scale` no `<html>`.
+- Tônica marcada com **cor e forma** (quadrado arredondado × círculo).
+
+## 8. Áudio
+
+- `audio/engine.ts` importa o Tone.js **dentro** da primeira chamada (`await import('tone')`) e chama `Tone.start()` no clique.
+- `strumSchedule(midis, direction, spreadMs)` é **função pura** (testável): devolve `{ midi, stringIndex, offsetMs }[]`. Para baixo = grave → agudo; para cima = agudo → grave; cordas abafadas ficam de fora. O mesmo agendamento alimenta o som e a vibração das cordas no SVG.
+- **Fonte do som no MVP:** `Tone.PluckSynth` (síntese, sem licença). Os samples de guitarra entram quando a licença do Karoryfer for confirmada (ou com o violão CC-BY, com página de créditos).
+- Aviso "tire do silencioso" no iPhone: mostrado na **primeira** vez que o áudio toca em iOS, com botão "entendi" (não há como detectar a chave de silencioso com certeza).
+
+## 9. Testes e CI
+
+| Camada | Ferramenta | O que garante |
+|---|---|---|
+| Motor de teoria | Vitest | Notas, grafia, afinações, acordes, digitações conhecidas (C = x32010…) |
+| Esquemas e conteúdo | Vitest | YAML/MDX válidos e referências cruzadas |
+| Stores | Vitest | Padrões, localStorage quebrado, persistência |
+| Componentes | Vitest + Testing Library (happy-dom) | Fretboard: espelhamento, rótulos, acessibilidade |
+| Fluxos | Playwright (desktop + iPhone 15 + Pixel 8) | Tema sem piscar, canhoto, navegação inferior, base path |
+| Visual | Playwright screenshots × 6 temas | Regressão visual (V1) |
+
+`ci.yml`: `npm ci` → `astro check` → `vitest run` → `astro build` → `playwright test`. `deploy.yml`: em `main`, `withastro/action` + `actions/deploy-pages`.
+
+## 10. Fora desta etapa (decidido para depois)
+- Samples reais de guitarra (bloqueado pela licença).
+- PWA, diário, alphaTab, Giscus, contas: conforme o Roadmap do PROMPT.
+- Importação completa das playlists: o script `import-playlists.ts` gera rascunhos com `verified: false`; cada música é verificada e publicada nas etapas de conteúdo (Músicas, no MVP).
+
+## Adendo (11/12/2026): ideias aprovadas depois do plano
+
+- **`<Acorde>` inline (MVP, etapa Acordes):** `src/components/chord/ChordPopover.tsx`. Recebe o símbolo (`"Am"`, `"F#m7"`), usa `parseChordSymbol` + `findVoicings` com a afinação de `$settings` e mostra o `ChordCard` num popover (atributo `popover` nativo; hover/foco no desktop, toque no celular, Esc fecha, `aria-describedby`). Em MDX: `<Acorde s="Am" />`. Não muda nada na Fundação: depende só de `ChordCard` e do motor de teoria.
+- **Montador de progressão (V1, junto do Campo harmônico):** função pura `diatonicChords(tonic, mode)` em `src/theory/keys.ts` (tonal `Key`), graus em romano com caixa correta e função T/SD/D; progressões prontas como dados; reaproveita metrônomo, `playStrum` e `<Acorde>`.
+- **Gerador de riff (V2):** depois das escalas; fica fora da arquitetura atual.

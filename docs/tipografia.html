@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipografia do site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+JP:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,700&family=DM+Sans:wght@400;600&family=DM+Mono&family=JetBrains+Mono&family=Noto+Sans+JP:wght@400;600&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#150B0C; --surface:#241315; --border:#3A1F22; --text:#F3E7E4; --muted:#BFA6A3; --primary:#B3263A; --accent:#C8CCD2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  .intro { color:var(--muted); margin:0 0 20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .label { font:600 12px system-ui; letter-spacing:.1em; text-transform:uppercase; color:var(--primary); margin-bottom:12px; }
+  .d { font-size:44px; line-height:1; margin:0 0 6px; }
+  .chord { font-size:28px; margin:10px 0 2px; }
+  .formula { color:var(--accent); font-size:15px; }
+  .body { font-size:16px; line-height:1.6; color:var(--text); }
+  .song { font-size:15px; color:var(--muted); border-left:3px solid var(--primary); padding-left:10px; margin:12px 0; }
+  pre { font-size:13px; line-height:1.35; background:#0E0708; border:1px solid var(--border); border-radius:8px; padding:10px; overflow-x:auto; margin:0; color:var(--text); }
+  .stack { font:12px/1.5 ui-monospace,monospace; color:var(--muted); margin-top:12px; }
+
+  .a .d { font-family:"Big Shoulders Display","Noto Music",sans-serif; font-weight:800; text-transform:uppercase; letter-spacing:.01em; }
+  .a .chord { font-family:"Big Shoulders Display","Noto Music",sans-serif; font-weight:800; }
+  .a .body, .a .song { font-family:"IBM Plex Sans","IBM Plex Sans JP","Noto Music",sans-serif; }
+  .a .formula, .a pre { font-family:"IBM Plex Mono","Noto Music",monospace; }
+
+  .b .d { font-family:"Archivo","Noto Music",sans-serif; font-weight:900; font-stretch:125%; text-transform:uppercase; font-size:36px; }
+  .b .chord { font-family:"Archivo","Noto Music",sans-serif; font-weight:800; font-stretch:112%; }
+  .b .body, .b .song { font-family:"Archivo","Noto Sans JP","Noto Music",sans-serif; font-stretch:100%; }
+  .b .formula, .b pre { font-family:"JetBrains Mono","Noto Music",monospace; }
+
+  .c .d { font-family:"Fraunces","Noto Music",serif; font-weight:700; }
+  .c .chord { font-family:"Fraunces","Noto Music",serif; font-weight:700; }
+  .c .body, .c .song { font-family:"DM Sans","Noto Sans JP","Noto Music",sans-serif; }
+  .c .formula, .c pre { font-family:"DM Mono","Noto Music",monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="intro">Mesmo conteúdo nas 3 opções, no tema SG Cherry: título, acorde com ♯/♭, fórmula, texto, música japonesa e tablatura.</p>
+  <div class="grid">
+    <section class="card a">
+      <div class="label">A · Pôster de show</div>
+      <h1 class="d">Campo harmônico</h1>
+      <div class="chord">C♯m7(♭5) · F♯7 · Bm</div>
+      <div class="formula">1 – 3m – 5º – 7m · ii – V – i</div>
+      <p class="body">A meio-diminuta é o acorde ii do tom menor. Ela prepara a dominante e dá aquela tensão antes de resolver.</p>
+      <div class="song">TK from 凛として時雨 – Unravel · YOASOBI – 群青</div>
+<pre>e|-----0-----|
+B|---0---0---|
+G|-0-------0-|
+D|-----------|
+A|-----------|
+E|-----------|</pre>
+      <div class="stack">Big Shoulders Display · IBM Plex Sans (+JP) · IBM Plex Mono</div>
+    </section>
+
+    <section class="card b">
+      <div class="label">B · Placa de amplificador</div>
+      <h1 class="d">Campo harmônico</h1>
+      <div class="chord">C♯m7(♭5) · F♯7 · Bm</div>
+      <div class="formula">1 – 3m – 5º – 7m · ii – V – i</div>
+      <p class="body">A meio-diminuta é o acorde ii do tom menor. Ela prepara a dominante e dá aquela tensão antes de resolver.</p>
+      <div class="song">TK from 凛として時雨 – Unravel · YOASOBI – 群青</div>
+<pre>e|-----0-----|
+B|---0---0---|
+G|-0-------0-|
+D|-----------|
+A|-----------|
+E|-----------|</pre>
+      <div class="stack">Archivo (larga nos títulos, normal no texto) · Noto Sans JP · JetBrains Mono</div>
+    </section>
+
+    <section class="card c">
+      <div class="label">C · Encarte de disco</div>
+      <h1 class="d">Campo harmônico</h1>
+      <div class="chord">C♯m7(♭5) · F♯7 · Bm</div>
+      <div class="formula">1 – 3m – 5º – 7m · ii – V – i</div>
+      <p class="body">A meio-diminuta é o acorde ii do tom menor. Ela prepara a dominante e dá aquela tensão antes de resolver.</p>
+      <div class="song">TK from 凛として時雨 – Unravel · YOASOBI – 群青</div>
+<pre>e|-----0-----|
+B|---0---0---|
+G|-0-------0-|
+D|-----------|
+A|-----------|
+E|-----------|</pre>
+      <div class="stack">Fraunces · DM Sans · Noto Sans JP · DM Mono</div>
+    </section>
+  </div>
+</div>
+</body>
+</html>
