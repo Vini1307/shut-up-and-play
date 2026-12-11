@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChordCard } from '../../../src/components/chord/ChordCard';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
 import { getTuning, parseNote } from '../../../src/theory';
-import { playStrum, preloadAudio, preloadSamples } from '../../../src/audio/engine';
+import { playStrum, preloadSamples } from '../../../src/audio/engine';
 
 vi.mock('../../../src/audio/engine', () => ({
   playStrum: vi.fn(async () => ({ ok: true })),
