@@ -18,6 +18,18 @@ const SHORTCUTS = [
   { href: url('/afinador/'), label: 'Afinador e metrônomo', note: 'Para afinar e manter o tempo.' },
 ];
 
+/** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */
+function DayChord() {
+  return (
+    <section className={styles.day} aria-labelledby="dia-titulo">
+      <h2 id="dia-titulo" className={styles.dayTitle}>
+        Acorde do dia
+      </h2>
+      <ChordCard root={DAY_ROOT} quality="menor" tuning={PADRAO} />
+    </section>
+  );
+}
+
 function Preferences() {
   return (
     <section className={styles.prefs} aria-labelledby="prefs-titulo">
@@ -36,9 +48,10 @@ function Preferences() {
 }
 
 /**
- * Ilha da home. Decide uma vez, ao montar, entre a apresentação (primeira visita: nenhuma
- * chave `sup:*` salva) e o acorde do dia com atalhos. A decisão não muda no meio da visita,
- * mesmo que o usuário troque o tema (o que grava uma chave).
+ * Ilha da home. Decide uma vez, ao montar, entre a apresentação seguida do acorde do dia
+ * (primeira visita: nenhuma chave `sup:*` salva) e o acorde do dia com atalhos. O acorde
+ * aparece nos dois casos. A decisão não muda no meio da visita, mesmo que o usuário troque o
+ * tema (o que grava uma chave).
  */
 export function FirstVisit() {
   const [first] = useState(isFirstVisit);
@@ -46,32 +59,30 @@ export function FirstVisit() {
   return (
     <div className={styles.home}>
       {first ? (
-        <section className={styles.welcome} aria-labelledby="oque-titulo">
-          <h2 id="oque-titulo" className={styles.h2}>
-            O que é o Shut Up &amp; Play
-          </h2>
-          <p className={styles.about}>
-            Um lugar para aprender guitarra tocando. Acordes com diagrama e som em várias
-            afinações, uma trilha de estudo em níveis curtos e músicas de verdade para praticar
-            desde a primeira semana. Tudo grátis, sem cadastro.
-          </p>
-          <div className={styles.actions}>
-            <a className={styles.start} href={url('/trilha/0/')}>
-              Comece aqui
-            </a>
-            <a className={styles.skip} href={url('/acordes/')}>
-              Já toco, quero ir direto para as ferramentas
-            </a>
-          </div>
-        </section>
+        <>
+          <section className={styles.welcome} aria-labelledby="oque-titulo">
+            <h2 id="oque-titulo" className={styles.h2}>
+              O que é o Shut Up &amp; Play
+            </h2>
+            <p className={styles.about}>
+              Um lugar para aprender guitarra tocando. Acordes com diagrama e som em várias
+              afinações, uma trilha de estudo em níveis curtos e músicas de verdade para praticar
+              desde a primeira semana. Tudo grátis, sem cadastro.
+            </p>
+            <div className={styles.actions}>
+              <a className={styles.start} href={url('/trilha/0/')}>
+                Comece aqui
+              </a>
+              <a className={styles.skip} href={url('/acordes/')}>
+                Já toco, quero ir direto para as ferramentas
+              </a>
+            </div>
+          </section>
+          <DayChord />
+        </>
       ) : (
         <>
-          <section className={styles.day} aria-labelledby="dia-titulo">
-            <h2 id="dia-titulo" className={styles.dayTitle}>
-              Acorde do dia
-            </h2>
-            <ChordCard root={DAY_ROOT} quality="menor" tuning={PADRAO} />
-          </section>
+          <DayChord />
           <nav className={styles.shortcuts} aria-label="Atalhos">
             <ul role="list">
               {SHORTCUTS.map((s) => (
