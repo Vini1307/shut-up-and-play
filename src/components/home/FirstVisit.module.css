@@ -69,20 +69,6 @@
   gap: var(--space-7);
 }
 
-/* telas largas: cartão à esquerda (~60%), atalhos à direita */
-@media (min-width: 64rem) {
-  .dayRow {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-    gap: var(--space-7) var(--space-8);
-  }
-  .shortcuts ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .shortcuts li:nth-child(even) {
-    border-left: 0;
-  }
-}
 .day {
   display: grid;
   gap: var(--space-3);
@@ -118,6 +104,21 @@
   /* trastes verticais entre as colunas */
   .shortcuts li:nth-child(even) {
     border-left: 1px solid var(--border);
+  }
+}
+
+/* telas largas: cartão à esquerda (~60%), atalhos à direita */
+@media (min-width: 64rem) {
+  .dayRow {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-7) var(--space-8);
+  }
+  .shortcuts ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shortcuts li:nth-child(even) {
+    border-left: 0;
   }
 }
 
