@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { playStrum, preloadAudio } from '../../audio/engine';
+import { playStrum, preloadAudio, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
 import { $settings, type Settings } from '../../stores/settings';
@@ -207,8 +207,8 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
 
         <div
           className={styles.play}
-          onPointerDown={() => void preloadAudio()}
-          onFocus={() => void preloadAudio()}
+          onPointerDown={() => void preloadSamples()}
+          onFocus={() => void preloadSamples()}
         >
           <button type="button" className={styles.playButton} onClick={() => void play('down')}>
             ▼ Tocar para baixo

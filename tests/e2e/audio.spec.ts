@@ -16,9 +16,14 @@ test('tocar o acorde da home não gera erros', async ({ page }) => {
   const errors = collectErrors(page);
   // o Tone.js vem do chunk `esm.*.js`: pré-carregado com o navegador ocioso ou no toque
   const tone = page.waitForResponse(/\/_astro\/esm\.[^/]*\.js$/);
+  const early: string[] = [];
+  page.on('request', (r) => /\/samples\/violao\//.test(r.url()) && early.push(r.url()));
   await page.goto('./');
   const down = page.getByRole('button', { name: '▼ Tocar para baixo' });
   await expect(down).toBeVisible();
+  // ocioso: nenhuma amostra é pedida (só o JS do Tone.js é aquecido)
+  await page.waitForTimeout(3500);
+  expect(early).toEqual([]);
   const sample = page.waitForResponse(/\/samples\/violao\/[A-Za-z0-9]+\.mp3$/);
   await down.click();
   expect((await tone).ok()).toBe(true);

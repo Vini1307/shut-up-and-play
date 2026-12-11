@@ -107,13 +107,29 @@ describe('playStrum', () => {
     expect(opts.urls.D5).toBe('D5.mp3');
   });
 
-  it('preloadAudio já começa a carregar as amostras, sem tocar', async () => {
+  it('preloadAudio (ocioso) não baixa amostras; preloadSamples (intenção) baixa, sem tocar', async () => {
     vi.resetModules();
     const { created, attacks } = mockTone(async () => {});
-    const { preloadAudio } = await import('../../../src/audio/engine');
+    const { preloadAudio, preloadSamples } = await import('../../../src/audio/engine');
     await preloadAudio();
+    expect(created).toHaveLength(0);
+    await preloadSamples();
     expect(created).toHaveLength(1);
     expect(attacks).toEqual([]);
+  });
+
+  it('no primeiro toque, start() roda síncrono e a batida espera as amostras', async () => {
+    vi.resetModules();
+    const start = vi.fn(async () => {});
+    const { attacks, created } = mockTone(start);
+    const { playStrum, preloadAudio } = await import('../../../src/audio/engine');
+    await preloadAudio();
+    const p = playStrum(events);
+    expect(start).toHaveBeenCalledOnce();
+    expect(created).toHaveLength(1);
+    expect(attacks).toEqual([]);
+    await expect(p).resolves.toEqual({ ok: true });
+    expect(attacks).toHaveLength(events.length);
   });
 
   it('falha ao carregar as amostras vira load-failed e a próxima tentativa recria o Sampler', async () => {

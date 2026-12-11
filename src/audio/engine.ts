@@ -59,10 +59,21 @@ function loadSampler(T: ToneModule): Promise<Sampler> {
 }
 
 /**
- * Começa a baixar o Tone.js e as amostras antes do toque (ao apontar/focar o botão ou com o
- * navegador ocioso), para que o `start()` rode ainda dentro do gesto do usuário. Nunca rejeita.
+ * Aquece só o módulo do Tone.js (JS), com o navegador ocioso: não gasta dados com as amostras
+ * de quem nunca toca. Nunca rejeita.
  */
 export function preloadAudio(): Promise<void> {
+  return loadTone().then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
+/**
+ * Aquece o módulo e baixa as amostras quando há intenção de tocar (apontar/focar o botão), para
+ * que o primeiro toque soe sem espera. Nunca rejeita.
+ */
+export function preloadSamples(): Promise<void> {
   return loadTone()
     .then((T) => loadSampler(T))
     .then(
