@@ -1,0 +1,46 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const BASE = '/shut-up-and-play/';
+
+/** Atributos internos (a[href], link[href], script[src]) da página, como estão no HTML. */
+async function internalRefs(page: Page): Promise<string[]> {
+  const refs = await page.evaluate(() =>
+    [
+      ...[...document.querySelectorAll('a[href], link[href]')].map((e) => e.getAttribute('href')),
+      ...[...document.querySelectorAll('script[src]')].map((e) => e.getAttribute('src')),
+    ].filter((v): v is string => v !== null),
+  );
+  // externos (http/https de outro domínio, mailto) e âncoras na própria página ficam de fora
+  return refs.filter((r) => !/^(https?:)?\/\//.test(r) && !/^(mailto|tel):/.test(r) && !r.startsWith('#'));
+}
+
+for (const visit of ['primeira visita', 'visita seguinte'] as const) {
+  test(`home (${visit}): todo link e asset interno começa com o base`, async ({ page, request }) => {
+    if (visit === 'visita seguinte') {
+      await page.addInitScript(() => localStorage.setItem('sup:theme', 'sg-cherry'));
+    }
+    await page.goto('./');
+    // espera a ilha montar: os links dela também contam
+    await expect(page.getByRole('link', { name: /Comece aqui|Ver todos os acordes/ })).toBeVisible();
+
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base`).toMatch(new RegExp(`^${BASE}`));
+
+    // nenhum link interno dá 404
+    const pages = [...new Set(await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))];
+    for (const p of pages) {
+      const res = await request.get(p);
+      expect(res.status(), p).toBe(200);
+    }
+  });
+}
+
+test('/shut-up-and-play/creditos/ responde 200', async ({ page }) => {
+  const res = await page.goto(`${BASE}creditos/`);
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Créditos');
+  for (const name of ['MIT', 'CC BY-SA 4.0', 'OFL', 'tonal', 'Tone.js']) {
+    await expect(page.getByText(name).first()).toBeVisible();
+  }
+});

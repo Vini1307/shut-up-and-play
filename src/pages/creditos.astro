@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+
+interface Credit {
+  name: string;
+  what: string;
+  license: string;
+  href: string;
+}
+
+const site: Credit[] = [
+  {
+    name: 'Código do site',
+    what: 'Componentes, teoria musical, estilos e scripts.',
+    license: 'MIT',
+    href: 'https://opensource.org/license/mit',
+  },
+  {
+    name: 'Conteúdo',
+    what: 'Textos, explicações, trilha de estudo e diagramas.',
+    license: 'CC BY-SA 4.0',
+    href: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br',
+  },
+];
+
+const fonts: Credit[] = [
+  { name: 'Big Shoulders Display', what: 'Títulos e nomes de acordes.', license: 'OFL 1.1', href: 'https://openfontlicense.org/' },
+  { name: 'IBM Plex Sans', what: 'Texto e interface.', license: 'OFL 1.1', href: 'https://openfontlicense.org/' },
+  { name: 'IBM Plex Mono', what: 'Fórmulas, tabs e cifras.', license: 'OFL 1.1', href: 'https://openfontlicense.org/' },
+  { name: 'Noto Music', what: 'Símbolos ♯, ♭ e ♮.', license: 'OFL 1.1', href: 'https://openfontlicense.org/' },
+];
+
+const libs: Credit[] = [
+  { name: 'tonal', what: 'Notas de cada acorde.', license: 'MIT', href: 'https://github.com/tonaljs/tonal' },
+  { name: 'Tone.js', what: 'Síntese do som dos acordes no navegador.', license: 'MIT', href: 'https://tonejs.github.io/' },
+  { name: 'Astro', what: 'Geração do site estático.', license: 'MIT', href: 'https://astro.build/' },
+  { name: 'React', what: 'Partes interativas.', license: 'MIT', href: 'https://react.dev/' },
+  { name: 'nanostores', what: 'Preferências salvas no navegador.', license: 'MIT', href: 'https://github.com/nanostores/nanostores' },
+];
+
+const groups = [
+  { id: 'site', title: 'Este site', items: site },
+  { id: 'fontes', title: 'Fontes', items: fonts },
+  { id: 'bibliotecas', title: 'Bibliotecas', items: libs },
+];
+---
+
+<BaseLayout title="Créditos" description="Licenças do Shut Up & Play e das fontes e bibliotecas que ele usa.">
+  <div class="poster-title">
+    <p class="eyebrow">Licenças e agradecimentos</p>
+    <h1>Créditos</h1>
+  </div>
+  <p class="lead intro">
+    O som dos acordes é sintetizado no navegador: o site não usa gravações nem amostras de áudio.
+  </p>
+
+  {
+    groups.map((g) => (
+      <section class="group" aria-labelledby={g.id}>
+        <h2 id={g.id}>{g.title}</h2>
+        <dl>
+          {g.items.map((c) => (
+            <div class="row">
+              <dt>{c.name}</dt>
+              <dd class="what">{c.what}</dd>
+              <dd class="license">
+                <a href={c.href} rel="noopener">{c.license}</a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-block: var(--space-5) var(--space-7);
+  }
+
+  .group + .group {
+    margin-top: var(--space-7);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 3px solid var(--neck);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name license'
+      'what license';
+    column-gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  dt {
+    grid-area: name;
+    font-weight: 600;
+  }
+
+  .what {
+    grid-area: what;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .license {
+    grid-area: license;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .license a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    white-space: nowrap;
+  }
+</style>

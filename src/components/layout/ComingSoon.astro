@@ -1,0 +1,39 @@
+---
+// Página provisória ("em breve") para seções que chegam nas próximas etapas,
+// para que nenhum link interno dê 404 enquanto isso.
+import { url } from '../../lib/url';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Uma frase sobre o que vai ter aqui. */
+  sentence: string;
+}
+
+const { title, description, sentence } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="soon">
+    <div class="poster-title">
+      <p class="eyebrow">Em breve</p>
+      <h1>{title}</h1>
+    </div>
+    <p class="lead">{sentence}</p>
+    <p><a href={url('/')}>Voltar para o início</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .soon {
+    display: grid;
+    gap: var(--space-5);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+  }
+</style>

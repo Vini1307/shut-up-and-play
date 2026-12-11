@@ -1,5 +1,7 @@
 ---
+import { FirstVisit } from '../components/home/FirstVisit';
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import { url } from '../lib/url';
 ---
 
 <BaseLayout
@@ -11,23 +13,51 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
       <p class="eyebrow">Guitarra, do primeiro acorde em diante</p>
       <h1 id="intro-titulo">Menos conversa, mais música</h1>
     </div>
-    <p class="lead">
-      Acordes em qualquer afinação, uma trilha de estudo em níveis e as músicas que dão vontade de
-      pegar a guitarra. O site ainda está sendo montado.
-    </p>
     <div class="finish-gradient finish-band" aria-hidden="true"></div>
   </section>
+
+  {/* client:only: a ilha lê preferências salvas no localStorage ao importar */}
+  <div class="island">
+    <FirstVisit client:only="react" />
+  </div>
+
+  <p class="credits muted">
+    <span class="nowrap">Código aberto (MIT),</span> <span class="nowrap">conteúdo livre (CC BY-SA 4.0).</span>
+    <a href={url('/creditos/')}>Créditos e licenças</a>
+  </p>
 </BaseLayout>
 
 <style>
   .intro {
     display: grid;
     gap: var(--space-5);
+    margin-bottom: var(--space-7);
   }
 
   .finish-band {
-    height: clamp(6rem, 22vw, 12rem);
+    height: clamp(3rem, 10vw, 6rem);
     border-radius: var(--radius-l);
     border: 1px solid var(--border);
+  }
+
+  /* espaço reservado para a ilha (só existe no cliente): evita o salto de layout */
+  .island {
+    min-height: 32rem;
+  }
+
+  .credits {
+    margin-top: var(--space-7);
+    font-size: var(--step--1);
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .credits a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--text);
   }
 </style>

@@ -188,3 +188,13 @@ a {
     padding-bottom: var(--space-8);
   }
 }
+
+/* ---------- troca de tema em íris (ThemeSwitcher) ----------
+ * A animação é o clip-path que o ThemeSwitcher aplica em ::view-transition-new(root);
+ * aqui só se desliga o cross-fade padrão para a íris abrir sobre a página antiga.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

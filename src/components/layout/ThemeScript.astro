@@ -1,7 +1,8 @@
 ---
-// Script inline e bloqueante: aplica tema e preferências antes da primeira pintura,
+// Script inline e bloqueante (logo depois do <meta charset>, antes de qualquer CSS): aplica tema e preferências antes da primeira pintura,
 // para não piscar o SG Cherry ao carregar. Não pode importar módulos: a lista de temas
 // abaixo é uma cópia de THEME_IDS (src/stores/settings.ts), conferida por teste.
+// O código do <script> fica só em ASCII (comentários incluídos): conferido por teste.
 ---
 
 <script is:inline>
@@ -42,7 +43,7 @@
             if (s.fontScale === 1.125 || s.fontScale === 1.25) scale = s.fontScale;
           }
         } catch (e) {
-          /* JSON corrompido: preferências voltam ao padrão; o tema salvo continua válido */
+          /* JSON corrompido: preferencias voltam ao padrao; o tema salvo continua valido */
         }
 
         var reduced = motion === 'on' || (motion === 'system' && systemReduced());
@@ -55,7 +56,7 @@
         try {
           fallback(el);
         } catch (e2) {
-          /* sem DOM utilizável: nada a fazer */
+          /* sem DOM utilizavel: nada a fazer */
         }
       }
     }

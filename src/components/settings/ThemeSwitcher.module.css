@@ -1,0 +1,103 @@
+/*
+ * Amostras de acabamento: cada uma é um disco pintado com o degradê real do tema (como a
+ * plaquinha de cor de uma loja de guitarra). O nome fica fora do disco, sobre --surface/--bg,
+ * porque o degradê não garante contraste para texto.
+ */
+.group {
+  /* as colunas seguem a largura do próprio grupo (home larga ou painel de ajustes estreito) */
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-3);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@container (min-width: 40rem) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  text-align: center;
+}
+
+.input {
+  /* rádio nativo invisível sobre a opção inteira (acima do disco, que tem transform) */
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.swatch {
+  width: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* aro fino de "binding" (o filete do corpo) para as amostras claras não sumirem no fundo */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 22%, transparent),
+    0 0 0 1px var(--border-strong);
+  transition:
+    transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.text {
+  display: grid;
+  line-height: 1.15;
+}
+
+.name {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.kind {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.option:hover .swatch {
+  transform: scale(1.05);
+}
+
+.input:checked + .swatch {
+  transform: scale(1.08);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 22%, transparent),
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--text);
+}
+
+.input:focus-visible + .swatch {
+  outline: 3px solid var(--focus);
+  outline-offset: 8px;
+}
+
+.input:disabled {
+  cursor: progress;
+}

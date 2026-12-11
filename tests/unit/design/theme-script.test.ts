@@ -34,6 +34,22 @@ describe('ThemeScript (inline)', () => {
     expect(ids).toEqual([...THEME_IDS]);
   });
 
+  it('o código inline é só ASCII (comentários incluídos)', () => {
+    expect(code.length).toBeGreaterThan(0);
+    expect(code).toMatch(/^[\x00-\x7F]*$/);
+  });
+
+  it('no BaseLayout, vem logo depois do <meta charset> e antes de qualquer CSS', () => {
+    const layout = readFileSync(
+      resolve(process.cwd(), 'src/components/layout/BaseLayout.astro'),
+      'utf8',
+    );
+    const head = /<head>([\s\S]*?)<\/head>/.exec(layout)?.[1] ?? '';
+    const tags = [...head.matchAll(/<([A-Za-z][\w]*)/g)].map((m) => m[1]);
+    expect(tags.slice(0, 2)).toEqual(['meta', 'ThemeScript']);
+    expect(head.indexOf('<ThemeScript')).toBeLessThan(head.indexOf('<ThemeStyles'));
+  });
+
   it('sem nada salvo: SG Cherry, sem canhoto, escala 1, movimento do sistema', () => {
     run();
     expect(html().getAttribute('data-theme')).toBe('sg-cherry');

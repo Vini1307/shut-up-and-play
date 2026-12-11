@@ -1,0 +1,146 @@
+.home {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.h2 {
+  font-size: var(--step-3);
+}
+
+/* ---------- primeira visita ---------- */
+.welcome {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.about {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-2);
+}
+
+/* a ação principal da página inteira: grande, no polegar, com o filete do braço embaixo */
+.start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--tap) + var(--space-3));
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 4px 0 0 var(--neck);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.start:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+.start:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 var(--neck);
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+
+/* ---------- visitas seguintes ---------- */
+.day {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dayTitle {
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.shortcuts ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.shortcuts li {
+  max-width: none;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 40rem) {
+  .shortcuts ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* trastes verticais entre as colunas */
+  .shortcuts li:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+}
+
+.shortcuts a {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: var(--space-4) var(--space-3);
+  text-decoration: none;
+}
+.shortcuts a:hover .shortcutLabel {
+  text-decoration: underline;
+}
+
+.shortcutLabel {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.shortcutNote {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* ---------- preferências ---------- */
+.prefs {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 3px solid var(--neck);
+}
+
+.prefsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lefty {
+  max-width: 28rem;
+}
