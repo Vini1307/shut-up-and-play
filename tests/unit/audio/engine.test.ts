@@ -355,6 +355,41 @@ describe('loop da progressão', () => {
     expect(isLooping()).toBe(false);
   });
 
+  it('stopLoop durante o carregamento das amostras cancela o startLoop pendente', async () => {
+    vi.resetModules();
+    const { created, parts, transport } = mockTone(async () => {}, { neverLoads: true });
+    const { startLoop, stopLoop, isLooping } = await import('../../../src/audio/engine');
+    const p = startLoop(cycle, strums);
+    await vi.waitFor(() => expect(created).toHaveLength(1));
+    stopLoop();
+    created[0]!.onload?.();
+    await expect(p).resolves.toEqual({ ok: true });
+    expect(parts).toHaveLength(0);
+    expect(transport.start).not.toHaveBeenCalled();
+    expect(isLooping()).toBe(false);
+  });
+
+  it('um startLoop antigo que termina por último não instala o ciclo velho', async () => {
+    vi.resetModules();
+    let release!: () => void;
+    const start = vi
+      .fn<() => Promise<void>>()
+      .mockImplementationOnce(() => new Promise<void>((r) => (release = r)))
+      .mockImplementation(async () => {});
+    const { parts, transport } = mockTone(start);
+    const { startLoop, preloadAudio } = await import('../../../src/audio/engine');
+    await preloadAudio();
+    const first = startLoop({ ...cycle, durationSec: 1 }, strums);
+    const second = startLoop({ ...cycle, durationSec: 2 }, strums);
+    await second;
+    release();
+    await first;
+    expect(parts).toHaveLength(1);
+    expect(parts[0]!.loopEnd).toBe(2);
+    expect(parts[0]!.disposed).toBe(false);
+    expect(transport.start).toHaveBeenCalledOnce();
+  });
+
   it('startLoop com tone falhando resolve load-failed', async () => {
     vi.resetModules();
     vi.doMock('tone', () => {

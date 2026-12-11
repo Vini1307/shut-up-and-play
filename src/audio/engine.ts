@@ -166,6 +166,8 @@ const CLICK_SECONDS = 0.03;
 
 let clickSynth: ClickSynth | null = null;
 let loopPart: Part | null = null;
+/** Cada startLoop/stopLoop troca a geração: pedidos antigos ainda carregando se descartam. */
+let loopGen = 0;
 
 /** Clique curto, criado uma vez (não há Metrônomo para reaproveitar). */
 function getClick(T: ToneModule): ClickSynth {
@@ -188,6 +190,7 @@ async function loop(
   cycle: { beats: LoopBeat[]; durationSec: number },
   strums: StrumEvent[][][],
   opts: { onBeat?: (b: LoopBeat) => void },
+  gen: number,
 ): Promise<PlayResult> {
   try {
     const T = tone ?? (await loadTone());
@@ -196,6 +199,7 @@ async function loop(
     const samplerOk = settlesInTime(sampler, SAMPLES_TIMEOUT_MS);
     if (!(await started) || !(await samplerOk)) return { ok: false, reason: 'load-failed' };
     const synth = await sampler;
+    if (gen !== loopGen) return { ok: true }; // parado ou substituído enquanto carregava
     const click = getClick(T);
     const draw = T.getDraw();
     // Um ciclo novo substitui o antigo: nunca duas Parts tocando.
@@ -241,10 +245,11 @@ export function startLoop(
   strums: StrumEvent[][][],
   opts: { onBeat?: (b: LoopBeat) => void } = {},
 ): Promise<PlayResult> {
-  return loop(cycle, strums, opts);
+  return loop(cycle, strums, opts, ++loopGen);
 }
 
 export function stopLoop(): void {
+  loopGen++;
   disposePart();
   tone?.getTransport().stop();
 }

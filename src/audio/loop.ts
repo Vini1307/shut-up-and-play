@@ -1,4 +1,4 @@
-import type { Bar } from "../lib/progressionState";
+import type { Bar } from '../lib/progressionState';
 
 export interface LoopBeat {
   timeSec: number;
