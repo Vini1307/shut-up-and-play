@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playStrum, preloadAudio, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
-import { $settings, type Settings } from '../../stores/settings';
+import { $settings } from '../../stores/settings';
 import {
   getQuality,
   chordNamePt,
@@ -12,13 +12,12 @@ import {
   fingerInstructions,
   generateVoicings,
   noteSymbol,
-  toPitchClass,
   type ChordQualityId,
   type SpelledNote,
   type Tuning,
-  type Voicing,
 } from '../../theory';
-import { Fretboard, type FretboardMarker } from '../fretboard/Fretboard';
+import { Fretboard } from '../fretboard/Fretboard';
+import { voicingDiagram } from './diagram';
 import styles from './ChordCard.module.css';
 
 export interface ChordCardProps {
@@ -29,37 +28,6 @@ export interface ChordCardProps {
 }
 
 const VIBRATE_MS = 300;
-const DIAGRAM_FRETS = 4;
-
-function markerLabel(
-  v: Voicing,
-  s: number,
-  midi: number,
-  mode: Settings['labelMode'],
-  notes: SpelledNote[],
-): string | undefined {
-  if (mode === 'dedos') {
-    const f = v.fingers[s];
-    return f ? String(f) : undefined; // solta (0) fica só o anel
-  }
-  if (mode === 'graus') return v.degrees[s] ?? undefined;
-  const pc = midi % 12;
-  const note = notes.find((n) => toPitchClass(n) === pc);
-  return note ? noteSymbol(note) : undefined;
-}
-
-/** "Diagrama de Am: corda 6 não tocar, corda 5 solta, corda 4 casa 2 com o dedo 2, …" */
-function describe(symbol: string, v: Voicing, n: number): string {
-  const parts = v.frets.map((fret, s) => {
-    const name = `corda ${n - s}`;
-    if (fret === null) return `${name} não tocar`;
-    if (fret === 0) return `${name} solta`;
-    const finger = v.fingers[s];
-    return finger ? `${name} casa ${fret} com o dedo ${finger}` : `${name} casa ${fret}`;
-  });
-  const barre = v.barre ? `; pestana na casa ${v.barre.fret}` : '';
-  return `Diagrama de ${symbol}: ${parts.join(', ')}${barre}`;
-}
 
 export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCardProps) {
   const { leftHanded, labelMode } = useStore($settings);
@@ -160,18 +128,7 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
     );
   }
 
-  const n = tuning.strings.length;
-  const midis = voicingMidis(v, tuning);
-  const markers: FretboardMarker[] = v.frets.flatMap((fret, s) => {
-    const midi = midis[s];
-    if (fret === null || midi == null) return [];
-    const label = markerLabel(v, s, midi, labelMode, notes);
-    return [{ string: s, fret, isRoot: v.degrees[s] === '1', ...(label ? { label } : {}) }];
-  });
-  const muted = v.frets.flatMap((f, s) => (f === null ? [s] : []));
-  const highest = Math.max(0, ...v.frets.map((f) => f ?? 0));
-  const from = v.baseFret;
-  const to = Math.max(from + DIAGRAM_FRETS - 1, highest);
+  const diagram = voicingDiagram(symbol, v, tuning, labelMode, notes);
   const go = (d: number) => setIndex((index + d + count) % count);
 
   return (
@@ -183,13 +140,9 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
           <Fretboard
             tuning={tuning}
             orientation="vertical"
-            frets={{ from, to }}
-            markers={markers}
-            muted={muted}
-            {...(v.barre ? { barre: v.barre } : {})}
+            {...diagram}
             leftHanded={leftHanded}
             vibrating={vibrating}
-            ariaLabel={describe(symbol, v, n)}
           />
         </div>
 

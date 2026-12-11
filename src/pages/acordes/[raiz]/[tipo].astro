@@ -2,9 +2,10 @@
 // Uma página estática por acorde (12 raízes × 13 tipos do MVP). A ilha ChordExplorer
 // recalcula o desenho para a afinação de ?afinacao= ou das preferências.
 import { getCollection, getEntry } from 'astro:content';
+import Acorde from '../../../components/chord/Acorde.astro';
 import { ChordExplorer } from '../../../components/chord/ChordExplorer';
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
-import { chordPath, chordStaticPaths } from '../../../lib/chordRoutes';
+import { chordStaticPaths } from '../../../lib/chordRoutes';
 import {
   ROOTS,
   chordNamePt,
@@ -50,15 +51,14 @@ const songs = (await getCollection('songs', (s) => s.data.verified))
   .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'));
 
 // ---------- veja também ----------
-// Links de acorde em lista simples para a Tarefa 5 trocar <a> por <Acorde>.
+// Cada acorde é um <Acorde>: link para a página e diagrama em popover.
 interface ChordLink {
-  href: string;
   symbol: string;
   name: string;
 }
 function link(i: number, q: ChordQualityId): ChordLink {
   const r = ROOTS[(i + 12) % 12]!;
-  return { href: chordPath(r.slug, q), symbol: chordSymbol(r.note, q), name: chordNamePt(r.note, q) };
+  return { symbol: chordSymbol(r.note, q), name: chordNamePt(r.note, q) };
 }
 
 const related = t.related.map((q) => link(rootIndex, q));
@@ -154,10 +154,8 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
             {
               related.map((c) => (
                 <li>
-                  <a href={c.href}>
-                    <span class="chord-name">{c.symbol}</span>
-                    <span class="link-name">{c.name}</span>
-                  </a>
+                  <Acorde s={c.symbol} />
+                  <span class="link-name">{c.name}</span>
                 </li>
               ))
             }
@@ -169,10 +167,8 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
             {
               neighbors.map((c) => (
                 <li>
-                  <a href={c.href}>
-                    <span class="chord-name">{c.symbol}</span>
-                    <span class="link-name">{c.name}</span>
-                  </a>
+                  <Acorde s={c.symbol} />
+                  <span class="link-name">{c.name}</span>
                 </li>
               ))
             }
@@ -184,10 +180,8 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
               <h3>{relative.label}</h3>
               <ul class="chord-links">
                 <li>
-                  <a href={relative.chord.href}>
-                    <span class="chord-name">{relative.chord.symbol}</span>
-                    <span class="link-name">{relative.chord.name}</span>
-                  </a>
+                  <Acorde s={relative.chord.symbol} />
+                  <span class="link-name">{relative.chord.name}</span>
                 </li>
               </ul>
             </div>
@@ -295,18 +289,15 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
     margin-bottom: var(--space-2);
   }
 
-  .chord-links a {
-    display: inline-flex;
+  /* o chip do <Acorde> herda o tamanho da linha */
+  .chord-links li {
+    display: flex;
     align-items: baseline;
-    gap: var(--space-3);
-    min-height: var(--tap);
-    padding-block: var(--space-2);
-  }
-  .chord-links .chord-name {
+    gap: var(--space-2);
     font-size: var(--step-2);
-    min-width: 3.5ch;
   }
   .link-name {
+    font-size: var(--step-0);
     color: var(--muted);
   }
 </style>

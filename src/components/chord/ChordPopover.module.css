@@ -1,0 +1,114 @@
+/*
+ * <Acorde>: chip com o nome do acorde (também usado no fallback sem JS de Acorde.astro,
+ * para não mudar de tamanho na hidratação) e o popover com o diagrama.
+ * Texto só em --text/--muted sobre --surface/--bg (contraste AA).
+ */
+.wrap {
+  display: inline;
+}
+
+/* o chip cresce para 44 px de área de toque sem empurrar a linha do texto */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin-block: calc((1lh - var(--tap)) / 2);
+  padding: 0 var(--space-2);
+  vertical-align: baseline;
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1em;
+  line-height: 1;
+  text-transform: none;
+  font-variant-numeric: lining-nums;
+  color: var(--text);
+  text-decoration: underline dotted color-mix(in srgb, var(--text) 55%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .chip:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    text-decoration-style: solid;
+  }
+}
+
+/* ---------- popover ---------- */
+.popover {
+  /* reset do UA de [popover] (centrado na tela) */
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-2));
+  padding: var(--space-3);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 28%, transparent);
+  text-align: center;
+  font-size: var(--step-0);
+  line-height: var(--leading-snug, 1.3);
+  z-index: var(--z-nav);
+}
+/* fechado: escondido mesmo em navegador sem suporte a popover */
+.popover:not([data-open]) {
+  display: none;
+}
+
+/*
+ * anchor positioning: abaixo do chip, ou acima se não couber. Perto da borda o navegador
+ * empurra o popover para dentro da tela; a margem deixa um respiro até a borda.
+ */
+@supports (anchor-name: --a) {
+  .popover {
+    position-area: bottom;
+    position-try-fallbacks: flip-block;
+    margin: var(--space-2);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.symbol {
+  font-size: var(--step-2);
+}
+.name {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.diagram {
+  display: block;
+  width: 10rem;
+}
+
+.empty {
+  display: block;
+  max-width: 14rem;
+  color: var(--muted);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: var(--space-2);
+  color: var(--text);
+  font-weight: 600;
+}

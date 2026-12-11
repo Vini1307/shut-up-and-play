@@ -1,0 +1,32 @@
+---
+// Nome de acorde no texto com o diagrama em popover. Uso: <Acorde s="Am" />.
+// Sem JS (e até a ilha montar) fica um link comum para a página do acorde, com o mesmo
+// visual do chip. Símbolo inválido vira só texto; tipo sem página no MVP (E9) não é link.
+import { ChordPopover, resolveChord } from './ChordPopover';
+import styles from './ChordPopover.module.css';
+
+interface Props {
+  s: string;
+}
+
+const { s } = Astro.props;
+const chord = resolveChord(s);
+---
+
+{
+  chord ? (
+    <ChordPopover client:only="react" symbol={s}>
+      <Fragment slot="fallback">
+        {chord.href ? (
+          <a class={styles.chip} href={chord.href}>
+            {chord.text}
+          </a>
+        ) : (
+          <span class={styles.chip}>{chord.text}</span>
+        )}
+      </Fragment>
+    </ChordPopover>
+  ) : (
+    s
+  )
+}
