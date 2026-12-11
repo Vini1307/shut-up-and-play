@@ -2,6 +2,7 @@ import {
   MVP_QUALITY_IDS,
   ROOTS,
   getTuning,
+  toPitchClass,
   type ChordQualityId,
   type SpelledNote,
   type TuningId,
@@ -51,4 +52,10 @@ export function chordFromSlugs(
   const quality = MVP_QUALITY_IDS.find((id) => id === tipo);
   if (!r || !quality) return null;
   return { root: r.note, rootSlug: r.slug, quality };
+}
+
+/** Slug da raiz canônica com a mesma altura (D♭ → "do-sustenido"): enarmonia vira link, não página nova. */
+export function rootSlugForNote(n: SpelledNote): string {
+  const pc = toPitchClass(n);
+  return ROOTS.find((r) => toPitchClass(r.note) === pc)!.slug;
 }
