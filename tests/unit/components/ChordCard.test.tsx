@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChordCard } from '../../../src/components/chord/ChordCard';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
 import { getTuning, parseNote } from '../../../src/theory';
-import { playStrum, preloadAudio } from '../../../src/audio/engine';
+import { playStrum, preloadAudio, preloadSamples } from '../../../src/audio/engine';
 
 vi.mock('../../../src/audio/engine', () => ({
   playStrum: vi.fn(async () => ({ ok: true })),
   preloadAudio: vi.fn(async () => {}),
+  preloadSamples: vi.fn(async () => {}),
 }));
 
 const padrao = getTuning('padrao')!;
@@ -21,14 +22,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ChordCard', () => {
-  it('pré-carrega o áudio ao apontar ou focar um botão de tocar', () => {
+  it('carrega as amostras ao apontar ou focar um botão de tocar', () => {
     render(<ChordCard root={A} quality="menor" tuning={padrao} />);
-    vi.mocked(preloadAudio).mockClear();
+    vi.mocked(preloadSamples).mockClear();
     const down = screen.getByRole('button', { name: /Tocar para baixo/ });
     fireEvent.pointerDown(down);
-    expect(preloadAudio).toHaveBeenCalledTimes(1);
+    expect(preloadSamples).toHaveBeenCalledTimes(1);
     fireEvent.focus(screen.getByRole('button', { name: /Tocar para cima/ }));
-    expect(preloadAudio).toHaveBeenCalledTimes(2);
+    expect(preloadSamples).toHaveBeenCalledTimes(2);
   });
 
   it('Lá menor mostra símbolo, nome, notas e fórmula', () => {
