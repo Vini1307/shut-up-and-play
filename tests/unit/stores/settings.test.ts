@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Settings } from '../../../src/stores/settings';
 
 beforeEach(() => {
   localStorage.clear();
@@ -10,7 +11,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const DEFAULTS = {
+const DEFAULTS: Settings = {
   leftHanded: false,
   reducedMotion: 'system',
   fontScale: 1,
@@ -68,14 +69,14 @@ describe('stores', () => {
     expect(m.$settings.get()).toEqual(DEFAULTS);
     expect(m.$theme.get()).toBe('sg-cherry');
     expect(p.$progress.get()).toEqual({ criteria: {}, quizzes: {} });
-    expect(() => m.$settings.set({ ...DEFAULTS, leftHanded: true } as never)).not.toThrow();
+    expect(() => m.$settings.set({ ...DEFAULTS, leftHanded: true })).not.toThrow();
     expect(() => m.$theme.set('seafoam')).not.toThrow();
     expect(m.isFirstVisit()).toBe(true);
   });
 
   it('$settings.set grava em sup:settings:v1', async () => {
     const { $settings } = await import('../../../src/stores/settings');
-    $settings.set({ ...DEFAULTS, leftHanded: true } as never);
+    $settings.set({ ...DEFAULTS, leftHanded: true });
     expect(JSON.parse(localStorage.getItem('sup:settings:v1')!).leftHanded).toBe(true);
   });
 

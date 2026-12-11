@@ -1,6 +1,6 @@
 import { atom } from 'nanostores';
 import { z } from 'astro/zod';
-import { TUNING_IDS } from '../theory/tunings';
+import { TUNING_IDS, type TuningId } from '../theory/tunings';
 import { hasAnySupKey, readJSON, readString, writeJSON, writeString } from './persist';
 
 export const THEME_IDS = [
@@ -22,7 +22,7 @@ export const settingsSchema = z.object({
   fontScale: z.union([z.literal(1), z.literal(1.125), z.literal(1.25)]).catch(1),
   accidentals: z.literal('auto').catch('auto'),
   labelMode: z.enum(['dedos', 'notas', 'graus']).catch('dedos'),
-  tuning: z.enum(TUNING_IDS as [string, ...string[]]).catch('padrao'),
+  tuning: z.enum(TUNING_IDS as unknown as [TuningId, ...TuningId[]]).catch('padrao'),
   iosNoticeDismissed: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
