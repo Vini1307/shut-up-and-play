@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { TUNING_IDS } from '../../../src/theory';
-import { conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
+import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
+import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
 
 const root = join(process.cwd(), 'src/content');
 
@@ -26,6 +27,11 @@ const songs = files('songs', '.yaml').map((f) => ({ file: f, data: readYaml('son
 const levels = files('levels', '.yaml').map((f) => ({ file: f, data: readYaml('levels', f) as Record<string, any> }));
 const concepts = files('concepts', '.mdx').map((f) => ({ file: f, id: f.replace(/\.mdx$/, ''), data: frontmatter(f) }));
 const conceptIds = new Set(concepts.map((c) => c.id));
+const chordTypes = files('chordTypes', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('chordTypes', f) as Record<string, any>,
+}));
 
 describe('integridade do conteúdo', () => {
   it('há conteúdo para validar', () => {
@@ -86,5 +92,23 @@ describe('integridade do conteúdo', () => {
       seen.set(k, file);
     }
     expect(dups).toEqual([]);
+  });
+
+  it('há exatamente 1 texto para cada um dos 13 tipos do MVP, e nenhum outro', () => {
+    expect(chordTypes.map((c) => c.id).sort()).toEqual([...MVP_QUALITY_IDS].sort());
+  });
+
+  it.each(chordTypes)('tipo de acorde $file passa no chordTypeSchema', ({ data }) => {
+    expect(chordTypeSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('conceptIds e related dos tipos de acorde resolvem', () => {
+    const ids = new Set<string>(MVP_QUALITY_IDS);
+    const missing = chordTypes.flatMap(({ id, data }) => [
+      ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
+      ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
+      ...(data.related ?? []).filter((r: string) => r === id).map((r: string) => `${id}: related a si mesmo`),
+    ]);
+    expect(missing).toEqual([]);
   });
 });

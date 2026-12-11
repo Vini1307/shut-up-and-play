@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { parseNote, TUNING_IDS } from '../theory';
+import { MVP_QUALITY_IDS, parseNote, TUNING_IDS } from '../theory';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
@@ -107,4 +107,19 @@ export const levelSchema = z.object({
     teoria: trackSchema,
     ouvido: trackSchema,
   }),
+});
+
+/** Texto curto (até 400 caracteres) de uma seção da página de tipo de acorde. */
+const chordText = z.string().min(1).max(400);
+
+export const chordTypeSchema = z.object({
+  title: chordText,
+  sound: chordText,
+  whenToUse: chordText,
+  howTo: chordText,
+  tip: chordText,
+  theory: chordText,
+  commonMistake: chordText,
+  conceptIds: z.array(z.string().min(1)).optional(),
+  related: z.array(z.enum(MVP_QUALITY_IDS as unknown as [string, ...string[]])),
 });

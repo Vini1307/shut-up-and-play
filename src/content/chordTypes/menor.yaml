@@ -1,0 +1,15 @@
+title: Acorde menor
+sound: Soa mais fechado, triste ou sério. A diferença para o maior é uma nota só.
+whenToUse: Em partes tristes, tensas ou pesadas. No rock e no metal, muita música gira em torno de um acorde menor.
+howTo: Comece por Mi menor e Lá menor, que são os mais fáceis. Depois compare Lá maior com Lá menor. Só muda um dedo, e o som muda muito.
+tip: Na cifra, o menor tem um m minúsculo depois da letra. Am é Lá menor.
+theory: "Tem três notas. A raiz é a nota que dá nome ao acorde. A terça menor fica 3 casas acima da raiz. A quinta justa fica 7 casas acima. Fórmula: 1, ♭3 e 5."
+commonMistake: Confundir m com M. O m minúsculo é menor. O M maiúsculo, como em C7M, fala da sétima maior, não do acorde menor.
+conceptIds:
+  - acorde-maior-e-menor
+  - acordes-abertos
+related:
+  - maior
+  - m7
+  - dim
+  - sus2

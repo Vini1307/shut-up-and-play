@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
+import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
 
 const source = (n: number) => ({
   title: `Fonte ${n}`,
@@ -98,5 +98,44 @@ describe('levelSchema', () => {
       },
     });
     expect(r.success).toBe(true);
+  });
+});
+
+describe('chordTypeSchema', () => {
+  const base = {
+    title: 'Acorde menor',
+    sound: 'Soa triste.',
+    whenToUse: 'Em partes calmas.',
+    howTo: 'Toque a raiz primeiro.',
+    tip: 'Ouça a terça.',
+    theory: 'Raiz, terça menor e quinta.',
+    commonMistake: 'Tocar a corda errada.',
+    conceptIds: ['acorde-maior-e-menor'],
+    related: ['maior', 'm7'],
+  };
+
+  it('aceita um tipo válido', () => {
+    expect(chordTypeSchema.safeParse(base).error?.issues).toBeUndefined();
+  });
+
+  it('conceptIds é opcional', () => {
+    const { conceptIds: _omit, ...rest } = base;
+    expect(chordTypeSchema.safeParse(rest).success).toBe(true);
+  });
+
+  it('sem sound é erro', () => {
+    const { sound: _omit, ...rest } = base;
+    expect(chordTypeSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it("related: ['xyz'] é erro", () => {
+    expect(chordTypeSchema.safeParse({ ...base, related: ['xyz'] }).success).toBe(false);
+  });
+
+  it('texto com mais de 400 caracteres é erro', () => {
+    expect(chordTypeSchema.safeParse({ ...base, theory: 'a'.repeat(400) }).success).toBe(true);
+    for (const field of ['title', 'sound', 'whenToUse', 'howTo', 'tip', 'theory', 'commonMistake']) {
+      expect(chordTypeSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
+    }
   });
 });
