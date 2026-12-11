@@ -1,0 +1,7 @@
+name: "Cadência andaluza"
+mode: menor
+bars: [i, VII, VI, V]
+defaultTonic: la
+summary: "Descida de quatro acordes a partir da tônica menor, com a dominante maior no fim. Soa dramática e é típica do flamenco, mas aparece também no rock e no metal."
+level: 2
+order: 5

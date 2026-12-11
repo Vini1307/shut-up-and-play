@@ -1,0 +1,7 @@
+name: "i – VII – IV (dórico)"
+mode: menor
+bars: [i, VII, IV, i]
+defaultTonic: mi
+summary: "Tônica menor, VII maior e IV maior. O IV maior em tom menor dá o som do modo dórico: sombrio, mas com um brilho a mais. Aparece no rock, no funk e no grunge."
+level: 3
+order: 6

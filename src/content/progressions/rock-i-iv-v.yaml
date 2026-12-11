@@ -1,0 +1,7 @@
+name: "I – IV – V (rock básico)"
+mode: maior
+bars: [I, IV, V, IV]
+defaultTonic: la
+summary: "Os três acordes principais do campo harmônico maior: tônica, subdominante e dominante. É a base do rock clássico, do punk e do blues, ótima para começar a trocar de acorde."
+level: 1
+order: 2

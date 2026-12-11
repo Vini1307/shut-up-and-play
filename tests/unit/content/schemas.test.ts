@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'astro/zod';
 import type { ChordQualityId } from '../../../src/theory';
-import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
+import { chordTypeSchema, conceptSchema, levelSchema, progressionSchema, songSchema } from '../../../src/content/schemas';
 
 const source = (n: number) => ({
   title: `Fonte ${n}`,
@@ -143,5 +143,32 @@ describe('chordTypeSchema', () => {
     for (const field of ['title', 'sound', 'whenToUse', 'howTo', 'tip', 'theory', 'commonMistake']) {
       expect(chordTypeSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
     }
+  });
+});
+
+describe('progressionSchema', () => {
+  const base = {
+    name: 'Teste',
+    mode: 'maior',
+    bars: ['I', 'V'],
+    defaultTonic: 'do',
+    summary: 'Resumo.',
+    level: 1,
+    order: 1,
+  };
+
+  it('aceita uma progressão válida, inclusive compasso dividido', () => {
+    expect(progressionSchema.safeParse(base).success).toBe(true);
+    expect(progressionSchema.safeParse({ ...base, bars: ['vi7_v7'] }).success).toBe(true);
+  });
+
+  it('grau inválido é erro', () => {
+    expect(progressionSchema.safeParse({ ...base, bars: ['I', 'xyz'] }).success).toBe(false);
+    expect(progressionSchema.safeParse({ ...base, bars: ['I_xyz'] }).success).toBe(false);
+  });
+
+  it('13 compassos é erro, 0 também', () => {
+    expect(progressionSchema.safeParse({ ...base, bars: Array(13).fill('I') }).success).toBe(false);
+    expect(progressionSchema.safeParse({ ...base, bars: [] }).success).toBe(false);
   });
 });

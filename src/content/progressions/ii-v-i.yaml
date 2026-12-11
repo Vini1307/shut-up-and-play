@@ -1,0 +1,7 @@
+name: "ii – V – I (jazz)"
+mode: maior
+bars: [ii7, V7, I7M, I7M]
+defaultTonic: do
+summary: "A cadência mais importante do jazz: o ii7 prepara, o V7 cria tensão e o I7M resolve. Aparece em standards, bossa nova e city pop, sempre levando de volta à tônica."
+level: 3
+order: 3

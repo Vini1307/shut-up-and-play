@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { TUNING_IDS } from '../../../src/theory';
+import { TUNING_IDS, keyTonics, keySlug } from '../../../src/theory';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
-import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
+import { chordTypeSchema, conceptSchema, levelSchema, progressionSchema, songSchema } from '../../../src/content/schemas';
 
 const root = join(process.cwd(), 'src/content');
 
@@ -31,6 +31,11 @@ const chordTypes = files('chordTypes', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
   data: readYaml('chordTypes', f) as Record<string, any>,
+}));
+const progressions = files('progressions', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('progressions', f) as Record<string, any>,
 }));
 
 describe('integridade do conteúdo', () => {
@@ -110,5 +115,29 @@ describe('integridade do conteúdo', () => {
       ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it('existem as 9 progressões prontas, e nenhuma outra', () => {
+    expect(progressions.map((p) => p.id).sort()).toEqual(
+      ['andaluza', 'blues-12', 'dorico-i-vii-iv', 'ii-v-i', 'marusa', 'metal-i-vi-vii', 'pop-i-v-vi-iv', 'rock-i-iv-v', 'royal-road'],
+    );
+  });
+
+  it.each(progressions)('progressão $file passa no progressionSchema', ({ data }) => {
+    expect(progressionSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('todo defaultTonic de progressão está em keyTonics(mode)', () => {
+    const bad = progressions
+      .filter(({ data }) => !keyTonics(data.mode).some((t) => keySlug(t) === data.defaultTonic))
+      .map((p) => p.id);
+    expect(bad).toEqual([]);
+  });
+
+  it('royal-road e marusa citam os nomes japoneses', () => {
+    const sum = (id: string) => progressions.find((p) => p.id === id)!.data.summary as string;
+    expect(sum('royal-road')).toContain('王道進行');
+    expect(sum('marusa')).toContain('丸サ進行');
+    expect(sum('marusa')).toContain('Just the Two of Us');
   });
 });
