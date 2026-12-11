@@ -19,9 +19,10 @@ export interface VoicingOptions {
 }
 
 /**
- * Distribui os dedos numa digitação. Pestana com o indicador quando a menor casa
- * presa aparece em ≥ 2 cordas e nada entre elas está solto, abafado ou abaixo dela.
- * Devolve null se precisar de mais de 4 dedos.
+ * Distribui os dedos numa digitação: um dedo por nota presa, em ordem crescente de
+ * (casa, corda). Pestana (indicador na menor casa) só quando isso exigiria mais de
+ * 4 dedos e a menor casa aparece em ≥ 2 cordas sem corda solta, abafada ou mais
+ * baixa entre elas. Devolve null se nem assim couber em 4 dedos.
  */
 export function assignFingers(
   frets: (number | null)[],
@@ -31,40 +32,34 @@ export function assignFingers(
     .map((f, i) => ({ f, i }))
     .filter((p): p is { f: number; i: number } => p.f !== null && p.f > 0)
     .sort((a, b) => a.f - b.f || a.i - b.i);
-  if (pressed.length === 0) return { fingers };
 
-  let barre: NonNullable<Voicing['barre']> | undefined;
+  if (pressed.length <= 4) {
+    pressed.forEach((p, k) => (fingers[p.i] = (k + 1) as Finger));
+    return { fingers };
+  }
+
   const min = pressed[0]!.f;
   const atMin = pressed.filter((p) => p.f === min);
-  if (atMin.length >= 2) {
-    const from = atMin[0]!.i;
-    const to = atMin[atMin.length - 1]!.i;
-    let ok = true;
-    for (let i = from; i <= to; i++) {
-      const f = frets[i];
-      if (f === null || f === undefined || f < min) ok = false;
-    }
-    if (ok) barre = { fret: min, fromString: from, toString: to };
+  if (atMin.length < 2) return null;
+  const from = atMin[0]!.i;
+  const to = atMin[atMin.length - 1]!.i;
+  for (let i = from; i <= to; i++) {
+    const f = frets[i];
+    if (f === null || f === undefined || f < min) return null;
   }
-
-  let next = 1;
-  if (barre) {
-    for (const p of atMin) fingers[p.i] = 1;
-    next = 2;
-  }
-  for (const p of pressed) {
-    if (barre && p.f === min) continue;
-    if (next > 4) return null;
-    fingers[p.i] = next as Finger;
-    next++;
-  }
-  return barre ? { fingers, barre } : { fingers };
+  const rest = pressed.filter((p) => p.f !== min);
+  if (rest.length > 3) return null;
+  for (const p of atMin) fingers[p.i] = 1;
+  rest.forEach((p, k) => (fingers[p.i] = (k + 2) as Finger));
+  return { fingers, barre: { fret: min, fromString: from, toString: to } };
 }
 
 interface Candidate {
   voicing: Voicing;
   score: number;
   start: number;
+  sounding: number;
+  bass: number; // índice da corda mais grave que soa
 }
 
 function compareFrets(a: (number | null)[], b: (number | null)[]): number {
@@ -154,7 +149,20 @@ export function generateVoicings(
     const start = pressed.length ? Math.min(...pressed) : 0;
     const open = frets.filter((f) => f === 0).length;
     const nFingers = Math.max(0, ...fa.fingers.map((f) => f ?? 0));
-    const score = start * 2 + nFingers + (fa.barre ? 1 : 0) - open - sounding;
+    // Corda solta entre duas presas, com 4 dedos separados: a mão tem de arquear
+    // por cima dela (ex.: F 1 0 3 2 1 x, B♭ x 1 0 3 3 1). Forma ruim para iniciante.
+    const first = frets.findIndex((f) => f !== null && f > 0);
+    const last = frets.findLastIndex((f) => f !== null && f > 0);
+    const sandwiched = frets.some((f, s) => f === 0 && s > first && s < last);
+    const arched = !fa.barre && nFingers === 4 && sandwiched;
+    // Abertura além de 3 casas (ex.: 5 0 2 0 2 0) pesa para iniciante.
+    const stretch = pressed.length ? Math.max(0, Math.max(...pressed) - start - 2) : 0;
+    // Pontuação (menor = melhor):
+    //   2·start + dedos + 1 (pestana) + 3 (mão arqueada) + 2·(abertura além de 3 casas)
+    //   − cordas soltas − cordas soando
+    // Desempate: mais cordas soando, baixo em corda mais grave, menor start, frets lexicográfico.
+    const score =
+      start * 2 + nFingers + (fa.barre ? 1 : 0) + (arched ? 3 : 0) + stretch * 2 - open - sounding;
     const voicing: Voicing = {
       frets: [...frets],
       fingers: fa.fingers,
@@ -162,7 +170,7 @@ export function generateVoicings(
       degrees,
     };
     if (fa.barre) voicing.barre = fa.barre;
-    found.push({ voicing, score, start });
+    found.push({ voicing, score, start, sounding, bass: frets.findIndex((f) => f !== null) });
   };
 
   walk(0, 0, Infinity, -Infinity, 0);
@@ -171,7 +179,14 @@ export function generateVoicings(
   const unique = new Map<string, Candidate>();
   for (const c of found) unique.set(JSON.stringify(c.voicing.frets), c);
   return [...unique.values()]
-    .sort((a, b) => a.score - b.score || a.start - b.start || compareFrets(a.voicing.frets, b.voicing.frets))
+    .sort(
+      (a, b) =>
+        a.score - b.score ||
+        b.sounding - a.sounding ||
+        a.bass - b.bass ||
+        a.start - b.start ||
+        compareFrets(a.voicing.frets, b.voicing.frets),
+    )
     .slice(0, limit)
     .map((c) => c.voicing);
 }

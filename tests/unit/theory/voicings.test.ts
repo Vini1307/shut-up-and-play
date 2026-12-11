@@ -5,6 +5,7 @@ import {
   fingerInstructions,
   generateVoicings,
   getTuning,
+  parseChordSymbol,
   parseNote,
   toPitchClass,
   type SpelledNote,
@@ -73,6 +74,42 @@ describe('generateVoicings (padrao)', () => {
   });
 });
 
+describe('ranking para iniciantes (padrao): a 1ª digitação é a forma clássica', () => {
+  const X = null;
+  const TOP: [string, (number | null)[][]][] = [
+    ['C', [[X, 3, 2, 0, 1, 0]]],
+    ['G', [[3, 2, 0, 0, 0, 3], [3, 2, 0, 0, 3, 3]]],
+    ['D', [[X, X, 0, 2, 3, 2]]],
+    ['A', [[X, 0, 2, 2, 2, 0]]],
+    ['E', [[0, 2, 2, 1, 0, 0]]],
+    ['Am', [[X, 0, 2, 2, 1, 0]]],
+    ['Em', [[0, 2, 2, 0, 0, 0]]],
+    ['Dm', [[X, X, 0, 2, 3, 1]]],
+    ['F', [[1, 3, 3, 2, 1, 1]]],
+    ['Bb', [[X, 1, 3, 3, 3, 1]]],
+    ['F#m', [[2, 4, 4, 2, 2, 2]]],
+    ['C7', [[X, 3, 2, 3, 1, 0]]],
+    ['G7', [[3, 2, 0, 0, 0, 1]]],
+    ['A7', [[X, 0, 2, 0, 2, 0]]],
+    ['E5', [[0, 2, 2, X, X, X], [0, 2, X, X, X, X]]],
+  ];
+  for (const [sym, allowed] of TOP) {
+    it(sym, () => {
+      const p = parseChordSymbol(sym)!;
+      const top = generateVoicings(p.root, p.quality, padrao)[0]!;
+      expect(allowed).toContainEqual(top.frets);
+    });
+  }
+
+  it('Em, A e D sem pestana', () => {
+    const em = find(generateVoicings(n('E'), 'menor', padrao), [0, 2, 2, 0, 0, 0])!;
+    expect(em.fingers).toEqual([0, 1, 2, 0, 0, 0]);
+    expect(em.barre).toBeUndefined();
+    expect(generateVoicings(n('A'), 'maior', padrao)[0]!.barre).toBeUndefined();
+    expect(generateVoicings(n('D'), 'maior', padrao)[0]!.barre).toBeUndefined();
+  });
+});
+
 describe('generateVoicings (outras afinações)', () => {
   it('drop-d: Ré power chord inclui 000xxx', () => {
     const v = find(generateVoicings(n('D'), '5', tun('drop-d')), [0, 0, 0, null, null, null]);
@@ -97,13 +134,21 @@ describe('assignFingers', () => {
     expect(assignFingers([1, 2, 3, 4, 5, 6])).toBeNull();
   });
 
-  it('pestana só sem corda solta no meio', () => {
+  it('pestana só quando faltariam dedos', () => {
     expect(assignFingers([1, 3, 3, 2, 1, 1])).toEqual({
       fingers: [1, 3, 4, 2, 1, 1],
       barre: { fret: 1, fromString: 0, toString: 5 },
     });
-    expect(assignFingers([null, 0, 2, 2, 2, 0])!.barre).toEqual({ fret: 2, fromString: 2, toString: 4 });
+    expect(assignFingers([2, 4, 4, 2, 2, 2])).toEqual({
+      fingers: [1, 2, 3, 1, 1, 1],
+      barre: { fret: 2, fromString: 0, toString: 5 },
+    });
+    expect(assignFingers([null, 0, 2, 2, 2, 0])).toEqual({ fingers: [null, 0, 1, 2, 3, 0] });
+    expect(assignFingers([null, null, 0, 2, 3, 2])).toEqual({ fingers: [null, null, 0, 1, 3, 2] });
+    expect(assignFingers([0, 2, 2, 0, 0, 0])).toEqual({ fingers: [0, 1, 2, 0, 0, 0] });
     expect(assignFingers([1, 0, 1, null, null, null])).toEqual({ fingers: [1, 0, 2, null, null, null] });
+    // 5 notas mas corda solta no meio: sem pestana possível
+    expect(assignFingers([1, 0, 3, 2, 1, 1])).toBeNull();
   });
 });
 
