@@ -1,0 +1,125 @@
+/*
+ * Cores só do tema: o braço é --neck; trastes, cordas e bolinhas usam --on-neck
+ * (o que mais contrasta com --neck, ver onNeck() em design/themes.ts).
+ * Fora do braço (X/O, número da casa) a tinta é --text/--muted sobre o fundo.
+ */
+.board {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--text);
+}
+
+.neck {
+  fill: var(--neck);
+}
+
+.fret {
+  stroke: color-mix(in srgb, var(--on-neck) 55%, var(--neck));
+  stroke-width: 1.5;
+}
+
+.nut {
+  stroke: var(--on-neck);
+  stroke-linecap: butt;
+}
+
+.string {
+  stroke: var(--on-neck);
+}
+
+.inlay {
+  fill: color-mix(in srgb, var(--on-neck) 30%, var(--neck));
+}
+
+.fretNumber {
+  fill: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.muted line {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.barre {
+  fill: var(--on-neck);
+}
+
+/* ---------- marcadores ---------- */
+.marker circle,
+.marker rect {
+  fill: var(--on-neck);
+}
+.label {
+  fill: var(--neck);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.label[data-long] {
+  font-size: 8.5px;
+  letter-spacing: -0.02em;
+}
+
+/* tônica: cor E forma (quadrado arredondado); contorno separa do braço em qualquer tema */
+.root rect {
+  fill: var(--primary);
+  stroke: var(--on-neck);
+  stroke-width: 1.5;
+}
+.root .label {
+  fill: var(--on-primary);
+}
+
+/* corda solta: anel vazio acima da pestana (fora do braço) */
+.open circle,
+.open rect {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+.open.root rect {
+  stroke-width: 2.4;
+}
+.open .label {
+  fill: var(--text);
+  font-size: 8px;
+}
+
+/* ---------- corda vibrando ao tocar ---------- */
+.vibrating {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 1.5px var(--on-neck));
+  animation: vibrate-x 70ms linear infinite alternate;
+}
+.board[data-orientation='horizontal'] .vibrating {
+  animation-name: vibrate-y;
+}
+
+@keyframes vibrate-x {
+  from {
+    transform: translateX(-0.9px);
+  }
+  to {
+    transform: translateX(0.9px);
+  }
+}
+@keyframes vibrate-y {
+  from {
+    transform: translateY(-0.9px);
+  }
+  to {
+    transform: translateY(0.9px);
+  }
+}
+
+/* "reduzir animações" (o ThemeScript já junta a opção do site e a do sistema): só o brilho */
+:global([data-reduced-motion='true']) .vibrating {
+  animation: none;
+}

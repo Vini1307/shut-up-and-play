@@ -1,7 +1,7 @@
 ---
 // Gera as custom properties de cor de cada tema a partir de THEMES (fonte única dos hex).
 // SG Cherry também vale para :root, caso o script do tema não rode.
-import { FINISHES, THEMES } from '../../design/themes';
+import { FINISHES, onNeck, THEMES } from '../../design/themes';
 import { THEME_IDS } from '../../stores/settings';
 
 const blocks = THEME_IDS.map((id) => {
@@ -18,6 +18,7 @@ const blocks = THEME_IDS.map((id) => {
   --on-primary: ${t.onPrimary};
   --accent: ${t.accent};
   --neck: ${t.neck};
+  --on-neck: ${onNeck(t)};
   --finish: ${f.gradient};
   --finish-grain: ${f.grain ? 'var(--grain)' : 'none'};
 }`;

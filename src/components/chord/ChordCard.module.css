@@ -1,0 +1,203 @@
+/*
+ * Cartão de acorde. Celular: uma coluna (nome, diagrama, dados, botões, passos).
+ * A partir de 40rem: diagrama à esquerda, dados e passos à direita.
+ * Texto só em --text/--muted sobre --surface e --on-primary sobre --primary (contraste AA).
+ */
+.card {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'header'
+    'diagram'
+    'info';
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  color: var(--text);
+}
+
+@media (min-width: 40rem) {
+  .card {
+    grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+    grid-template-areas:
+      'header header'
+      'diagram info';
+    column-gap: var(--space-6);
+    padding: var(--space-6);
+  }
+}
+
+/* ---------- nome ---------- */
+.header {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  border-bottom: 3px solid var(--neck);
+  padding-bottom: var(--space-3);
+}
+
+/* o símbolo é a peça forte do cartão: condensado, enorme, sem caixa-alta (Am ≠ AM) */
+.symbol {
+  font-family: var(--font-display);
+  font-size: var(--step-6);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.name {
+  font-size: var(--step-1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- diagrama ---------- */
+.diagramCol {
+  grid-area: diagram;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  align-content: start;
+}
+
+.diagram {
+  width: 100%;
+  max-width: 17rem;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 17rem;
+}
+
+.counter {
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--step-2);
+  line-height: 1;
+}
+.iconButton:hover {
+  border-color: var(--text);
+}
+
+/* ---------- dados e ações ---------- */
+.info {
+  grid-area: info;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+.facts dt {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+/* os dois sentidos da palhetada formam um par, como dois lados do mesmo gesto */
+.play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.playButton {
+  flex: 1 1 10rem;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.playButton:first-child {
+  border-radius: var(--radius-m) 0 0 var(--radius-m);
+}
+.playButton:last-child {
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+}
+.playButton:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+.playButton:active {
+  transform: translateY(1px);
+}
+
+.status:empty {
+  display: none;
+}
+.status,
+.notice {
+  font-size: var(--step--1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.textButton {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: transparent;
+  font-weight: 600;
+}
+
+/* ---------- passo a passo ---------- */
+.stepsTitle {
+  font-size: var(--step-1);
+  margin-bottom: var(--space-2);
+}
+.steps ol {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.4em;
+}
+.steps li::marker {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+}

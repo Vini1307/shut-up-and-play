@@ -1,4 +1,5 @@
 import type { ThemeId } from '../stores/settings';
+import { contrastRatio } from './contrast';
 
 export interface Theme {
   label: string;
@@ -114,3 +115,12 @@ export const FINISHES: Record<ThemeId, Finish> = {
   },
   seafoam: { gradient: 'linear-gradient(135deg, #9FD3C1, #EAF4EF)', grain: false },
 };
+
+/**
+ * Tinta dos trastes, cordas e bolinhas sobre o braço (--on-neck). O braço é escuro em
+ * quase todos os temas, mas claro (maple) no Butterscotch e escuro em temas claros, então
+ * escolhe entre --text e --surface o que mais contrasta com --neck.
+ */
+export function onNeck(t: Theme): string {
+  return contrastRatio(t.text, t.neck) >= contrastRatio(t.surface, t.neck) ? t.text : t.surface;
+}

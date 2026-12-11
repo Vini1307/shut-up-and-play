@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../../src/design/contrast';
-import { THEMES } from '../../../src/design/themes';
+import { onNeck, THEMES } from '../../../src/design/themes';
 import { THEME_IDS } from '../../../src/stores/settings';
 
 const PAIRS = [
@@ -53,5 +53,13 @@ describe('THEMES', () => {
         expect(contrastRatio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
       });
     }
+  }
+
+  for (const id of THEME_IDS) {
+    it(`${id}: tinta do braço (onNeck) sobre neck ≥ 4,5:1`, () => {
+      const t = THEMES[id];
+      expect([t.text, t.surface]).toContain(onNeck(t));
+      expect(contrastRatio(onNeck(t), t.neck)).toBeGreaterThanOrEqual(4.5);
+    });
   }
 });
