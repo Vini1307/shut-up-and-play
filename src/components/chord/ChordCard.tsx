@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { playStrum } from '../../audio/engine';
+import { playStrum, preloadAudio } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
 import { $settings, type Settings } from '../../stores/settings';
@@ -81,6 +81,15 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
 
   // só no cliente: o servidor não sabe se é iPhone
   useEffect(() => setIosNotice(shouldShowIosNotice()), []);
+  // baixa o Tone.js com o navegador ocioso, para o primeiro toque já começar o áudio no gesto
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => void preloadAudio(), { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(() => void preloadAudio(), 1500);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     mounted.current = true;
     const pending = timers.current;
@@ -196,7 +205,11 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
       <div className={styles.info}>
         {facts}
 
-        <div className={styles.play}>
+        <div
+          className={styles.play}
+          onPointerDown={() => void preloadAudio()}
+          onFocus={() => void preloadAudio()}
+        >
           <button type="button" className={styles.playButton} onClick={() => void play('down')}>
             ▼ Tocar para baixo
           </button>
