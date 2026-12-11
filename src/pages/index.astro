@@ -13,7 +13,6 @@ import { url } from '../lib/url';
       <p class="eyebrow">Guitarra, do primeiro acorde em diante</p>
       <h1 id="intro-titulo">Menos conversa, mais música</h1>
     </div>
-    <div class="finish-gradient finish-band" aria-hidden="true"></div>
   </section>
 
   {/* client:only: a ilha lê preferências salvas no localStorage ao importar */}
@@ -32,12 +31,6 @@ import { url } from '../lib/url';
     display: grid;
     gap: var(--space-5);
     margin-bottom: var(--space-7);
-  }
-
-  .finish-band {
-    height: clamp(3rem, 10vw, 6rem);
-    border-radius: var(--radius-l);
-    border: 1px solid var(--border);
   }
 
   /* espaço reservado para a ilha (só existe no cliente): evita o salto de layout */

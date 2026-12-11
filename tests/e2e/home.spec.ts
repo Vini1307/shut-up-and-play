@@ -132,3 +132,12 @@ test('no iPhone, os botões de tocar têm pelo menos 44×44 px', async ({ page }
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('desktop usa a largura da tela e não há faixa vazia', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'só no desktop');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  const box = await page.locator('main').boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(1200);
+  await expect(page.locator('.finish-band')).toHaveCount(0);
+});

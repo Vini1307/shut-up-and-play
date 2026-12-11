@@ -29,6 +29,14 @@
   }
 }
 
+@media (min-width: 64rem) {
+  .card {
+    grid-template-columns: minmax(14rem, 17.5rem) minmax(0, 1fr);
+    column-gap: var(--space-7);
+    padding: var(--space-7);
+  }
+}
+
 /* ---------- nome ---------- */
 .header {
   grid-area: header;
@@ -69,6 +77,12 @@
 .diagram {
   width: 100%;
   max-width: 17rem;
+}
+@media (min-width: 64rem) {
+  .diagram,
+  .nav {
+    max-width: 17.5rem; /* ~280 px */
+  }
 }
 
 .nav {

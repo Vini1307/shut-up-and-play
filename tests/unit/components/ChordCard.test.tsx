@@ -22,6 +22,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ChordCard', () => {
+  it('volta à digitação 1 ao trocar de acorde', () => {
+    const C = parseNote('C')!;
+    const { rerender } = render(<ChordCard root={A} quality="menor" tuning={padrao} />);
+    const next = screen.getByRole('button', { name: 'Próxima digitação' });
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(screen.getByText(/^Digitação 3 de/)).toBeTruthy();
+    rerender(<ChordCard root={C} quality="maior" tuning={padrao} />);
+    expect(screen.getByText(/^Digitação 1 de/)).toBeTruthy();
+  });
+
   it('carrega as amostras ao apontar ou focar um botão de tocar', () => {
     render(<ChordCard root={A} quality="menor" tuning={padrao} />);
     vi.mocked(preloadSamples).mockClear();

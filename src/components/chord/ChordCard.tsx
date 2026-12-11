@@ -69,7 +69,13 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
   const formula = CHORD_QUALITIES.find((q) => q.id === quality)?.formula ?? [];
 
   const count = voicings.length;
-  const [chosen, setIndex] = useState(() => Math.max(0, voicingIndex));
+  // a digitação escolhida volta para a prop quando o acorde, a afinação ou a prop mudam:
+  // estado derivado, ajustado durante a renderização (sem useEffect)
+  const resetKey = `${root.letter}|${root.alt}|${quality}|${tuning.id}|${voicingIndex}`;
+  const [pick, setPick] = useState({ key: resetKey, i: Math.max(0, voicingIndex) });
+  if (pick.key !== resetKey) setPick({ key: resetKey, i: Math.max(0, voicingIndex) });
+  const chosen = pick.key === resetKey ? pick.i : Math.max(0, voicingIndex);
+  const setIndex = (i: number) => setPick({ key: resetKey, i });
   // se o acorde ou a afinação mudarem e houver menos digitações, fica na última
   const index = Math.min(chosen, Math.max(0, count - 1));
   const stepsId = useId();

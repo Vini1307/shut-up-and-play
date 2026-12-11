@@ -25,8 +25,9 @@
   --tap: max(44px, 2.75rem);
 
   --measure: 65ch;
-  --page-max: 72rem;
-  --gutter: clamp(var(--space-4), 4vw, var(--space-6));
+  /* largura total da tela, com teto em telas enormes; o texto corrido segue em --measure */
+  --page-max: 96rem;
+  --gutter: clamp(var(--space-4), 4vw, 4rem);
 
   --nav-h: 4rem;
   --header-h: 3.5rem;
