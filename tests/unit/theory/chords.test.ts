@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { Chord } from 'tonal';
+import {
+  CHORD_QUALITIES,
+  ROOTS,
+  chordNamePt,
+  chordNotes,
+  chordSymbol,
+  parseChordSymbol,
+  parseNote,
+  noteSymbol,
+  type SpelledNote,
+} from '../../../src/theory';
+
+const n = (s: string): SpelledNote => parseNote(s)!;
+const spell = (xs: SpelledNote[]) => xs.map(noteSymbol).join(' ');
+
+describe('chordNotes', () => {
+  it('soletra pela raiz e fórmula', () => {
+    expect(spell(chordNotes(n('Bb'), 'maior'))).toBe('B♭ D F');
+    expect(spell(chordNotes(n('C'), 'm7b5'))).toBe('C E♭ G♭ B♭');
+    expect(spell(chordNotes(n('E'), '7-sustenido-9'))).toBe('E G♯ B D F𝄪');
+    expect(spell(chordNotes(n('C'), 'dim7'))).toBe('C E♭ G♭ B𝄫');
+  });
+});
+
+describe('chordSymbol / chordNamePt', () => {
+  it('cifra brasileira', () => {
+    expect(chordSymbol(n('C'), 'm7b5')).toBe('Cm7(♭5)');
+    expect(chordSymbol(n('Bb'), '7m')).toBe('B♭7M');
+    expect(chordSymbol(n('A'), '5')).toBe('A5');
+    expect(chordSymbol(n('E'), '7-sustenido-9')).toBe('E7(♯9)');
+  });
+  it('nome em português', () => {
+    expect(chordNamePt(n('A'), 'm7')).toBe('Lá menor com sétima');
+    expect(chordNamePt(n('C'), 'maior')).toBe('Dó maior');
+    expect(chordNamePt(n('E'), '7')).toBe('Mi com sétima');
+    expect(chordNamePt(n('Bb'), '7m')).toBe('Si♭ com sétima maior');
+  });
+});
+
+describe('parseChordSymbol', () => {
+  it.each(['Cmaj7', 'C7M', 'CM7', 'C△7'.replace('△', 'Δ')])('%s -> 7m', (s) => {
+    expect(parseChordSymbol(s)).toEqual({ root: n('C'), quality: '7m' });
+  });
+  it.each(['Bbm7(b5)', 'B♭ø', 'Bbm7b5', 'B♭m7(♭5)'])('%s -> m7b5', (s) => {
+    expect(parseChordSymbol(s)).toEqual({ root: n('Bb'), quality: 'm7b5' });
+  });
+  it('diminutos', () => {
+    expect(parseChordSymbol('Cº')).toEqual({ root: n('C'), quality: 'dim7' });
+    expect(parseChordSymbol('C°7')).toEqual({ root: n('C'), quality: 'dim7' });
+    expect(parseChordSymbol('Cdim7')).toEqual({ root: n('C'), quality: 'dim7' });
+    expect(parseChordSymbol('Cdim')).toEqual({ root: n('C'), quality: 'dim' });
+  });
+  it('raiz vs sufixo', () => {
+    expect(parseChordSymbol('Bbm7')).toEqual({ root: n('Bb'), quality: 'm7' });
+    expect(parseChordSymbol('Bb')).toEqual({ root: n('Bb'), quality: 'maior' });
+    expect(parseChordSymbol('Bm')).toEqual({ root: n('B'), quality: 'menor' });
+    expect(parseChordSymbol('C#m')).toEqual({ root: n('C#'), quality: 'menor' });
+  });
+  it('M vs m', () => {
+    expect(parseChordSymbol('CM')?.quality).toBe('maior');
+    expect(parseChordSymbol('Cm')?.quality).toBe('menor');
+  });
+  it('raízes em português', () => {
+    expect(parseChordSymbol('Lám')).toEqual({ root: n('A'), quality: 'menor' });
+    expect(parseChordSymbol('Dó7M')).toEqual({ root: n('C'), quality: '7m' });
+    expect(parseChordSymbol('Rém')).toEqual({ root: n('D'), quality: 'menor' });
+  });
+  it('outros sufixos', () => {
+    expect(parseChordSymbol('E7(#9)')?.quality).toBe('7-sustenido-9');
+    expect(parseChordSymbol('E7(♯9)')?.quality).toBe('7-sustenido-9');
+    expect(parseChordSymbol('C(9)')?.quality).toBe('add9');
+    expect(parseChordSymbol('C7(9)')?.quality).toBe('9');
+    expect(parseChordSymbol('C+')?.quality).toBe('aum');
+    expect(parseChordSymbol('Csus')?.quality).toBe('sus4');
+    expect(parseChordSymbol('C-7')?.quality).toBe('m7');
+  });
+  it('rejeita lixo e chaves de Object.prototype', () => {
+    expect(parseChordSymbol('xyz')).toBeNull();
+    expect(parseChordSymbol('')).toBeNull();
+    expect(parseChordSymbol('Cconstructor')).toBeNull();
+    expect(parseChordSymbol('C__proto__')).toBeNull();
+    expect(parseChordSymbol('CtoString')).toBeNull();
+  });
+  it('ida e volta com chordSymbol', () => {
+    for (const cq of CHORD_QUALITIES) {
+      const sym = chordSymbol(n('C'), cq.id);
+      expect(parseChordSymbol(sym)?.quality, sym).toBe(cq.id);
+    }
+  });
+});
+
+describe('CHORD_QUALITIES', () => {
+  it('tem 17 tipos com ids únicos', () => {
+    expect(CHORD_QUALITIES).toHaveLength(17);
+    expect(new Set(CHORD_QUALITIES.map((c) => c.id)).size).toBe(17);
+  });
+  it('tonal reconhece todos com raiz C', () => {
+    for (const cq of CHORD_QUALITIES) {
+      expect(Chord.get(`C${cq.tonal}`).empty, cq.id).toBe(false);
+      expect(Chord.getChord(cq.tonal, 'C').empty, cq.id).toBe(false);
+    }
+  });
+  it('formula bate com os intervalos do tonal', () => {
+    const map: Record<string, string> = {
+      '1P': '1', '2M': '2', '3m': '♭3', '3M': '3', '4P': '4', '5d': '♭5', '5P': '5',
+      '5A': '♯5', '7d': '𝄫7', '7m': '♭7', '7M': '7', '9M': '9', '9A': '♯9',
+      '11P': '11', '13M': '13',
+    };
+    for (const cq of CHORD_QUALITIES) {
+      const iv = Chord.getChord(cq.tonal, 'C').intervals.map((i) => map[i] ?? `?${i}`);
+      expect(cq.formula, cq.id).toEqual(iv);
+    }
+  });
+});
+
+describe('ROOTS', () => {
+  it('12 raízes em ordem', () => {
+    expect(ROOTS.map((r) => r.slug)).toEqual([
+      'do', 'do-sustenido', 're', 'mi-bemol', 'mi', 'fa', 'fa-sustenido',
+      'sol', 'la-bemol', 'la', 'si-bemol', 'si',
+    ]);
+    expect(ROOTS.map((r) => noteSymbol(r.note)).join(' ')).toBe(
+      'C C♯ D E♭ E F F♯ G A♭ A B♭ B',
+    );
+  });
+});
