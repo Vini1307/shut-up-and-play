@@ -107,7 +107,7 @@ describe('integridade do conteúdo', () => {
     const missing = chordTypes.flatMap(({ id, data }) => [
       ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
       ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
-      ...(data.related ?? []).filter((r: string) => r === id).map((r: string) => `${id}: related a si mesmo`),
+      ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
     ]);
     expect(missing).toEqual([]);
   });
