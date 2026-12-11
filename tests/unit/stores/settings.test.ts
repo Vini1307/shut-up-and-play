@@ -95,4 +95,42 @@ describe('stores', () => {
     $progress.set({ criteria: {}, quizzes: { q: [1] } });
     expect(JSON.parse(localStorage.getItem('sup:progress:v1')!).quizzes).toEqual({ q: [1] });
   });
+
+  it('parseSettings: não objeto vira padrões; cada campo inválido cai no seu padrão', async () => {
+    const { parseSettings } = await import('../../../src/stores/settings');
+    for (const raw of [null, 3, 'x', [], true]) expect(parseSettings(raw)).toEqual(DEFAULTS);
+    expect(
+      parseSettings({
+        leftHanded: 'sim',
+        reducedMotion: 'on',
+        fontScale: 1.25,
+        accidentals: 'sharp',
+        labelMode: 'graus',
+        tuning: 'drop-zz',
+        iosNoticeDismissed: 1,
+        extra: 1,
+      }),
+    ).toEqual({ ...DEFAULTS, reducedMotion: 'on', fontScale: 1.25, labelMode: 'graus' });
+  });
+
+  it('parseSettings: afinação validada contra TUNING_IDS', async () => {
+    const { parseSettings } = await import('../../../src/stores/settings');
+    const { TUNING_IDS } = await import('../../../src/theory/tunings');
+    for (const id of TUNING_IDS) expect(parseSettings({ tuning: id }).tuning).toBe(id);
+    expect(parseSettings({ tuning: 'PADRAO' }).tuning).toBe('padrao');
+  });
+
+  it('parseProgress: campos inválidos caem no padrão, lastVisited opcional', async () => {
+    const { parseProgress } = await import('../../../src/stores/progress');
+    expect(parseProgress('x')).toEqual({ criteria: {}, quizzes: {} });
+    expect(parseProgress({ criteria: { a: [1] }, quizzes: { q: [1, 2] } })).toEqual({
+      criteria: {},
+      quizzes: { q: [1, 2] },
+    });
+    expect(parseProgress({ criteria: [], quizzes: { q: ['1'] }, lastVisited: { path: '/' } })).toEqual(
+      { criteria: {}, quizzes: {} },
+    );
+    const lv = { path: '/trilha/0/', title: 'Nível 0', at: '2026-12-11' };
+    expect(parseProgress({ lastVisited: lv })).toEqual({ criteria: {}, quizzes: {}, lastVisited: lv });
+  });
 });

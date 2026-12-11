@@ -1,21 +1,56 @@
 import { atom } from 'nanostores';
-import { z } from 'astro/zod';
-import { readJSON, writeJSON } from './persist';
+import { isRecord, readJSON, writeJSON } from './persist';
 
 const PROGRESS_KEY = 'sup:progress:v1';
 
-export const progressSchema = z.object({
-  criteria: z.record(z.string(), z.array(z.string())).catch({}),
-  quizzes: z.record(z.string(), z.array(z.number())).catch({}),
-  lastVisited: z
-    .object({ path: z.string(), title: z.string(), at: z.string() })
-    .optional()
-    .catch(undefined),
-});
-export type Progress = z.infer<typeof progressSchema>;
+export interface LastVisited {
+  path: string;
+  title: string;
+  at: string;
+}
+
+export interface Progress {
+  criteria: Record<string, string[]>;
+  quizzes: Record<string, number[]>;
+  lastVisited?: LastVisited;
+}
 
 export const DEFAULT_PROGRESS: Progress = { criteria: {}, quizzes: {} };
 
-export const $progress = atom<Progress>(readJSON(PROGRESS_KEY, progressSchema, DEFAULT_PROGRESS));
+/** Registro cujos valores são todos arrays de `T`; qualquer item inválido descarta o registro. */
+function recordOfArrays<T>(v: unknown, isItem: (x: unknown) => x is T): Record<string, T[]> {
+  if (!isRecord(v)) return {};
+  const out: Record<string, T[]> = {};
+  for (const [k, list] of Object.entries(v)) {
+    if (!Array.isArray(list) || !list.every(isItem)) return {};
+    out[k] = list;
+  }
+  return out;
+}
+
+const isString = (x: unknown): x is string => typeof x === 'string';
+const isNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+
+function parseLastVisited(v: unknown): LastVisited | undefined {
+  if (!isRecord(v)) return undefined;
+  const { path, title, at } = v;
+  return isString(path) && isString(title) && isString(at) ? { path, title, at } : undefined;
+}
+
+/**
+ * Valida o progresso salvo campo a campo: cada campo inválido cai no seu padrão;
+ * algo que não é objeto vira o padrão inteiro.
+ */
+export function parseProgress(raw: unknown): Progress {
+  if (!isRecord(raw)) return { criteria: {}, quizzes: {} };
+  const lastVisited = parseLastVisited(raw['lastVisited']);
+  return {
+    criteria: recordOfArrays(raw['criteria'], isString),
+    quizzes: recordOfArrays(raw['quizzes'], isNumber),
+    ...(lastVisited ? { lastVisited } : {}),
+  };
+}
+
+export const $progress = atom<Progress>(readJSON(PROGRESS_KEY, parseProgress, DEFAULT_PROGRESS));
 
 $progress.listen((v) => writeJSON(PROGRESS_KEY, v));

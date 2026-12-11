@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'astro/zod';
 
 beforeEach(() => {
   localStorage.clear();
@@ -9,7 +8,12 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('persist', () => {
-  const schema = z.object({ a: z.number() });
+  // parse que lança recusa o valor inteiro
+  const schema = (raw: unknown): { a: number } => {
+    const a = (raw as { a?: unknown } | null)?.a;
+    if (typeof a !== 'number') throw new Error('inválido');
+    return { a };
+  };
 
   it('readJSON devolve o valor válido', async () => {
     const { readJSON } = await import('../../../src/stores/persist');
@@ -35,6 +39,18 @@ describe('persist', () => {
     });
     expect(readJSON('sup:x', schema, { a: 1 })).toEqual({ a: 1 });
     expect(() => writeJSON('sup:x', { a: 3 })).not.toThrow();
+  });
+
+  it('isRecord e oneOf', async () => {
+    const { isRecord, oneOf } = await import('../../../src/stores/persist');
+    expect(isRecord({})).toBe(true);
+    expect(isRecord([])).toBe(false);
+    expect(isRecord(null)).toBe(false);
+    expect(isRecord('x')).toBe(false);
+    expect(oneOf('b', ['a', 'b'] as const, 'a')).toBe('b');
+    expect(oneOf('z', ['a', 'b'] as const, 'a')).toBe('a');
+    expect(oneOf(1.125, [1, 1.125] as const, 1)).toBe(1.125);
+    expect(oneOf('1', [1, 1.125] as const, 1)).toBe(1);
   });
 
   it('readString valida contra a lista permitida; writeString grava cru', async () => {

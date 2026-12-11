@@ -1,5 +1,3 @@
-import type { ZodType } from 'astro/zod';
-
 function storage(): Storage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
@@ -8,16 +6,35 @@ function storage(): Storage | null {
   }
 }
 
-/** Lê e valida JSON. Qualquer falha (bloqueado, corrompido, inválido) devolve o fallback. */
-export function readJSON<T>(key: string, schema: ZodType<T>, fallback: T): T {
+/** Valida um valor desconhecido. Pode lançar para recusar o valor inteiro. */
+export type Parse<T> = (raw: unknown) => T;
+
+/**
+ * Lê e valida JSON. Qualquer falha (bloqueado, corrompido, `parse` que lança) devolve o
+ * fallback. Sem Zod de propósito: este arquivo vai para o bundle do cliente.
+ */
+export function readJSON<T>(key: string, parse: Parse<T>, fallback: T): T {
   try {
     const raw = storage()?.getItem(key);
     if (raw == null) return fallback;
-    const parsed = schema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : fallback;
+    return parse(JSON.parse(raw));
   } catch {
     return fallback;
   }
+}
+
+/** Objeto simples (não array, não null). */
+export function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** `v` se estiver na lista permitida; senão o fallback. */
+export function oneOf<T extends string | number | boolean>(
+  v: unknown,
+  allowed: readonly T[],
+  fallback: T,
+): T {
+  return (allowed as readonly unknown[]).includes(v) ? (v as T) : fallback;
 }
 
 export function writeJSON(key: string, value: unknown): void {
