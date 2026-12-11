@@ -1,0 +1,102 @@
+/*
+ * Índice de acordes no celular (< 768 px): seletor de raiz e lista de tipos.
+ * Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre --primary (contraste AA).
+ */
+.picker {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* 12 raízes em 6 colunas (2 linhas), cada botão com ≥ 44×44 px */
+.roots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(var(--tap), 1fr));
+  gap: var(--space-2);
+}
+
+.root {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: calc(var(--tap) + var(--space-2));
+  min-width: var(--tap);
+  padding: var(--space-1) 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+.root[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.rootSymbol {
+  font-size: var(--step-1);
+}
+
+.rootName {
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.title {
+  margin-top: var(--space-3);
+  font-size: var(--step-3);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.groupTitle {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+.list li {
+  max-width: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.item {
+  /* coluna fixa para o símbolo: os nomes alinham mesmo com F♯m7(♭5) */
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-2);
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.item:active {
+  background: color-mix(in srgb, var(--text) 8%, var(--bg));
+}
+.item:focus-visible {
+  outline-offset: -3px;
+}
+
+.symbol {
+  font-size: var(--step-2);
+}
+
+.name {
+  color: var(--muted);
+}

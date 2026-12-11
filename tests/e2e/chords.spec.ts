@@ -1,0 +1,189 @@
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+
+const BASE = '/shut-up-and-play/';
+const FAILED = 'Não foi possível carregar o áudio. O diagrama continua funcionando.';
+
+/** Erros de console e exceções não tratadas da página. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+/** No celular é toque; no computador, clique. */
+async function press(target: Locator, info: TestInfo) {
+  if (info.project.use.hasTouch) await target.tap();
+  else await target.click();
+}
+
+/** Os chips do <Acorde> trocam o link de fallback na hidratação: espera os popovers existirem. */
+async function waitForChips(page: Page, scope = page.locator('body'), count?: number) {
+  const pops = scope.locator('[popover]');
+  if (count === undefined) await expect(pops.first()).toBeAttached();
+  else await expect(pops).toHaveCount(count);
+}
+
+/** hrefs únicos dos links da grade do índice (o DOM vivo; o <template> do Astro não conta). */
+async function gridHrefs(page: Page): Promise<string[]> {
+  const hrefs = await page
+    .locator('[data-chord-grid] a[href]')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+  return [...new Set(hrefs)];
+}
+
+test.describe('página de acorde', () => {
+  test('Lá menor mostra símbolo, nome e diagrama; tocar não gera erros', async ({ page }, info) => {
+    const errors = collectErrors(page);
+    await page.goto('acordes/la/menor/');
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1).toContainText('Am');
+    await expect(h1).toContainText('Lá menor');
+    await expect(page.getByRole('img', { name: /^Diagrama de Am/ })).toBeVisible();
+
+    const sample = page.waitForResponse(/\/samples\/violao\/[A-Za-z0-9]+\.mp3$/);
+    await press(page.getByRole('button', { name: '▼ Tocar para baixo' }), info);
+    expect((await sample).status()).toBe(200);
+    // dá tempo de o módulo carregar, o contexto começar e a batida tocar
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole('status').filter({ hasText: FAILED })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('?afinacao= com alias é reescrito para o ID canônico', async ({ page }) => {
+    await page.goto('acordes/la/menor/?afinacao=drop-d-bemol');
+    await expect(page).toHaveURL(/\/acordes\/la\/menor\/\?afinacao=drop-c-sustenido$/);
+    await expect(page.getByLabel('Afinação')).toHaveValue('drop-c-sustenido');
+  });
+
+  test('trocar a afinação atualiza a URL e sobrevive ao recarregar', async ({ page }) => {
+    await page.goto('acordes/la/menor/');
+    const select = page.getByLabel('Afinação');
+    await expect(select).toHaveValue('padrao');
+    await select.selectOption('drop-d');
+    await expect(page).toHaveURL(/\/acordes\/la\/menor\/\?afinacao=drop-d$/);
+    await page.reload();
+    await expect(page.getByLabel('Afinação')).toHaveValue('drop-d');
+    await expect(page).toHaveURL(/\?afinacao=drop-d$/);
+  });
+
+  test('a navegação marca "Acordes" como a seção atual', async ({ page }) => {
+    await page.goto('acordes/la/menor/');
+    const nav = page.getByRole('navigation', { name: 'Principal' });
+    await expect(nav.getByRole('link', { name: 'Acordes' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Início' })).not.toHaveAttribute('aria-current');
+  });
+});
+
+test.describe('popover do <Acorde>', () => {
+  test('computador: hover abre, sair fecha, clique navega', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'só no desktop');
+    await page.goto('acordes/la/menor/');
+    const seeAlso = page.getByRole('region', { name: 'Veja também' });
+    await waitForChips(page, seeAlso);
+    const chip = seeAlso.getByRole('link', { name: 'A', exact: true });
+    const tooltip = page.getByRole('tooltip');
+
+    await chip.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip.getByRole('img', { name: /^Diagrama de A\b/ })).toBeVisible();
+
+    await page.mouse.move(5, 5);
+    await expect(tooltip).toBeHidden();
+
+    await chip.click();
+    await expect(page).toHaveURL(new RegExp(`${BASE}acordes/la/maior/$`));
+  });
+
+  test('iPhone: 1º toque abre sem navegar; "Ver acorde completo" navega', async ({ page }, info) => {
+    test.skip(info.project.name !== 'iPhone 15', 'só no iPhone');
+    await page.goto('acordes/la/menor/');
+    const seeAlso = page.getByRole('region', { name: 'Veja também' });
+    await waitForChips(page, seeAlso);
+    const before = page.url();
+
+    await seeAlso.getByRole('link', { name: 'A', exact: true }).tap();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeVisible();
+    // nada de navegação pendente: a URL continua a mesma depois de um respiro
+    await page.waitForTimeout(500);
+    expect(page.url()).toBe(before);
+
+    await tooltip.getByRole('link', { name: 'Ver acorde completo' }).tap();
+    await expect(page).toHaveURL(new RegExp(`${BASE}acordes/la/maior/$`));
+  });
+});
+
+test.describe('índice /acordes/', () => {
+  test('tem título, como usar e os 156 links das páginas de acorde', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('acordes/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dicionário de acordes');
+    await expect(page.getByRole('heading', { name: 'Como usar' })).toBeVisible();
+
+    await waitForChips(page, page.locator('[data-chord-grid]'), 156);
+    const hrefs = await gridHrefs(page);
+    expect(hrefs).toHaveLength(156);
+    for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}acordes/[a-z-]+/[a-z0-9-]+/$`));
+    expect(hrefs).toContain(`${BASE}acordes/si-bemol/7m/`);
+    expect(hrefs).toContain(`${BASE}acordes/fa-sustenido/m7b5/`);
+    expect(hrefs).toContain(`${BASE}acordes/mi-bemol/5/`);
+    expect(errors).toEqual([]);
+  });
+
+  test('computador: a grade aparece e cada chip abre o diagrama no hover', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'só no desktop');
+    await page.goto('acordes/');
+    const grid = page.locator('[data-chord-grid]');
+    await expect(grid).toBeVisible();
+    await expect(grid).not.toHaveAttribute('inert');
+    await expect(page.locator('[data-chord-picker]')).toBeHidden();
+    await waitForChips(page, grid, 156);
+    await grid.getByRole('link', { name: 'F♯m7(♭5)', exact: true }).hover();
+    await expect(page.getByRole('tooltip').getByRole('img', { name: /^Diagrama de F♯m7\(♭5\)/ })).toBeVisible();
+  });
+
+  test('celular: seletor de raiz no lugar da grade, com estado em ?raiz=', async ({ page }, info) => {
+    test.skip(info.project.name === 'chromium', 'só no celular');
+    await page.goto('acordes/');
+    const picker = page.locator('[data-chord-picker]');
+    await expect(picker).toBeVisible();
+
+    // a grade continua no HTML (SEO), fora da tela e fora do foco/leitor de tela
+    const grid = page.locator('[data-chord-grid]');
+    await expect(grid).toHaveAttribute('inert', '');
+    await expect(grid).toHaveAttribute('aria-hidden', 'true');
+    expect(await grid.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+    // só o link da lista do celular fica exposto, não o da grade
+    await expect(page.getByRole('link', { name: /^Cm\b/ })).toHaveCount(1);
+
+    // padrão: Dó
+    await expect(picker.getByRole('button', { name: /^C Dó$/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(picker.getByRole('link', { name: /^Cm\b/ })).toHaveAttribute('href', `${BASE}acordes/do/menor/`);
+    await expect(picker.getByRole('link')).toHaveCount(13);
+
+    await press(picker.getByRole('button', { name: /^E Mi$/ }), info);
+    await expect(page).toHaveURL(/\/acordes\/\?raiz=mi$/);
+    await expect(picker.getByRole('link', { name: /^Em\b/ })).toHaveAttribute('href', `${BASE}acordes/mi/menor/`);
+
+    await page.reload();
+    await expect(page.locator('[data-chord-picker]').getByRole('button', { name: /^E Mi$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    const tap = await page.locator('[data-chord-picker]').getByRole('button', { name: /^B♭ Si♭$/ }).boundingBox();
+    expect(tap?.width).toBeGreaterThanOrEqual(44);
+    expect(tap?.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('celular: ?raiz= inválido cai para Dó', async ({ page }, info) => {
+    test.skip(info.project.name === 'chromium', 'só no celular');
+    await page.goto('acordes/?raiz=xyz');
+    const picker = page.locator('[data-chord-picker]');
+    await expect(picker.getByRole('button', { name: /^C Dó$/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/\/acordes\/$/);
+  });
+});

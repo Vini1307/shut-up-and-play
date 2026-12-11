@@ -1,9 +1,217 @@
 ---
-import ComingSoon from '../../components/layout/ComingSoon.astro';
+// Dicionário de acordes: grade 12 raízes × 13 tipos do MVP, cada célula um <Acorde>.
+// A grade inteira fica no HTML estático (SEO) em qualquer tela. No celular ela sai da tela
+// (sem display:none) e fica inert/aria-hidden; quem responde é o ChordPicker (?raiz=).
+import Acorde from '../../components/chord/Acorde.astro';
+import { ChordPicker, QUALITY_GROUPS } from '../../components/chord/ChordPicker';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { ROOTS, chordSymbol, getQuality, notePt, noteSymbol } from '../../theory';
+
+const groupStarts = new Set(QUALITY_GROUPS.map((g) => g.ids[0]));
+const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
 ---
 
-<ComingSoon
-  title="Acordes"
-  description="Acordes com diagrama, notas e som, em várias afinações."
-  sentence="Em breve: todos os acordes com diagrama, notas e som, em qualquer afinação."
-/>
+<BaseLayout
+  title="Dicionário de acordes"
+  description="Todos os acordes básicos da guitarra em uma tabela: 12 raízes e 13 tipos, com diagrama, notas e som em várias afinações."
+>
+  <article class="chords-index">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Acordes</p>
+        <h1>Dicionário de acordes</h1>
+      </div>
+      <section class="how-to" aria-labelledby="como-usar">
+        <h2 id="como-usar">Como usar</h2>
+        <p>
+          Cada linha é uma raiz, a nota que dá nome ao acorde. Cada coluna é um tipo: maior, menor,
+          com sétima e assim por diante. No computador, passe o mouse sobre um acorde para ver o
+          desenho e clique para abrir a página completa, com som e outras afinações. No celular,
+          escolha a raiz e toque no acorde.
+        </p>
+      </section>
+    </header>
+
+    <div class="picker-wrap">
+      <ChordPicker client:media="(max-width: 767.98px)" />
+    </div>
+
+    <div class="grid-wrap" data-chord-grid>
+      <table class="grid">
+        <caption class="visually-hidden">Acordes por raiz (linhas) e tipo (colunas)</caption>
+        <thead>
+          <tr class="groups">
+            <td></td>
+            {
+              QUALITY_GROUPS.map((g) => (
+                <th scope="colgroup" colspan={g.ids.length} class="group-start">
+                  {g.label}
+                </th>
+              ))
+            }
+          </tr>
+          <tr class="types">
+            <th scope="col" class="root-col">Raiz</th>
+            {
+              columns.map((id) => (
+                <th scope="col" class:list={{ 'group-start': groupStarts.has(id) }}>
+                  {getQuality(id).namePt}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ROOTS.map((r) => (
+              <tr>
+                <th scope="row" class="root-col">
+                  <span class="chord-name">{noteSymbol(r.note)}</span>{' '}
+                  <span class="root-pt">{notePt(r.note)}</span>
+                </th>
+                {columns.map((id) => (
+                  <td class:list={{ 'group-start': groupStarts.has(id) }}>
+                    <Acorde s={chordSymbol(r.note, id)} />
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    {/* no celular a grade é só para buscadores: fora do foco e do leitor de tela */}
+    <script is:inline>
+      (() => {
+        const grid = document.querySelector('[data-chord-grid]');
+        const mobile = window.matchMedia('(max-width: 767.98px)');
+        const sync = () => {
+          grid.inert = mobile.matches;
+          if (mobile.matches) grid.setAttribute('aria-hidden', 'true');
+          else grid.removeAttribute('aria-hidden');
+        };
+        sync();
+        mobile.addEventListener('change', sync);
+      })();
+    </script>
+  </article>
+</BaseLayout>
+
+<style>
+  .chords-index {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .how-to {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  .how-to h2 {
+    font-size: var(--step-2);
+  }
+
+  /* ---------- celular: seletor no lugar da grade ---------- */
+  @media (min-width: 768px) {
+    .picker-wrap {
+      display: none;
+    }
+  }
+  @media (max-width: 767.98px) {
+    /* fora da tela, mas no HTML e com layout (não é display:none) */
+    .grid-wrap {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* ---------- grade ---------- */
+  @media (min-width: 768px) {
+    .grid-wrap {
+      overflow-x: auto;
+      /* a coluna da raiz fica presa; a sombra some com a rolagem do resto */
+      overscroll-behavior-x: contain;
+    }
+  }
+
+  .grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step-0);
+  }
+
+  th,
+  td {
+    padding: var(--space-1) var(--space-1);
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .group-start {
+    border-left: 1px solid var(--border-strong);
+  }
+
+  thead th {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--muted);
+    vertical-align: bottom;
+  }
+  .groups th {
+    padding-top: 0;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .groups td {
+    border-bottom: 0;
+  }
+  .types th {
+    min-width: 5.5rem;
+    padding-block: var(--space-2);
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+
+  .root-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 4.5rem;
+    background: var(--bg);
+    text-align: left;
+    white-space: nowrap;
+  }
+  tbody .root-col {
+    font-size: var(--step-1);
+  }
+  .root-pt {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  tbody tr:hover td,
+  tbody tr:hover th {
+    background: color-mix(in srgb, var(--text) 5%, var(--bg));
+  }
+
+  td {
+    white-space: nowrap;
+    font-size: var(--step-0);
+  }
+</style>
