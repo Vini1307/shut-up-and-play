@@ -1,18 +1,28 @@
+import { url } from '../lib/url';
 import type { StrumEvent } from './schedule';
 
 type ToneModule = typeof import('tone');
-type Pluck = InstanceType<ToneModule['PluckSynth']>;
+type Sampler = InstanceType<ToneModule['Sampler']>;
 
 export type PlayResult = { ok: true } | { ok: false; reason: 'load-failed' };
 
 /** Quanto esperar o `start()` (resume do AudioContext) antes de desistir e avisar. */
 export const START_TIMEOUT_MS = 1500;
 
+/** Quanto esperar o download das amostras antes de desistir e avisar. */
+export const SAMPLES_TIMEOUT_MS = 10000;
+
+/** Duração (s) de cada nota; o Sampler repete as notas entre as amostras e deixa soar. */
+const NOTE_SECONDS = 2.5;
+
+// Amostras de violão (uma a cada terça menor); o Sampler afina as notas intermediárias.
+// Arquivos usam `s` no lugar de `#` (G#2 -> Gs2.mp3).
+const SAMPLE_NOTES = ['D2', 'F2', 'G#2', 'B2', 'D3', 'F3', 'G#3', 'B3', 'D4', 'F4', 'G#4', 'B4', 'D5'];
+
 let tone: ToneModule | null = null;
 let loading: Promise<ToneModule> | null = null;
 let inFlight: Promise<PlayResult> | null = null;
-// PluckSynth é monofônico e não serve de voz do PolySynth: um por corda, criado sob demanda.
-const synths = new Map<number, Pluck>();
+let samplerLoading: Promise<Sampler> | null = null;
 
 function loadTone(): Promise<ToneModule> {
   loading ??= import('tone').then(
@@ -25,25 +35,47 @@ function loadTone(): Promise<ToneModule> {
   return loading;
 }
 
-/**
- * Começa a baixar o Tone.js antes do toque (ao apontar/focar o botão ou com o navegador ocioso),
- * para que o `start()` rode ainda dentro do gesto do usuário. Nunca rejeita.
- */
-export function preloadAudio(): Promise<void> {
-  return loadTone().then(
-    () => undefined,
-    () => undefined,
-  );
+function createSampler(T: ToneModule): Promise<Sampler> {
+  const urls = Object.fromEntries(SAMPLE_NOTES.map((n) => [n, `${n.replace('#', 's')}.mp3`]));
+  return new Promise<Sampler>((resolve, reject) => {
+    const sampler: Sampler = new T.Sampler({
+      urls,
+      baseUrl: url('samples/violao/'),
+      release: 0.8,
+      onload: () => resolve(sampler),
+      onerror: (e: Error) => reject(e),
+    }).toDestination();
+    sampler.volume.value = -6;
+  });
 }
 
-function synthFor(T: ToneModule, stringIndex: number): Pluck {
-  let s = synths.get(stringIndex);
-  if (!s) {
-    s = new T.PluckSynth().toDestination();
-    s.volume.value = -6;
-    synths.set(stringIndex, s);
-  }
-  return s;
+/** Um único Sampler, criado (e baixado) uma vez; falha libera nova tentativa no próximo toque. */
+function loadSampler(T: ToneModule): Promise<Sampler> {
+  samplerLoading ??= createSampler(T).catch((e: unknown) => {
+    samplerLoading = null;
+    throw e;
+  });
+  return samplerLoading;
+}
+
+/**
+ * Começa a baixar o Tone.js e as amostras antes do toque (ao apontar/focar o botão ou com o
+ * navegador ocioso), para que o `start()` rode ainda dentro do gesto do usuário. Nunca rejeita.
+ */
+export function preloadAudio(): Promise<void> {
+  return loadTone()
+    .then((T) => loadSampler(T))
+    .then(
+      () => undefined,
+      () => undefined,
+    );
+}
+
+/** Velocidade por posição na batida: cai de ~0.9 a ~0.75, com uma variação pequena e fixa. */
+function velocityAt(i: number, n: number): number {
+  const ramp = n > 1 ? i / (n - 1) : 0;
+  const wobble = i % 2 === 0 ? 0.02 : -0.02;
+  return Math.min(1, Math.max(0.1, 0.9 - 0.15 * ramp + wobble));
 }
 
 /** true se `p` resolver antes do prazo; false se rejeitar ou demorar demais. */
@@ -71,19 +103,26 @@ async function strum(
     // Com o módulo já carregado, `start()` roda de forma síncrona, ainda dentro do gesto:
     // no WebKit a ativação do usuário expira e um resume() fora dela fica pendente para sempre.
     const T = tone ?? (await loadTone());
-    if (!(await settlesInTime(T.start(), START_TIMEOUT_MS))) {
-      return { ok: false, reason: 'load-failed' };
-    }
+    const started = settlesInTime(T.start(), START_TIMEOUT_MS);
+    const sampler = loadSampler(T);
+    const samplerOk = settlesInTime(sampler, SAMPLES_TIMEOUT_MS);
+    if (!(await started) || !(await samplerOk)) return { ok: false, reason: 'load-failed' };
+    const synth = await sampler;
     const t0 = T.now();
     const draw = T.getDraw();
-    for (const e of events) {
+    events.forEach((e, i) => {
       const time = t0 + e.offsetMs / 1000;
-      synthFor(T, e.stringIndex).triggerAttack(T.Frequency(e.midi, 'midi').toFrequency(), time);
+      synth.triggerAttackRelease(
+        T.Frequency(e.midi, 'midi').toFrequency(),
+        NOTE_SECONDS,
+        time,
+        velocityAt(i, events.length),
+      );
       if (opts.onNote) {
         const cb = opts.onNote;
         draw.schedule(() => cb(e.stringIndex), time);
       }
-    }
+    });
     return { ok: true };
   } catch {
     return { ok: false, reason: 'load-failed' };

@@ -19,8 +19,10 @@ test('tocar o acorde da home não gera erros', async ({ page }) => {
   await page.goto('./');
   const down = page.getByRole('button', { name: '▼ Tocar para baixo' });
   await expect(down).toBeVisible();
+  const sample = page.waitForResponse(/\/samples\/violao\/[A-Za-z0-9]+\.mp3$/);
   await down.click();
   expect((await tone).ok()).toBe(true);
+  expect((await sample).status()).toBe(200);
   // dá tempo de o módulo carregar, o contexto começar e a batida tocar
   await page.waitForTimeout(1000);
   await expect(page.getByRole('status').filter({ hasText: FAILED })).toHaveCount(0);
@@ -32,6 +34,16 @@ test('sem o Tone.js (chunk bloqueado), tocar mostra o aviso e o diagrama segue',
 }) => {
   // contexto novo = cache frio; o Tone.js vai para o chunk `esm.*.js` (ver dist/_astro)
   await page.route('**/_astro/esm.*.js', (r) => r.abort());
+  await page.goto('./');
+  await page.getByRole('button', { name: '▼ Tocar para baixo' }).click();
+  await expect(page.getByText(FAILED)).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Diagrama de Em/ })).toBeVisible();
+});
+
+test('sem as amostras de violão (bloqueadas), tocar mostra o aviso e o diagrama segue', async ({
+  page,
+}) => {
+  await page.route('**/samples/violao/*.mp3', (r) => r.abort());
   await page.goto('./');
   await page.getByRole('button', { name: '▼ Tocar para baixo' }).click();
   await expect(page.getByText(FAILED)).toBeVisible();

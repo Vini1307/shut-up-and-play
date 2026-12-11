@@ -204,7 +204,7 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 
 - `audio/engine.ts` importa o Tone.js **dentro** da primeira chamada (`await import('tone')`) e chama `Tone.start()` no clique.
 - `strumSchedule(midis, direction, spreadMs)` é **função pura** (testável): devolve `{ midi, stringIndex, offsetMs }[]`. Para baixo = grave → agudo; para cima = agudo → grave; cordas abafadas ficam de fora. O mesmo agendamento alimenta o som e a vibração das cordas no SVG.
-- **Fonte do som no MVP:** `Tone.PluckSynth` (síntese, sem licença). Os samples de guitarra entram quando a licença do Karoryfer for confirmada (ou com o violão CC-BY, com página de créditos).
+- **Fonte do som no MVP:** amostras de violão de aço (tonejs-instruments, CC BY 3.0, creditadas em `/creditos/`) tocadas por um único `Tone.Sampler`, em `public/samples/violao/`. As amostras de guitarra elétrica continuam bloqueadas pela licença do Karoryfer.
 - Aviso "tire do silencioso" no iPhone: mostrado na **primeira** vez que o áudio toca em iOS, com botão "entendi" (não há como detectar a chave de silencioso com certeza).
 
 ## 9. Testes e CI

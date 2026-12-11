@@ -14,34 +14,47 @@ afterEach(() => {
   vi.doUnmock('tone');
 });
 
-/** Tone falso: conta ataques; `start` e `PluckSynth` podem ser trocados por teste. */
+type SamplerOpts = {
+  urls: Record<string, string>;
+  baseUrl: string;
+  onload?: () => void;
+  onerror?: (e: Error) => void;
+};
+type Attack = { freq: unknown; dur: number; time: number; vel: number };
+
+/** Tone falso: um Sampler que conta ataques; `start` e o carregamento podem ser trocados por teste. */
 function mockTone(
   start: () => Promise<void>,
-  opts: { synthThrows?: boolean } = {},
-): { attacks: number[] } {
-  const attacks: number[] = [];
+  opts: { samplerThrows?: boolean; loadError?: boolean; neverLoads?: boolean; now?: number } = {},
+) {
+  const attacks: Attack[] = [];
+  const draws: { time: number; cb: () => void }[] = [];
+  const created: SamplerOpts[] = [];
   vi.doMock('tone', () => {
-    class PluckSynth {
+    class Sampler {
       volume = { value: 0 };
-      constructor() {
-        if (opts.synthThrows) throw new Error('sem AudioContext');
+      constructor(o: SamplerOpts) {
+        if (opts.samplerThrows) throw new Error('sem AudioContext');
+        created.push(o);
+        if (opts.neverLoads) return;
+        queueMicrotask(() => (opts.loadError ? o.onerror?.(new Error('404')) : o.onload?.()));
       }
       toDestination() {
         return this;
       }
-      triggerAttack(_f: unknown, time: number) {
-        attacks.push(time);
+      triggerAttackRelease(freq: unknown, dur: number, time: number, vel: number) {
+        attacks.push({ freq, dur, time, vel });
       }
     }
     return {
       start,
-      now: () => 0,
-      PluckSynth,
-      Frequency: () => ({ toFrequency: () => 440 }),
-      getDraw: () => ({ schedule: () => {} }),
+      now: () => opts.now ?? 0,
+      Sampler,
+      Frequency: (midi: number, unit: string) => ({ toFrequency: () => ({ midi, unit }) }),
+      getDraw: () => ({ schedule: (cb: () => void, time: number) => draws.push({ time, cb }) }),
     };
   });
-  return { attacks };
+  return { attacks, draws, created };
 }
 
 const FAILED = { ok: false, reason: 'load-failed' };
@@ -56,37 +69,13 @@ describe('playStrum', () => {
     await expect(playStrum(events)).resolves.toEqual({ ok: false, reason: 'load-failed' });
   });
 
-  it('agenda um ataque por evento e chama onNote nos tempos certos', async () => {
+  it('agenda um ataque por evento com velocidade decrescente e chama onNote', async () => {
     vi.resetModules();
-    const attacks: { string: number; freq: unknown; time: number }[] = [];
-    const draws: { time: number; cb: () => void }[] = [];
-    let created = 0;
     const start = vi.fn(async () => {});
-    vi.doMock('tone', () => {
-      class PluckSynth {
-        id = created++;
-        volume = { value: 0 };
-        toDestination() {
-          return this;
-        }
-        triggerAttack(freq: unknown, time: number) {
-          attacks.push({ string: this.id, freq, time });
-        }
-      }
-      return {
-        start,
-        now: () => 10,
-        PluckSynth,
-        Frequency: (midi: number, unit: string) => ({ toFrequency: () => ({ midi, unit }) }),
-        getDraw: () => ({
-          schedule: (cb: () => void, time: number) => draws.push({ time, cb }),
-        }),
-      };
-    });
+    const { attacks, draws } = mockTone(start, { now: 10 });
     const { playStrum } = await import('../../../src/audio/engine');
     const onNote = vi.fn();
-    const res = await playStrum(events, { onNote });
-    expect(res).toEqual({ ok: true });
+    expect(await playStrum(events, { onNote })).toEqual({ ok: true });
     expect(start).toHaveBeenCalledOnce();
     expect(attacks).toHaveLength(3);
     expect(attacks.map((a) => a.time)).toEqual([10, 10.025, 10.05]);
@@ -95,9 +84,59 @@ describe('playStrum', () => {
       { midi: 52, unit: 'midi' },
       { midi: 57, unit: 'midi' },
     ]);
+    expect(attacks.every((a) => a.dur === 2.5)).toBe(true);
+    const vel = attacks.map((a) => a.vel);
+    expect(vel.every((v) => v > 0.7 && v <= 0.95)).toBe(true);
+    expect(vel[2]!).toBeLessThan(vel[0]!);
     expect(draws.map((d) => d.time)).toEqual([10, 10.025, 10.05]);
     draws.forEach((d) => d.cb());
     expect(onNote.mock.calls.map((c) => c[0])).toEqual([1, 2, 3]);
+  });
+
+  it('usa um só Sampler com as amostras de violão sob o base path', async () => {
+    vi.resetModules();
+    const { created } = mockTone(async () => {});
+    const { playStrum } = await import('../../../src/audio/engine');
+    await playStrum(events);
+    await playStrum(events);
+    expect(created).toHaveLength(1);
+    const opts = created[0]!;
+    expect(opts.baseUrl).toBe('/shut-up-and-play/samples/violao/');
+    expect(Object.keys(opts.urls)).toHaveLength(13);
+    expect(opts.urls['G#2']).toBe('Gs2.mp3');
+    expect(opts.urls.D5).toBe('D5.mp3');
+  });
+
+  it('preloadAudio já começa a carregar as amostras, sem tocar', async () => {
+    vi.resetModules();
+    const { created, attacks } = mockTone(async () => {});
+    const { preloadAudio } = await import('../../../src/audio/engine');
+    await preloadAudio();
+    expect(created).toHaveLength(1);
+    expect(attacks).toEqual([]);
+  });
+
+  it('falha ao carregar as amostras vira load-failed e a próxima tentativa recria o Sampler', async () => {
+    vi.resetModules();
+    const { attacks, created } = mockTone(async () => {}, { loadError: true });
+    const { playStrum } = await import('../../../src/audio/engine');
+    await expect(playStrum(events)).resolves.toEqual(FAILED);
+    await expect(playStrum(events)).resolves.toEqual(FAILED);
+    expect(created).toHaveLength(2);
+    expect(attacks).toEqual([]);
+  });
+
+  it('amostras que nunca terminam de baixar viram load-failed depois do prazo', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    mockTone(async () => {}, { neverLoads: true });
+    const { playStrum, SAMPLES_TIMEOUT_MS } = await import('../../../src/audio/engine');
+    let result: unknown = null;
+    void playStrum(events).then((r) => (result = r));
+    await vi.advanceTimersByTimeAsync(SAMPLES_TIMEOUT_MS - 1);
+    expect(result).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(result).toEqual(FAILED);
   });
 
   it('start() que rejeita vira load-failed', async () => {
@@ -127,9 +166,9 @@ describe('playStrum', () => {
     expect(attacks).toEqual([]);
   });
 
-  it('criar o synth lançando vira load-failed', async () => {
+  it('criar o Sampler lançando vira load-failed', async () => {
     vi.resetModules();
-    mockTone(async () => {}, { synthThrows: true });
+    mockTone(async () => {}, { samplerThrows: true });
     const { playStrum } = await import('../../../src/audio/engine');
     await expect(playStrum(events)).resolves.toEqual(FAILED);
   });

@@ -6,6 +6,7 @@ interface Credit {
   what: string;
   license: string;
   href: string;
+  source?: string;
 }
 
 const site: Credit[] = [
@@ -41,7 +42,18 @@ const libs: Credit[] = [
   { name: '@nanostores/react', what: 'Liga as preferências salvas às partes interativas.', license: 'MIT', href: 'https://github.com/nanostores/react' },
 ];
 
+const audio: Credit[] = [
+  {
+    name: 'Amostras de violão',
+    what: 'tonejs-instruments (Nicholas Brosowsky), modificadas (cortadas e comprimidas).',
+    license: 'CC BY 3.0',
+    href: 'https://creativecommons.org/licenses/by/3.0/',
+    source: 'https://github.com/nbrosowsky/tonejs-instruments',
+  },
+];
+
 const groups = [
+  { id: 'som', title: 'Som', items: audio },
   { id: 'site', title: 'Este site', items: site },
   { id: 'fontes', title: 'Fontes', items: fonts },
   { id: 'bibliotecas', title: 'Bibliotecas', items: libs },
@@ -54,7 +66,7 @@ const groups = [
     <h1>Créditos</h1>
   </div>
   <p class="lead intro">
-    O som dos acordes é sintetizado no navegador: o site não usa gravações nem amostras de áudio.
+    O som dos acordes vem de amostras reais de violão, tocadas no navegador pelo Tone.js.
   </p>
 
   {
@@ -64,7 +76,7 @@ const groups = [
         <dl>
           {g.items.map((c) => (
             <div class="row">
-              <dt>{c.name}</dt>
+              <dt>{c.source ? <a href={c.source} rel="noopener">{c.name}</a> : c.name}</dt>
               <dd class="what">{c.what}</dd>
               <dd class="license">
                 <a href={c.href} rel="noopener">{c.license}</a>
