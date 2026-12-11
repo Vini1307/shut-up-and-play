@@ -27,6 +27,16 @@ for (const visit of ['primeira visita', 'visita seguinte'] as const) {
     expect(refs.length).toBeGreaterThan(0);
     for (const r of refs) expect(r, `"${r}" fora do base`).toMatch(new RegExp(`^${BASE}`));
 
+    // a ilha carrega o componente e o renderer de dentro do base
+    const islands = await page.locator('astro-island').evaluateAll((els) =>
+      els.map((e) => [e.getAttribute('component-url'), e.getAttribute('renderer-url')]),
+    );
+    expect(islands.length).toBeGreaterThan(0);
+    for (const [component, renderer] of islands) {
+      expect(component, 'component-url').toMatch(new RegExp(`^${BASE}`));
+      expect(renderer, 'renderer-url').toMatch(new RegExp(`^${BASE}`));
+    }
+
     // nenhum link interno dá 404
     const pages = [...new Set(await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))];
     for (const p of pages) {
