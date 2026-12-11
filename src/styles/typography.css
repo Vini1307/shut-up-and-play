@@ -1,0 +1,135 @@
+/*
+ * Tipografia "Pôster de show": Big Shoulders Display (títulos e nomes de acordes),
+ * IBM Plex Sans (texto e interface), IBM Plex Mono (fórmulas, tabs e cifras).
+ * Noto Music só entra para ♯ ♭ ♮ quando a fonte principal não tem o símbolo.
+ *
+ * Toda a escala está em rem; o <html> multiplica o tamanho base por --font-scale
+ * (1 | 1.125 | 1.25, definido pelo ThemeScript), então tudo cresce junto.
+ */
+:root {
+  --font-display: 'Big Shoulders Display', 'Noto Music', 'Arial Narrow', sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Noto Music', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Music', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* escala modular 1,25 (terça maior) */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.9375rem;
+  --step-4: 2.4375rem;
+  /* títulos de pôster: crescem com a tela, limitados em rem para seguir a escala de fonte */
+  --step-5: clamp(2.4375rem, 1.6rem + 3.6vw, 3.8125rem);
+  --step-6: clamp(3.25rem, 1.75rem + 8vw, 7.5rem);
+
+  --leading-tight: 1.06;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+}
+
+html {
+  font-size: calc(100% * var(--font-scale, 1));
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-5);
+}
+h2 {
+  font-size: var(--step-4);
+}
+h3 {
+  font-size: var(--step-2);
+}
+h4 {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+p,
+li {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9375em;
+}
+
+pre {
+  line-height: 1.35;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+/* Padrão de título "pôster": rótulo pequeno (antes no DOM) sobre um título enorme e condensado. */
+.poster-title {
+  display: grid;
+  gap: var(--space-2);
+}
+.poster-title h1,
+.poster-title .display {
+  font-size: var(--step-6);
+  /* o mais apertado possível sem o acento de Ú/Ã encostar na linha de cima */
+  line-height: 1.06;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Nome de acorde: display, sem caixa alta (Cm ≠ CM). */
+.chord-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: none;
+  font-variant-numeric: lining-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.muted {
+  color: var(--muted);
+}

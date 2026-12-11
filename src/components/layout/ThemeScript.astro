@@ -1,0 +1,72 @@
+---
+// Script inline e bloqueante: aplica tema e preferências antes da primeira pintura,
+// para não piscar o SG Cherry ao carregar. Não pode importar módulos: a lista de temas
+// abaixo é uma cópia de THEME_IDS (src/stores/settings.ts), conferida por teste.
+---
+
+<script is:inline>
+  (function () {
+    var IDS = ['sg-cherry', 'sunburst', 'black-beauty', 'butterscotch', 'silverburst', 'seafoam'];
+    var DEFAULT_THEME = 'sg-cherry';
+
+    function systemReduced() {
+      try {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function fallback(el) {
+      el.setAttribute('data-theme', DEFAULT_THEME);
+      el.setAttribute('data-reduced-motion', String(systemReduced()));
+      el.removeAttribute('data-lefty');
+      el.style.setProperty('--font-scale', '1');
+    }
+
+    function apply(el) {
+      try {
+        var theme = DEFAULT_THEME;
+        var lefty = false;
+        var motion = 'system';
+        var scale = 1;
+
+        var savedTheme = localStorage.getItem('sup:theme');
+        if (IDS.indexOf(savedTheme) !== -1) theme = savedTheme;
+
+        try {
+          var s = JSON.parse(localStorage.getItem('sup:settings:v1') || 'null');
+          if (s && typeof s === 'object') {
+            lefty = s.leftHanded === true;
+            if (s.reducedMotion === 'on' || s.reducedMotion === 'off') motion = s.reducedMotion;
+            if (s.fontScale === 1.125 || s.fontScale === 1.25) scale = s.fontScale;
+          }
+        } catch (e) {
+          /* JSON corrompido: preferências voltam ao padrão; o tema salvo continua válido */
+        }
+
+        var reduced = motion === 'on' || (motion === 'system' && systemReduced());
+        el.setAttribute('data-theme', theme);
+        el.setAttribute('data-reduced-motion', String(reduced));
+        if (lefty) el.setAttribute('data-lefty', 'true');
+        else el.removeAttribute('data-lefty');
+        el.style.setProperty('--font-scale', String(scale));
+      } catch (e) {
+        try {
+          fallback(el);
+        } catch (e2) {
+          /* sem DOM utilizável: nada a fazer */
+        }
+      }
+    }
+
+    apply(document.documentElement);
+
+    if (!window.__supThemeSwap) {
+      window.__supThemeSwap = true;
+      document.addEventListener('astro:before-swap', function (e) {
+        apply(e.newDocument.documentElement);
+      });
+    }
+  })();
+</script>

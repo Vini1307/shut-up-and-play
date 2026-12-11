@@ -1,0 +1,45 @@
+/*
+ * Escalas de espaço, raio e camadas. Cores NÃO ficam aqui: todas vêm de ThemeStyles
+ * (custom properties geradas de src/design/themes.ts). Aqui só se derivam tons a partir delas.
+ *
+ * Regra de contraste (medida em contrast.test.ts): texto só em --text ou --muted sobre
+ * --bg/--surface, e --on-primary sobre --primary. --primary e --accent nunca são cor de texto
+ * (em alguns temas não chegam a 4,5:1); servem de preenchimento, filete e marcador.
+ */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius-s: 4px;
+  --radius-m: 10px;
+  --radius-l: 18px;
+  --radius-pill: 999px;
+
+  /* área de toque mínima: 44 px, mesmo que o navegador use fonte menor */
+  --tap: max(44px, 2.75rem);
+
+  --measure: 65ch;
+  --page-max: 72rem;
+  --gutter: clamp(var(--space-4), 4vw, var(--space-6));
+
+  --nav-h: 4rem;
+  --header-h: 3.5rem;
+
+  /* tons derivados do tema atual */
+  --border: color-mix(in srgb, var(--text) 14%, var(--surface));
+  --border-strong: color-mix(in srgb, var(--text) 28%, var(--surface));
+  --focus: var(--text);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 240ms;
+
+  --z-nav: 50;
+  --z-skip: 100;
+}

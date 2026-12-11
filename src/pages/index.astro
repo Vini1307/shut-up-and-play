@@ -1,15 +1,33 @@
 ---
-import { url } from '../lib/url';
+import BaseLayout from '../components/layout/BaseLayout.astro';
 ---
 
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Shut Up &amp; Play</title>
-  </head>
-  <body>
-    <h1>Shut Up &amp; Play</h1>
-    <p><a href={url('/')}>início</a></p>
-  </body>
-</html>
+<BaseLayout
+  title="Shut Up & Play"
+  description="Estudo de guitarra para iniciantes: acordes, afinações e uma trilha de estudo com músicas de verdade."
+>
+  <section class="intro" aria-labelledby="intro-titulo">
+    <div class="poster-title">
+      <p class="eyebrow">Guitarra, do primeiro acorde em diante</p>
+      <h1 id="intro-titulo">Menos conversa, mais música</h1>
+    </div>
+    <p class="lead">
+      Acordes em qualquer afinação, uma trilha de estudo em níveis e as músicas que dão vontade de
+      pegar a guitarra. O site ainda está sendo montado.
+    </p>
+    <div class="finish-gradient finish-band" aria-hidden="true"></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .finish-band {
+    height: clamp(6rem, 22vw, 12rem);
+    border-radius: var(--radius-l);
+    border: 1px solid var(--border);
+  }
+</style>

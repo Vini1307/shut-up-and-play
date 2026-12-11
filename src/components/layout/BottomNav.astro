@@ -1,0 +1,187 @@
+---
+// Navegação principal. Abaixo de 768 px é uma barra fixa embaixo (alcance do polegar);
+// a partir de 768 px vira navegação em linha no cabeçalho. Cada item ganha a marcação
+// de traste do braço da guitarra (casas 3, 5, 7, 9 e 12, esta com ponto duplo); o item
+// da página atual tem a marcação preenchida.
+import { url } from '../../lib/url';
+
+interface Item {
+  label: string;
+  href: string;
+  /** Prefixo que marca o item como atual. */
+  match: string;
+  exact?: boolean;
+  fret: 3 | 5 | 7 | 9 | 12;
+}
+
+const items: Item[] = [
+  { label: 'Início', href: url('/'), match: url('/'), exact: true, fret: 3 },
+  { label: 'Acordes', href: url('/acordes/'), match: url('/acordes/'), fret: 5 },
+  { label: 'Afinações', href: url('/afinacoes/'), match: url('/afinacoes/'), fret: 7 },
+  { label: 'Trilha', href: url('/trilha/0/'), match: url('/trilha/'), fret: 9 },
+  { label: 'Ferramentas', href: url('/afinador/'), match: url('/afinador/'), fret: 12 },
+];
+
+const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+const path = withSlash(Astro.url.pathname);
+const isCurrent = (item: Item) => (item.exact ? path === item.match : path.startsWith(item.match));
+---
+
+<nav class="main-nav" aria-label="Principal">
+  <ul role="list">
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>
+            <span class="inlay" aria-hidden="true">
+              <span class="dot" />
+              {item.fret === 12 && <span class="dot" />}
+            </span>
+            <span class="label">{item.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .main-nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-nav);
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+    /* filete de madeira: a borda do braço do tema */
+    box-shadow: 0 -3px 0 0 var(--neck);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    max-width: none;
+  }
+
+  /* trastes entre os itens */
+  li + li {
+    border-left: 1px solid var(--border);
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: max(var(--nav-h), var(--tap));
+    min-width: var(--tap);
+    padding: var(--space-2) 2px;
+    color: var(--muted);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-fast) linear;
+  }
+
+  a:active {
+    background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  }
+
+  a:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .label {
+    /* cabe "Ferramentas" em 5 colunas num celular de 360 px, mesmo com escala de fonte maior */
+    font-size: min(0.75rem, 3.05vw);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .inlay {
+    display: flex;
+    gap: 0.3rem;
+    height: 0.625rem;
+    align-items: center;
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    transition:
+      transform var(--dur) var(--ease-out),
+      background-color var(--dur) linear;
+  }
+
+  a[aria-current='page'] {
+    color: var(--text);
+  }
+
+  a[aria-current='page'] .dot {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.35);
+  }
+
+  @media (min-width: 768px) {
+    .main-nav {
+      position: static;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    ul {
+      display: flex;
+      gap: var(--space-1);
+    }
+
+    li + li {
+      border-left: 0;
+    }
+
+    a {
+      flex-direction: row;
+      gap: var(--space-2);
+      min-height: var(--tap);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-m);
+    }
+
+    a:hover {
+      color: var(--text);
+    }
+
+    a:active {
+      background: var(--border);
+    }
+
+    a:focus-visible {
+      outline-offset: 2px;
+    }
+
+    .label {
+      font-size: var(--step--1);
+    }
+
+    /* no desktop a marcação só aparece no item atual */
+    .inlay {
+      display: none;
+    }
+
+    a[aria-current='page'] .inlay {
+      display: flex;
+    }
+  }
+</style>

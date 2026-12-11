@@ -1,0 +1,45 @@
+---
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/ibm-plex-sans/latin-400';
+import '@fontsource/ibm-plex-sans/latin-600';
+import '@fontsource/ibm-plex-mono/latin-400';
+// Noto Music só com o subconjunto de símbolos musicais (♩ ♪ ♭ ♮ ♯…): é fallback na pilha.
+import '@fontsource/noto-music/music-400';
+import '../../styles/global.css';
+
+import { url } from '../../lib/url';
+import BottomNav from './BottomNav.astro';
+import ThemeScript from './ThemeScript.astro';
+import ThemeStyles from './ThemeStyles.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const fullTitle = title === 'Shut Up & Play' ? title : `${title} · Shut Up & Play`;
+---
+
+<html lang="pt-BR" data-theme="sg-cherry">
+  <head>
+    <ThemeScript />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <ThemeStyles />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header">
+      <a class="wordmark" href={url('/')} aria-label="Shut Up & Play: início">
+        Shut Up<span class="amp" aria-hidden="true">&amp;</span>Play
+      </a>
+      <BottomNav />
+    </header>
+    <main id="conteudo" class="site-main" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>

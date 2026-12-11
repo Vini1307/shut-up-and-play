@@ -1,0 +1,27 @@
+---
+// Gera as custom properties de cor de cada tema a partir de THEMES (fonte única dos hex).
+// SG Cherry também vale para :root, caso o script do tema não rode.
+import { FINISHES, THEMES } from '../../design/themes';
+import { THEME_IDS } from '../../stores/settings';
+
+const blocks = THEME_IDS.map((id) => {
+  const t = THEMES[id];
+  const f = FINISHES[id];
+  const selector = id === 'sg-cherry' ? `:root,\n[data-theme='${id}']` : `[data-theme='${id}']`;
+  return `${selector} {
+  color-scheme: ${t.kind === 'escuro' ? 'dark' : 'light'};
+  --bg: ${t.bg};
+  --surface: ${t.surface};
+  --text: ${t.text};
+  --muted: ${t.muted};
+  --primary: ${t.primary};
+  --on-primary: ${t.onPrimary};
+  --accent: ${t.accent};
+  --neck: ${t.neck};
+  --finish: ${f.gradient};
+  --finish-grain: ${f.grain ? 'var(--grain)' : 'none'};
+}`;
+}).join('\n');
+---
+
+<style is:inline set:html={blocks} />
