@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { MVP_QUALITY_IDS, parseNote, TUNING_IDS } from '../theory';
+import { MVP_QUALITY_IDS, parseNote, TUNING_IDS, type ChordQualityId } from '../theory';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
@@ -121,5 +121,5 @@ export const chordTypeSchema = z.object({
   theory: chordText,
   commonMistake: chordText,
   conceptIds: z.array(z.string().min(1)).optional(),
-  related: z.array(z.enum(MVP_QUALITY_IDS as unknown as [string, ...string[]])),
+  related: z.array(z.enum(MVP_QUALITY_IDS as unknown as [ChordQualityId, ...ChordQualityId[]])),
 });

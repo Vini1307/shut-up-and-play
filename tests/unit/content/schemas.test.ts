@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { z } from 'astro/zod';
+import type { ChordQualityId } from '../../../src/theory';
 import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
 
 const source = (n: number) => ({
@@ -126,6 +128,10 @@ describe('chordTypeSchema', () => {
   it('sem sound é erro', () => {
     const { sound: _omit, ...rest } = base;
     expect(chordTypeSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it('related é tipado como ChordQualityId[]', () => {
+    expectTypeOf<z.infer<typeof chordTypeSchema>['related']>().toEqualTypeOf<ChordQualityId[]>();
   });
 
   it("related: ['xyz'] é erro", () => {

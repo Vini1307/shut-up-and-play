@@ -4,7 +4,7 @@ whenToUse: Em quase tudo. Refrões, partes animadas e finais de música costumam
 howTo: Comece pelos maiores abertos, como Mi, Lá, Ré, Sol e Dó. Monte o desenho, toque corda por corda e veja se todas soam limpas. Depois toque tudo de uma vez.
 tip: Na cifra, o acorde maior é só a letra, sem nada depois. C é Dó maior.
 theory: "Tem três notas. A raiz é a nota que dá nome ao acorde. A terça maior fica 4 casas acima da raiz. A quinta justa fica 7 casas acima. Fórmula: 1, 3 e 5."
-commonMistake: Encostar um dedo na corda de baixo e abafar uma nota. Arqueie os dedos e toque com a ponta deles.
+commonMistake: Encostar um dedo na corda vizinha e abafar uma nota. Arqueie os dedos e toque com a ponta deles.
 conceptIds:
   - acorde-maior-e-menor
   - acordes-abertos
