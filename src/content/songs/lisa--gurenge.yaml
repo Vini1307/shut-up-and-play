@@ -1,0 +1,23 @@
+titleOriginal: 紅蓮華
+titleLatin: Gurenge
+titleLatinOfficial: true
+artist: LiSA
+genre: anisong
+key: Em
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acordes-abertos
+    section: refrão (C–D–Em)
+    level: 1
+fromPlaylist: true
+searchTerms: [gurenge, ぐれんげ, lisa gurenge]
+sources:
+  - title: "U-FRET: 紅蓮華 (LiSA), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=50903"
+    kind: cifra
+  - title: "J-Total Music: LiSA 紅蓮華 (Original Key G, Capo 0)"
+    url: "https://music.j-total.net/data/040ri/017_LiSA/022.html"
+    kind: cifra
+verified: true
+notes: "Mi menor (relativa de Sol maior), capo 0. Refrão C–D–Em, com Bm só no fim; o verso é Em–D–C–D."

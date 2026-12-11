@@ -1,0 +1,49 @@
+level: 0
+name: Primeiros passos
+tracks:
+  acordes-ritmo:
+    items:
+      - Postura
+      - Segurar a palheta
+      - Batida em semínima e colcheia com metrônomo
+    conceptIds: [contar-colcheias]
+    criterion:
+      id: n0-acordes-ritmo
+      text: Abafar as cordas e bater 4 compassos de colcheias para baixo, contando "1 e 2 e", a 60 BPM sem perder o tempo.
+      bpm: 60
+      kind: execucao
+  riffs-solo:
+    items:
+      - Cromático 1-2-3-4 só para baixo
+    conceptIds: [exercicio-cromatico]
+    criterion:
+      id: n0-riffs-solo
+      text: Cromático 1-2-3-4 da corda 6 à 1 e de volta, 1 nota por clique, só palhetada para baixo, a 60 BPM sem parar.
+      bpm: 60
+      kind: execucao
+  teoria:
+    items:
+      - Partes da guitarra
+      - Cordas soltas
+      - Ler diagrama e tab
+      - Contar "1 e 2 e"
+    conceptIds: [partes-da-guitarra, ler-tab-e-diagrama, contar-colcheias]
+    criterion:
+      id: n0-teoria
+      text: Nomear as 6 cordas soltas e ler 10 posições de tab (corda + casa).
+      kind: quiz
+      minScore: 0.9
+      rounds: 2
+      questions: 10
+  ouvido:
+    items:
+      - Usar o afinador
+      - Grave × agudo
+    conceptIds: [afinar-a-guitarra]
+    criterion:
+      id: n0-ouvido
+      text: Afinar as 6 cordas com o Afinador em menos de 2 minutos; dizer se a 2ª nota é mais aguda ou mais grave.
+      kind: quiz
+      minScore: 0.9
+      rounds: 2
+      questions: 10

@@ -1,0 +1,50 @@
+level: 2
+name: Power chords, palm mute e shuffle
+tracks:
+  acordes-ritmo:
+    items:
+      - Power chords móveis (cordas 6 e 5)
+      - Drop D (Drop C opcional)
+      - Shuffle de 12 compassos com power chords (riff 5–6)
+    conceptIds: [power-chord, drop-d, shuffle-12-compassos]
+    criterion:
+      id: n2-acordes-ritmo
+      text: Shuffle de 12 compassos em Lá com power chords (riff 5–6), 2 voltas sem parar a 80 BPM com o swing do Metrônomo ligado.
+      bpm: 80
+      kind: execucao
+  riffs-solo:
+    items:
+      - Downpicking em colcheia
+      - Palm mute
+      - Hammer-on, pull-off e slide
+    conceptIds: [downpicking, palm-mute, hammer-on-pull-off-slide]
+    criterion:
+      id: n2-riffs-solo
+      text: "1 minuto de colcheias só para baixo com palm mute na corda 6 solta a 100 BPM; trocar power chord entre corda 6 e 5 (ex.: E5 → A5 → G5 → D5) 4 voltas a 80 BPM."
+      bpm: 100
+      kind: execucao
+  teoria:
+    items:
+      - Notas nas cordas 6 e 5
+      - 5J e 8ª
+      - O que é I–IV–V
+    conceptIds: [notas-nas-cordas-6-e-5, intervalos-quinta-oitava, i-iv-v]
+    criterion:
+      id: n2-teoria
+      text: "Notas das cordas 6 e 5 até a casa 12, com no máximo 5 s por pergunta; \"onde está a 5ª de Lá?\"."
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10
+  ouvido:
+    items:
+      - 5J × 8ª × uníssono
+      - Subiu ou desceu?
+    conceptIds: [intervalos-quinta-oitava]
+    criterion:
+      id: n2-ouvido
+      text: Distinguir uníssono, 5J e 8ª.
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10

@@ -1,0 +1,20 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { conceptSchema, levelSchema, songSchema } from './content/schemas';
+
+const songs = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/songs' }),
+  schema: songSchema,
+});
+
+const concepts = defineCollection({
+  loader: glob({ pattern: '*.mdx', base: './src/content/concepts' }),
+  schema: conceptSchema,
+});
+
+const levels = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/levels' }),
+  schema: levelSchema,
+});
+
+export const collections = { songs, concepts, levels };

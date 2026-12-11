@@ -1,0 +1,110 @@
+import { z } from 'astro/zod';
+import { parseNote, TUNING_IDS } from '../theory';
+
+const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+
+/** Tom em cifra: nota aceita por parseNote, com `m` opcional no fim (menor). */
+export function isValidKey(key: string): boolean {
+  if (parseNote(key)) return true;
+  if (key.endsWith('m') && parseNote(key.slice(0, -1))) return true;
+  return false;
+}
+
+export const GENRES = [
+  'metal', 'nu-metal', 'grunge', 'punk', 'rock', 'blues', 'funk',
+  'j-rock', 'j-pop', 'city-pop', 'anisong',
+] as const;
+
+const levelNumber = z.number().int().min(0).max(7);
+
+const sourceSchema = z.object({
+  title: z.string().min(1),
+  url: z.url(),
+  kind: z.enum(['tab', 'cifra', 'licao', 'artigo', 'wiki', 'oficial']),
+});
+
+const exampleSchema = z.object({
+  conceptId: z.string().min(1),
+  section: z.string().min(1),
+  level: levelNumber,
+});
+
+export const songSchema = z
+  .object({
+    titleOriginal: z.string().min(1),
+    titleLatin: z.string().min(1).optional(),
+    titleLatinOfficial: z.boolean().default(true),
+    artist: z.string().min(1),
+    genre: z.enum(GENRES),
+    key: z.string().refine(isValidKey, { message: 'key deve ser uma nota válida, com m opcional (ex.: Em, B♭, F#m)' }),
+    tuning: z.enum(TUNING_IDS as unknown as [string, ...string[]]),
+    capo: z.number().int().min(0).max(12).default(0),
+    examples: z.array(exampleSchema).min(1),
+    version: z.enum(['estudio', 'ao-vivo', 'unplugged', 'remaster']).optional(),
+    fromPlaylist: z.boolean().default(true),
+    searchTerms: z.array(z.string()).default([]),
+    searchLinks: z
+      .object({ youtube: z.url().optional(), spotify: z.url().optional() })
+      .optional(),
+    sources: z.array(sourceSchema).default([]),
+    verified: z.boolean().default(false),
+    notes: z.string().optional(),
+  })
+  .superRefine((song, ctx) => {
+    if (JAPANESE.test(song.titleOriginal) && !song.titleLatin) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['titleLatin'],
+        message: 'titleLatin é obrigatório quando titleOriginal tem caracteres japoneses',
+      });
+    }
+    if (song.verified && song.sources.length < 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sources'],
+        message: 'verified: true exige pelo menos 2 fontes',
+      });
+    }
+  });
+
+export const conceptSchema = z.object({
+  title: z.string().min(1),
+  kind: z.enum(['acorde', 'escala', 'tecnica', 'progressao', 'afinacao', 'ritmo', 'teoria', 'ouvido']),
+  level: levelNumber,
+  summary: z.string().min(1),
+  tool: z.string().optional(),
+  related: z.array(z.string()).default([]),
+});
+
+const execCriterion = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  bpm: z.number().positive().optional(),
+  kind: z.literal('execucao'),
+});
+
+const quizCriterion = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  kind: z.literal('quiz'),
+  minScore: z.number().min(0).max(1),
+  rounds: z.number().int().positive(),
+  questions: z.number().int().positive(),
+});
+
+const trackSchema = z.object({
+  items: z.array(z.string().min(1)).min(1),
+  conceptIds: z.array(z.string().min(1)),
+  criterion: z.discriminatedUnion('kind', [execCriterion, quizCriterion]),
+});
+
+export const levelSchema = z.object({
+  level: levelNumber,
+  name: z.string().min(1),
+  tracks: z.object({
+    'acordes-ritmo': trackSchema,
+    'riffs-solo': trackSchema,
+    teoria: trackSchema,
+    ouvido: trackSchema,
+  }),
+});

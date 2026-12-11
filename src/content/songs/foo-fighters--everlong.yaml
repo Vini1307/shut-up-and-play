@@ -1,0 +1,15 @@
+titleOriginal: Everlong
+artist: Foo Fighters
+genre: rock
+key: D
+tuning: drop-d
+capo: 0
+examples:
+  - conceptId: drop-d
+    section: riff da intro
+    level: 2
+fromPlaylist: true
+searchTerms: [foo fighters everlong]
+sources: []
+verified: false
+notes: "Drop D confirmado em 1 tab do Ultimate Guitar (1931 votos) segundo a pesquisa 03, sem URL registrada no repositório; por isso verified: false. O tom D ainda não foi conferido em fonte."

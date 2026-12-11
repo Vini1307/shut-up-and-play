@@ -1,0 +1,18 @@
+titleOriginal: Come As You Are
+artist: Nirvana
+genre: grunge
+key: Em
+tuning: d-padrao
+capo: 0
+examples:
+  - conceptId: riff-cordas-graves
+    section: riff da intro
+    level: 1
+  - conceptId: afinar-um-tom-abaixo
+    section: afinação da música inteira
+    level: 1
+fromPlaylist: true
+searchTerms: [nirvana come as you are]
+sources: []
+verified: false
+notes: "Afinação D G C F A D (um tom abaixo), confirmada em 3 tabs do Ultimate Guitar segundo a pesquisa 03, mas sem URLs registradas no repositório; por isso verified: false. O tom Em é o dos desenhos da tab (soa um tom abaixo) e ainda não foi conferido em fonte."

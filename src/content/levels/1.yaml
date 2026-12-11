@@ -1,0 +1,49 @@
+level: 1
+name: Primeiros acordes e riffs
+tracks:
+  acordes-ritmo:
+    items:
+      - Em, Am, E, A, D
+      - Depois G e C (Dm opcional)
+      - One-minute changes
+      - Batida B–BC–CBC
+    conceptIds: [acordes-abertos, batida-basica]
+    criterion:
+      id: n1-acordes-ritmo
+      text: Trocar Em → G 8 vezes sem parar a 60 BPM (1 batida por tempo); one-minute changes com qualquer par do nível, no mínimo 30 trocas por minuto.
+      bpm: 60
+      kind: execucao
+  riffs-solo:
+    items:
+      - Riffs em corda solta e nas cordas graves
+      - Afinar 1 tom abaixo (Come As You Are)
+    conceptIds: [riff-cordas-graves, afinar-um-tom-abaixo]
+    criterion:
+      id: n1-riffs-solo
+      text: "Riff em cordas graves (ex.: Come As You Are, simplificado) 4 vezes seguidas em colcheias a 60 BPM."
+      bpm: 60
+      kind: execucao
+  teoria:
+    items:
+      - Notas naturais
+      - Tom e semitom
+      - Sustenido e bemol
+    conceptIds: [notas-naturais-e-semitons]
+    criterion:
+      id: n1-teoria
+      text: "Perguntas como \"quantos semitons de Mi a Sol?\" e \"qual nota fica 1 tom acima de Si?\"."
+      kind: quiz
+      minScore: 0.9
+      rounds: 2
+      questions: 10
+  ouvido:
+    items:
+      - Acorde maior × menor
+    conceptIds: [acorde-maior-e-menor]
+    criterion:
+      id: n1-ouvido
+      text: Dizer se o acorde é maior ou menor.
+      kind: quiz
+      minScore: 0.9
+      rounds: 2
+      questions: 10
