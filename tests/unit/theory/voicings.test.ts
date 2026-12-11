@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHORD_QUALITIES,
+  ROOTS,
+  TUNINGS,
   assignFingers,
   fingerInstructions,
   generateVoicings,
@@ -21,9 +23,10 @@ function find(vs: Voicing[], frets: (number | null)[]): Voicing | undefined {
   return vs.find((v) => JSON.stringify(v.frets) === JSON.stringify(frets));
 }
 
+// classe de altura da nota mais grave que soa (por altura MIDI, não pelo índice da corda)
 function lowestPc(v: Voicing, t: Tuning): number {
-  const i = v.frets.findIndex((f) => f !== null);
-  return (t.strings[i]! + v.frets[i]!) % 12;
+  const pitches = v.frets.flatMap((f, s) => (f === null ? [] : [t.strings[s]! + f]));
+  return Math.min(...pitches) % 12;
 }
 
 describe('generateVoicings (padrao)', () => {
@@ -67,6 +70,28 @@ describe('generateVoicings (padrao)', () => {
     }
   });
 
+  it('a nota mais grave soando é a raiz em todas as afinações × 12 raízes × catálogo', () => {
+    for (const t of TUNINGS) {
+      for (const { note } of ROOTS) {
+        for (const q of CHORD_QUALITIES) {
+          for (const v of generateVoicings(note, q.id, t)) {
+            expect(v.frets).toHaveLength(t.strings.length);
+            expect(lowestPc(v, t), `${t.id} ${note.letter}${note.alt} ${q.id} ${v.frets.join(',')}`).toBe(
+              toPitchClass(note),
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it('corda solta mais grave que o baixo preso não entra (C13 8 0 0 0 5 6, D5 10 0 7)', () => {
+    const c13 = generateVoicings(n('C'), '13', padrao, { limit: 1000 });
+    expect(find(c13, [8, 0, 0, 0, 5, 6])).toBeUndefined();
+    const d5 = generateVoicings(n('D'), '5', padrao, { limit: 1000 });
+    expect(find(d5, [10, 0, 7, null, null, null])).toBeUndefined();
+  });
+
   it('respeita limit e devolve resultado determinístico', () => {
     const a = generateVoicings(n('G'), 'maior', padrao, { limit: 3 });
     expect(a).toHaveLength(3);
@@ -91,6 +116,9 @@ describe('ranking para iniciantes (padrao): a 1ª digitação é a forma clássi
     ['C7', [[X, 3, 2, 3, 1, 0]]],
     ['G7', [[3, 2, 0, 0, 0, 1]]],
     ['A7', [[X, 0, 2, 0, 2, 0]]],
+    ['Bm', [[X, 2, 4, 4, 3, 2]]],
+    ['C#m', [[X, 4, 6, 6, 5, 4]]],
+    ['G#m', [[4, 6, 6, 4, 4, 4]]],
     ['E5', [[0, 2, 2, X, X, X], [0, 2, X, X, X, X]]],
   ];
   for (const [sym, allowed] of TOP) {

@@ -109,7 +109,14 @@ export function generateVoicings(
   const frets: (number | null)[] = new Array<number | null>(nStrings).fill(null);
 
   // phase: 0 = abafadas iniciais, 1 = soando, 2 = abafadas finais
-  const walk = (s: number, phase: 0 | 1 | 2, lo: number, hi: number, sounding: number): void => {
+  const walk = (
+    s: number,
+    phase: 0 | 1 | 2,
+    lo: number,
+    hi: number,
+    sounding: number,
+    bass: number, // altura MIDI do baixo (primeira corda que soa)
+  ): void => {
     if (s === nStrings) {
       evaluate(sounding);
       return;
@@ -117,13 +124,16 @@ export function generateVoicings(
     // abafar esta corda
     if (phase !== 1 || sounding > 0) {
       frets[s] = null;
-      walk(s + 1, phase === 0 ? 0 : 2, lo, hi, sounding);
+      walk(s + 1, phase === 0 ? 0 : 2, lo, hi, sounding, bass);
     }
     if (phase === 2) return;
     if (power && sounding >= 3) return;
     for (const f of options[s]!) {
       const pc = pcAt(s, f);
+      const midi = tuning.strings[s]! + f;
       if (sounding === 0 && pc !== rootPc) continue; // baixo = raiz
+      // nenhuma nota mais grave que o baixo (corda solta aguda pode soar abaixo de uma presa)
+      if (sounding > 0 && midi < bass) continue;
       if (power && degreeOf.get(pc) !== '1' && degreeOf.get(pc) !== '5') continue;
       let nlo = lo;
       let nhi = hi;
@@ -133,7 +143,7 @@ export function generateVoicings(
         if (nhi - nlo > maxSpan - 1) continue;
       }
       frets[s] = f;
-      walk(s + 1, 1, nlo, nhi, sounding + 1);
+      walk(s + 1, 1, nlo, nhi, sounding + 1, sounding === 0 ? midi : bass);
     }
     frets[s] = null;
   };
@@ -155,14 +165,25 @@ export function generateVoicings(
     const last = frets.findLastIndex((f) => f !== null && f > 0);
     const sandwiched = frets.some((f, s) => f === 0 && s > first && s < last);
     const arched = !fa.barre && nFingers === 4 && sandwiched;
-    // Abertura além de 3 casas (ex.: 5 0 2 0 2 0) pesa para iniciante.
-    const stretch = pressed.length ? Math.max(0, Math.max(...pressed) - start - 2) : 0;
+    // Abertura além de 3 casas (ex.: C♯m x 4 2 1 2 0, A7 5 0 2 0 2 0): quase proibida.
+    const maxPressed = pressed.length ? Math.max(...pressed) : 0;
+    const stretch = pressed.length ? Math.max(0, maxPressed - start - 2) : 0;
+    // Corda solta só ajuda na posição aberta (todas as casas ≤ 3). Com a mão mais acima
+    // ela vira salto (ex.: Bm x 2 0 4 0 2, C♯m x 4 6 6 5 0) e passa a custar.
+    const openWeight = maxPressed <= 3 ? -1 : 2;
     // Pontuação (menor = melhor):
-    //   2·start + dedos + 1 (pestana) + 3 (mão arqueada) + 2·(abertura além de 3 casas)
-    //   − cordas soltas − cordas soando
+    //   2·start + dedos + 1 (pestana) + 3 (mão arqueada) + 6·(casas de abertura além de 3)
+    //   + (−1 por corda solta na posição aberta | +2 por corda solta com casa ≥ 4)
+    //   − cordas soando
     // Desempate: mais cordas soando, baixo em corda mais grave, menor start, frets lexicográfico.
     const score =
-      start * 2 + nFingers + (fa.barre ? 1 : 0) + (arched ? 3 : 0) + stretch * 2 - open - sounding;
+      start * 2 +
+      nFingers +
+      (fa.barre ? 1 : 0) +
+      (arched ? 3 : 0) +
+      stretch * 6 +
+      openWeight * open -
+      sounding;
     const voicing: Voicing = {
       frets: [...frets],
       fingers: fa.fingers,
@@ -173,7 +194,7 @@ export function generateVoicings(
     found.push({ voicing, score, start, sounding, bass: frets.findIndex((f) => f !== null) });
   };
 
-  walk(0, 0, Infinity, -Infinity, 0);
+  walk(0, 0, Infinity, -Infinity, 0, -Infinity);
 
   // a busca é por corda (sem janelas sobrepostas), mas deduplicamos por segurança
   const unique = new Map<string, Candidate>();
