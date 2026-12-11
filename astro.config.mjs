@@ -4,8 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  // TODO: trocar "usuario" pelo usuário real do GitHub quando o repositório existir.
-  site: 'https://usuario.github.io',
+  site: 'https://vini1307.github.io',
   base: '/shut-up-and-play',
   trailingSlash: 'always',
   integrations: [react(), mdx(), sitemap()],

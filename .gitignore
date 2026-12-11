@@ -1,7 +1,8 @@
-.superpowers/
-node_modules/
-dist/
-.astro/
 .DS_Store
-test-results/
+.astro/
+.superpowers/
+data/playlists/
+dist/
+node_modules/
 playwright-report/
+test-results/

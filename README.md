@@ -1,5 +1,7 @@
 # Shut Up & Play
 
+Site: https://vini1307.github.io/shut-up-and-play/
+
 Site estático em pt-BR para estudo de guitarra (Astro + React islands), publicado no GitHub Pages
 em `/shut-up-and-play/`.
 
