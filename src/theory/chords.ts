@@ -64,11 +64,17 @@ export const CHORD_QUALITIES: readonly ChordQuality[] = [
 
 const BY_ID = new Map<string, ChordQuality>(CHORD_QUALITIES.map((c) => [c.id, c]));
 
-function quality(id: ChordQualityId): ChordQuality {
+export function getQuality(id: ChordQualityId): ChordQuality {
   const c = BY_ID.get(id);
   if (!c) throw new Error(`Tipo de acorde desconhecido: ${id}`);
   return c;
 }
+const quality = getQuality;
+
+/** Tipos com página própria no MVP (os de extensão ficam para o V2). */
+export const MVP_QUALITY_IDS: readonly ChordQualityId[] = [
+  'maior', 'menor', 'dim', 'aum', '5', '7', '7m', 'm7', 'm7b5', 'dim7', 'sus2', 'sus4', 'add9',
+];
 
 const ROOT_DEFS: [string, string][] = [
   ['do', 'C'],

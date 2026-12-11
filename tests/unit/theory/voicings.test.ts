@@ -158,6 +158,14 @@ describe('power chords: a 1ª digitação fica nas cordas graves', () => {
   }
 });
 
+describe('power chord de um dedo em generateVoicings', () => {
+  it('drop-d F5 3 3 3 → dedos 1 1 1 com pestana', () => {
+    const v = find(generateVoicings(n('F'), '5', tun('drop-d')), [3, 3, 3, null, null, null])!;
+    expect(v.fingers).toEqual([1, 1, 1, null, null, null]);
+    expect(v.barre).toEqual({ fret: 3, fromString: 0, toString: 2 });
+  });
+});
+
 describe('generateVoicings (outras afinações)', () => {
   it('drop-d: Ré power chord inclui 000xxx', () => {
     const v = find(generateVoicings(n('D'), '5', tun('drop-d')), [0, 0, 0, null, null, null]);
@@ -197,6 +205,21 @@ describe('assignFingers', () => {
     expect(assignFingers([1, 0, 1, null, null, null])).toEqual({ fingers: [1, 0, 2, null, null, null] });
     // 5 notas mas corda solta no meio: sem pestana possível
     expect(assignFingers([1, 0, 3, 2, 1, 1])).toBeNull();
+  });
+
+  it('power chord de uma casa só: um dedo (pestana) nas cordas vizinhas', () => {
+    expect(assignFingers([3, 3, 3, null, null, null], true)).toEqual({
+      fingers: [1, 1, 1, null, null, null],
+      barre: { fret: 3, fromString: 0, toString: 2 },
+    });
+    // sem a opção, a regra geral segue valendo
+    expect(assignFingers([3, 3, 3, null, null, null])).toEqual({
+      fingers: [1, 2, 3, null, null, null],
+    });
+    // casas diferentes: dedos normais
+    expect(assignFingers([1, 3, 3, null, null, null], true)).toEqual({
+      fingers: [1, 2, 3, null, null, null],
+    });
   });
 });
 

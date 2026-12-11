@@ -5,7 +5,7 @@ import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
 import { $settings, type Settings } from '../../stores/settings';
 import {
-  CHORD_QUALITIES,
+  getQuality,
   chordNamePt,
   chordNotes,
   chordSymbol,
@@ -66,7 +66,7 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
   const voicings = useMemo(() => generateVoicings(root, quality, tuning), [root, quality, tuning]);
   const notes = useMemo(() => chordNotes(root, quality), [root, quality]);
   const symbol = chordSymbol(root, quality);
-  const formula = CHORD_QUALITIES.find((q) => q.id === quality)?.formula ?? [];
+  const formula = getQuality(quality).formula;
 
   const count = voicings.length;
   // a digitação escolhida volta para a prop quando o acorde, a afinação ou a prop mudam:

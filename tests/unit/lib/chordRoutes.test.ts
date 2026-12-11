@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import {
+  chordFromSlugs,
+  chordPath,
+  chordStaticPaths,
+  resolveTuningParam,
+} from '../../../src/lib/chordRoutes';
+import { noteSymbol } from '../../../src/theory';
+
+describe('chordStaticPaths', () => {
+  it('gera 156 páginas, sem tipos do V2', () => {
+    const paths = chordStaticPaths();
+    expect(paths).toHaveLength(156);
+    const tipos = new Set(paths.map((p) => p.params.tipo));
+    expect(tipos.size).toBe(13);
+    for (const v2 of ['9', '11', '13', '7-sustenido-9']) expect(tipos.has(v2)).toBe(false);
+    expect(paths[0]!.params.raiz).toBe(paths[0]!.props.rootSlug);
+    expect(paths[0]!.params.tipo).toBe(paths[0]!.props.quality);
+  });
+});
+
+describe('chordPath', () => {
+  it('usa o prefixo base', () => {
+    expect(chordPath('la', 'menor')).toBe('/shut-up-and-play/acordes/la/menor/');
+  });
+  it('acrescenta a afinação, exceto a padrão', () => {
+    expect(chordPath('la', 'menor', 'drop-d').endsWith('?afinacao=drop-d')).toBe(true);
+    expect(chordPath('la', 'menor', 'padrao')).toBe('/shut-up-and-play/acordes/la/menor/');
+  });
+});
+
+describe('resolveTuningParam', () => {
+  it('alias → ID canônico, reescrevendo a URL', () => {
+    expect(resolveTuningParam('?afinacao=drop-d-bemol', 'padrao')).toEqual({
+      tuning: 'drop-c-sustenido',
+      canonicalSearch: '?afinacao=drop-c-sustenido',
+    });
+  });
+  it('inválido cai para o fallback e é removido', () => {
+    expect(resolveTuningParam('?afinacao=xyz', 'drop-d')).toEqual({
+      tuning: 'drop-d',
+      canonicalSearch: '',
+    });
+  });
+  it('sem parâmetro não reescreve', () => {
+    expect(resolveTuningParam('', 'padrao')).toEqual({ tuning: 'padrao', canonicalSearch: null });
+  });
+  it('ID canônico não reescreve', () => {
+    expect(resolveTuningParam('?afinacao=drop-d', 'padrao')).toEqual({
+      tuning: 'drop-d',
+      canonicalSearch: null,
+    });
+  });
+});
+
+describe('chordFromSlugs', () => {
+  it('resolve raiz e tipo', () => {
+    const c = chordFromSlugs('si-bemol', '7m')!;
+    expect(noteSymbol(c.root)).toBe('B♭');
+    expect(c.rootSlug).toBe('si-bemol');
+    expect(c.quality).toBe('7m');
+  });
+  it('rejeita raiz ou tipo inválido ou do V2', () => {
+    expect(chordFromSlugs('h', 'menor')).toBeNull();
+    expect(chordFromSlugs('la', '9')).toBeNull();
+    expect(chordFromSlugs('constructor', 'menor')).toBeNull();
+  });
+});

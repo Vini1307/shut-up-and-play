@@ -1,4 +1,4 @@
-import { CHORD_QUALITIES, chordNotes, type ChordQualityId } from './chords';
+import { chordNotes, getQuality, type ChordQualityId } from './chords';
 import { midiToNote, notePt, toPitchClass, type SpelledNote } from './notes';
 import type { Tuning } from './tunings';
 
@@ -23,15 +23,27 @@ export interface VoicingOptions {
  * (casa, corda). Pestana (indicador na menor casa) só quando isso exigiria mais de
  * 4 dedos e a menor casa aparece em ≥ 2 cordas sem corda solta, abafada ou mais
  * baixa entre elas. Devolve null se nem assim couber em 4 dedos.
+ * Exceção (`power`): power chord com todas as casas presas iguais e em cordas
+ * vizinhas usa um dedo só (pestana do dedo 1).
  */
 export function assignFingers(
   frets: (number | null)[],
+  power = false,
 ): { fingers: (Finger | null)[]; barre?: NonNullable<Voicing['barre']> } | null {
   const fingers: (Finger | null)[] = frets.map((f) => (f === null ? null : f === 0 ? 0 : null));
   const pressed = frets
     .map((f, i) => ({ f, i }))
     .filter((p): p is { f: number; i: number } => p.f !== null && p.f > 0)
     .sort((a, b) => a.f - b.f || a.i - b.i);
+
+  if (power && pressed.length >= 2 && pressed.every((p) => p.f === pressed[0]!.f)) {
+    const from = pressed[0]!.i;
+    const to = pressed[pressed.length - 1]!.i;
+    if (to - from + 1 === pressed.length) {
+      for (const p of pressed) fingers[p.i] = 1;
+      return { fingers, barre: { fret: pressed[0]!.f, fromString: from, toString: to } };
+    }
+  }
 
   if (pressed.length <= 4) {
     pressed.forEach((p, k) => (fingers[p.i] = (k + 1) as Finger));
@@ -83,8 +95,7 @@ export function generateVoicings(
   const maxFret = opts.maxFret ?? 15;
   const maxSpan = opts.maxSpan ?? 4;
   const limit = opts.limit ?? 8;
-  const quality = CHORD_QUALITIES.find((c) => c.id === q);
-  if (!quality) throw new Error(`Tipo de acorde desconhecido: ${q}`);
+  const quality = getQuality(q);
   const power = quality.group === 'power';
 
   // classe de altura → grau da fórmula (o primeiro vence se houver repetição)
@@ -153,7 +164,7 @@ export function generateVoicings(
     if (power && sounding > 3) return;
     const degrees = frets.map((f, s) => (f === null ? null : degreeOf.get(pcAt(s, f))!));
     for (const d of required) if (!degrees.includes(d)) return;
-    const fa = assignFingers(frets);
+    const fa = assignFingers(frets, power);
     if (!fa) return;
     const pressed = frets.filter((f): f is number => f !== null && f > 0);
     const start = pressed.length ? Math.min(...pressed) : 0;

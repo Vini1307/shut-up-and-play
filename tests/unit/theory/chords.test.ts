@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Chord } from 'tonal';
 import {
   CHORD_QUALITIES,
+  MVP_QUALITY_IDS,
+  getQuality,
   ROOTS,
   chordNamePt,
   chordNotes,
@@ -127,5 +129,16 @@ describe('ROOTS', () => {
     expect(ROOTS.map((r) => noteSymbol(r.note)).join(' ')).toBe(
       'C C♯ D E♭ E F F♯ G A♭ A B♭ B',
     );
+  });
+});
+
+describe('MVP_QUALITY_IDS / getQuality', () => {
+  it('13 tipos do MVP, nesta ordem', () => {
+    expect([...MVP_QUALITY_IDS]).toEqual([
+      'maior', 'menor', 'dim', 'aum', '5', '7', '7m', 'm7', 'm7b5', 'dim7', 'sus2', 'sus4', 'add9',
+    ]);
+  });
+  it('getQuality devolve o tipo', () => {
+    expect(getQuality('m7b5').symbol).toBe('m7(♭5)');
   });
 });
