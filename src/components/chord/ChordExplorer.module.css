@@ -1,0 +1,95 @@
+/*
+ * Ferramenta da página de acorde: barra de controles (afinação e rótulos) sobre o cartão.
+ * Também estiliza TuningSelect e LabelModeToggle, que podem aparecer soltos em outras páginas.
+ * Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre --primary (contraste AA).
+ */
+.explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- afinação ---------- */
+.select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 var(--space-6) 0 var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+.select:hover {
+  border-color: var(--text);
+}
+
+/* ---------- dedos / notas / graus ---------- */
+.toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.toggleButton {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+.toggleButton + .toggleButton {
+  border-left: 1.5px solid var(--border-strong);
+}
+.toggleButton:hover {
+  background: var(--surface);
+}
+.toggleButton[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.toggleButton:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- sem digitação ---------- */
+.empty {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-l);
+}
+
+.emptyButton {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}

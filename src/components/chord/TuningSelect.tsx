@@ -1,0 +1,53 @@
+import { useStore } from '@nanostores/react';
+import { useId } from 'react';
+import { updateSettings } from '../settings/actions';
+import { $settings } from '../../stores/settings';
+import { TUNINGS, getTuning, tuningLabel, type Tuning, type TuningId } from '../../theory';
+import styles from './ChordExplorer.module.css';
+
+const FAMILIES: { id: Tuning['family']; label: string }[] = [
+  { id: 'padrao', label: 'Padrão' },
+  { id: 'abaixada', label: 'Abaixadas' },
+  { id: 'drop', label: 'Drop' },
+  { id: 'aberta', label: 'Abertas' },
+  { id: '7-cordas', label: '7 cordas' },
+];
+
+export interface TuningSelectProps {
+  /** Chamado depois de gravar a nova afinação em `$settings` (ex.: para atualizar a URL). */
+  onChange?: (id: TuningId) => void;
+}
+
+/** Seletor das 15 afinações, agrupadas por família. Lê e grava `$settings.tuning`. */
+export function TuningSelect({ onChange }: TuningSelectProps) {
+  const { tuning } = useStore($settings);
+  const id = useId();
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id} className={styles.label}>
+        Afinação
+      </label>
+      <select
+        id={id}
+        className={styles.select}
+        value={tuning}
+        onChange={(e) => {
+          const t = getTuning(e.currentTarget.value);
+          if (!t) return;
+          updateSettings({ tuning: t.id });
+          onChange?.(t.id);
+        }}
+      >
+        {FAMILIES.map((f) => (
+          <optgroup key={f.id} label={f.label}>
+            {TUNINGS.filter((t) => t.family === f.id).map((t) => (
+              <option key={t.id} value={t.id}>
+                {`${t.name} · ${tuningLabel(t)}`}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+  );
+}

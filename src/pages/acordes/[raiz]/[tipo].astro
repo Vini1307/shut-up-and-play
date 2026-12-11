@@ -1,0 +1,312 @@
+---
+// Uma página estática por acorde (12 raízes × 13 tipos do MVP). A ilha ChordExplorer
+// recalcula o desenho para a afinação de ?afinacao= ou das preferências.
+import { getCollection, getEntry } from 'astro:content';
+import { ChordExplorer } from '../../../components/chord/ChordExplorer';
+import BaseLayout from '../../../components/layout/BaseLayout.astro';
+import { chordPath, chordStaticPaths } from '../../../lib/chordRoutes';
+import {
+  ROOTS,
+  chordNamePt,
+  chordNotes,
+  chordSymbol,
+  getQuality,
+  noteSymbol,
+  type ChordQualityId,
+} from '../../../theory';
+
+export function getStaticPaths() {
+  return chordStaticPaths();
+}
+
+interface Props {
+  rootSlug: string;
+  quality: ChordQualityId;
+}
+
+const { rootSlug, quality } = Astro.props;
+const rootIndex = ROOTS.findIndex((r) => r.slug === rootSlug);
+const root = ROOTS[rootIndex]!.note;
+
+const text = await getEntry('chordTypes', quality);
+if (!text) throw new Error(`Sem texto para o tipo de acorde ${quality}`);
+const t = text.data;
+
+const symbol = chordSymbol(root, quality);
+const name = chordNamePt(root, quality);
+const notes = chordNotes(root, quality).map(noteSymbol).join(' ');
+const formula = getQuality(quality).formula.join(' ');
+
+const fullTitle = `Acorde ${symbol} (${name}) na guitarra: como fazer | Shut Up & Play`;
+const description = `Como fazer ${symbol} (${name}) na guitarra, com diagrama, notas e som em qualquer afinação. ${t.sound}`;
+
+// ---------- músicas: só verificadas, que usam um dos conceitos deste tipo ----------
+const conceptIds = t.conceptIds ?? [];
+const songs = (await getCollection('songs', (s) => s.data.verified))
+  .flatMap((s) => {
+    const ex = s.data.examples.find((e) => conceptIds.includes(e.conceptId));
+    return ex ? [{ id: s.id, song: s.data, section: ex.section }] : [];
+  })
+  .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'));
+
+// ---------- veja também ----------
+// Links de acorde em lista simples para a Tarefa 5 trocar <a> por <Acorde>.
+interface ChordLink {
+  href: string;
+  symbol: string;
+  name: string;
+}
+function link(i: number, q: ChordQualityId): ChordLink {
+  const r = ROOTS[(i + 12) % 12]!;
+  return { href: chordPath(r.slug, q), symbol: chordSymbol(r.note, q), name: chordNamePt(r.note, q) };
+}
+
+const related = t.related.map((q) => link(rootIndex, q));
+const neighbors = [link(rootIndex - 1, quality), link(rootIndex + 1, quality)];
+// relativa só faz sentido entre tríades maior e menor (3 semitons de distância)
+const relative =
+  quality === 'maior'
+    ? { label: 'Relativa menor', chord: link(rootIndex + 9, 'menor') }
+    : quality === 'menor'
+      ? { label: 'Relativa maior', chord: link(rootIndex + 3, 'maior') }
+      : null;
+const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', id)))).flatMap((c) =>
+  c ? [{ id: c.id, title: c.data.title, summary: c.data.summary }] : [],
+);
+---
+
+<BaseLayout title={`${symbol} (${name})`} fullTitle={fullTitle} description={description}>
+  <article class="chord-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">{t.title}</p>
+        <h1><span class="chord-name">{symbol}</span> — {name}</h1>
+      </div>
+      <p class="lead">{t.sound}</p>
+      <p>{t.whenToUse}</p>
+    </header>
+
+    <div class="guide">
+      <section aria-labelledby="como-usar">
+        <h2 id="como-usar">Como usar</h2>
+        <p>{t.howTo}</p>
+      </section>
+      <section aria-labelledby="dica">
+        <h2 id="dica">Dica</h2>
+        <p>{t.tip}</p>
+      </section>
+      <section aria-labelledby="teoria">
+        <h2 id="teoria">Teoria para iniciante</h2>
+        <p>{t.theory}</p>
+        <dl class="facts">
+          <div>
+            <dt>Notas de {symbol}</dt>
+            <dd class="mono">{notes}</dd>
+          </div>
+          <div>
+            <dt>Fórmula</dt>
+            <dd class="mono">{formula}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="tool" aria-labelledby="ferramenta">
+      <h2 id="ferramenta" class="visually-hidden">Diagrama de {symbol}</h2>
+      <ChordExplorer client:only="react" rootSlug={rootSlug} quality={quality} />
+      <noscript>
+        <p>O diagrama precisa de JavaScript. As notas de {symbol} são {notes}.</p>
+      </noscript>
+    </section>
+
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>{t.commonMistake}</p>
+    </section>
+
+    {
+      songs.length > 0 && (
+        <section aria-labelledby="musicas">
+          <h2 id="musicas">Músicas com este acorde</h2>
+          <ul class="songs">
+            {songs.map(({ id, song, section }) => (
+              <li data-song={id}>
+                <span class="song-title">
+                  <span lang={song.titleLatin ? 'ja' : undefined}>{song.titleOriginal}</span>
+                  {song.titleLatin && <> - {song.titleLatin}</>}
+                </span>
+                <span class="muted">
+                  {song.artist} · {section}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <div class="see-also-grid">
+        <div>
+          <h3>Na mesma raiz</h3>
+          <ul class="chord-links">
+            {
+              related.map((c) => (
+                <li>
+                  <a href={c.href}>
+                    <span class="chord-name">{c.symbol}</span>
+                    <span class="link-name">{c.name}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3>Meio tom abaixo e acima</h3>
+          <ul class="chord-links">
+            {
+              neighbors.map((c) => (
+                <li>
+                  <a href={c.href}>
+                    <span class="chord-name">{c.symbol}</span>
+                    <span class="link-name">{c.name}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          relative && (
+            <div>
+              <h3>{relative.label}</h3>
+              <ul class="chord-links">
+                <li>
+                  <a href={relative.chord.href}>
+                    <span class="chord-name">{relative.chord.symbol}</span>
+                    <span class="link-name">{relative.chord.name}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          )
+        }
+        {
+          concepts.length > 0 && (
+            <div>
+              <h3>Conceitos</h3>
+              <ul class="concepts">
+                {concepts.map((c) => (
+                  <li data-concept={c.id}>
+                    <strong>{c.title}</strong>
+                    <span class="muted">{c.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .chord-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  /* o símbolo fica sem caixa-alta (Am ≠ AM); o nome segue o pôster */
+  h1 .chord-name {
+    font-size: 1em;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  /* Como usar, Dica e Teoria: lado a lado em telas largas */
+  .guide {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 64rem) {
+    .guide {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-7);
+    }
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+  }
+  .facts dt {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .facts dd {
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  .mistake {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .songs,
+  .chord-links,
+  .concepts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .songs li,
+  .concepts li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .song-title {
+    font-weight: 600;
+  }
+
+  .see-also-grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .see-also h3 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .chord-links a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+  }
+  .chord-links .chord-name {
+    font-size: var(--step-2);
+    min-width: 3.5ch;
+  }
+  .link-name {
+    color: var(--muted);
+  }
+</style>
