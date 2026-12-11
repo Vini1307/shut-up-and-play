@@ -166,6 +166,7 @@ export function generateVoicings(
     const sandwiched = frets.some((f, s) => f === 0 && s > first && s < last);
     const arched = !fa.barre && nFingers === 4 && sandwiched;
     // Abertura além de 3 casas (ex.: C♯m x 4 2 1 2 0, A7 5 0 2 0 2 0): quase proibida.
+    const bassString = frets.findIndex((f) => f !== null);
     const maxPressed = pressed.length ? Math.max(...pressed) : 0;
     const stretch = pressed.length ? Math.max(0, maxPressed - start - 2) : 0;
     // Corda solta só ajuda na posição aberta (todas as casas ≤ 3). Com a mão mais acima
@@ -175,6 +176,7 @@ export function generateVoicings(
     //   2·start + dedos + 1 (pestana) + 3 (mão arqueada) + 6·(casas de abertura além de 3)
     //   + (−1 por corda solta na posição aberta | +2 por corda solta com casa ≥ 4)
     //   − cordas soando
+    //   + só power chord: 2 por corda entre a mais grave e o baixo (riff mora nas graves)
     // Desempate: mais cordas soando, baixo em corda mais grave, menor start, frets lexicográfico.
     const score =
       start * 2 +
@@ -183,7 +185,8 @@ export function generateVoicings(
       (arched ? 3 : 0) +
       stretch * 6 +
       openWeight * open -
-      sounding;
+      sounding +
+      (power ? 2 * bassString : 0);
     const voicing: Voicing = {
       frets: [...frets],
       fingers: fa.fingers,
@@ -191,7 +194,7 @@ export function generateVoicings(
       degrees,
     };
     if (fa.barre) voicing.barre = fa.barre;
-    found.push({ voicing, score, start, sounding, bass: frets.findIndex((f) => f !== null) });
+    found.push({ voicing, score, start, sounding, bass: bassString });
   };
 
   walk(0, 0, Infinity, -Infinity, 0, -Infinity);

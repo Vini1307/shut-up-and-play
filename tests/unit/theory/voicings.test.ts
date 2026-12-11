@@ -138,6 +138,26 @@ describe('ranking para iniciantes (padrao): a 1ª digitação é a forma clássi
   });
 });
 
+describe('power chords: a 1ª digitação fica nas cordas graves', () => {
+  const X = null;
+  const TOP: [string, string, (number | null)[][]][] = [
+    ['padrao', 'C5', [[X, 3, 5, 5, X, X], [X, 3, 5, X, X, X]]],
+    ['padrao', 'G5', [[3, 5, 5, X, X, X], [3, 5, X, X, X, X]]],
+    ['padrao', 'A5', [[X, 0, 2, 2, X, X], [X, 0, 2, X, X, X]]],
+    ['padrao', 'F5', [[1, 3, 3, X, X, X], [1, 3, X, X, X, X]]],
+    ['padrao', 'E5', [[0, 2, 2, X, X, X], [0, 2, X, X, X, X]]],
+    ['drop-d', 'D5', [[0, 0, 0, X, X, X]]],
+    ['drop-d', 'F5', [[3, 3, 3, X, X, X]]],
+  ];
+  for (const [t, sym, allowed] of TOP) {
+    it(`${t} ${sym}`, () => {
+      const p = parseChordSymbol(sym)!;
+      const top = generateVoicings(p.root, p.quality, tun(t))[0]!;
+      expect(allowed).toContainEqual(top.frets);
+    });
+  }
+});
+
 describe('generateVoicings (outras afinações)', () => {
   it('drop-d: Ré power chord inclui 000xxx', () => {
     const v = find(generateVoicings(n('D'), '5', tun('drop-d')), [0, 0, 0, null, null, null]);
