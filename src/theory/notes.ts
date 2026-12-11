@@ -54,7 +54,7 @@ export function parseNote(input: string): SpelledNote | null {
   for (const [name, l] of PT_LOOKUP) {
     if (s.startsWith(name)) {
       const r = s.slice(name.length);
-      if (r in ACCIDENTALS) {
+      if (Object.hasOwn(ACCIDENTALS, r)) {
         letter = l;
         rest = r;
         break;
@@ -67,8 +67,8 @@ export function parseNote(input: string): SpelledNote | null {
     letter = l as Letter;
     rest = s.slice(1);
   }
-  const alt = ACCIDENTALS[rest];
-  return alt === undefined ? null : { letter, alt };
+  if (!Object.hasOwn(ACCIDENTALS, rest)) return null;
+  return { letter, alt: ACCIDENTALS[rest]! };
 }
 
 export function toPitchClass(n: SpelledNote): PitchClass {
@@ -107,6 +107,7 @@ export function midiToNote(
   return { note: spellPitchClass(pc, prefer), octave: Math.floor(m / 12) - 1 };
 }
 
+// Só para símbolos de acorde/cifra, não para texto livre.
 export function toUnicode(s: string): string {
   const chars = [...s];
   let out = '';

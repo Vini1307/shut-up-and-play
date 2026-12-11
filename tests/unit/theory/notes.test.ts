@@ -38,6 +38,9 @@ describe('parseNote', () => {
     expect(parseNote('')).toBeNull();
     expect(parseNote('C###')).toBeNull();
     expect(parseNote('Cx')).toBeNull();
+    expect(parseNote('cconstructor')).toBeNull();
+    expect(parseNote('doconstructor')).toBeNull();
+    expect(parseNote('C__proto__')).toBeNull();
   });
 });
 
