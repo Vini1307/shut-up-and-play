@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TUNINGS, TUNING_IDS, getTuning, tuningLabel } from '../../../src/theory/tunings';
+import { TUNINGS, TUNING_IDS, getTuning, tuningLabel, uniformOffset } from '../../../src/theory/tunings';
 
 describe('catálogo de afinações', () => {
   it('getTuning devolve o mesmo objeto para o id e para o alias', () => {
@@ -98,5 +98,17 @@ describe('tuningLabel', () => {
     expect(tuningLabel(getTuning('open-d')!)).toBe('D A D F♯ A D');
     expect(tuningLabel(getTuning('open-e')!)).toBe('E B E G♯ B E');
     expect(tuningLabel(getTuning('si-padrao')!)).toBe('B E A D F♯ B');
+  });
+
+  it('uniformOffset: afinações abaixadas por igual dão o desvio; as demais, null', () => {
+    const off = (id: string) => uniformOffset(getTuning(id)!);
+    expect(off('padrao')).toBe(0);
+    expect(off('meio-tom-abaixo')).toBe(-1);
+    expect(off('d-padrao')).toBe(-2);
+    expect(off('do-padrao')).toBe(-4);
+    expect(off('si-padrao')).toBe(-5);
+    expect(off('drop-d')).toBeNull();
+    expect(off('open-g')).toBeNull();
+    expect(off('7-cordas-padrao')).toBeNull();
   });
 });
