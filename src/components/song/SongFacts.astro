@@ -1,0 +1,102 @@
+---
+// "Ficha" da música: tom (com o diagrama da tônica), afinação, capotraste, versão,
+// dificuldade em texto e o aviso de fora da playlist.
+import Acorde from '../chord/Acorde.astro';
+import { keyNamePt, VERSION_PT } from '../../lib/songPage';
+import { songDifficulty, type SongData } from '../../lib/songs';
+import { tuningPath } from '../../lib/tuningRoutes';
+import { getTuning, tuningLabel, type TuningId } from '../../theory';
+
+interface Props {
+  song: SongData;
+}
+
+const { song } = Astro.props;
+const tuningId = song.tuning as TuningId;
+const tuning = getTuning(tuningId)!;
+const difficulty = songDifficulty(song);
+---
+
+<section class="facts" aria-labelledby="ficha">
+  <h2 id="ficha">Ficha</h2>
+  <dl>
+    <div>
+      <dt>Tom</dt>
+      <dd>
+        {keyNamePt(song.key)}
+        <span class="chord"><Acorde s={song.key} {...(tuningId !== 'padrao' ? { tuning: tuningId } : {})} /></span>
+      </dd>
+    </div>
+    <div>
+      <dt>Afinação</dt>
+      <dd>
+        <a href={tuningPath(tuningId)}>{tuning.name}</a>
+        <span class="mono">{tuningLabel(tuning)}</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Capotraste</dt>
+      <dd>{song.capo > 0 ? `casa ${song.capo}` : 'sem capotraste'}</dd>
+    </div>
+    {
+      song.version && (
+        <div>
+          <dt>Versão</dt>
+          <dd>{VERSION_PT[song.version]}</dd>
+        </div>
+      )
+    }
+    <div>
+      <dt>Dificuldade</dt>
+      <dd>{difficulty} de 5</dd>
+    </div>
+  </dl>
+  {
+    !song.fromPlaylist && (
+      <p class="note" role="note">
+        <strong>Fora da playlist:</strong> esta música entrou porque ensina bem um conceito.
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .facts {
+    display: grid;
+    gap: var(--space-3);
+  }
+  dl {
+    display: grid;
+    gap: var(--space-3) var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+  dt {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  dd a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    letter-spacing: 0.06em;
+  }
+  .chord {
+    font-size: var(--step-1);
+  }
+  .note {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+</style>

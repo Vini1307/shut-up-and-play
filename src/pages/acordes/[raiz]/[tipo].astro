@@ -6,6 +6,9 @@ import Acorde from '../../../components/chord/Acorde.astro';
 import { ChordExplorer } from '../../../components/chord/ChordExplorer';
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import { chordStaticPaths } from '../../../lib/chordRoutes';
+import { songPath } from '../../../lib/songPage';
+import { reportIssueUrl } from '../../../lib/songs';
+import ReportError from '../../../components/song/ReportError.astro';
 import {
   ROOTS,
   chordNamePt,
@@ -72,6 +75,12 @@ const relative =
     : quality === 'menor'
       ? { label: 'Relativa maior', chord: link(rootIndex + 3, 'maior') }
       : null;
+const reportHref = reportIssueUrl('acorde', {
+  id: `${rootSlug}/${quality}`,
+  title: `${symbol} (${name})`,
+  pageUrl: new URL(Astro.url.pathname, Astro.site).href,
+});
+
 const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', id)))).flatMap((c) =>
   c ? [{ id: c.id, title: c.data.title, summary: c.data.summary }] : [],
 );
@@ -133,10 +142,10 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
           <ul class="songs">
             {songs.map(({ id, song, section }) => (
               <li data-song={id}>
-                <span class="song-title">
+                <a class="song-title" href={songPath(id)}>
                   <span lang={song.titleLatin ? 'ja' : undefined}>{song.titleOriginal}</span>
                   {song.titleLatin && <> - {song.titleLatin}</>}
-                </span>
+                </a>
                 <span class="muted">
                   {song.artist} · {section}
                 </span>
@@ -146,6 +155,8 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
         </section>
       )
     }
+
+    <ReportError href={reportHref} />
 
     <section class="see-also" aria-labelledby="veja-tambem">
       <h2 id="veja-tambem">Veja também</h2>
@@ -288,6 +299,9 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
     gap: var(--space-1);
   }
   .song-title {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
     font-weight: 600;
   }
 

@@ -1,0 +1,46 @@
+/* Impressão (carregado com media="print" no BaseLayout): a página da música vira folha de
+   estudo. Some o que só serve na tela; fundo branco, texto preto, seções inteiras. */
+.site-header,
+.main-nav,
+.skip-link,
+button,
+[data-print-hide] {
+  display: none !important;
+}
+
+html,
+body,
+.site-main {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+* {
+  color: #000 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+a {
+  text-decoration: underline;
+}
+
+/* só nas Fontes: a URL impressa depois do link */
+.sources a[href^='http']::after {
+  content: ' (' attr(href) ')';
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
+section,
+li,
+dl > div {
+  break-inside: avoid;
+}
+
+h1,
+h2,
+h3 {
+  break-after: avoid;
+}

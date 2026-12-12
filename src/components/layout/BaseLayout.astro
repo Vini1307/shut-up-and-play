@@ -6,6 +6,8 @@ import '@fontsource/ibm-plex-mono/latin-400';
 // Noto Music só com o subconjunto de símbolos musicais (♩ ♪ ♭ ♮ ♯…): é fallback na pilha.
 import '@fontsource/noto-music/music-400';
 import '../../styles/global.css';
+// impressão: folha à parte, só carregada para media="print"
+import printCss from '../../styles/print.css?url';
 
 import { url } from '../../lib/url';
 import BottomNav from './BottomNav.astro';
@@ -40,6 +42,7 @@ const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <ThemeStyles />
+    <link rel="stylesheet" href={printCss} media="print" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>

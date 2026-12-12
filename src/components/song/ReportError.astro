@@ -1,0 +1,30 @@
+---
+// "Encontrou um erro?": link para o formulário de issue do GitHub, já preenchido.
+// Uso: <ReportError href={reportIssueUrl(...)} />. Some na impressão (print.css).
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<aside class="report-error" data-print-hide aria-label="Reportar erro">
+  <p>
+    Encontrou um erro?
+    <a href={href} target="_blank" rel="noopener">Reportar no GitHub</a>
+  </p>
+</aside>
+
+<style>
+  .report-error {
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-m);
+  }
+  .report-error a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,266 @@
+---
+// Uma página estática por música verificada: ficha, onde ela ensina, acordes do trecho,
+// versão fácil, batida, links para ouvir, fontes e "Reportar erro".
+import { getCollection, getEntry } from 'astro:content';
+import Acorde from '../../components/chord/Acorde.astro';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { Batida } from '../../components/song/Batida';
+import EasyVersion from '../../components/song/EasyVersion.astro';
+import ReportError from '../../components/song/ReportError.astro';
+import SongFacts from '../../components/song/SongFacts.astro';
+import {
+  artistPath,
+  levelHref,
+  SOURCE_KIND_PT,
+  songPageDescription,
+  songPageSections,
+  songPageTitle,
+  songReportUrl,
+  songStaticPaths,
+  strumChord,
+} from '../../lib/songPage';
+import { songSearchLinks, type SongData } from '../../lib/songs';
+import { tuningPath } from '../../lib/tuningRoutes';
+import { url } from '../../lib/url';
+import { getTuning, type TuningId } from '../../theory';
+
+export async function getStaticPaths() {
+  return songStaticPaths(await getCollection('songs'));
+}
+
+interface Props {
+  id: string;
+  data: SongData;
+}
+
+const { id, data: song } = Astro.props;
+const tuningId = song.tuning as TuningId;
+const tuning = getTuning(tuningId)!;
+// o diagrama dos acordes segue a afinação da música
+const chordTuning = tuningId !== 'padrao' ? { tuning: tuningId } : {};
+const show = songPageSections(song);
+const listen = songSearchLinks(song);
+const artistHref = artistPath(song.artist);
+
+// níveis com página própria em /trilha/
+const levelPages = new Set(
+  Object.keys(import.meta.glob('../trilha/*.astro')).map((p) => Number(/(\d+)\.astro$/.exec(p)?.[1] ?? -1)),
+);
+const examples = await Promise.all(
+  song.examples.map(async (e) => {
+    const concept = await getEntry('concepts', e.conceptId);
+    if (!concept) throw new Error(`Conceito ${e.conceptId} não existe (música ${id})`);
+    return { ...e, title: concept.data.title, href: levelHref(e.level, levelPages) };
+  }),
+);
+
+const reportHref = songReportUrl(id, song, Astro.site!);
+const japanese = song.titleLatin !== undefined;
+---
+
+<BaseLayout
+  title={song.titleLatin ?? song.titleOriginal}
+  fullTitle={songPageTitle(song)}
+  description={songPageDescription(song)}
+>
+  <article class="song-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Música</p>
+        <h1>
+          {
+            japanese ? (
+              <>
+                <span lang="ja">{song.titleOriginal}</span> - {song.titleLatin}
+              </>
+            ) : (
+              song.titleOriginal
+            )
+          }
+        </h1>
+      </div>
+      <p class="artist">
+        <a href={artistHref}>{song.artist}</a>
+      </p>
+      <button type="button" class="print-button" data-print-button data-print-hide>Imprimir</button>
+    </header>
+
+    <SongFacts song={song} />
+
+    <section aria-labelledby="onde-ensina">
+      <h2 id="onde-ensina">Onde ela ensina</h2>
+      <ul class="examples">
+        {
+          examples.map((e) => (
+            <li data-concept={e.conceptId}>
+              <strong>{e.title}</strong>
+              <span>{e.section}</span>
+              <span class="muted">{e.href ? <a href={e.href}>nível {e.level}</a> : `nível ${e.level}`}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      show.progression && (
+        <section aria-labelledby="acordes-trecho">
+          <h2 id="acordes-trecho">Acordes do trecho</h2>
+          {song.progression!.map((p) => (
+            <div class="part">
+              <h3>{p.section}</h3>
+              <ol class="chords">
+                {p.chords.map((c) => (
+                  <li>
+                    <Acorde s={c} {...chordTuning} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    {show.easy && <EasyVersion easy={show.easy} />}
+
+    {
+      show.strum && (
+        <section class="strum" aria-labelledby="batida" data-print-hide>
+          <h2 id="batida">Batida</h2>
+          <Batida
+            client:visible
+            pattern={song.strum!.pattern}
+            {...(song.strum!.bpm !== undefined ? { bpm: song.strum!.bpm } : {})}
+            chord={strumChord(song)}
+          />
+          <p class="muted">Fonte: {song.strum!.source}</p>
+        </section>
+      )
+    }
+
+    <section aria-labelledby="ouvir" data-print-hide>
+      <h2 id="ouvir">Ouvir</h2>
+      <ul class="links">
+        <li>
+          <a href={listen.youtube} target="_blank" rel="noopener">Ouvir no YouTube</a>
+        </li>
+        <li>
+          <a href={listen.spotify} target="_blank" rel="noopener">Ouvir no Spotify</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sources" aria-labelledby="fontes">
+      <h2 id="fontes">Fontes</h2>
+      <ul class="links">
+        {
+          song.sources.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener">{s.title}</a>
+              <span class="muted"> · {SOURCE_KIND_PT[s.kind]}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      show.notes && (
+        <section aria-labelledby="notas">
+          <h2 id="notas">Notas</h2>
+          <p>{song.notes}</p>
+        </section>
+      )
+    }
+
+    <ReportError href={reportHref} />
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul class="links">
+        <li><a href={artistHref}>Mais de {song.artist}</a></li>
+        <li><a href={tuningPath(tuningId)}>Afinação {tuning.name}</a></li>
+        <li><a href={url('/musicas/')}>Todas as músicas</a></li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-print-button]')) {
+    b.addEventListener('click', () => window.print());
+  }
+</script>
+
+<style>
+  .song-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .artist {
+    font-size: var(--step-2);
+    font-weight: 600;
+  }
+  .artist a,
+  .links a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .print-button {
+    justify-self: start;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-5);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .print-button:hover {
+    border-color: var(--primary);
+  }
+
+  section,
+  .part {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  h3 {
+    font-size: var(--step-1);
+  }
+
+  .examples,
+  .links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .examples li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .examples a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .chords {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    font-size: var(--step-2);
+  }
+</style>

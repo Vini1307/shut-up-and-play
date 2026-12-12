@@ -7,6 +7,7 @@ import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { OpenStrings } from '../../components/tuning/OpenStrings';
 import openStyles from '../../components/tuning/OpenStrings.module.css';
 import { UseTuningButton } from '../../components/tuning/UseTuningButton';
+import { songPath } from '../../lib/songPage';
 import { tuningPath, tuningStaticPaths } from '../../lib/tuningRoutes';
 import {
   getTuning,
@@ -195,10 +196,10 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
           <ul class="songs">
             {songs.map(({ id, data: song }) => (
               <li data-song={id}>
-                <span class="song-title">
+                <a class="song-title" href={songPath(id)}>
                   <span lang={song.titleLatin ? 'ja' : undefined}>{song.titleOriginal}</span>
                   {song.titleLatin && <> - {song.titleLatin}</>}
-                </span>
+                </a>
                 <span class="muted">{song.artist}</span>
               </li>
             ))}
@@ -339,6 +340,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
   .song-title {
     font-weight: 600;
   }
+  .song-title,
   .links a {
     display: inline-block;
     min-height: var(--tap);

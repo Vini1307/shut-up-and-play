@@ -1,0 +1,60 @@
+---
+// "Versão fácil": as formas abertas (com capotraste, se precisar) e o que mudou.
+import Acorde from '../chord/Acorde.astro';
+import { easyNote, type EasySongVersion } from '../../lib/songPage';
+
+interface Props {
+  easy: EasySongVersion;
+}
+
+const { easy } = Astro.props;
+---
+
+<section aria-labelledby="versao-facil">
+  <h2 id="versao-facil">Versão fácil</h2>
+  {
+    easy.changed ? (
+      <>
+        {easy.capo > 0 && <p class="capo">Capotraste na casa {easy.capo}</p>}
+        {easy.sections.map((s) => (
+          <div class="part">
+            <h3>{s.section}</h3>
+            <ol class="chords">
+              {s.shapes.map((c) => (
+                <li>
+                  <Acorde s={c} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        <p>{easyNote(easy)}</p>
+      </>
+    ) : (
+      <p>{easyNote(easy)}</p>
+    )
+  }
+</section>
+
+<style>
+  section,
+  .part {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  h3 {
+    font-size: var(--step-1);
+  }
+  .capo {
+    font-weight: 600;
+  }
+  .chords {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    font-size: var(--step-2);
+  }
+</style>
