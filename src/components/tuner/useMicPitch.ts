@@ -13,6 +13,12 @@ export type MicState =
   | 'erro';
 
 const BUFFER_SIZE = 4096;
+/**
+ * Quanto a última leitura fica na tela depois que a corda deixa de ser ouvida.
+ * Cordas agudas (a Mi aguda, sobretudo no violão) decaem rápido; sem isso a nota
+ * e a instrução sumiam antes de dar tempo de ler.
+ */
+export const HOLD_MS = 2000;
 
 interface Session {
   stream: MediaStream;
@@ -99,9 +105,16 @@ export function useMicPitch(): {
       const sampleRate = ctx.sampleRate;
       const s: Session = { stream, ctx, raf: 0, wake: null };
       session.current = s;
-      const tick = () => {
+      let heardAt = -Infinity;
+      const tick = (now: number) => {
         analyser.getFloatTimeDomainData(buf);
-        setFreq(smoother.push(detect(buf, sampleRate)?.freq ?? null));
+        const f = smoother.push(detect(buf, sampleRate)?.freq ?? null);
+        if (f !== null) {
+          heardAt = now;
+          setFreq(f);
+        } else if (now - heardAt > HOLD_MS) {
+          setFreq(null);
+        }
         s.raf = requestAnimationFrame(tick);
       };
       s.raf = requestAnimationFrame(tick);

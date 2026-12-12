@@ -137,6 +137,33 @@ describe('useMicPitch', () => {
     expect(Math.abs(result.current.freq! - f)).toBeLessThan(1);
   });
 
+  it('segura a última leitura por um tempo depois que a corda some (Mi aguda decai rápido)', async () => {
+    let frame: FrameRequestCallback = () => {};
+    window.requestAnimationFrame = vi.fn((cb: FrameRequestCallback) => {
+      frame = cb;
+      return 1;
+    }) as unknown as typeof window.requestAnimationFrame;
+    const sr = 48000;
+    const f = 329.63;
+    let silent = false;
+    analyser.getFloatTimeDomainData.mockImplementation((buf: Float32Array) => {
+      for (let i = 0; i < buf.length; i++) buf[i] = silent ? 0 : 0.5 * Math.sin((2 * Math.PI * f * i) / sr);
+    });
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    let t = 1000;
+    for (let i = 0; i < 6; i++) act(() => frame((t += 16)));
+    const heard = result.current.freq;
+    expect(heard).not.toBeNull();
+
+    silent = true;
+    for (let i = 0; i < 60; i++) act(() => frame((t += 16))); // ~1 s de silêncio
+    expect(result.current.freq).toBe(heard);
+
+    for (let i = 0; i < 120; i++) act(() => frame((t += 16))); // mais ~2 s
+    expect(result.current.freq).toBeNull();
+  });
+
   it('stop para as faixas, fecha o contexto, cancela o rAF e libera o wake lock', async () => {
     const { result } = renderHook(() => useMicPitch());
     await act(() => result.current.start());
