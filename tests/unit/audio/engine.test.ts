@@ -407,3 +407,100 @@ describe('loop da progressão', () => {
     expect(isLooping()).toBe(false);
   });
 });
+
+describe('batida com clique', () => {
+  // D, U, x e pausa num tempo e meio; o clique cai nas colcheias pares
+  const cycle = {
+    slots: [
+      { timeSec: 0, symbol: 'D' as const, beat: 0, onBeat: true },
+      { timeSec: 0.25, symbol: 'U' as const, beat: 0, onBeat: false },
+      { timeSec: 0.5, symbol: 'x' as const, beat: 1, onBeat: true },
+      { timeSec: 0.75, symbol: '.' as const, beat: 1, onBeat: false },
+    ],
+    durationSec: 1,
+  };
+  const opts = { chord: 'Em', tuningId: 'padrao' as const };
+  // Em na afinação padrão: 0 2 2 0 0 0 → seis cordas soando
+  const EM = [40, 47, 52, 55, 59, 64];
+
+  it('toca D para baixo, U para cima, x curto, pausa calada, e clica nos tempos', async () => {
+    vi.resetModules();
+    const { attacks, parts, clicks, draws, transport } = mockTone(async () => {});
+    const { startBatida, isLooping } = await import('../../../src/audio/engine');
+    const onSlot = vi.fn();
+    expect(await startBatida(cycle, { ...opts, onSlot })).toEqual({ ok: true });
+    expect(transport.start).toHaveBeenCalledOnce();
+    expect(isLooping()).toBe(true);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]!.loop).toBe(true);
+    expect(parts[0]!.loopEnd).toBe(1);
+    parts[0]!.events.forEach(([t, v]) => parts[0]!.cb(10 + t, v));
+    const midis = attacks.map((a) => (a.freq as { midi: number }).midi);
+    expect(midis.slice(0, 6)).toEqual(EM);
+    expect(midis.slice(6, 12)).toEqual([...EM].reverse());
+    expect(midis.slice(12)).toEqual(EM);
+    expect(attacks).toHaveLength(18);
+    expect(attacks.slice(12).every((a) => a.dur <= 0.05)).toBe(true);
+    expect(attacks.slice(0, 12).every((a) => a.dur > 0.05)).toBe(true);
+    expect(attacks[0]!.time).toBe(10);
+    expect(attacks[6]!.time).toBe(10.25);
+    expect(clicks.map((c) => c.time)).toEqual([10, 10.5]);
+    draws.forEach((d) => d.cb());
+    expect(onSlot.mock.calls.map((c) => c[0])).toEqual([0, 1, 2, 3]);
+  });
+
+  it('startBatida duas vezes deixa uma Part só', async () => {
+    vi.resetModules();
+    const { parts } = mockTone(async () => {});
+    const { startBatida } = await import('../../../src/audio/engine');
+    await startBatida(cycle, opts);
+    await startBatida(cycle, opts);
+    expect(parts.filter((p) => !p.disposed)).toHaveLength(1);
+    expect(parts[0]!.disposed).toBe(true);
+  });
+
+  it('startBatida e startLoop dividem o ciclo: um descarta a Part do outro', async () => {
+    vi.resetModules();
+    const { parts } = mockTone(async () => {});
+    const { startBatida, startLoop } = await import('../../../src/audio/engine');
+    await startBatida(cycle, opts);
+    await startLoop({ beats: [], durationSec: 1 }, []);
+    expect(parts[0]!.disposed).toBe(true);
+    await startBatida(cycle, opts);
+    expect(parts[1]!.disposed).toBe(true);
+    expect(parts.filter((p) => !p.disposed)).toHaveLength(1);
+  });
+
+  it('stopBatida para o Transport e descarta a Part', async () => {
+    vi.resetModules();
+    const { parts, transport } = mockTone(async () => {});
+    const { startBatida, stopBatida, isLooping } = await import('../../../src/audio/engine');
+    await startBatida(cycle, opts);
+    stopBatida();
+    expect(transport.stop).toHaveBeenCalled();
+    expect(parts[0]!.disposed).toBe(true);
+    expect(isLooping()).toBe(false);
+  });
+
+  it('stopBatida não derruba o loop do montador, nem stopLoop a batida', async () => {
+    vi.resetModules();
+    const { parts } = mockTone(async () => {});
+    const { startBatida, startLoop, stopBatida, stopLoop } = await import('../../../src/audio/engine');
+    await startLoop({ beats: [], durationSec: 1 }, []);
+    stopBatida();
+    expect(parts[0]!.disposed).toBe(false);
+    await startBatida(cycle, opts);
+    stopLoop();
+    expect(parts[1]!.disposed).toBe(false);
+  });
+
+  it('acorde sem digitação ainda toca o clique', async () => {
+    vi.resetModules();
+    const { attacks, parts, clicks } = mockTone(async () => {});
+    const { startBatida } = await import('../../../src/audio/engine');
+    await startBatida(cycle, { ...opts, chord: 'não é acorde' });
+    parts[0]!.events.forEach(([t, v]) => parts[0]!.cb(t, v));
+    expect(attacks).toEqual([]);
+    expect(clicks).toHaveLength(2);
+  });
+});

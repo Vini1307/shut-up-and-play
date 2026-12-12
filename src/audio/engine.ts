@@ -1,7 +1,11 @@
 import { url } from '../lib/url';
 import { midiToFreq, type A4 } from '../theory/pitch';
-import type { StrumEvent } from './schedule';
+import { parseChordSymbol } from '../theory/chords';
+import { getTuning, type TuningId } from '../theory/tunings';
+import { generateVoicings } from '../theory/voicings';
+import type { BatidaSlot } from './batida';
 import type { LoopBeat } from './loop';
+import { strumSchedule, voicingMidis, type StrumDirection, type StrumEvent } from './schedule';
 
 type ToneModule = typeof import('tone');
 type Sampler = InstanceType<ToneModule['Sampler']>;
@@ -170,13 +174,19 @@ export function playStrum(
 const CLICK_ACCENT_HZ = 1500;
 const CLICK_HZ = 1000;
 const CLICK_SECONDS = 0.03;
+/** Batida abafada (`x`): o acorde soa só um instante. */
+const MUTED_SECONDS = 0.05;
+
+type CycleOwner = 'loop' | 'batida';
 
 let clickSynth: ClickSynth | null = null;
 let loopPart: Part | null = null;
-/** Cada startLoop/stopLoop troca a geração: pedidos antigos ainda carregando se descartam. */
+/** Cada start/stop troca a geração: pedidos antigos ainda carregando se descartam. */
 let loopGen = 0;
+/** Quem pediu o ciclo atual (tocando ou carregando): o stop de um não derruba o do outro. */
+let cycleOwner: CycleOwner | null = null;
 
-/** Clique curto, criado uma vez (não há Metrônomo para reaproveitar). */
+/** Clique curto, criado uma vez (o do Metrônomo vive dentro do motor dele). */
 function getClick(T: ToneModule): ClickSynth {
   clickSynth ??= new T.Synth({
     oscillator: { type: 'square' },
@@ -193,10 +203,23 @@ function disposePart(): void {
   loopPart = null;
 }
 
-async function loop(
-  cycle: { beats: LoopBeat[]; durationSec: number },
-  strums: StrumEvent[][][],
-  opts: { onBeat?: (b: LoopBeat) => void },
+interface CycleVoices {
+  /** Toca os eventos de uma batida a partir de `time`, cada nota com `seconds` de duração. */
+  strum(evs: StrumEvent[], time: number, seconds?: number): void;
+  click(accent: boolean, time: number): void;
+  /** Chama `cb` na tela no instante `time` do áudio. */
+  draw(cb: () => void, time: number): void;
+}
+
+/**
+ * Instala um ciclo em loop no Transport (o mesmo para o montador e a batida). Só um ciclo por
+ * vez: um novo descarta a Part anterior; um pedido velho que termina de carregar depois não
+ * instala nada.
+ */
+async function runCycle<E extends { timeSec: number }>(
+  events: E[],
+  durationSec: number,
+  onEvent: (voices: CycleVoices, time: number, e: E, index: number) => void,
   gen: number,
 ): Promise<PlayResult> {
   try {
@@ -209,31 +232,32 @@ async function loop(
     if (gen !== loopGen) return { ok: true }; // parado ou substituído enquanto carregava
     const click = getClick(T);
     const draw = T.getDraw();
+    const voices: CycleVoices = {
+      strum: (evs, time, seconds = NOTE_SECONDS) =>
+        evs.forEach((e, i) =>
+          synth.triggerAttackRelease(
+            T.Frequency(e.midi, 'midi').toFrequency(),
+            seconds,
+            time + e.offsetMs / 1000,
+            velocityAt(i, evs.length),
+          ),
+        ),
+      click: (accent, time) =>
+        click.triggerAttackRelease(accent ? CLICK_ACCENT_HZ : CLICK_HZ, CLICK_SECONDS, time),
+      draw: (cb, time) => draw.schedule(cb, time),
+    };
     // Um ciclo novo substitui o antigo: nunca duas Parts tocando.
     T.getTransport().stop();
     disposePart();
     const part = new T.Part(
       (time, value) => {
-        const b = value as LoopBeat;
-        const evs = strums[b.barIndex]?.[b.chordIndex] ?? [];
-        evs.forEach((e, i) => {
-          synth.triggerAttackRelease(
-            T.Frequency(e.midi, 'midi').toFrequency(),
-            NOTE_SECONDS,
-            time + e.offsetMs / 1000,
-            velocityAt(i, evs.length),
-          );
-        });
-        click.triggerAttackRelease(b.accent ? CLICK_ACCENT_HZ : CLICK_HZ, CLICK_SECONDS, time);
-        if (opts.onBeat) {
-          const cb = opts.onBeat;
-          draw.schedule(() => cb(b), time);
-        }
+        const { event, index } = value as { event: E; index: number };
+        onEvent(voices, time, event, index);
       },
-      cycle.beats.map((b) => [b.timeSec, b]),
+      events.map((event, index) => [event.timeSec, { event, index }]),
     );
     part.loop = true;
-    part.loopEnd = cycle.durationSec;
+    part.loopEnd = durationSec;
     part.start(0);
     loopPart = part;
     T.getTransport().start();
@@ -243,22 +267,85 @@ async function loop(
   }
 }
 
+function claimCycle(owner: CycleOwner): number {
+  cycleOwner = owner;
+  return ++loopGen;
+}
+
+/** Para o ciclo, se ele (tocando ou ainda carregando) é de `owner`. */
+function stopCycle(owner: CycleOwner): void {
+  if (cycleOwner !== owner) return;
+  cycleOwner = null;
+  loopGen++;
+  disposePart();
+  tone?.getTransport().stop();
+}
+
 /**
  * Toca a progressão em ciclo, com clique. `strums[barIndex][chordIndex]` é a batida para baixo
- * do acorde. Chamar de novo com o loop tocando substitui o ciclo. Nunca rejeita.
+ * do acorde. Chamar de novo com o loop tocando substitui o ciclo (e para a batida). Nunca rejeita.
  */
 export function startLoop(
   cycle: { beats: LoopBeat[]; durationSec: number },
   strums: StrumEvent[][][],
   opts: { onBeat?: (b: LoopBeat) => void } = {},
 ): Promise<PlayResult> {
-  return loop(cycle, strums, opts, ++loopGen);
+  return runCycle(
+    cycle.beats,
+    cycle.durationSec,
+    (v, time, b) => {
+      v.strum(strums[b.barIndex]?.[b.chordIndex] ?? [], time);
+      v.click(b.accent, time);
+      if (opts.onBeat) {
+        const cb = opts.onBeat;
+        v.draw(() => cb(b), time);
+      }
+    },
+    claimCycle('loop'),
+  );
 }
 
 export function stopLoop(): void {
-  loopGen++;
-  disposePart();
-  tone?.getTransport().stop();
+  stopCycle('loop');
+}
+
+/** Batidas para baixo e para cima da 1ª digitação do acorde (sem o baixo de `X/Y`); vazias se não há. */
+function chordStrums(chord: string, tuningId: TuningId): Record<StrumDirection, StrumEvent[]> {
+  const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
+  const parsed = parseChordSymbol(chord.split('/')[0] ?? '');
+  const voicing = parsed ? generateVoicings(parsed.root, parsed.quality, tuning, { limit: 1 })[0] : undefined;
+  const midis = voicing ? voicingMidis(voicing, tuning) : [];
+  return { down: strumSchedule(midis, 'down'), up: strumSchedule(midis, 'up') };
+}
+
+/**
+ * Toca uma batida em ciclo com o acorde dado, e o clique nas colcheias do tempo. Usa o mesmo
+ * ciclo do `startLoop`: começar um para o outro. Chamar de novo substitui o ciclo. Nunca rejeita.
+ */
+export function startBatida(
+  cycle: { slots: BatidaSlot[]; durationSec: number },
+  opts: { chord: string; tuningId: TuningId; onSlot?: (index: number) => void },
+): Promise<PlayResult> {
+  const { down, up } = chordStrums(opts.chord, opts.tuningId);
+  return runCycle(
+    cycle.slots,
+    cycle.durationSec,
+    (v, time, slot, index) => {
+      if (slot.symbol === 'D') v.strum(down, time);
+      else if (slot.symbol === 'U') v.strum(up, time);
+      else if (slot.symbol === 'x') v.strum(down, time, MUTED_SECONDS);
+      if (slot.onBeat) v.click(index === 0, time);
+      if (opts.onSlot) {
+        const cb = opts.onSlot;
+        v.draw(() => cb(index), time);
+      }
+    },
+    claimCycle('batida'),
+  );
+}
+
+export function stopBatida(): void {
+  stopCycle('batida');
 }
 
 export function isLooping(): boolean {

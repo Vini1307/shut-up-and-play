@@ -1,0 +1,129 @@
+/*
+ * Batida de uma música. Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre
+ * --primary (contraste AA). Todo controle tem pelo menos --tap (44 px) de altura e largura.
+ */
+.batida {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.slots {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.slot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: var(--tap);
+  padding: var(--space-2) var(--space-1);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-m);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+/* colcheia tocando agora; em "reduzir animações" só troca a cor, sem transição nem escala */
+.current {
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: scale(1.08);
+}
+.current .arrow,
+.current .count {
+  color: var(--on-primary);
+}
+
+.arrow {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--text);
+}
+
+.count {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.play {
+  min-width: 8rem;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .play:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
+}
+
+.tempo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.number {
+  width: 5rem;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+}
+
+.unit {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status:empty {
+  display: none;
+}
+.status {
+  font-size: var(--step--1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+  .current {
+    transform: none;
+  }
+}
+:global([data-reduced-motion='true']) .slot {
+  transition: none;
+}
+:global([data-reduced-motion='true']) .current {
+  transform: none;
+}

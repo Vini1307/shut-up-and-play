@@ -12,3 +12,6 @@ export const TUNER_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O afinador pelo micro
 
 /** Aviso no montador de progressão, ao tocar o loop. */
 export const LOOP_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} Os compassos e os desenhos continuam aqui.`;
+
+/** Aviso na batida de uma música, ao tocar com o metrônomo. */
+export const BATIDA_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} As setas da batida continuam aqui.`;

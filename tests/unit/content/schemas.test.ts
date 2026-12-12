@@ -80,6 +80,9 @@ describe('songSchema', () => {
     expect(songSchema.safeParse(strum({})).success).toBe(true);
     expect(songSchema.safeParse(strum({ pattern: 'DQ' })).success).toBe(false);
     expect(songSchema.safeParse(strum({ pattern: 'D U' })).success).toBe(false);
+    expect(songSchema.safeParse(strum({ pattern: 'DUD' })).success).toBe(false);
+    expect(songSchema.safeParse(strum({ pattern: 'D  D U  U' })).success).toBe(true);
+    expect(songSchema.safeParse(strum({ pattern: 'DU'.repeat(9) })).success).toBe(false);
     expect(songSchema.safeParse(strum({ bpm: 120 })).success).toBe(true);
     expect(songSchema.safeParse(strum({ bpm: 500 })).success).toBe(false);
     expect(songSchema.safeParse(strum({ bpm: 39 })).success).toBe(false);

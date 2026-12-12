@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { parseStrumPattern } from '../audio/batida';
 import {
   MVP_QUALITY_IDS,
   parseChordSymbol,
@@ -32,9 +33,6 @@ export function isValidSongChord(symbol: string): boolean {
   return bass === undefined || parseNote(bass) !== null;
 }
 
-/** Batida: D (baixo), U (cima), x (abafada) e . (pausa), de 4 a 16 símbolos. Tarefa 4 troca por parseStrumPattern. */
-const STRUM_PATTERN = /^[DUx.](\s?[DUx.])*$/;
-
 const levelNumber = z.number().int().min(0).max(7);
 
 const sourceSchema = z.object({
@@ -58,12 +56,9 @@ const progressionSectionSchema = z.object({
 });
 
 const strumSchema = z.object({
-  pattern: z
-    .string()
-    .regex(STRUM_PATTERN, { message: 'batida deve usar D, U, x e .' })
-    .refine((p) => p.replace(/\s/g, '').length >= 4 && p.replace(/\s/g, '').length <= 16, {
-      message: 'batida deve ter de 4 a 16 símbolos',
-    }),
+  pattern: z.string().refine((p) => parseStrumPattern(p) !== null, {
+    message: 'batida deve usar só D, U, x e . (espaços valem), de 4 a 16 símbolos',
+  }),
   bpm: z.number().int().min(40).max(240).optional(),
   source: z.string().min(1),
 });
