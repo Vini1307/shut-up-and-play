@@ -375,6 +375,7 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
             value={rangeDraft ?? bpm}
             onChange={(e) => setRangeDraft(Number(e.currentTarget.value))}
             onPointerUp={commitRange}
+            onPointerCancel={commitRange}
             onKeyUp={commitRange}
             onBlur={commitRange}
           />
