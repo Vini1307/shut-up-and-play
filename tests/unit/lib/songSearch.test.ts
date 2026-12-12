@@ -69,4 +69,34 @@ describe('searchSongs', () => {
     expect(e.title).toBe('紅蓮華 - Gurenge');
     expect(e.artistSlug).toBe('lisa');
   });
+  it('filtra por afinação e combina filtros com consulta', () => {
+    const idx = buildSearchIndex([
+      entry('a', { titleOriginal: 'Alpha', artist: 'X', genre: 'rock', tuning: 'drop-d' }),
+      entry('b', { titleOriginal: 'Alpine', artist: 'Y', genre: 'rock', tuning: 'padrao' }),
+      entry('c', { titleOriginal: 'Alpaca', artist: 'Z', genre: 'metal', tuning: 'drop-d' }),
+    ]);
+    expect(ids(searchSongs(idx, '', { tuning: 'drop-d' }))).toEqual(['c', 'a']);
+    expect(ids(searchSongs(idx, 'alp', { genre: 'rock', tuning: 'drop-d' }))).toEqual(['a']);
+  });
+  it('acha por artista e por searchTerms', () => {
+    const idx = buildSearchIndex([
+      entry('a', { titleOriginal: 'Song', artist: 'Foo Fighters', genre: 'rock' }),
+      entry('b', { titleOriginal: 'Other', artist: 'Bar', searchTerms: ['apelido'], genre: 'rock' }),
+    ]);
+    expect(ids(searchSongs(idx, 'fighters'))).toEqual(['a']);
+    expect(ids(searchSongs(idx, 'apelido'))).toEqual(['b']);
+  });
+  it('mantém a ordem após serializar o índice em JSON', () => {
+    const idx = buildSearchIndex([
+      entry('z-term', { titleOriginal: 'Aaa', artist: 'Aaa', searchTerms: ['gurenge', 'ぐれんげ'], genre: 'rock' }),
+      entry('y-artist', { titleOriginal: 'Bbb', artist: 'Gurenge Band', genre: 'rock' }),
+      entry('lisa--gurenge', { titleOriginal: '紅蓮華', titleLatin: 'Gurenge', artist: 'LiSA', genre: 'anisong' }),
+    ]);
+    const copy = JSON.parse(JSON.stringify(idx));
+    for (const q of ['gurenge', 'ぐれんげ', 'グレンゲ']) {
+      const order = ids(searchSongs(copy, q));
+      expect(order).toEqual(ids(searchSongs(idx, q)));
+      expect(order[0]).toBe('lisa--gurenge');
+    }
+  });
 });

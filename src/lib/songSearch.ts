@@ -9,6 +9,10 @@ export interface SearchEntry {
   genre: string;
   tuning: string;
   keys: string[];
+  /** Formas normalizadas do título (original, latino, romaji), para ordenar. */
+  titleKeys: string[];
+  /** Formas normalizadas do artista, para ordenar. */
+  artistKeys: string[];
 }
 
 const KANA = /[぀-ヿ]/;
@@ -34,15 +38,12 @@ function variants(text: string): string[] {
   return out;
 }
 
-// Chaves de título e de artista por entrada, usadas só na ordenação.
-const rankKeys = new WeakMap<SearchEntry, { titles: string[]; artists: string[] }>();
-
 export function buildSearchIndex(songs: { id: string; data: SongData }[]): SearchEntry[] {
   return songs.map(({ id, data }) => {
     const titles = [data.titleOriginal, data.titleLatin ?? ''].flatMap(variants);
     const artists = variants(data.artist);
     const terms = data.searchTerms.flatMap(variants);
-    const entry: SearchEntry = {
+    return {
       id,
       title: songDisplayTitle(data),
       artist: data.artist,
@@ -50,9 +51,9 @@ export function buildSearchIndex(songs: { id: string; data: SongData }[]): Searc
       genre: data.genre,
       tuning: data.tuning,
       keys: [...new Set([...titles, ...artists, ...terms])],
+      titleKeys: titles,
+      artistKeys: artists,
     };
-    rankKeys.set(entry, { titles, artists });
-    return entry;
   });
 }
 
@@ -65,7 +66,7 @@ export function searchSongs(
   const pool = index.filter(
     (e) => (!filters.genre || e.genre === filters.genre) && (!filters.tuning || e.tuning === filters.tuning),
   );
-  const byTitle = (a: SearchEntry, b: SearchEntry) => a.title.localeCompare(b.title);
+  const byTitle = (a: SearchEntry, b: SearchEntry) => a.title.localeCompare(b.title, 'pt-BR');
   if (!q) return [...pool].sort(byTitle);
 
   // Consulta só em kana também vale como romaji (ぐれんげ → gurenge).
@@ -76,9 +77,8 @@ export function searchSongs(
   const matches = pool.filter((e) => wordSets.some((words) => words.every((w) => e.keys.some((k) => k.includes(w)))));
 
   const rank = (e: SearchEntry): number => {
-    const r = rankKeys.get(e) ?? { titles: [normalizeQuery(e.title)], artists: [normalizeQuery(e.artist)] };
-    if (forms.some((f) => r.titles.some((t) => t.startsWith(f)))) return 0;
-    if (forms.some((f) => r.artists.some((a) => a.startsWith(f)))) return 1;
+    if (forms.some((f) => e.titleKeys.some((t) => t.startsWith(f)))) return 0;
+    if (forms.some((f) => e.artistKeys.some((a) => a.startsWith(f)))) return 1;
     return 2;
   };
   return matches.sort((a, b) => rank(a) - rank(b) || byTitle(a, b));
