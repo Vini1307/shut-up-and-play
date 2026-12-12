@@ -33,8 +33,7 @@ test.describe('afinador com microfone falso (Chrome)', () => {
 
     await page.getByRole('button', { name: 'Ativar microfone' }).click();
     await expect(page.getByText('Corda 5', { exact: true })).toBeVisible({ timeout: 5000 });
-    // a nota lida fica no parágrafo logo acima de "Corda 5" (as classes do CSS Module são hasheadas)
-    await expect(page.getByText('Corda 5', { exact: true }).locator('xpath=preceding-sibling::p[1]')).toHaveText('ALá');
+    await expect(page.getByTestId('tuner-note')).toHaveText('ALá');
 
     await page.getByRole('button', { name: 'Parar' }).click();
     await expect(page.getByText('Toque uma corda', { exact: true })).toBeVisible();

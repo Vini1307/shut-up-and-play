@@ -144,7 +144,7 @@ export function Tuner() {
       <div className={styles.reading}>
         {reading ? (
           <>
-            <p className={styles.note}>
+            <p className={styles.note} data-testid="tuner-note">
               <span className={styles.symbol}>{reading.symbol}</span>
               <span className={styles.notePt}>{reading.namePt}</span>
             </p>

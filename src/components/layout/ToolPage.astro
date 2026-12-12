@@ -78,12 +78,17 @@ const tools = [
     text-decoration: none;
   }
 
-  .tool-page section {
+  /* só os blocos de texto: as seções das ilhas têm o próprio CSS */
+  .tool-page .guide section,
+  .tool-page .mistake,
+  .tool-page .see-also {
     display: grid;
     gap: var(--space-3);
     align-content: start;
   }
-  .tool-page h2 {
+  .tool-page .guide h2,
+  .tool-page .mistake h2,
+  .tool-page .see-also h2 {
     font-size: var(--step-3);
   }
 
