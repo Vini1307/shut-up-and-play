@@ -1,0 +1,24 @@
+titleOriginal: I Am the Highway
+artist: Audioslave
+genre: rock
+key: C
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acordes-abertos
+    section: intro (C–G–Dm–Am)
+    level: 1
+fromPlaylist: true
+searchTerms: [audioslave i am the highway]
+progression:
+  - section: intro
+    chords: [C, G, Dm, Am]
+sources:
+  - title: "Cifra Club: I Am The Highway (Tom: C, afinação padrão)"
+    url: "https://www.cifraclub.com.br/audioslave/i-am-the-highway/"
+    kind: cifra
+  - title: "Ultimate Guitar: I Am The Highway Chords (Standard, intro C–G–Dm–Am)"
+    url: "https://tabs.ultimate-guitar.com/tab/audioslave/i-am-the-highway-chords-42445"
+    kind: cifra
+verified: true
+notes: "Dó maior, afinação padrão. A intro C–G–Dm–Am é igual nas duas cifras, só com acordes abertos. O Ultimate Guitar não preenche o campo de tom; o tom Dó vem do Cifra Club e bate com os acordes das duas."

@@ -1,0 +1,26 @@
+titleOriginal: ブルーバード
+titleLatin: Blue Bird
+titleLatinOfficial: true
+artist: Ikimonogakari
+genre: anisong
+key: F#m
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: refrão (Dmaj7–C♯7–F♯m–Bm7)
+    level: 1
+fromPlaylist: true
+searchTerms: [blue bird, ぶるーばーど, ブルーバード, いきものがかり, ikimonogakari]
+progression:
+  - section: refrão
+    chords: [Dmaj7, C#7, F#m, Bm7]
+sources:
+  - title: "U-FRET: ブルーバード (いきものがかり), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=1367"
+    kind: cifra
+  - title: "J-Total Music: いきものがかり ブルーバード (Original Key F#m, Capo 2, Play Em)"
+    url: "https://music.j-total.net/data/002i/064_ikimonogakari/027.html"
+    kind: cifra
+verified: true
+notes: "Fá♯ menor (relativa de Lá maior), afinação padrão. O J-Total mostra o refrão com capo 2 em desenhos de Mi menor (Cmaj7–B7–Em–Am7), que soa igual ao Dmaj7–C♯7–F♯m–Bm7 do U-FRET."

@@ -1,0 +1,21 @@
+titleOriginal: unravel
+artist: TK from Ling tosite sigure
+genre: anisong
+key: Gm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: refrão (E♭maj7–Fsus4–F–Gm)
+    level: 1
+fromPlaylist: true
+searchTerms: [unravel, あんらべる, アンラベル, tk, 凛として時雨, りんとしてしぐれ, tokyo ghoul]
+sources:
+  - title: "U-FRET: unravel (TK from 凛として時雨), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=14589"
+    kind: cifra
+  - title: "ChordWiki: unravel (Key: Gm)"
+    url: "https://ja.chordwiki.org/wiki/unravel"
+    kind: cifra
+verified: true
+notes: "Sol menor, afinação padrão. O trecho E♭maj7–Fsus4–F–Gm aparece nas duas cifras (o ChordWiki escreve Gm7 e emenda um Dm7), por isso não há progressão copiada."

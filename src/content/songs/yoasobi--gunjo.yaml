@@ -1,0 +1,23 @@
+titleOriginal: 群青
+titleLatin: Gunjo
+titleLatinOfficial: true
+artist: YOASOBI
+genre: j-pop
+key: Bb
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: abertura (E♭–D–Gm)
+    level: 1
+fromPlaylist: true
+searchTerms: [gunjo, gunjou, ぐんじょう, yoasobi, よあそび, ayase]
+sources:
+  - title: "U-FRET: 群青 (YOASOBI), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=69002"
+    kind: cifra
+  - title: "ChordWiki: 群青 (YOASOBI) (Key: B♭, depois Key: B)"
+    url: "https://ja.chordwiki.org/wiki/%E7%BE%A4%E9%9D%92%EF%BC%88YOASOBI%EF%BC%89"
+    kind: cifra
+verified: true
+notes: "Si♭ maior, afinação padrão; o último refrão sobe meio tom (Si maior), como marca o ChordWiki. O U-FRET escreve E♭ como D♯ e B♭ como A♯. Na abertura, as duas fontes passam por E♭, D e Gm (o ChordWiki escreve E♭maj7 e D7)."

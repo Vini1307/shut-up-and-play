@@ -1,0 +1,24 @@
+titleOriginal: Hide Away
+artist: Freddie King
+genre: blues
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: shuffle-12-compassos
+    section: tema principal (shuffle de 12 compassos em Mi)
+    level: 2
+fromPlaylist: false
+searchTerms: [freddie king hide away, hideaway]
+sources:
+  - title: "Guitar World: Freddie King lesson (Andy Aledort, In Deep): shuffle de 12 compassos em Mi"
+    url: "https://guitarworld.com/lessons/freddie-king-lesson-texas-blues-video-tab-andy-aledort-in-deep"
+    kind: licao
+  - title: "Cifra Club: Hide Away (Tom: E, afinação padrão)"
+    url: "https://www.cifraclub.com.br/freddie-king/hide-away/"
+    kind: tab
+  - title: "Ultimate Guitar: Hide Away Tab (Tuning: Standard)"
+    url: "https://tabs.ultimate-guitar.com/tab/freddie-king/hide-away-tabs-402096"
+    kind: tab
+verified: true
+notes: "Instrumental de blues de fora da playlist. Mi, afinação padrão. A Guitar World chama a música de shuffle de 12 compassos em Mi; o tom Mi bate com o Cifra Club, e a afinação padrão com o Cifra Club e o Ultimate Guitar."

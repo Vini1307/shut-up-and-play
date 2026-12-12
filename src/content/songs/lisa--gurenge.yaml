@@ -8,10 +8,13 @@ tuning: padrao
 capo: 0
 examples:
   - conceptId: acordes-abertos
-    section: refrão (C–D–Em)
+    section: frase de abertura (C–D–Em)
     level: 1
 fromPlaylist: true
 searchTerms: [gurenge, ぐれんげ, lisa gurenge]
+progression:
+  - section: frase de abertura
+    chords: [C, D, Em, Bm, C, D, Em]
 sources:
   - title: "U-FRET: 紅蓮華 (LiSA), cifra no tom original"
     url: "https://www.ufret.jp/song.php?data=50903"
@@ -19,5 +22,8 @@ sources:
   - title: "J-Total Music: LiSA 紅蓮華 (Original Key G, Capo 0)"
     url: "https://music.j-total.net/data/040ri/017_LiSA/022.html"
     kind: cifra
+  - title: "ChordWiki: 紅蓮華 (Key: Em)"
+    url: "https://ja.chordwiki.org/wiki/%E7%B4%85%E8%93%AE%E8%8F%AF"
+    kind: cifra
 verified: true
-notes: "Mi menor (relativa de Sol maior), capo 0. Refrão C–D–Em, com Bm só no fim; o verso é Em–D–C–D."
+notes: "Mi menor (relativa de Sol maior), capo 0: o J-Total escreve Original Key G e o ChordWiki, Key: Em. A frase de abertura é C–D–Em–Bm, C–D–Em nas duas fontes; o verso é Em–D–C–D. O refrão principal usa também um D♯dim de passagem."

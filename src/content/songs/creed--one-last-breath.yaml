@@ -1,0 +1,24 @@
+titleOriginal: One Last Breath
+artist: Creed
+genre: rock
+key: D
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: intro (D–A–Bm–G)
+    level: 1
+fromPlaylist: true
+searchTerms: [creed one last breath]
+progression:
+  - section: intro
+    chords: [D, A, Bm, G]
+sources:
+  - title: "Ultimate Guitar: One Last Breath Chords (Standard, key D)"
+    url: "https://tabs.ultimate-guitar.com/tab/creed/one-last-breath-chords-26891"
+    kind: cifra
+  - title: "Cifra Club: One Last Breath (Tom: D, afinação padrão)"
+    url: "https://www.cifraclub.com.br/creed/one-last-breath/"
+    kind: cifra
+verified: true
+notes: "Ré maior, afinação padrão. A intro D–A–Bm–G é igual nas duas cifras: três acordes maiores e um menor (Bm)."

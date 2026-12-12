@@ -1,0 +1,24 @@
+titleOriginal: IGNITE
+artist: Eir Aoi
+genre: anisong
+key: Am
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acordes-abertos
+    section: intro (Fmaj7–G–Em7–Am)
+    level: 1
+fromPlaylist: true
+searchTerms: [ignite, いぐないと, イグナイト, eir aoi, 藍井エイル, あおいえいる]
+progression:
+  - section: intro
+    chords: [Fmaj7, G, Em7, Am]
+sources:
+  - title: "U-FRET: IGNITE (藍井エイル), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=17320"
+    kind: cifra
+  - title: "ChordWiki: IGNITE (Key: Am)"
+    url: "https://ja.chordwiki.org/wiki/IGNITE"
+    kind: cifra
+verified: true
+notes: "Lá menor (relativa de Dó maior), afinação padrão. A intro Fmaj7–G–Em7–Am é igual nas duas cifras e cabe em acordes abertos (o Fmaj7 é o desenho xx3210)."

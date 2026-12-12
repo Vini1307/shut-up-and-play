@@ -1,0 +1,23 @@
+titleOriginal: フライディ・チャイナタウン
+titleLatin: Fly-Day Chinatown
+titleLatinOfficial: true
+artist: Yasuha
+genre: city-pop
+key: A
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: refrão (Dmaj7–C♯7–F♯m)
+    level: 1
+fromPlaylist: true
+searchTerms: [fly-day chinatown, flyday chinatown, ふらいでぃちゃいなたうん, ふらいでーちゃいなたうん, 泰葉, やすは, yasuha]
+sources:
+  - title: "U-FRET: フライディ・チャイナタウン (泰葉), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=32382"
+    kind: cifra
+  - title: "ChordWiki: フライディ・チャイナタウン (Key: A)"
+    url: "https://ja.chordwiki.org/wiki/%E3%83%95%E3%83%A9%E3%82%A4%E3%83%87%E3%82%A3%E3%83%BB%E3%83%81%E3%83%A3%E3%82%A4%E3%83%8A%E3%82%BF%E3%82%A6%E3%83%B3"
+    kind: cifra
+verified: true
+notes: "Lá maior (relativa de Fá♯ menor), afinação padrão. O refrão do U-FRET é Dmaj7–C♯7–F♯m–Em7–A7; o ChordWiki confirma o tom (Key: A), mas o trecho que li não repete esse refrão, por isso não há progressão copiada."

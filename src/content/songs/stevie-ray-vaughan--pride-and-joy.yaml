@@ -1,0 +1,28 @@
+titleOriginal: Pride and Joy
+artist: Stevie Ray Vaughan & Double Trouble
+genre: blues
+key: E
+tuning: meio-tom-abaixo
+capo: 0
+examples:
+  - conceptId: shuffle-12-compassos
+    section: ritmo do verso (12 compassos em Mi)
+    level: 2
+version: estudio
+fromPlaylist: false
+searchTerms: [stevie ray vaughan pride and joy, srv pride and joy]
+sources:
+  - title: "Guitar World: How to Play Stevie Ray Vaughan's \"Pride and Joy\" Sliding Chords (em Mi, meio tom abaixo)"
+    url: "https://www.guitarworld.com/lessons/how-play-stevie-ray-vaughans-pride-and-joy-sliding-chords"
+    kind: licao
+  - title: "Ultimate Guitar: Pride And Joy Chords (Half-Step Down, E–A–B7)"
+    url: "https://tabs.ultimate-guitar.com/tab/stevie-ray-vaughan-double-trouble/pride-and-joy-chords-1245692"
+    kind: cifra
+  - title: "Songsterr: Pride And Joy (afinação D# G# C# F# A# D#)"
+    url: "https://www.songsterr.com/a/wsa/stevie-ray-vaughan-double-trouble-pride-and-joy-tab-s240"
+    kind: tab
+  - title: "Guitar World: How to Play Stevie Ray Vaughan's \"Pride and Joy\" Shuffle"
+    url: "https://www.guitarworld.com/lessons/blues-power-texas-boogie-stevie-ray-and-shuffle"
+    kind: licao
+verified: true
+notes: "Clássico de blues de fora da playlist. Desenhos em Mi com a guitarra meio tom abaixo (soa em Mi♭). A cifra do Ultimate Guitar mostra a forma de 12 compassos (E, A, B7) e a lição da Guitar World descreve o shuffle."

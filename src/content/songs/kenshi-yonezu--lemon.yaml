@@ -1,0 +1,24 @@
+titleOriginal: Lemon
+artist: Kenshi Yonezu
+genre: j-pop
+key: B
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: início do verso (G♯m–F♯–E–B)
+    level: 1
+fromPlaylist: true
+searchTerms: [lemon, れもん, レモン, 米津玄師, よねづけんし, kenshi yonezu]
+progression:
+  - section: início do verso
+    chords: [G#m, F#, E, B]
+sources:
+  - title: "U-FRET: Lemon (米津玄師), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=41824"
+    kind: cifra
+  - title: "J-Total Music: 米津玄師 Lemon (Original Key B, Capo 4, Play G)"
+    url: "https://music.j-total.net/data/038yo/019_yonezu_kenshi/005.html"
+    kind: cifra
+verified: true
+notes: "Si maior (com G♯m, a relativa menor, abrindo o verso), afinação padrão. O J-Total mostra a cifra com capo 4 em desenhos de Sol (Em–D–C–G), que soa igual ao G♯m–F♯–E–B do U-FRET."

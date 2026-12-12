@@ -1,0 +1,21 @@
+titleOriginal: Nutshell
+artist: Alice In Chains
+genre: grunge
+key: Em
+tuning: meio-tom-abaixo
+capo: 0
+examples:
+  - conceptId: acordes-abertos
+    section: intro e verso (Em7, G, D e C)
+    level: 1
+fromPlaylist: true
+searchTerms: [alice in chains nutshell]
+sources:
+  - title: "Ultimate Guitar: Nutshell Chords (Half-Step Down, key Em)"
+    url: "https://tabs.ultimate-guitar.com/tab/alice-in-chains/nutshell-chords-127561"
+    kind: cifra
+  - title: "Cifra Club: Nutshell (Tom: Ebm com forma de Em, 1/2 tom abaixo)"
+    url: "https://www.cifraclub.com.br/alice-in-chains/nutshell/"
+    kind: cifra
+verified: true
+notes: "Meio tom abaixo (E♭ A♭ D♭ G♭ B♭ E♭). O tom guardado é o dos desenhos (Em); soa em Mi♭ menor. As duas cifras usam só acordes abertos (Em7, G ou D, Cadd9/C9), mas escrevem a ordem de jeitos diferentes; por isso não há progressão copiada."

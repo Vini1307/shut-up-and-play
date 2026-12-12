@@ -1,0 +1,24 @@
+titleOriginal: Sign
+artist: FLOW
+genre: anisong
+key: D
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: intro (D–A–Bm–F♯m)
+    level: 1
+fromPlaylist: true
+searchTerms: [sign, さいん, サイン, flow sign]
+progression:
+  - section: intro
+    chords: [D, A, Bm, F#m, G, A, Bm]
+sources:
+  - title: "U-FRET: Sign (FLOW), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=10910"
+    kind: cifra
+  - title: "ChordWiki: Sign (FLOW) (Key: D)"
+    url: "https://ja.chordwiki.org/wiki/Sign%EF%BC%88FLOW%EF%BC%89"
+    kind: cifra
+verified: true
+notes: "Ré maior, afinação padrão. A intro D–A–Bm–F♯m–G–A–Bm é igual nas duas cifras e alterna acordes maiores (D, A, G) e menores (Bm, F♯m). Bm e F♯m pedem pestana."

@@ -10,6 +10,12 @@ examples:
     level: 2
 fromPlaylist: true
 searchTerms: [foo fighters everlong]
-sources: []
-verified: false
-notes: "Drop D confirmado em 1 tab do Ultimate Guitar (1931 votos) segundo a pesquisa 03, sem URL registrada no repositório; por isso verified: false. O tom D ainda não foi conferido em fonte."
+sources:
+  - title: "Cifra Club: Everlong (Tom: D, Afinação: D A D G B E)"
+    url: "https://www.cifraclub.com.br/foo-fighters/everlong/"
+    kind: cifra
+  - title: "Ultimate Guitar: Everlong Chords (Drop D, D–Bm–G)"
+    url: "https://tabs.ultimate-guitar.com/tab/foo-fighters/everlong-chords-1500265"
+    kind: cifra
+verified: true
+notes: "Drop D (D A D G B E) nas duas fontes. Ré maior: o Cifra Club diz Tom D e a cifra do Ultimate Guitar gira em torno de D, Bm e G."

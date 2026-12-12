@@ -1,0 +1,23 @@
+titleOriginal: ホタルノヒカリ
+titleLatin: Hotarunohikari
+titleLatinOfficial: true
+artist: Ikimonogakari
+genre: j-pop
+key: Dm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: refrão (B♭maj7–C–Am7–Dm7)
+    level: 1
+fromPlaylist: true
+searchTerms: [hotarunohikari, ほたるのひかり, hotaru no hikari, いきものがかり, ikimonogakari]
+sources:
+  - title: "U-FRET: ホタルノヒカリ (いきものがかり), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=5528"
+    kind: cifra
+  - title: "J-Total Music: いきものがかり ホタルノヒカリ (Original Key Dm, Capo 5, Play Am)"
+    url: "https://music.j-total.net/data/002i/064_ikimonogakari/041.html"
+    kind: cifra
+verified: true
+notes: "Ré menor (relativa de Fá maior), afinação padrão. O J-Total mostra a cifra com capo 5 em desenhos de Lá menor (Fmaj7–G–Em7–Am), que soa igual ao B♭maj7–C–Am7–Dm7 do U-FRET. As duas diferem só em detalhes (Dm × Dm7, C × C/B♭), por isso não há progressão copiada."

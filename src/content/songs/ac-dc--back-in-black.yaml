@@ -1,0 +1,21 @@
+titleOriginal: Back In Black
+artist: AC/DC
+genre: rock
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: power-chord
+    section: riff principal (E5–D5–A5)
+    level: 2
+fromPlaylist: false
+searchTerms: [ac/dc back in black, acdc back in black]
+sources:
+  - title: "Ultimate Guitar: Back In Black Tab (Standard, key E)"
+    url: "https://tabs.ultimate-guitar.com/tab/acdc/back-in-black-tabs-212065"
+    kind: tab
+  - title: "Cifra Club: Back In Black (Tom: E, afinação padrão)"
+    url: "https://www.cifraclub.com.br/ac-dc/back-in-black/"
+    kind: cifra
+verified: true
+notes: "Clássico de fora da playlist, escolhido para o power chord. Mi, afinação padrão. O Cifra Club escreve o riff como E5–D5–A5."
