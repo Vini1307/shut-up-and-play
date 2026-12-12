@@ -8,8 +8,8 @@ import { url } from '../../lib/url';
 interface Item {
   label: string;
   href: string;
-  /** Prefixo que marca o item como atual. */
-  match: string;
+  /** Prefixos que marcam o item como atual. */
+  match: string | string[];
   exact?: boolean;
   fret: 3 | 5 | 7 | 9 | 12;
 }
@@ -19,12 +19,13 @@ const items: Item[] = [
   { label: 'Acordes', href: url('/acordes/'), match: url('/acordes/'), fret: 5 },
   { label: 'Afinações', href: url('/afinacoes/'), match: url('/afinacoes/'), fret: 7 },
   { label: 'Trilha', href: url('/trilha/0/'), match: url('/trilha/'), fret: 9 },
-  { label: 'Ferramentas', href: url('/afinador/'), match: url('/afinador/'), fret: 12 },
+  { label: 'Ferramentas', href: url('/afinador/'), match: [url('/afinador/'), url('/metronomo/')], fret: 12 },
 ];
 
 const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 const path = withSlash(Astro.url.pathname);
-const isCurrent = (item: Item) => (item.exact ? path === item.match : path.startsWith(item.match));
+const isCurrent = (item: Item) =>
+  [item.match].flat().some((m) => (item.exact ? path === m : path.startsWith(m)));
 ---
 
 <nav class="main-nav" aria-label="Principal">

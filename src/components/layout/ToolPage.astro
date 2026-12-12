@@ -1,0 +1,120 @@
+---
+// Moldura das páginas de ferramenta (afinador e metrônomo): cabeçalho no padrão das páginas de
+// acorde, links entre as duas ferramentas, a ilha no slot padrão e os textos nos slots
+// `guide` (Como usar, Dica, Teoria) e `after` (Erro comum, Veja também).
+import { url } from '../../lib/url';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  fullTitle: string;
+  description: string;
+  heading: string;
+  lead: string;
+  current: 'afinador' | 'metronomo';
+}
+
+const { title, fullTitle, description, heading, lead, current } = Astro.props;
+const tools = [
+  { id: 'afinador', label: 'Afinador', href: url('/afinador/') },
+  { id: 'metronomo', label: 'Metrônomo', href: url('/metronomo/') },
+] as const;
+---
+
+<BaseLayout title={title} fullTitle={fullTitle} description={description}>
+  <article class="tool-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Ferramentas</p>
+        <h1>{heading}</h1>
+      </div>
+      <p class="lead">{lead}</p>
+      <nav class="tool-switch" aria-label="Ferramentas">
+        {
+          tools.map((t, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">·</span>}
+              <a href={t.href} aria-current={t.id === current ? 'page' : undefined}>
+                {t.label}
+              </a>
+            </>
+          ))
+        }
+      </nav>
+    </header>
+
+    <section class="tool" aria-labelledby="ferramenta">
+      <h2 id="ferramenta" class="visually-hidden">{heading}</h2>
+      <slot />
+    </section>
+
+    <div class="guide">
+      <slot name="guide" />
+    </div>
+
+    <slot name="after" />
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .tool-page {
+    display: grid;
+    /* sem isto a trilha cresce até o maior conteúdo e a página ganha rolagem lateral no celular */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+  .tool-page .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .tool-page .tool-switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .tool-page .tool-switch a[aria-current='page'] {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .tool-page section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .tool-page h2 {
+    font-size: var(--step-3);
+  }
+
+  /* Como usar, Dica e Teoria: lado a lado em telas largas */
+  .tool-page .guide {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 64rem) {
+    .tool-page .guide {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-7);
+    }
+  }
+  .tool-page .guide ol,
+  .tool-page .guide ul {
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .tool-page .mistake {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+
+  .tool-page .see-also ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+</style>

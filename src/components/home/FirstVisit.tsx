@@ -15,7 +15,8 @@ const SHORTCUTS = [
   { href: url('/acordes/'), label: 'Ver todos os acordes', note: 'Diagrama, notas e som de cada acorde.' },
   { href: url('/afinacoes/'), label: 'Afinações', note: 'Padrão, Drop D, meio tom abaixo e outras.' },
   { href: url('/trilha/0/'), label: 'Trilha de estudo', note: 'Do primeiro dia aos primeiros riffs.' },
-  { href: url('/afinador/'), label: 'Afinador e metrônomo', note: 'Para afinar e manter o tempo.' },
+  { href: url('/afinador/'), label: 'Afinador', note: 'Para afinar pelo microfone ou de ouvido.' },
+  { href: url('/metronomo/'), label: 'Metrônomo', note: 'Para tocar no tempo, com swing e compassos ímpares.' },
 ];
 
 /** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */

@@ -1,9 +1,68 @@
 ---
-import ComingSoon from '../../components/layout/ComingSoon.astro';
+import { Tuner } from '../../components/tuner/Tuner';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { url } from '../../lib/url';
 ---
 
-<ComingSoon
-  title="Afinador e metrônomo"
-  description="Afinador pelo microfone e metrônomo."
-  sentence="Em breve: afinador pelo microfone e metrônomo, direto no navegador."
-/>
+<ToolPage
+  title="Afinador"
+  fullTitle="Afinador de guitarra online pelo microfone | Shut Up & Play"
+  description="Afine a guitarra pelo microfone em qualquer afinação (padrão, Drop D, E♭, 7 cordas), ou de ouvido com a nota de cada corda. O som não sai do seu aparelho."
+  heading="Afinador de guitarra"
+  lead="Toque uma corda solta e veja se ela está baixa, alta ou afinada. Escolha a afinação e use o microfone, ou ouça a nota de cada corda e afine de ouvido."
+  current="afinador"
+>
+  <Tuner client:only="react" />
+  <noscript>
+    <p>O afinador precisa de JavaScript. Na afinação padrão, as cordas são E A D G B E, da mais grossa para a mais fina.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>Escolha a afinação. A padrão é E A D G B E, da corda mais grossa para a mais fina.</li>
+        <li>Ative o microfone perto da guitarra, em um lugar sem barulho.</li>
+        <li>Toque uma corda solta por vez e espere o som firmar.</li>
+        <li>Se aparecer "Baixo", aperte a tarraxa devagar. Se aparecer "Alto", afrouxe.</li>
+        <li>Confira de novo a primeira corda, porque as outras puxam um pouco o braço.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Afine sempre subindo até a nota. Se passou, afrouxe até ficar abaixo e suba de novo: a
+        corda segura melhor a afinação.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <p>
+        Hz (hertz) é quantas vezes a corda vibra por segundo: quanto mais vibrações, mais agudo o
+        som. Cents medem a diferença fina entre duas notas: 100 cents são um semitom, ou seja, uma
+        casa da guitarra. O afinador considera afinada a corda a até 5 cents da nota certa. A nota
+        Lá (A) de 440 Hz é a referência do mundo todo desde o século XX: a partir dela se calculam
+        as outras, e por isso todo mundo afina "no mesmo lugar".
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Afinar com a guitarra plugada num pedal de distorção, ou com as outras cordas soando junto.
+        A distorção embaralha o som e o afinador perde a nota. Tire o efeito, abafe as outras
+        cordas com a mão e toque uma de cada vez.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a href={url('/afinacoes/')}>Afinações</a></li>
+        <li><a href={url('/acordes/')}>Acordes</a></li>
+        <li><a href={url('/metronomo/')}>Metrônomo</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>

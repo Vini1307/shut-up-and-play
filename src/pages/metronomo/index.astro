@@ -1,0 +1,75 @@
+---
+import { Metronome } from '../../components/metronome/Metronome';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { url } from '../../lib/url';
+---
+
+<ToolPage
+  title="Metrônomo"
+  fullTitle="Metrônomo online com swing e compassos ímpares | Shut Up & Play"
+  description="Metrônomo grátis no navegador: 2/4 a 12/8, 7/8, tercinas, swing/shuffle, tempos acentuados ou mudos e tap tempo."
+  heading="Metrônomo"
+  lead="Um clique para tocar no tempo, com compassos de 2/4 a 12/8, subdivisões, swing e tempos acentuados ou mudos."
+  current="metronomo"
+>
+  <Metronome client:only="react" />
+  <noscript>
+    <p>O metrônomo precisa de JavaScript para tocar o clique.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <p>
+        Escolha o BPM, ou use o Tap junto com a música para descobrir o andamento. Depois escolha o
+        compasso e a subdivisão. Toque em um tempo para acentuá-lo ou silenciá-lo.
+      </p>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Comece num BPM em que você toca sem errar. Tocou limpo 3 vezes seguidas, suba de 4 a 8 BPM.
+        Se errar, volte um passo.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <ul>
+        <li>
+          <strong>Pulso e compasso:</strong> o pulso é a batida que você marca com o pé. O compasso
+          agrupa os pulsos: em 4/4 são quatro por compasso, e o primeiro é o mais forte.
+        </li>
+        <li>
+          <strong>4/4 e 6/8:</strong> o 6/8 tem seis colcheias, mas soa como dois pulsos de três.
+          Conte "um-dois-três, quatro-cinco-seis".
+        </li>
+        <li>
+          <strong>Swing:</strong> atrasa a segunda colcheia de cada par, e a batida fica "balançada".
+          Com swing de 67 você tem o shuffle do blues, em que cada tempo vira uma tercina.
+        </li>
+        <li>
+          <strong>Compassos ímpares:</strong> o 7/8 divide as sete colcheias em grupos, como 2+2+3,
+          e o acento cai no início de cada grupo.
+        </li>
+      </ul>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Acelerar o BPM antes de tocar limpo, ou tocar "em cima" do clique sem contar. O clique
+        existe para você ouvir se está junto, então conte os tempos em voz alta e confira se as
+        notas caem no clique.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a href={url('/afinador/')}>Afinador</a></li>
+        <li><a href={url('/trilha/0/')}>Trilha de estudo</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>

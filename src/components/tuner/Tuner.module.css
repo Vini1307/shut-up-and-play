@@ -4,6 +4,7 @@
  */
 .tuner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-5) var(--space-4);
   background: var(--surface);
@@ -22,6 +23,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
+}
+
+/* o <select> de afinação tem a largura da opção mais longa: no celular ele encolhe, não vaza */
+.settings > *,
+.settings select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field {
