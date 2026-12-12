@@ -115,6 +115,15 @@ export function useMicPitch(): {
     }
   }, [teardown]);
 
+  // O indicador de microfone não pode ficar aceso numa aba em segundo plano.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden' && session.current) stop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [stop]);
+
   useEffect(() => {
     mounted.current = true;
     return () => {

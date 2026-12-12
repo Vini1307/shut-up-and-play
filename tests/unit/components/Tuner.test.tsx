@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tuner } from '../../../src/components/tuner/Tuner';
 import { useMicPitch, type MicState } from '../../../src/components/tuner/useMicPitch';
+import { useIdleAudioPreload } from '../../../src/audio/useIdleAudioPreload';
 import { playStrum } from '../../../src/audio/engine';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
 
@@ -10,6 +11,7 @@ vi.mock('../../../src/audio/engine', () => ({
   preloadAudio: vi.fn(async () => {}),
   preloadSamples: vi.fn(async () => {}),
 }));
+vi.mock('../../../src/audio/useIdleAudioPreload', () => ({ useIdleAudioPreload: vi.fn() }));
 vi.mock('../../../src/components/tuner/useMicPitch', () => ({ useMicPitch: vi.fn() }));
 
 function mic(state: MicState, freq: number | null) {
@@ -108,5 +110,40 @@ describe('Tuner', () => {
         'Não foi possível carregar o áudio. O afinador pelo microfone continua funcionando.',
       ),
     ).toBeTruthy();
+  });
+
+  it('aquece o Tone.js com o navegador ocioso', () => {
+    render(<Tuner />);
+    expect(useIdleAudioPreload).toHaveBeenCalled();
+  });
+
+  it('o medidor só ganha a classe de status quando ela existe (nada de "undefined")', () => {
+    mic('ouvindo', 70); // baixo
+    render(<Tuner />);
+    expect(screen.getByRole('meter').className).not.toMatch(/undefined/);
+  });
+
+  describe('anúncio para leitor de tela', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    const live = () => screen.getByTestId('tuner-verdict-live');
+
+    it('só anuncia o veredito depois de estável por ~500 ms; o texto visual é imediato', () => {
+      mic('ouvindo', 82.4);
+      const { rerender } = render(<Tuner />);
+      expect(screen.getByText('Afinado')).toBeTruthy();
+      expect(live().textContent).toBe('');
+      act(() => void vi.advanceTimersByTime(300));
+      mic('ouvindo', 70); // oscila para baixo antes de estabilizar
+      rerender(<Tuner />);
+      act(() => void vi.advanceTimersByTime(300));
+      expect(live().textContent).toBe('');
+      mic('ouvindo', 82.4);
+      rerender(<Tuner />);
+      act(() => void vi.advanceTimersByTime(499));
+      expect(live().textContent).toBe('');
+      act(() => void vi.advanceTimersByTime(1));
+      expect(live().textContent).toBe('Afinado');
+    });
   });
 });

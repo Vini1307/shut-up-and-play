@@ -192,4 +192,16 @@ describe('useMicPitch', () => {
     expect(ctxClose).toHaveBeenCalled();
     expect(wakeRequest).not.toHaveBeenCalled();
   });
+
+  it('aba em segundo plano desliga o microfone', async () => {
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    await flush();
+    expect(result.current.state).toBe('ouvindo');
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    hidden.mockRestore();
+    expect(track.stop).toHaveBeenCalled();
+    expect(result.current.state).toBe('idle');
+  });
 });

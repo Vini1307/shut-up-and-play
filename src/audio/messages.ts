@@ -6,3 +6,6 @@ export const AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O diagrama continua funcion
 
 /** Aviso na lista de cordas soltas de uma afinação. */
 export const OPEN_STRINGS_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} As notas das cordas continuam aqui.`;
+
+/** Aviso no afinador, ao ouvir a nota de referência. */
+export const TUNER_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O afinador pelo microfone continua funcionando.`;

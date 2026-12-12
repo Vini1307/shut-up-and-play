@@ -1,6 +1,8 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playStrum, preloadSamples } from '../../audio/engine';
+import { TUNER_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
+import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { $settings } from '../../stores/settings';
 import {
@@ -39,6 +41,9 @@ const STATUS_TEXT: Record<TuneStatus, string> = {
   alto: 'Alto: afrouxe um pouco',
 };
 
+/** Quanto o veredito precisa ficar estável antes de o leitor de tela anunciá-lo. */
+const ANNOUNCE_AFTER_MS = 500;
+
 const FALLBACK_TUNING = getTuning('padrao') as Tuning;
 const clamp = (x: number) => Math.max(-50, Math.min(50, x));
 
@@ -70,6 +75,7 @@ export function Tuner() {
   const [iosNotice, setIosNotice] = useState(false);
   const a4Id = useId();
   const mounted = useRef(true);
+  useIdleAudioPreload();
 
   // só no cliente: o servidor não sabe se é iPhone
   useEffect(() => setIosNotice(shouldShowIosNotice()), []);
@@ -86,6 +92,11 @@ export function Tuner() {
   );
   const cents = reading ? clamp(reading.cents) : 0;
   const status = reading ? tuneStatus(reading.cents) : null;
+  const [announced, setAnnounced] = useState<TuneStatus | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setAnnounced(status), ANNOUNCE_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [status]);
   const listening = state === 'ouvindo';
   const errorMessage = MIC_MESSAGES[state];
 
@@ -163,7 +174,7 @@ export function Tuner() {
           aria-valuemin={-50}
           aria-valuemax={50}
           aria-valuenow={Math.round(cents) || 0}
-          className={`${styles.meter} ${status ? styles[status] : ''}`}
+          className={[styles.meter, status ? styles[status] : undefined].filter(Boolean).join(' ')}
         >
           <svg viewBox="-110 0 220 44" aria-hidden="true" focusable="false">
             <line x1="-100" x2="100" y1="30" y2="30" className={styles.track} />
@@ -176,8 +187,12 @@ export function Tuner() {
           </svg>
         </div>
 
-        <p className={styles.verdict} role="status">
+        {/* O texto visual muda na hora; o leitor de tela só ouve o veredito depois de estável. */}
+        <p className={styles.verdict} aria-hidden="true">
           {status ? STATUS_TEXT[status] : ''}
+        </p>
+        <p className="visually-hidden" role="status" data-testid="tuner-verdict-live">
+          {announced ? STATUS_TEXT[announced] : ''}
         </p>
       </div>
 
@@ -222,7 +237,7 @@ export function Tuner() {
           })}
         </div>
         <div role="status" className={styles.notice} hidden={!audioFailed}>
-          {audioFailed && 'Não foi possível carregar o áudio. O afinador pelo microfone continua funcionando.'}
+          {audioFailed && TUNER_AUDIO_FAILED_MESSAGE}
         </div>
         {iosNotice && (
           <div className={styles.notice}>
