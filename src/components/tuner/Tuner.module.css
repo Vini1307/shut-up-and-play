@@ -1,0 +1,242 @@
+/*
+ * Afinador. Texto só em --text/--muted sobre --surface e --on-primary sobre --primary (contraste AA).
+ * O estado (afinado/baixo/alto) sempre aparece também em texto, nunca só pela cor.
+ */
+.tuner {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  color: var(--text);
+}
+
+@media (min-width: 40rem) {
+  .tuner {
+    padding: var(--space-6);
+  }
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 var(--space-6) 0 var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* ---------- abas ---------- */
+.tabs {
+  display: inline-flex;
+  justify-self: start;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.tab {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* ---------- leitura ---------- */
+.reading {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  text-align: center;
+  padding-bottom: var(--space-4);
+  border-bottom: 3px solid var(--neck);
+}
+
+.note {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.symbol {
+  font-family: var(--font-display);
+  font-size: var(--step-6);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.notePt {
+  font-size: var(--step-1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stringNumber {
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.hz {
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.idle {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.meter {
+  width: 100%;
+  max-width: 22rem;
+  color: var(--muted);
+}
+
+.meter svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.track,
+.tick {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pointer {
+  fill: var(--text);
+  transition: transform 120ms ease-out;
+}
+
+.afinado .pointer {
+  fill: var(--primary);
+}
+
+[data-reduced-motion='true'] .pointer {
+  transition: none;
+}
+
+.verdict {
+  min-height: 1.5em;
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+/* ---------- microfone ---------- */
+.mic {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.primary,
+.secondary,
+.stringButton,
+.textButton {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-m);
+  font-weight: 600;
+}
+
+.primary {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+
+.primary:disabled {
+  opacity: 0.6;
+}
+
+.secondary,
+.stringButton,
+.textButton {
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+
+.secondary:hover,
+.stringButton:hover {
+  border-color: var(--text);
+}
+
+.privacy {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--step--1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+/* ---------- afinar de ouvido ---------- */
+.ear {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.earTitle {
+  font-size: var(--step-1);
+}
+
+.strings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
