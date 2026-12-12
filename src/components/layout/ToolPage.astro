@@ -1,6 +1,6 @@
 ---
-// Moldura das páginas de ferramenta (afinador e metrônomo): cabeçalho no padrão das páginas de
-// acorde, links entre as duas ferramentas, a ilha no slot padrão e os textos nos slots
+// Moldura das páginas de ferramenta (afinador, metrônomo e campo harmônico): cabeçalho no padrão das páginas de
+// acorde, links entre as ferramentas, a ilha no slot padrão e os textos nos slots
 // `guide` (Como usar, Dica, Teoria) e `after` (Erro comum, Veja também).
 import { url } from '../../lib/url';
 import BaseLayout from './BaseLayout.astro';
@@ -11,13 +11,14 @@ interface Props {
   description: string;
   heading: string;
   lead: string;
-  current: 'afinador' | 'metronomo';
+  current: 'afinador' | 'metronomo' | 'campo-harmonico';
 }
 
 const { title, fullTitle, description, heading, lead, current } = Astro.props;
 const tools = [
   { id: 'afinador', label: 'Afinador', href: url('/afinador/') },
   { id: 'metronomo', label: 'Metrônomo', href: url('/metronomo/') },
+  { id: 'campo-harmonico', label: 'Campo harmônico', href: url('/campo-harmonico/') },
 ] as const;
 ---
 

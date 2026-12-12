@@ -13,7 +13,12 @@ export interface Theme {
   accent: string;
   /** Cor do braço (escala) nos diagramas. */
   neck: string;
+  /** Cores das funções harmônicas (texto sobre bg/surface); sempre acompanhadas da letra T/SD/D. */
+  fn: { t: string; sd: string; d: string };
 }
+
+const FN_ON_DARK = { t: '#8FD19E', sd: '#8FB8F0', d: '#F29C8E' };
+const FN_ON_LIGHT = { t: '#1F6B3A', sd: '#1F4E99', d: '#A12A1C' };
 
 /** Valores exatos da tabela "Temas" do PROMPT.md. Não ajustar sem medir o contraste. */
 export const THEMES: Record<ThemeId, Theme> = {
@@ -28,6 +33,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     onPrimary: '#FFFFFF',
     accent: '#C8CCD2',
     neck: '#3B2418',
+    fn: FN_ON_DARK,
   },
   sunburst: {
     label: 'Sunburst',
@@ -40,6 +46,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     onPrimary: '#1A0F05',
     accent: '#B5421B',
     neck: '#3B2418',
+    fn: FN_ON_DARK,
   },
   'black-beauty': {
     label: 'Black Beauty',
@@ -52,6 +59,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     onPrimary: '#141210',
     accent: '#F1E8D0',
     neck: '#1A1512',
+    fn: FN_ON_DARK,
   },
   butterscotch: {
     label: 'Butterscotch',
@@ -64,6 +72,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     onPrimary: '#F6ECD6',
     accent: '#B8741E',
     neck: '#E9C98F',
+    fn: FN_ON_LIGHT,
   },
   silverburst: {
     label: 'Silverburst',
@@ -76,6 +85,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     onPrimary: '#F5F6F8',
     accent: '#C9CCD2',
     neck: '#1A1614',
+    fn: FN_ON_LIGHT,
   },
   seafoam: {
     label: 'Seafoam',
@@ -88,6 +98,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     onPrimary: '#FFFFFF',
     accent: '#8A4A24',
     neck: '#4A2C1D',
+    fn: FN_ON_LIGHT,
   },
 };
 

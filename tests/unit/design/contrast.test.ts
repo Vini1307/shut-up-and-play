@@ -56,6 +56,17 @@ describe('THEMES', () => {
   }
 
   for (const id of THEME_IDS) {
+    for (const fn of ['t', 'sd', 'd'] as const) {
+      for (const bg of ['bg', 'surface'] as const) {
+        it(`${id}: --fn-${fn} sobre ${bg} ≥ 4,5:1`, () => {
+          const t = THEMES[id];
+          expect(contrastRatio(t.fn[fn], t[bg])).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
+  }
+
+  for (const id of THEME_IDS) {
     it(`${id}: tinta do braço (onNeck) sobre neck ≥ 4,5:1`, () => {
       const t = THEMES[id];
       expect([t.text, t.surface]).toContain(onNeck(t));

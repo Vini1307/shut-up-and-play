@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import Acorde from '../../components/chord/Acorde.astro';
+import { HarmonyTool } from '../../components/harmony/HarmonyTool';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { writeProgressionState, type Bar } from '../../lib/progressionState';
+import { url } from '../../lib/url';
+import { formatDegree, parseKeySlug } from '../../theory';
+
+const progressions = (await getCollection('progressions')).sort((a, b) => a.data.order - b.data.order);
+const items = progressions.map((p) => {
+  const tonic = parseKeySlug(p.data.defaultTonic);
+  if (!tonic) throw new Error(`defaultTonic inválido em ${p.id}: ${p.data.defaultTonic}`);
+  const bars = p.data.bars.map((b) => b.split('_')) as Bar[];
+  return {
+    id: p.id,
+    name: p.data.name,
+    summary: p.data.summary,
+    degrees: p.data.bars.map((b) => b.split('_').map(formatDegree).join(' ')).join(' – '),
+    href: url('/campo-harmonico/') + writeProgressionState({ tonic, mode: p.data.mode, bars, bpm: 80 }),
+  };
+});
+---
+
+<ToolPage
+  title="Campo harmônico"
+  fullTitle="Campo harmônico na guitarra: acordes de cada tom | Shut Up & Play"
+  description="Escolha o tom e veja os 7 acordes do campo harmônico maior ou menor, com a função de cada um (tônica, subdominante, dominante) e o desenho na guitarra."
+  heading="Campo harmônico"
+  lead="Os acordes que combinam entre si em cada tom, com o grau e a função de cada um."
+  current="campo-harmonico"
+>
+  <HarmonyTool client:only="react" />
+  <noscript>
+    <p>O campo harmônico precisa de JavaScript para mostrar os acordes do tom.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <p>
+        Escolha o tom e o modo, passe o mouse ou toque num acorde para ver o desenho, e monte uma
+        progressão abaixo.
+      </p>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        As músicas quase sempre usam acordes do mesmo campo, então descobrir o tom diz quais
+        acordes esperar. Se uma música tem <Acorde s="C" /> e <Acorde s="G" />, o tom provável é Dó
+        maior ou Sol maior.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <ul>
+        <li>
+          <strong>Sete acordes por tom:</strong> a escala maior empilhada em terças gera 7 acordes
+          (maior, menor, menor, maior, maior, menor, diminuto). O mesmo vale para o menor natural,
+          começando pelo sexto grau da escala maior.
+        </li>
+        <li>
+          <strong>Romano:</strong> a caixa mostra se o acorde é maior ou menor. Maiúscula (<code>V</code>)
+          é maior e minúscula (<code>vi</code>) é menor. Escreva <code>vi</code>, nunca <code>VIm</code>.
+          No modo menor os graus contam a partir da escala menor: em Lá menor, <code>VII</code> é
+          Sol e <code>VI</code> é Fá. Por isso a cadência andaluza fica <code>i–VII–VI–V</code>.
+          Alguns livros escrevem <code>i–♭VII–♭VI–V</code>, porque comparam com a escala maior.
+        </li>
+        <li>
+          <strong>Funções T, SD e D:</strong> T é tônica, o repouso. SD é subdominante, que afasta
+          da tônica. D é dominante, que cria tensão e pede a volta. Uma progressão boa alterna
+          essas três sensações.
+        </li>
+        <li>
+          <strong>Acorde emprestado:</strong> é um acorde de fora do campo, tomado de outro modo.
+          O exemplo clássico é o <code>♭VII</code> no maior: em Dó maior, é o <Acorde s="Bb" />.
+        </li>
+        <li>
+          <strong>Modulação:</strong> a música muda de tom, quase sempre meio tom ou um tom acima no
+          último refrão. Todos os acordes sobem junto.
+        </li>
+      </ul>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="progressions" aria-labelledby="progressoes">
+      <h2 id="progressoes">Progressões comuns</h2>
+      <ul class="progression-list">
+        {
+          items.map((p) => (
+            <li>
+              <h3>{p.name}</h3>
+              <p class="degrees">{p.degrees}</p>
+              <p>{p.summary}</p>
+              <a href={p.href}>
+                Abrir no montador<span class="visually-hidden">: {p.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Escrever <code>VIm</code> em vez de <code>vi</code>: a caixa do romano já diz que o acorde
+        é menor. E achar que todo acorde de uma música tem que ser do campo: acordes emprestados e
+        modulações são normais.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a href={url('/acordes/')}>Acordes</a></li>
+        <li><a href={url('/transpositor/')}>Transpositor</a></li>
+        <li><a href={url('/afinacoes/')}>Afinações</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .progressions {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .progression-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+  .progression-list li {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .degrees {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-1);
+  }
+</style>

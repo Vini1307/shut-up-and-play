@@ -1,0 +1,143 @@
+/*
+ * Campo harmônico. Texto só em --text/--muted sobre --surface. As funções T/SD/D usam
+ * --fn-t/--fn-sd/--fn-d (AA sobre --bg e --surface) e sempre vêm com a letra, nunca só cor.
+ */
+.tool {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  color: var(--text);
+}
+
+@media (min-width: 40rem) {
+  .tool {
+    padding: var(--space-6);
+  }
+}
+
+.picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.keyButton {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.keyButton[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+@media (hover: hover) {
+  .keyButton[aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.columns {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.column {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+}
+
+.degree {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  color: var(--muted);
+}
+
+.fn {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+}
+.fnT {
+  color: var(--fn-t);
+}
+.fnSd {
+  color: var(--fn-sd);
+}
+.fnD {
+  color: var(--fn-d);
+}
+
+.chordName {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.addButton {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  font: inherit;
+  font-weight: 800;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .addButton:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keyButton {
+    transition: none;
+  }
+}
+:global([data-reduced-motion='true']) .keyButton {
+  transition: none;
+}
