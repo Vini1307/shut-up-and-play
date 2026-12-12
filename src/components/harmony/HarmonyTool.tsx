@@ -1,21 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  DEFAULT_PROGRESSION_ID,
+  presetToState,
   readProgressionState,
   writeProgressionState,
+  type ProgressionPreset,
   type ProgressionState,
 } from '../../lib/progressionState';
-import { parseNote, type Mode, type SpelledNote } from '../../theory';
-import { HarmonicField } from './HarmonicField';
+import type { Mode, SpelledNote } from '../../theory';
 import { KeyPicker } from './KeyPicker';
+import { ProgressionBuilder } from './ProgressionBuilder';
 import styles from './harmony.module.css';
 
-/** Estado sem parâmetros na URL: a progressão pronta `pop-i-v-vi-iv` em Dó maior, 80 BPM. */
-const FALLBACK: ProgressionState = {
-  tonic: parseNote('C')!,
-  mode: 'maior',
-  bars: [['I'], ['V'], ['vi'], ['IV']],
-  bpm: 80,
-};
+export type HarmonyPreset = ProgressionPreset;
+
+export interface HarmonyToolProps {
+  /** Progressões prontas da coleção `progressions`, na ordem da página. */
+  presets: HarmonyPreset[];
+}
 
 type Kind = 'triades' | 'tetrades';
 const KINDS: { id: Kind; label: string }[] = [
@@ -23,18 +25,26 @@ const KINDS: { id: Kind; label: string }[] = [
   { id: 'tetrades', label: 'Tétrades' },
 ];
 
-export function HarmonyTool() {
-  const [state, setState] = useState<ProgressionState>(FALLBACK);
+/** Estado sem parâmetros na URL: a progressão pronta padrão no seu tom. */
+function fallbackState(presets: HarmonyPreset[]): ProgressionState {
+  const preset = presets.find((p) => p.id === DEFAULT_PROGRESSION_ID) ?? presets[0];
+  if (!preset) throw new Error('HarmonyTool precisa de pelo menos uma progressão pronta');
+  return presetToState(preset);
+}
+
+export function HarmonyTool({ presets }: HarmonyToolProps) {
+  const fallback = useMemo(() => fallbackState(presets), [presets]);
+  const [state, setState] = useState<ProgressionState>(fallback);
   const [kind, setKind] = useState<Kind>('triades');
 
   // Estado inicial a partir da URL (só no cliente) e, se ela precisava de ajuste, forma canônica.
   useEffect(() => {
-    const { state: initial, canonicalSearch } = readProgressionState(location.search, FALLBACK);
+    const { state: initial, canonicalSearch } = readProgressionState(location.search, fallback);
     setState(initial);
     if (canonicalSearch !== null) {
       history.replaceState(history.state, '', `${location.pathname}${canonicalSearch}${location.hash}`);
     }
-  }, []);
+  }, [fallback]);
 
   function commit(next: ProgressionState) {
     setState(next);
@@ -61,7 +71,7 @@ export function HarmonyTool() {
           </button>
         ))}
       </div>
-      <HarmonicField tonic={state.tonic} mode={state.mode} kind={kind} />
+      <ProgressionBuilder state={state} kind={kind} presets={presets} onChange={commit} />
     </div>
   );
 }

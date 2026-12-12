@@ -11,6 +11,7 @@ import {
   type TuningId,
 } from '../../theory';
 import { ChordCard } from './ChordCard';
+import { noVoicingMessage } from './diagram';
 import { LabelModeToggle } from './LabelModeToggle';
 import { TuningSelect } from './TuningSelect';
 import styles from './ChordExplorer.module.css';
@@ -83,7 +84,7 @@ export function ChordExplorer({ rootSlug, quality }: ChordExplorerProps) {
         <ChordCard root={chord.root} quality={chord.quality} tuning={tuning} />
       ) : (
         <div className={styles.empty} role="status">
-          <p>{`Não achamos uma digitação confortável de ${chordSymbol(chord.root, chord.quality)} em ${tuning.name}.`}</p>
+          <p>{noVoicingMessage(chordSymbol(chord.root, chord.quality), tuning.name)}</p>
           {tuning.id !== 'padrao' && (
             <button type="button" className={styles.emptyButton} onClick={() => choose('padrao')}>
               Ver na afinação padrão

@@ -16,6 +16,9 @@ export interface HarmonicFieldProps {
   kind: 'triades' | 'tetrades';
   /** Com `onPick`, cada coluna ganha um botão "Adicionar" que devolve o grau (ex.: "IV7M"). */
   onPick?: (token: string) => void;
+  /** Verbo do rótulo do botão (padrão "Adicionar"; o montador usa "Trocar por" ao editar). */
+  pickVerb?: string;
+  pickDisabled?: boolean;
 }
 
 const FN_CLASS: Record<HarmonicFunction, string> = {
@@ -24,7 +27,14 @@ const FN_CLASS: Record<HarmonicFunction, string> = {
   D: styles.fnD!,
 };
 
-export function HarmonicField({ tonic, mode, kind, onPick }: HarmonicFieldProps) {
+export function HarmonicField({
+  tonic,
+  mode,
+  kind,
+  onPick,
+  pickVerb = 'Adicionar',
+  pickDisabled = false,
+}: HarmonicFieldProps) {
   const chords = diatonicChords(tonic, mode, kind);
   return (
     <div className={styles.field}>
@@ -45,7 +55,8 @@ export function HarmonicField({ tonic, mode, kind, onPick }: HarmonicFieldProps)
                 <button
                   type="button"
                   className={styles.addButton}
-                  aria-label={`Adicionar ${degree}`}
+                  aria-label={`${pickVerb} ${degree}`}
+                  disabled={pickDisabled}
                   onClick={() => onPick(c.token)}
                 >
                   +

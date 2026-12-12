@@ -36,6 +36,11 @@ function describe(symbol: string, v: Voicing, n: number): string {
   return `Diagrama de ${symbol}: ${parts.join(', ')}${barre}`;
 }
 
+/** Aviso de quando não há digitação do acorde na afinação (página de acorde e montador). */
+export function noVoicingMessage(symbol: string, tuningName: string): string {
+  return `Não achamos uma digitação confortável de ${symbol} em ${tuningName}.`;
+}
+
 /**
  * Props do `Fretboard` vertical para uma digitação (usado no cartão e no popover).
  * Afinação, orientação e canhoto ficam com quem chama.

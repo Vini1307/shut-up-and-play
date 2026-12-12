@@ -1,0 +1,288 @@
+/*
+ * Montador de progressão. Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre
+ * --primary (contraste AA). Todo controle tem pelo menos --tap (44 px) de altura e largura.
+ */
+.builder {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.palette {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.outside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.outside .title {
+  flex-basis: 100%;
+}
+
+.chip,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.chipDegree {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--muted);
+}
+.chip:disabled,
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .chip:enabled:hover,
+  .button:enabled:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.controls .row {
+  margin-top: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 var(--space-6) 0 var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* ---------- compassos ---------- */
+.bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-2);
+}
+
+.bar {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-m);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.bar[data-selected='true'] {
+  border-color: var(--text);
+}
+/* compasso tocando agora: só troca de cor (com transição curta, desligada em "reduzir animações") */
+.bar[data-current='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.bar[data-current='true'] .barNumber,
+.bar[data-current='true'] .barButton,
+.bar[data-current='true'] .barDegree {
+  color: var(--on-primary);
+}
+
+.barNumber {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.halves {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.barButton {
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: var(--space-1);
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.barButton[aria-pressed='true'] {
+  border-color: currentColor;
+}
+
+.barChord {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+}
+.barDegree {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+/* ---------- tocar e andamento ---------- */
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.play {
+  min-width: 8rem;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.play:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+
+.tempo {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.range {
+  flex: 1 1 10rem;
+  min-height: var(--tap);
+  accent-color: var(--primary);
+}
+
+.number {
+  width: 5rem;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+}
+
+.unit {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status:empty {
+  display: none;
+}
+.status {
+  font-size: var(--step--1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+}
+
+/* ---------- desenhos ---------- */
+.diagrams {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.diagramList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-4);
+}
+
+.diagram {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  justify-items: center;
+}
+
+.diagramTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  /* cifra, não título: "B♭m" maiúsculo viraria outro acorde */
+  text-transform: none;
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}
+:global([data-reduced-motion='true']) .bar {
+  transition: none;
+}

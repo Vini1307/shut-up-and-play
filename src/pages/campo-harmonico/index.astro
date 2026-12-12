@@ -3,23 +3,26 @@ import { getCollection } from 'astro:content';
 import Acorde from '../../components/chord/Acorde.astro';
 import { HarmonyTool } from '../../components/harmony/HarmonyTool';
 import ToolPage from '../../components/layout/ToolPage.astro';
-import { writeProgressionState, type Bar } from '../../lib/progressionState';
+import { presetToState, writeProgressionState, type ProgressionPreset } from '../../lib/progressionState';
 import { url } from '../../lib/url';
-import { formatDegree, parseKeySlug } from '../../theory';
+import { formatDegree } from '../../theory';
 
 const progressions = (await getCollection('progressions')).sort((a, b) => a.data.order - b.data.order);
-const items = progressions.map((p) => {
-  const tonic = parseKeySlug(p.data.defaultTonic);
-  if (!tonic) throw new Error(`defaultTonic inválido em ${p.id}: ${p.data.defaultTonic}`);
-  const bars = p.data.bars.map((b) => b.split('_')) as Bar[];
-  return {
-    id: p.id,
-    name: p.data.name,
-    summary: p.data.summary,
-    degrees: p.data.bars.map((b) => b.split('_').map(formatDegree).join(' ')).join(' – '),
-    href: url('/campo-harmonico/') + writeProgressionState({ tonic, mode: p.data.mode, bars, bpm: 80 }),
-  };
-});
+const presets: ProgressionPreset[] = progressions.map((p) => ({
+  id: p.id,
+  name: p.data.name,
+  mode: p.data.mode,
+  bars: p.data.bars,
+  defaultTonic: p.data.defaultTonic,
+}));
+// presetToState lança erro no build se algum defaultTonic for inválido
+const items = progressions.map((p, i) => ({
+  id: p.id,
+  name: p.data.name,
+  summary: p.data.summary,
+  degrees: p.data.bars.map((b) => b.split('_').map(formatDegree).join(' ')).join(' – '),
+  href: url('/campo-harmonico/') + writeProgressionState(presetToState(presets[i]!)),
+}));
 ---
 
 <ToolPage
@@ -30,7 +33,7 @@ const items = progressions.map((p) => {
   lead="Os acordes que combinam entre si em cada tom, com o grau e a função de cada um."
   current="campo-harmonico"
 >
-  <HarmonyTool client:only="react" />
+  <HarmonyTool client:only="react" presets={presets} />
   <noscript>
     <p>O campo harmônico precisa de JavaScript para mostrar os acordes do tom.</p>
   </noscript>

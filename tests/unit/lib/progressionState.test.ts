@@ -3,6 +3,7 @@ import {
   DEFAULT_PROGRESSION_ID,
   MAX_BARS,
   parseBars,
+  presetToState,
   readProgressionState,
   serializeBars,
   writeProgressionState,
@@ -86,5 +87,23 @@ describe('writeProgressionState', () => {
     expect(q).toBe('?tom=fa-sustenido&modo=maior&p=I-V-vi-IV&bpm=120');
     expect(readProgressionState(q, fb).canonicalSearch).toBeNull();
     expect(keySlug({ letter: 'F', alt: 1 })).toBe('fa-sustenido');
+  });
+});
+
+describe('presetToState', () => {
+  const marusa = { id: 'marusa', name: 'Marusa', mode: 'maior' as const, bars: ['IV7M', 'vi7_v7'], defaultTonic: 're-bemol' };
+
+  it('divide o compasso com "_" e usa o tom padrão, a 80 BPM', () => {
+    expect(presetToState(marusa)).toEqual({
+      tonic: { letter: 'D', alt: -1 },
+      mode: 'maior',
+      bars: [['IV7M'], ['vi7', 'v7']],
+      bpm: 80,
+    });
+    expect(presetToState(marusa, 120).bpm).toBe(120);
+  });
+
+  it('lança erro com defaultTonic inválido', () => {
+    expect(() => presetToState({ ...marusa, defaultTonic: 'xis' })).toThrow(/defaultTonic inválido/);
   });
 });

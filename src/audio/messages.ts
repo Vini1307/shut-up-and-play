@@ -9,3 +9,6 @@ export const OPEN_STRINGS_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} As notas das c
 
 /** Aviso no afinador, ao ouvir a nota de referência. */
 export const TUNER_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O afinador pelo microfone continua funcionando.`;
+
+/** Aviso no montador de progressão, ao tocar o loop. */
+export const LOOP_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} Os compassos e os desenhos continuam aqui.`;

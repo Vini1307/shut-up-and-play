@@ -26,6 +26,24 @@ export interface ProgressionState {
   bpm: number;
 }
 
+/** Uma progressão pronta da coleção `progressions`, no formato que a ilha recebe. */
+export interface ProgressionPreset {
+  id: string;
+  name: string;
+  mode: Mode;
+  /** Um item por compasso; `vi7_v7` divide o compasso ao meio. */
+  bars: string[];
+  /** Slug da tônica (`la`, `re-bemol`). */
+  defaultTonic: string;
+}
+
+/** Estado de uma progressão pronta no seu tom padrão. Lança erro se `defaultTonic` for inválido. */
+export function presetToState(p: ProgressionPreset, bpm = DEFAULT_BPM): ProgressionState {
+  const tonic = parseKeySlug(p.defaultTonic);
+  if (!tonic) throw new Error(`defaultTonic inválido em ${p.id}: ${p.defaultTonic}`);
+  return { tonic, mode: p.mode, bars: p.bars.map((b) => b.split('_') as Bar), bpm };
+}
+
 export function serializeBars(bars: Bar[]): string {
   return bars.map((b) => b.join('_')).join('-');
 }
