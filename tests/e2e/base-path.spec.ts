@@ -138,3 +138,21 @@ test('campo harmônico e transpositor: respondem 200, links com o base e "Abrir 
   const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
   for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}campo-harmonico/\\?`));
 });
+
+test('músicas e artistas: respondem 200, links com o base e as listas de música linkam para /musicas/', async ({ page }) => {
+  for (const route of ['musicas/', 'musicas/lisa--gurenge/', 'artistas/lisa/']) {
+    const res = await page.goto(`${BASE}${route}`);
+    expect(res?.status(), route).toBe(200);
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
+  }
+  for (const route of ['afinacoes/padrao/', 'acordes/mi/menor/']) {
+    await page.goto(`${BASE}${route}`);
+    const hrefs = await page
+      .locator('a[href*="musicas/"]')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    expect(hrefs.length, route).toBeGreaterThan(0);
+    for (const h of hrefs) expect(h, route).toMatch(new RegExp(`^${BASE}musicas/`));
+  }
+});

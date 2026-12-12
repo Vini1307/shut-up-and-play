@@ -14,6 +14,9 @@ const ROUTES = [
   'transpositor/',
   'creditos/',
   'trilha/0/',
+  'musicas/',
+  'musicas/lisa--gurenge/',
+  'artistas/lisa/',
 ];
 
 test.describe('título pôster em tela de 320 px', () => {
