@@ -101,6 +101,8 @@ pre {
   font-size: var(--step-6);
   /* o mais apertado possível sem o acento de Ú/Ã encostar na linha de cima */
   line-height: 1.06;
+  /* uma palavra mais larga que a tela quebra em vez de vazar (só nesse caso) */
+  overflow-wrap: break-word;
 }
 
 .eyebrow {

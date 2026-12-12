@@ -13,6 +13,12 @@
   grid-template-columns: repeat(6, minmax(var(--tap), 1fr));
   gap: var(--space-2);
 }
+/* em 320 px a coluna tem 288 px: 6 × 44 + 5 × 8 = 304 não cabe; com 4 px de vão dá 284 */
+@media (max-width: 359.98px) {
+  .roots {
+    gap: var(--space-1);
+  }
+}
 
 .root {
   display: grid;

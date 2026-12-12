@@ -17,6 +17,8 @@
 
 .field {
   display: grid;
+  /* coluna que encolhe: senão o max-width: 100% do <select> vale a opção mais longa e vaza */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-width: 0;
 }
