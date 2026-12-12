@@ -8,6 +8,7 @@ import { OpenStrings } from '../../components/tuning/OpenStrings';
 import openStyles from '../../components/tuning/OpenStrings.module.css';
 import { UseTuningButton } from '../../components/tuning/UseTuningButton';
 import { songPath } from '../../lib/songPage';
+import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
 import { tuningPath, tuningStaticPaths } from '../../lib/tuningRoutes';
 import {
   getTuning,
@@ -69,6 +70,9 @@ const related = t.related.map((id) => ({ id, name: getTuning(id)!.name, href: tu
 const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('concepts', id)))).flatMap((c) =>
   c ? [{ id: c.id, title: c.data.title }] : [],
 );
+
+// `紅蓮華 - Gurenge`: só a parte em japonês ganha lang="ja"
+const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 ---
 
 <BaseLayout
@@ -197,8 +201,8 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
             {songs.map(({ id, data: song }) => (
               <li data-song={id}>
                 <a class="song-title" href={songPath(id)}>
-                  <span lang={song.titleLatin ? 'ja' : undefined}>{song.titleOriginal}</span>
-                  {song.titleLatin && <> - {song.titleLatin}</>}
+                  {titleParts(song).ja !== null && <span lang="ja">{titleParts(song).ja}</span>}
+                  {titleParts(song).rest}
                 </a>
                 <span class="muted">{song.artist}</span>
               </li>

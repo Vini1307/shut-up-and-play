@@ -1,16 +1,18 @@
 // Dados derivados das páginas de música e de artista: o que cada seção mostra e as rotas.
 import {
   chordSymbol,
-  EASY_SHAPES,
   easyVersion,
   getTuning,
+  isEasyShape,
   notePt,
   parseChordLine,
   parseChordSymbol,
   parseNote,
-  simplifyQuality,
-  toPitchClass,
+  tokenSymbol,
   toUnicode,
+  transposeTokens,
+  uniformOffset,
+  type TuningId,
 } from '../theory';
 import type { EasyVersion } from '../theory/easy';
 import { artistSlug, reportIssueUrl, songDisplayTitle, type SongData } from './songs';
@@ -60,14 +62,6 @@ function easyForSong(s: SongData): EasySongVersion | null {
   };
 }
 
-function isEasyShape(symbol: string): boolean {
-  const c = parseChordSymbol(symbol);
-  return (
-    c !== null &&
-    EASY_SHAPES.some((e) => e.quality === c.quality && toPitchClass(e.root) === toPitchClass(c.root))
-  );
-}
-
 /** `o A`, `o A e o B`, `o A, o B e o C`. */
 function listChords(symbols: string[]): string {
   const items = symbols.map((x) => `o ${x}`);
@@ -91,6 +85,47 @@ export function strumChord(s: SongData): string {
   return s.progression?.[0]?.chords[0] ?? s.key;
 }
 
+/** Semitons da afinação abaixada por igual (meio tom abaixo = -1); 0 nas outras. */
+function loweredOffset(s: SongData): number {
+  const off = uniformOffset(getTuning(s.tuning)!);
+  return off !== null && off !== 0 ? off : 0;
+}
+
+/** O acorde/tom escrito (forma) como soa na afinação abaixada, com ♯/♭ da afinação. */
+function soundingSymbol(symbol: string, s: SongData): string {
+  const offset = loweredOffset(s);
+  if (offset === 0) return symbol;
+  const tokens = transposeTokens(parseChordLine(symbol), offset, getTuning(s.tuning)!.spelling);
+  return toUnicode(tokens.map(tokenSymbol).join(''));
+}
+
+export interface SongTuningView {
+  /** Afinação dos chips de acorde: `null` = desenho da padrão. */
+  chipTuning: TuningId | null;
+  /** Tom que soa, quando a afinação é abaixada por igual e o dado guarda a forma. */
+  soundingKey: string | null;
+}
+
+/**
+ * Afinação abaixada por igual (meio tom, um tom…): tom e acordes guardam a FORMA (docs/pesquisa/08),
+ * então os chips usam o desenho da padrão e a ficha diz o tom que soa. Drop/aberta: o desenho
+ * muda, os chips seguem a afinação.
+ */
+export function songTuningView(s: SongData): SongTuningView {
+  if (s.tuning === 'padrao') return { chipTuning: null, soundingKey: null };
+  if (loweredOffset(s) !== 0) return { chipTuning: null, soundingKey: soundingSymbol(s.key, s) };
+  return { chipTuning: s.tuning as TuningId, soundingKey: null };
+}
+
+/**
+ * O que a batida toca: a forma do trecho na afinação da música, para soar como o disco.
+ * Na abaixada por igual, o acorde vai como soa (a forma Em em meio tom abaixo soa E♭m) e o
+ * motor monta a digitação na afinação da música, que cai no mesmo desenho da forma.
+ */
+export function strumSound(s: SongData): { chord: string; tuningId: TuningId } {
+  return { chord: soundingSymbol(strumChord(s), s), tuningId: s.tuning as TuningId };
+}
+
 /** Frase da versão fácil, a partir do que de fato mudou. */
 export function easyNote(ev: EasyVersion): string {
   if (!ev.changed) {
@@ -101,19 +136,25 @@ export function easyNote(ev: EasyVersion): string {
     }
     return `Não achamos versão mais fácil: ${listChords(hard)} ${hard.length === 1 ? 'continua' : 'continuam'} com pestana.`;
   }
+  // a qualidade que ficou é a da forma (o capotraste muda a raiz, não a qualidade)
   const pairs = new Map<string, string>();
-  for (const symbol of ev.original) {
+  ev.original.forEach((symbol, i) => {
     const t = parseChordLine(symbol.trim())[0];
-    if (t?.kind !== 'chord') continue;
-    const simple = chordSymbol(t.root, simplifyQuality(t.quality));
-    if (simple !== chordSymbol(t.root, t.quality) || t.bass !== null) pairs.set(toUnicode(symbol), simple);
-  }
+    const shape = parseChordSymbol(ev.shapes[i]!);
+    if (t?.kind !== 'chord' || !shape) return;
+    const used = chordSymbol(t.root, shape.quality);
+    if (used !== chordSymbol(t.root, t.quality) || t.bass !== null) pairs.set(toUnicode(symbol), used);
+  });
   const parts: string[] = [];
   if (pairs.size > 0) {
     parts.push(`simplificamos ${[...pairs].map(([a, b]) => `${a} → ${b}`).join(', ')}`);
   }
   if (ev.capo > 0) parts.push('trocamos pestana por forma aberta com capotraste');
-  const text = parts.join(' e ');
+  let text = parts.join(' e ');
+  const hard = [...new Set(ev.shapes.filter((x) => !isEasyShape(x)).map(toUnicode))];
+  if (ev.easyCount < ev.shapes.length && hard.length > 0) {
+    text += `, mas ${listChords(hard)} ${hard.length === 1 ? 'continua' : 'continuam'} com pestana`;
+  }
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}. Soa parecido, não igual.`;
 }
 
@@ -140,7 +181,9 @@ export function songPageTitle(s: SongData): string {
 export function songPageDescription(s: SongData): string {
   const tuning = getTuning(s.tuning)!;
   const capo = s.capo > 0 ? `, capotraste na casa ${s.capo}` : '';
-  return `${songDisplayTitle(s)}, de ${s.artist}, na guitarra: tom de ${keyNamePt(s.key)}, afinação ${tuning.name}${capo}. Onde ela ensina, acordes e fontes.`;
+  const { soundingKey } = songTuningView(s);
+  const sounds = soundingKey ? ` (soa ${keyNamePt(soundingKey)})` : '';
+  return `${songDisplayTitle(s)}, de ${s.artist}, na guitarra: tom de ${keyNamePt(s.key)}${sounds}, afinação ${tuning.name}${capo}. Onde ela ensina, acordes e fontes.`;
 }
 
 /** Link do "Reportar erro" da música, com a URL absoluta da página. */

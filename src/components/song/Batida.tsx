@@ -4,6 +4,7 @@ import { batidaSchedule, parseStrumPattern, type StrumSymbol } from '../../audio
 import { preloadSamples, startBatida, stopBatida } from '../../audio/engine';
 import { BATIDA_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { $settings } from '../../stores/settings';
+import type { TuningId } from '../../theory';
 import styles from './Batida.module.css';
 
 export interface BatidaProps {
@@ -11,6 +12,8 @@ export interface BatidaProps {
   pattern: string;
   bpm?: number;
   chord?: string;
+  /** Afinação da música; sem ela, a das configurações. */
+  tuningId?: TuningId;
 }
 
 const BPM_MIN = 40;
@@ -23,8 +26,9 @@ const ARROWS: Record<StrumSymbol, { glyph: string; label: string }> = {
   '.': { glyph: '·', label: 'pausa' },
 };
 
-export function Batida({ pattern, bpm: initialBpm = 70, chord = 'Em' }: BatidaProps) {
-  const { tuning: tuningId } = useStore($settings);
+export function Batida({ pattern, bpm: initialBpm = 70, chord = 'Em', tuningId: songTuning }: BatidaProps) {
+  const { tuning: settingsTuning } = useStore($settings);
+  const tuningId = songTuning ?? settingsTuning;
   const symbols = useMemo(() => parseStrumPattern(pattern), [pattern]);
   const [bpm, setBpm] = useState(initialBpm);
   const [bpmDraft, setBpmDraft] = useState<string | null>(null);

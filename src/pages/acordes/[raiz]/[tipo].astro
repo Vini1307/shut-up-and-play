@@ -7,7 +7,7 @@ import { ChordExplorer } from '../../../components/chord/ChordExplorer';
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import { chordStaticPaths } from '../../../lib/chordRoutes';
 import { songPath } from '../../../lib/songPage';
-import { reportIssueUrl } from '../../../lib/songs';
+import { reportIssueUrl, songDisplayTitle, splitJapaneseTitle, type SongData } from '../../../lib/songs';
 import ReportError from '../../../components/song/ReportError.astro';
 import {
   ROOTS,
@@ -45,6 +45,9 @@ const formula = getQuality(quality).formula.join(' ');
 const nameFlat = name.replace(/\s*\(([^)]*)\)/g, ', $1');
 const fullTitle = `Acorde ${symbol} (${nameFlat}) na guitarra: como fazer | Shut Up & Play`;
 const description = `Como fazer ${symbol} (${nameFlat}) na guitarra, com diagrama, notas e som em qualquer afinação. ${t.sound}`;
+
+// `紅蓮華 - Gurenge`: só a parte em japonês ganha lang="ja"
+const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 
 // ---------- músicas: só verificadas, que usam um dos conceitos deste tipo ----------
 const conceptIds = t.conceptIds ?? [];
@@ -143,8 +146,8 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
             {songs.map(({ id, song, section }) => (
               <li data-song={id}>
                 <a class="song-title" href={songPath(id)}>
-                  <span lang={song.titleLatin ? 'ja' : undefined}>{song.titleOriginal}</span>
-                  {song.titleLatin && <> - {song.titleLatin}</>}
+                  {titleParts(song).ja !== null && <span lang="ja">{titleParts(song).ja}</span>}
+                  {titleParts(song).rest}
                 </a>
                 <span class="muted">
                   {song.artist} · {section}

@@ -17,7 +17,8 @@ import {
   songPageTitle,
   songReportUrl,
   songStaticPaths,
-  strumChord,
+  songTuningView,
+  strumSound,
 } from '../../lib/songPage';
 import { songDisplayTitle, songSearchLinks, splitJapaneseTitle, type SongData } from '../../lib/songs';
 import { tuningPath } from '../../lib/tuningRoutes';
@@ -36,8 +37,11 @@ interface Props {
 const { id, data: song } = Astro.props;
 const tuningId = song.tuning as TuningId;
 const tuning = getTuning(tuningId)!;
-// o diagrama dos acordes segue a afinação da música
-const chordTuning = tuningId !== 'padrao' ? { tuning: tuningId } : {};
+// o diagrama segue a afinação quando o desenho muda (drop/aberta); na abaixada por igual
+// os acordes são formas, desenhadas na padrão
+const { chipTuning } = songTuningView(song);
+const chordTuning = chipTuning ? { tuning: chipTuning } : {};
+const strum = strumSound(song);
 const show = songPageSections(song);
 const listen = songSearchLinks(song);
 const artistHref = artistPath(song.artist);
@@ -125,7 +129,8 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
             client:visible
             pattern={song.strum!.pattern}
             {...(song.strum!.bpm !== undefined ? { bpm: song.strum!.bpm } : {})}
-            chord={strumChord(song)}
+            chord={strum.chord}
+            tuningId={strum.tuningId}
           />
           <p class="muted">Fonte: {song.strum!.source}</p>
         </section>

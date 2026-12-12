@@ -57,6 +57,14 @@ describe('Batida', () => {
     expect(opts).toMatchObject({ chord: 'Am', tuningId: 'drop-d' });
   });
 
+  it('a afinação da música (prop) vence a das configurações', async () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-d' });
+    render(<Batida pattern="DUDU" chord="E♭m7" tuningId="meio-tom-abaixo" />);
+    await act(async () => fireEvent.click(playButton()));
+    const [, opts] = vi.mocked(startBatida).mock.calls[0]!;
+    expect(opts).toMatchObject({ chord: 'E♭m7', tuningId: 'meio-tom-abaixo' });
+  });
+
   it('sem props usa Em a 70 BPM', async () => {
     render(<Batida pattern="DUDU" />);
     expect((screen.getByRole('spinbutton', { name: 'BPM' }) as HTMLInputElement).value).toBe('70');

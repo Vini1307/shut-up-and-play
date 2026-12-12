@@ -1,25 +1,27 @@
-/* Impressão (carregado com media="print" no BaseLayout): a página da música vira folha de
-   estudo. Some o que só serve na tela (marcado com data-print-hide;
-   não esconder todo <button>: o chip de acorde sem página é um botão); fundo branco, texto preto, seções inteiras. */
+/* Impressão (carregado com media="print" no BaseLayout). Em toda página some o que só serve
+   na tela (marcado com data-print-hide; não esconder todo <button>: o chip de acorde sem
+   página é um botão). Só a página da música (.song-page) vira folha de estudo: fundo branco,
+   texto preto, seções inteiras; as outras páginas imprimem com as próprias cores. */
 [data-print-hide] {
   display: none !important;
 }
 
-html,
-body,
-.site-main {
-  background: #fff !important;
-  color: #000 !important;
-}
-
-* {
+:root:has(.song-page) * {
   color: #000 !important;
   background: transparent !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
 
-a {
+/* depois do `*` (mesma especificidade): o fundo da folha fica branco */
+:root:has(.song-page),
+:root:has(.song-page) body,
+:root:has(.song-page) .site-main {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+.song-page a {
   text-decoration: underline;
 }
 
@@ -30,14 +32,14 @@ a {
   word-break: break-all;
 }
 
-section,
-li,
-dl > div {
+.song-page section,
+.song-page li,
+.song-page dl > div {
   break-inside: avoid;
 }
 
-h1,
-h2,
-h3 {
+.song-page h1,
+.song-page h2,
+.song-page h3 {
   break-after: avoid;
 }

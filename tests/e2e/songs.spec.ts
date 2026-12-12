@@ -103,6 +103,32 @@ test.describe('página de uma música', () => {
     await expect(page.locator('section[aria-labelledby="acordes-trecho"]')).toBeVisible();
   });
 
+  test('impressão: fundo branco e texto preto só na página da música', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'impressão só verificada no Chrome');
+    const colors = () =>
+      page.evaluate(() => ({
+        html: getComputedStyle(document.documentElement).backgroundColor,
+        h1: getComputedStyle(document.querySelector('h1')!).color,
+      }));
+    await page.emulateMedia({ media: 'print' });
+    await page.goto('musicas/lisa--gurenge/');
+    expect(await colors()).toEqual({ html: 'rgb(255, 255, 255)', h1: 'rgb(0, 0, 0)' });
+    // outra página: o reset de cor não vale, só o data-print-hide
+    await page.goto('afinacoes/padrao/');
+    const printed = await colors();
+    await page.emulateMedia({ media: 'screen' });
+    expect(printed).toEqual(await colors());
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.getByRole('navigation', { name: 'Principal' })).toBeHidden();
+  });
+
+  test('afinação abaixada por igual: o tom é a forma e a ficha diz o que soa', async ({ page }) => {
+    await page.goto('musicas/alice-in-chains--nutshell/');
+    const ficha = page.locator('section[aria-labelledby="ficha"]');
+    await expect(ficha.locator('[data-sounding-key]')).toHaveText('soa Mi♭ menor (E♭m)');
+    await expect(ficha.getByText('Em', { exact: true })).toBeVisible();
+  });
+
   // Nenhuma música verificada tem `strum` (nenhuma fonte escrita mostra um padrão de batida) e
   // a /trilha/0/ ainda é "em breve", sem <Batida>. Quando a primeira música ganhar `strum`, troque
   // a rota e remova o skip.

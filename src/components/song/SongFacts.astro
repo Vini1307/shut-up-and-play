@@ -2,7 +2,7 @@
 // "Ficha" da música: tom (com o diagrama da tônica), afinação, capotraste, versão,
 // dificuldade em texto e o aviso de fora da playlist.
 import Acorde from '../chord/Acorde.astro';
-import { keyNamePt, VERSION_PT } from '../../lib/songPage';
+import { keyNamePt, songTuningView, VERSION_PT } from '../../lib/songPage';
 import { songDifficulty, type SongData } from '../../lib/songs';
 import { tuningPath } from '../../lib/tuningRoutes';
 import { getTuning, tuningLabel, type TuningId } from '../../theory';
@@ -15,6 +15,8 @@ const { song } = Astro.props;
 const tuningId = song.tuning as TuningId;
 const tuning = getTuning(tuningId)!;
 const difficulty = songDifficulty(song);
+// abaixada por igual: o tom é a forma (desenho da padrão) e a ficha diz o que soa
+const { chipTuning, soundingKey } = songTuningView(song);
 ---
 
 <section class="facts" aria-labelledby="ficha">
@@ -24,7 +26,8 @@ const difficulty = songDifficulty(song);
       <dt>Tom</dt>
       <dd>
         {keyNamePt(song.key)}
-        <span class="chord"><Acorde s={song.key} {...(tuningId !== 'padrao' ? { tuning: tuningId } : {})} /></span>
+        <span class="chord"><Acorde s={song.key} {...(chipTuning ? { tuning: chipTuning } : {})} /></span>
+        {soundingKey && <span class="sounding" data-sounding-key>soa {keyNamePt(soundingKey)} ({soundingKey})</span>}
       </dd>
     </div>
     <div>
@@ -94,6 +97,11 @@ const difficulty = songDifficulty(song);
   }
   .chord {
     font-size: var(--step-1);
+  }
+  .sounding {
+    font-size: var(--step-0);
+    font-weight: 400;
+    color: var(--muted);
   }
   .note {
     padding-left: var(--space-4);

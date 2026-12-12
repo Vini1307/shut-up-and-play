@@ -14,7 +14,9 @@ import {
   songPageTitle,
   songReportUrl,
   songStaticPaths,
+  songTuningView,
   strumChord,
+  strumSound,
 } from '../../../src/lib/songPage';
 
 const SITE = 'https://vini1307.github.io';
@@ -31,9 +33,13 @@ function song(over: Record<string, unknown> = {}): SongData {
   });
 }
 
-function gurenge(): SongData {
-  const raw = readFileSync(join(process.cwd(), 'src/content/songs/lisa--gurenge.yaml'), 'utf8');
+function loadSong(id: string): SongData {
+  const raw = readFileSync(join(process.cwd(), `src/content/songs/${id}.yaml`), 'utf8');
   return songSchema.parse(parseYaml(raw));
+}
+
+function gurenge(): SongData {
+  return loadSong('lisa--gurenge');
 }
 
 const twoSources = [
@@ -86,6 +92,48 @@ describe('versão fácil e afinação', () => {
   });
 });
 
+describe('afinação abaixada por igual: formas da padrão e o tom que soa', () => {
+  it('Nutshell (meio tom abaixo): chips sem afinação, soa E♭m', () => {
+    expect(songTuningView(loadSong('alice-in-chains--nutshell'))).toEqual({ chipTuning: null, soundingKey: 'E♭m' });
+  });
+  it('Come As You Are (um tom abaixo): forma F♯m, soa Em', () => {
+    expect(songTuningView(loadSong('nirvana--come-as-you-are'))).toEqual({ chipTuning: null, soundingKey: 'Em' });
+  });
+  it('Pride and Joy (meio tom abaixo): forma E, soa E♭', () => {
+    expect(songTuningView(loadSong('stevie-ray-vaughan--pride-and-joy'))).toEqual({
+      chipTuning: null,
+      soundingKey: 'E♭',
+    });
+  });
+  it('Everlong (drop D): o desenho muda, os chips seguem a afinação', () => {
+    expect(songTuningView(loadSong('foo-fighters--everlong'))).toEqual({ chipTuning: 'drop-d', soundingKey: null });
+  });
+  it('afinação padrão: nada muda', () => {
+    expect(songTuningView(gurenge())).toEqual({ chipTuning: null, soundingKey: null });
+  });
+  it('a descrição diz o tom que soa', () => {
+    expect(songPageDescription(loadSong('alice-in-chains--nutshell'))).toContain(
+      'tom de Mi menor (soa Mi♭ menor), afinação Meio tom abaixo (E♭)',
+    );
+    expect(songPageDescription(gurenge())).not.toContain('soa');
+  });
+});
+
+describe('strumSound', () => {
+  it('afinação padrão: o acorde do trecho na padrão', () => {
+    expect(strumSound(gurenge())).toEqual({ chord: 'C', tuningId: 'padrao' });
+  });
+  it('drop D: o acorde como escrito, na afinação da música', () => {
+    const s = song({ tuning: 'drop-d', progression: [{ section: 'riff', chords: ['D', 'C', 'G'] }] });
+    expect(strumSound(s)).toEqual({ chord: 'D', tuningId: 'drop-d' });
+  });
+  it('abaixada por igual: a forma tocada na afinação da música soa como o disco', () => {
+    const s = song({ key: 'Em', tuning: 'meio-tom-abaixo', progression: [{ section: 'riff', chords: ['Em7', 'D'] }] });
+    expect(strumSound(s)).toEqual({ chord: 'E♭m7', tuningId: 'meio-tom-abaixo' });
+    expect(strumSound(song({ key: 'F#m', tuning: 'd-padrao' }))).toEqual({ chord: 'Em', tuningId: 'd-padrao' });
+  });
+});
+
 describe('strumChord', () => {
   it('primeiro acorde do trecho, ou a tônica', () => {
     expect(strumChord(gurenge())).toBe('C');
@@ -121,6 +169,22 @@ describe('easyNote', () => {
     expect(
       easyNote({ capo: 0, shapes: ['F', 'B♭', 'Bm'], original: ['F', 'Bb', 'Bm'], changed: false, easyCount: 0 }),
     ).toBe('Não achamos versão mais fácil: o F, o B♭ e o Bm continuam com pestana.');
+  });
+  it('IGNITE: só o Em7 muda; o Fmaj7 aberto fica', () => {
+    const s = songPageSections(loadSong('eir-aoi--ignite'));
+    expect(easyNote(s.easy!)).toBe('Simplificamos Em7 → Em. Soa parecido, não igual.');
+  });
+  it('FLOW Sign: capotraste, mas o Bm continua com pestana', () => {
+    const s = songPageSections(loadSong('flow--sign'));
+    expect(s.easy!.capo).toBe(7);
+    expect(easyNote(s.easy!)).toBe(
+      'Trocamos pestana por forma aberta com capotraste, mas o Bm continua com pestana. Soa parecido, não igual.',
+    );
+  });
+  it('várias formas ainda com pestana: plural', () => {
+    expect(
+      easyNote({ capo: 1, shapes: ['F', 'A', 'Bm'], original: ['F#', 'Bb', 'Cm'], changed: true, easyCount: 1 }),
+    ).toBe('Trocamos pestana por forma aberta com capotraste, mas o F e o Bm continuam com pestana. Soa parecido, não igual.');
   });
   it('nada a simplificar', () => {
     const s = songPageSections(song({ progression: [{ section: 'verso', chords: ['G', 'C', 'D'] }] }));
