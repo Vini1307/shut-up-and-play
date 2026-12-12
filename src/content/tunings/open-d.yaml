@@ -1,0 +1,13 @@
+summary: "Afinação aberta: as cordas soltas formam um acorde de Ré maior. Ré, Lá, Ré, Fá♯, Lá e Ré (D A D F♯ A D)."
+sound: "Soa amplo e grave, com um Ré maior ressoando em todas as cordas soltas."
+styles: "Aparece no blues com slide, no folk e também no grunge."
+howTo: "Afrouxar a corda deixa a nota mais grave. No afinador, afrouxe a corda 6 de Mi para Ré (1 tom, 2 casas). Afrouxe a 3 de Sol para Fá♯ (meio tom, 1 casa). Afrouxe a 2 de Si para Lá e a 1 de Mi para Ré (1 tom cada). As cordas 5 e 4 ficam iguais."
+tip: "Use um slide, um tubo de vidro ou metal que desliza sobre as cordas sem apertá-las. Em cima do traste 5 (o filete de metal da casa 5), ele faz Sol maior; no traste 7, Lá maior. Com as cordas soltas, você tem os três acordes de um blues em Ré."
+commonMistake: "Esquecer a corda 3. Ela desce só meio tom, de Sol para Fá♯, e é ela que deixa o acorde maior. Se ficar em Sol, o acorde soa estranho."
+conceptIds:
+  - hammer-on-pull-off-slide
+  - acorde-maior-e-menor
+related:
+  - open-e
+  - open-g
+  - drop-d

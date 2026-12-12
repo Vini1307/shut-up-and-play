@@ -1,0 +1,13 @@
+summary: "Todas as cordas 1 tom abaixo da padrão: Ré, Sol, Dó, Fá, Lá e Ré (D G C F A D)."
+sound: "Soa grave e encorpado, mais pesado que a padrão. As cordas ficam bem mais soltas na mão."
+styles: "Comum no grunge, no stoner, no hard rock e no metal."
+howTo: "Semitom é 1 casa, e 1 tom são 2 semitons, ou 2 casas. Aqui cada corda desce 1 tom. Abra o afinador, comece pela corda 6 e afrouxe de Mi até Ré; afrouxar a corda deixa a nota mais grave. Depois faça a 5 (Sol), a 4 (Dó), a 3 (Fá), a 2 (Lá) e a 1 (Ré), e confira as seis no fim."
+tip: "Os desenhos continuam iguais aos da padrão, só que tudo soa 1 tom abaixo. O desenho de Mi maior vira um Ré maior."
+commonMistake: "Descer só meio tom e parar, como em Mi♭ na corda 6. Para chegar a Ré, a corda desce 1 tom inteiro: 2 casas, não 1."
+conceptIds:
+  - afinar-um-tom-abaixo
+related:
+  - padrao
+  - meio-tom-abaixo
+  - drop-c
+  - do-padrao

@@ -1,0 +1,13 @@
+summary: "Afinação aberta: as cordas soltas formam um acorde de Mi maior. Mi, Si, Mi, Sol♯, Si e Mi (E B E G♯ B E)."
+sound: "Soa brilhante e vibrante, com um Mi maior em todas as cordas soltas. Tem mais brilho que o Open D."
+styles: "Clássica do blues com slide, e também usada no rock e no southern rock."
+howTo: "Aqui três cordas sobem: apertar a corda deixa a nota mais aguda. No afinador, aperte a corda 5 de Lá para Si e a 4 de Ré para Mi (1 tom, ou 2 casas, cada). Depois aperte a 3 de Sol para Sol♯ (meio tom, 1 casa). As cordas 6, 2 e 1 ficam iguais."
+tip: "Use um slide, um tubo de vidro ou metal que desliza sobre as cordas sem apertá-las. Em cima do traste 5 (o filete de metal da casa 5), ele faz Lá maior; no traste 7, Si maior. É o mesmo desenho do Open D, só 1 tom acima."
+commonMistake: "Apertar rápido demais. Subir a afinação aumenta a tensão, e a corda pode arrebentar. Vá devagar. Se quiser menos tensão, use o Open D: as mesmas distâncias entre as cordas, 1 tom abaixo."
+conceptIds:
+  - hammer-on-pull-off-slide
+  - acorde-maior-e-menor
+related:
+  - open-d
+  - open-g
+  - padrao

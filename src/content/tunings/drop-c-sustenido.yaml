@@ -1,0 +1,15 @@
+summary: "O Drop D meio tom abaixo: Dó♯, Sol♯, Dó♯, Fá♯, Lá♯ e Ré♯ (C♯ G♯ C♯ F♯ A♯ D♯)."
+sound: "Soa como o Drop D, só que um pouco mais grave e mais pesado. O grave fica mais escuro."
+styles: "Comum no nu metal, no grunge e no metal alternativo."
+howTo: "Semitom é 1 casa. Abra o afinador e comece pela corda 6: afrouxe de Mi até Dó♯, 1 tom e meio (3 casas); afrouxar a corda deixa a nota mais grave. Depois afrouxe as cordas 5 a 1 só meio tom cada: Sol♯, Dó♯, Fá♯, Lá♯ e Ré♯. Confira as seis no fim."
+tip: "Atalho: afine tudo meio tom abaixo (Mi♭) e depois desça só a corda 6 mais 1 tom. O power chord de um dedo funciona igual ao do Drop D."
+commonMistake: "Estranhar quando o afinador mostra Ré♭ em vez de Dó♯. Não está errado: é a mesma nota com outro nome."
+enharmonic: "Drop C♯ e Drop D♭ são a mesma afinação com dois nomes. O sustenido (♯) sobe a nota meio tom, e o bemol (♭) desce meio tom. Dó subindo meio tom e Ré descendo meio tom caem no mesmo lugar: a mesma tecla preta do piano e a mesma casa da guitarra. Notas assim se chamam enarmônicas."
+conceptIds:
+  - drop-d
+  - power-chord
+  - notas-naturais-e-semitons
+related:
+  - drop-d
+  - meio-tom-abaixo
+  - drop-c

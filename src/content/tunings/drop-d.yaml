@@ -1,0 +1,14 @@
+summary: "A padrão com só a corda 6 descendo 1 tom, para Ré: Ré, Lá, Ré, Sol, Si e Mi (D A D G B E)."
+sound: "Soa como a padrão, mas com um grave mais forte. A corda 6 solta faz um Ré bem encorpado."
+styles: "Muito usada no rock, no grunge, no rock alternativo e no metal. Também aparece no violão folk."
+howTo: "Só a corda 6 muda. Abra o afinador, toque a corda 6 e afrouxe de Mi até Ré; afrouxar a corda deixa a nota mais grave. Isso é 1 tom, ou 2 casas. As cordas 5 a 1 ficam como na padrão; no fim, confira se elas não saíram do lugar."
+tip: "O power chord (acorde de duas notas, raiz e quinta) vira um dedo só. Deite um dedo na mesma casa das cordas 6, 5 e 4 e toque as três. Com as três soltas, sai um power chord de Ré."
+commonMistake: "Tocar na corda 6 as notas da padrão sem ajustar. Nessa corda, toda nota fica 2 casas acima de onde estava: o Mi agora está na casa 2."
+conceptIds:
+  - drop-d
+  - power-chord
+related:
+  - padrao
+  - drop-c-sustenido
+  - drop-c
+  - open-d

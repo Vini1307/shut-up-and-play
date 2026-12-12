@@ -1,0 +1,12 @@
+summary: "A afinação mais usada na guitarra: Mi, Lá, Ré, Sol, Si e Mi (E A D G B E), da corda 6 até a corda 1."
+sound: "É o som de referência da guitarra. Nem grave demais, nem agudo demais. Quase todo método e toda cifra partem daqui."
+styles: "Aparece em quase todos os estilos: rock, blues, pop, funk, punk, J-rock e boa parte do metal."
+howTo: "Abra o afinador e comece pela corda 6, a mais grossa. Toque a corda solta e gire a tarraxa até aparecer Mi. Se a nota estiver grave, aperte a corda: apertar deixa a nota mais aguda, e afrouxar deixa mais grave. Depois faça a 5 (Lá), a 4 (Ré), a 3 (Sol), a 2 (Si) e a 1 (Mi), e confira as seis de novo no fim."
+tip: "Afine sempre subindo: se passar da nota, afrouxe um pouco e aperte de novo até ela. Assim a corda segura melhor a afinação."
+commonMistake: "Achar que a corda 1 é a mais grossa. Aqui no site, a corda 1 é a mais fina e aguda, e a corda 6 é a mais grossa e grave."
+conceptIds:
+  - afinar-a-guitarra
+related:
+  - meio-tom-abaixo
+  - d-padrao
+  - drop-d

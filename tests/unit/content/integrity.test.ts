@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { TUNING_IDS } from '../../../src/theory';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
-import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
+import {
+  chordTypeSchema,
+  conceptSchema,
+  levelSchema,
+  songSchema,
+  tuningTextSchema,
+} from '../../../src/content/schemas';
 
 const root = join(process.cwd(), 'src/content');
 
@@ -31,6 +37,11 @@ const chordTypes = files('chordTypes', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
   data: readYaml('chordTypes', f) as Record<string, any>,
+}));
+const tuningTexts = files('tunings', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('tunings', f) as Record<string, any>,
 }));
 
 describe('integridade do conteúdo', () => {
@@ -108,6 +119,30 @@ describe('integridade do conteúdo', () => {
       ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
       ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
       ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it('há exatamente 1 texto para cada uma das 15 afinações, e nenhum outro', () => {
+    expect(tuningTexts.map((t) => t.id).sort()).toEqual([...TUNING_IDS].sort());
+  });
+
+  it.each(tuningTexts)('afinação $file passa no tuningTextSchema', ({ data }) => {
+    expect(tuningTextSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('enharmonic aparece só em drop-c-sustenido', () => {
+    expect(tuningTexts.filter(({ data }) => data.enharmonic !== undefined).map((t) => t.id)).toEqual([
+      'drop-c-sustenido',
+    ]);
+  });
+
+  it('conceptIds e related das afinações resolvem, sem apontar para si mesmas', () => {
+    const ids = new Set<string>(TUNING_IDS);
+    const missing = tuningTexts.flatMap(({ id, data }) => [
+      ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
+      ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
+      ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesma`),
     ]);
     expect(missing).toEqual([]);
   });

@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { MVP_QUALITY_IDS, parseNote, TUNING_IDS, type ChordQualityId } from '../theory';
+import { MVP_QUALITY_IDS, parseNote, TUNING_IDS, type ChordQualityId, type TuningId } from '../theory';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
@@ -122,4 +122,19 @@ export const chordTypeSchema = z.object({
   commonMistake: chordText,
   conceptIds: z.array(z.string().min(1)).optional(),
   related: z.array(z.enum(MVP_QUALITY_IDS as unknown as [ChordQualityId, ...ChordQualityId[]])),
+});
+
+/** Texto curto (até 400 caracteres) de uma seção da página de afinação. */
+const tuningText = z.string().min(1).max(400);
+
+export const tuningTextSchema = z.object({
+  summary: tuningText,
+  sound: tuningText,
+  styles: tuningText,
+  howTo: tuningText,
+  tip: tuningText,
+  commonMistake: tuningText,
+  enharmonic: tuningText.optional(),
+  conceptIds: z.array(z.string().min(1)).optional(),
+  related: z.array(z.enum(TUNING_IDS as unknown as [TuningId, ...TuningId[]])).min(1).max(4),
 });

@@ -1,7 +1,13 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'astro/zod';
-import type { ChordQualityId } from '../../../src/theory';
-import { chordTypeSchema, conceptSchema, levelSchema, songSchema } from '../../../src/content/schemas';
+import type { ChordQualityId, TuningId } from '../../../src/theory';
+import {
+  chordTypeSchema,
+  conceptSchema,
+  levelSchema,
+  songSchema,
+  tuningTextSchema,
+} from '../../../src/content/schemas';
 
 const source = (n: number) => ({
   title: `Fonte ${n}`,
@@ -142,6 +148,56 @@ describe('chordTypeSchema', () => {
     expect(chordTypeSchema.safeParse({ ...base, theory: 'a'.repeat(400) }).success).toBe(true);
     for (const field of ['title', 'sound', 'whenToUse', 'howTo', 'tip', 'theory', 'commonMistake']) {
       expect(chordTypeSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
+    }
+  });
+});
+
+describe('tuningTextSchema', () => {
+  const base = {
+    summary: 'Uma frase.',
+    sound: 'Soa grave.',
+    styles: 'Rock e metal.',
+    howTo: 'Afine a corda 6 primeiro.',
+    tip: 'Afine sempre subindo até a nota.',
+    commonMistake: 'Esquecer de reafinar.',
+    conceptIds: ['drop-d'],
+    related: ['padrao', 'drop-c'],
+  };
+
+  it('aceita um texto válido', () => {
+    expect(tuningTextSchema.safeParse(base).error?.issues).toBeUndefined();
+  });
+
+  it('conceptIds e enharmonic são opcionais', () => {
+    const { conceptIds: _omit, ...rest } = base;
+    expect(tuningTextSchema.safeParse(rest).success).toBe(true);
+    expect(tuningTextSchema.safeParse({ ...base, enharmonic: 'C♯ e D♭ são a mesma nota.' }).success).toBe(true);
+  });
+
+  it('sem sound é erro', () => {
+    const { sound: _omit, ...rest } = base;
+    expect(tuningTextSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it('related é tipado como TuningId[]', () => {
+    expectTypeOf<z.infer<typeof tuningTextSchema>['related']>().toEqualTypeOf<TuningId[]>();
+  });
+
+  it("related: ['xyz'] é erro", () => {
+    expect(tuningTextSchema.safeParse({ ...base, related: ['xyz'] }).success).toBe(false);
+  });
+
+  it('related vazio é erro, e mais de 4 também', () => {
+    expect(tuningTextSchema.safeParse({ ...base, related: [] }).success).toBe(false);
+    const five = ['padrao', 'drop-c', 'drop-b', 'open-g', 'open-d'];
+    expect(tuningTextSchema.safeParse({ ...base, related: five }).success).toBe(false);
+    expect(tuningTextSchema.safeParse({ ...base, related: five.slice(0, 4) }).success).toBe(true);
+  });
+
+  it('texto com mais de 400 caracteres é erro', () => {
+    expect(tuningTextSchema.safeParse({ ...base, howTo: 'a'.repeat(400) }).success).toBe(true);
+    for (const field of ['summary', 'sound', 'styles', 'howTo', 'tip', 'commonMistake', 'enharmonic']) {
+      expect(tuningTextSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
     }
   });
 });

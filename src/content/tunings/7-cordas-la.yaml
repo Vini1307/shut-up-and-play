@@ -1,0 +1,12 @@
+summary: "A 7 cordas padrão 1 tom abaixo: Lá, Ré, Sol, Dó, Fá, Lá e Ré (A D G C F A D)."
+sound: "Soa muito grave e pesado. A corda 7 solta chega a um Lá bem grave."
+styles: "Muito ligada ao nu metal, e também aparece no metal moderno."
+howTo: "A interface do site usa 6 cordas por padrão, e esta afinação pede uma guitarra de 7 cordas. Cada corda desce 1 tom (2 casas) em relação à 7 cordas padrão; afrouxar a corda deixa a nota mais grave. No afinador, comece pela corda 7, de Si para Lá, e siga até a 1: Ré, Sol, Dó, Fá, Lá e Ré."
+tip: "As cordas 6 a 1 ficam iguais às do Ré padrão. Com uma guitarra de 6 cordas em Ré padrão, dá para tocar uma versão adaptada."
+commonMistake: "Manter as cordas de fábrica da 7 cordas. Frouxa assim, a corda 7 trasteja (bate nos trastes) e desafina. Use cordas mais grossas e faça uma regulagem, o ajuste do braço e da altura das cordas."
+conceptIds:
+  - riff-cordas-graves
+related:
+  - 7-cordas-padrao
+  - d-padrao
+  - drop-a

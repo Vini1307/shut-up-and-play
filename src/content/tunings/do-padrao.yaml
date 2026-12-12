@@ -1,0 +1,12 @@
+summary: "Todas as cordas 2 tons abaixo da padrão: Dó, Fá, Si♭, Mi♭, Sol e Dó (C F B♭ E♭ G C)."
+sound: "Soa muito grave e pesado. A corda 6 solta chega ao mesmo Dó grave do Drop C."
+styles: "Aparece no doom, no stoner, no sludge e em vários tipos de metal."
+howTo: "Cada corda desce 2 tons, que são 4 casas. Abra o afinador e comece pela corda 6: afrouxe de Mi até Dó; afrouxar a corda deixa a nota mais grave. Siga com a 5 (Fá), a 4 (Si♭), a 3 (Mi♭), a 2 (Sol) e a 1 (Dó). Como a tensão muda muito, confira tudo duas ou três vezes."
+tip: "Cordas comuns ficam frouxas demais aqui e trastejam, ou seja, batem nos trastes. Use cordas mais grossas e leve a guitarra para uma regulagem, o ajuste do braço e da altura das cordas."
+commonMistake: "Confundir com o Drop C. No Dó padrão, todas as cordas descem 2 tons. No Drop C, só a corda 6 desce 2 tons; as outras descem 1 tom."
+conceptIds:
+  - riff-cordas-graves
+related:
+  - d-padrao
+  - drop-c
+  - si-padrao
