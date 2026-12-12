@@ -160,6 +160,7 @@ Critério: o que um iniciante usa **na primeira semana** e o que **sustenta todo
 ### V2 (marco 3): cor e peso
 21. Tétrades e extensões completas.
 22. Royal Road e 丸サ進行 com exemplos.
+22b. **Modo Maestro** no Campo harmônico: tocar a progressão com gestos das mãos pela webcam. Mão esquerda: nº de dedos = grau (🤘 = vi), inclinar = maior/menor. Mão direita: dedos = tríade/tétrade, altura = volume. Código próprio (inspirado no Maestro do Strino, sem copiar código), `@mediapipe/tasks-vision` (HandLandmarker) com modelo hospedado no site e carregado só ao ativar; desktop primeiro; o Campo harmônico segue funcionando por toque sem câmera. Lógica de gestos em funções puras testadas com landmarks gravados; e2e com câmera falsa do Chromium. Vem depois do 21 (tétrades) e do 22 (Royal Road/丸サ como exemplos de demonstração).
 23. Modos, menor harmônica e frígio dominante.
 24. Trilha níveis 5–7.
 25. Diário com gráfico de BPM.
@@ -447,5 +448,5 @@ Quem estuda guitarra quase sempre está com o **celular apoiado na estante ou no
    1. **Fundação**: projeto Astro + Content Collections, CI e deploy no GitHub Pages **desde o primeiro dia**, motor de teoria (com testes), temas, tipografia, componente de braço (com modo canhoto), áudio e home simples
    2. Acordes (com `<Acorde>` em popover) → Afinações → Afinador e metrônomo → Músicas → Trilha 0–2 → Home com "Comece aqui" (fim do MVP)
    3. V1: Escalas → Intervalos → Técnicas → Blues → Treino de ouvido → Trilha 3–4 → Campo harmônico, ciclo e montador de progressão → Transpositor/capotraste → Treino de hoje
-   4. V2: Tétrades/extensões → Royal Road e 丸サ → Modos e escalas exóticas → Trilha 5–7 → Diário → PWA → Gerador de riff → Home completa
+   4. V2: Tétrades/extensões → Royal Road e 丸サ → Modo Maestro (gestos pela webcam) → Modos e escalas exóticas → Trilha 5–7 → Diário → PWA → Gerador de riff → Home completa
 4. README explicando como rodar localmente e publicar no GitHub Pages, e `CONTRIBUTING.md` explicando como sugerir ou adicionar músicas e correções
