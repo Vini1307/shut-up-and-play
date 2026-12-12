@@ -38,8 +38,10 @@ const name = chordNamePt(root, quality);
 const notes = chordNotes(root, quality).map(noteSymbol).join(' ');
 const formula = getQuality(quality).formula.join(' ');
 
-const fullTitle = `Acorde ${symbol} (${name}) na guitarra: como fazer | Shut Up & Play`;
-const description = `Como fazer ${symbol} (${name}) na guitarra, com diagrama, notas e som em qualquer afinação. ${t.sound}`;
+// "com quinta (power chord)" vira "com quinta, power chord" para não aninhar parênteses
+const nameFlat = name.replace(/\s*\(([^)]*)\)/g, ', $1');
+const fullTitle = `Acorde ${symbol} (${nameFlat}) na guitarra: como fazer | Shut Up & Play`;
+const description = `Como fazer ${symbol} (${nameFlat}) na guitarra, com diagrama, notas e som em qualquer afinação. ${t.sound}`;
 
 // ---------- músicas: só verificadas, que usam um dos conceitos deste tipo ----------
 const conceptIds = t.conceptIds ?? [];
@@ -127,7 +129,7 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
     {
       songs.length > 0 && (
         <section aria-labelledby="musicas">
-          <h2 id="musicas">Músicas com este acorde</h2>
+          <h2 id="musicas">Músicas para praticar este tipo de acorde</h2>
           <ul class="songs">
             {songs.map(({ id, song, section }) => (
               <li data-song={id}>
@@ -251,6 +253,16 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
   .facts dd {
     font-size: var(--step-1);
     font-weight: 500;
+  }
+
+  /* reserva a altura do explorador (client:only) para o conteúdo abaixo não pular na hidratação */
+  .tool {
+    min-height: 58rem; /* ~930 px medido no celular (375 px) */
+  }
+  @media (min-width: 64rem) {
+    .tool {
+      min-height: 40rem; /* ~640 px medido no desktop */
+    }
   }
 
   .mistake {

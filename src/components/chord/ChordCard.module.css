@@ -78,13 +78,6 @@
   width: 100%;
   max-width: 17rem;
 }
-@media (min-width: 64rem) {
-  .diagram,
-  .nav {
-    max-width: 17.5rem; /* ~280 px */
-  }
-}
-
 .nav {
   display: flex;
   align-items: center;
@@ -92,6 +85,13 @@
   gap: var(--space-2);
   width: 100%;
   max-width: 17rem;
+}
+
+@media (min-width: 64rem) {
+  .diagram,
+  .nav {
+    max-width: 17.5rem; /* ~280 px */
+  }
 }
 
 .counter {
