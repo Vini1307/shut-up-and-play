@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import {
   MVP_QUALITY_IDS,
+  parseChordSymbol,
   parseDegree,
   parseNote,
   TUNING_IDS,
@@ -22,6 +23,18 @@ export const GENRES = [
   'j-rock', 'j-pop', 'city-pop', 'anisong',
 ] as const;
 
+/** Símbolo de acorde como na fonte; `D/F#` vale se o acorde e o baixo valem. */
+export function isValidSongChord(symbol: string): boolean {
+  const parts = symbol.split('/');
+  if (parts.length > 2) return false;
+  const [head = '', bass] = parts;
+  if (!parseChordSymbol(head)) return false;
+  return bass === undefined || parseNote(bass) !== null;
+}
+
+/** Batida: D (baixo), U (cima), x (abafada) e . (pausa), de 4 a 16 símbolos. Tarefa 4 troca por parseStrumPattern. */
+const STRUM_PATTERN = /^[DUx.](\s?[DUx.])*$/;
+
 const levelNumber = z.number().int().min(0).max(7);
 
 const sourceSchema = z.object({
@@ -34,6 +47,25 @@ const exampleSchema = z.object({
   conceptId: z.string().min(1),
   section: z.string().min(1),
   level: levelNumber,
+});
+
+const progressionSectionSchema = z.object({
+  section: z.string().min(1),
+  chords: z
+    .array(z.string().refine(isValidSongChord, { message: 'símbolo de acorde inválido' }))
+    .min(1)
+    .max(16),
+});
+
+const strumSchema = z.object({
+  pattern: z
+    .string()
+    .regex(STRUM_PATTERN, { message: 'batida deve usar D, U, x e .' })
+    .refine((p) => p.replace(/\s/g, '').length >= 4 && p.replace(/\s/g, '').length <= 16, {
+      message: 'batida deve ter de 4 a 16 símbolos',
+    }),
+  bpm: z.number().int().min(40).max(240).optional(),
+  source: z.string().min(1),
 });
 
 export const songSchema = z
@@ -53,6 +85,8 @@ export const songSchema = z
     searchLinks: z
       .object({ youtube: z.url().optional(), spotify: z.url().optional() })
       .optional(),
+    progression: z.array(progressionSectionSchema).optional(),
+    strum: strumSchema.optional(),
     sources: z.array(sourceSchema).default([]),
     verified: z.boolean().default(false),
     notes: z.string().optional(),

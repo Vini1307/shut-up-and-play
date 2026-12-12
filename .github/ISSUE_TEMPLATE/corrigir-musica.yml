@@ -1,0 +1,40 @@
+name: Corrigir uma música
+description: Tom, afinação, acordes ou batida de uma música do site estão errados.
+title: "[Música] "
+labels: ["musica"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar. Uma correção só entra com **duas fontes escritas** (cifra ou tab). Correção de ouvido não vale.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página da música
+      description: Endereço da página no site.
+      placeholder: https://vini1307.github.io/shut-up-and-play/musicas/...
+    validations:
+      required: true
+  - type: textarea
+    id: o-que-esta-errado
+    attributes:
+      label: O que está errado
+      description: Diga o que o site mostra e o que deveria mostrar (tom, afinação, acorde, batida).
+    validations:
+      required: true
+  - type: input
+    id: fonte-1
+    attributes:
+      label: Fonte 1
+      description: Link de uma cifra ou tab que confirma a correção.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: fonte-2
+    attributes:
+      label: Fonte 2
+      description: Link de uma segunda cifra ou tab, de outro site. O Songsterr conta como uma fonte só.
+      placeholder: https://
+    validations:
+      required: true

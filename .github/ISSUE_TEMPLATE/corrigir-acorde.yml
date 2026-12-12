@@ -1,0 +1,20 @@
+name: Corrigir um acorde
+description: Um acorde, diagrama ou texto de acorde do site está errado.
+title: "[Acorde] "
+labels: ["acorde"]
+body:
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: Endereço da página do acorde no site.
+      placeholder: https://vini1307.github.io/shut-up-and-play/acordes/...
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que está errado
+      description: Diga o que o site mostra e o que deveria mostrar.
+    validations:
+      required: true

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { TUNING_IDS, keyTonics, keySlug } from '../../../src/theory';
+import { artistSlug } from '../../../src/lib/songs';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
 import {
   chordTypeSchema,
@@ -109,6 +110,24 @@ describe('integridade do conteúdo', () => {
       seen.set(k, file);
     }
     expect(dups).toEqual([]);
+  });
+
+  it('artistas diferentes não geram o mesmo slug', () => {
+    const bySlug = new Map<string, Set<string>>();
+    for (const { data } of songs) {
+      const slug = artistSlug(data.artist);
+      bySlug.set(slug, (bySlug.get(slug) ?? new Set()).add(data.artist));
+    }
+    const clashes = [...bySlug].filter(([, names]) => names.size > 1).map(([slug, names]) => `${slug}: ${[...names].join(' / ')}`);
+    expect(clashes).toEqual([]);
+  });
+
+  it('strum.source é o title de uma das sources da música', () => {
+    const bad = songs
+      .filter(({ data }) => data.strum)
+      .filter(({ data }) => !(data.sources ?? []).some((s: any) => s.title === data.strum.source))
+      .map((s) => s.file);
+    expect(bad).toEqual([]);
   });
 
   it('há exatamente 1 texto para cada um dos 13 tipos do MVP, e nenhum outro', () => {

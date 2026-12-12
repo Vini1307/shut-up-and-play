@@ -64,6 +64,27 @@ describe('songSchema', () => {
     }
   });
 
+  it('progression: acordes válidos passam, símbolo inválido falha, baixo com barra passa', () => {
+    const prog = (chords: string[]) => [{ section: 'refrão', chords }];
+    expect(songSchema.safeParse({ ...baseSong, progression: prog(['C', 'D', 'Em']) }).success).toBe(true);
+    expect(songSchema.safeParse({ ...baseSong, progression: prog(['C', 'xyz']) }).success).toBe(false);
+    expect(songSchema.safeParse({ ...baseSong, progression: prog(['D/F#']) }).success).toBe(true);
+    expect(songSchema.safeParse({ ...baseSong, progression: prog(['D/H']) }).success).toBe(false);
+    expect(songSchema.safeParse({ ...baseSong, progression: prog(['xyz/F#']) }).success).toBe(false);
+    expect(songSchema.safeParse({ ...baseSong, progression: prog([]) }).success).toBe(false);
+    expect(songSchema.safeParse({ ...baseSong, progression: prog(Array(17).fill('C')) }).success).toBe(false);
+  });
+
+  it('strum: padrão, bpm e source', () => {
+    const strum = (over: Record<string, unknown>) => ({ ...baseSong, strum: { pattern: 'D D U U D U', source: 'Fonte', ...over } });
+    expect(songSchema.safeParse(strum({})).success).toBe(true);
+    expect(songSchema.safeParse(strum({ pattern: 'DQ' })).success).toBe(false);
+    expect(songSchema.safeParse(strum({ pattern: 'D U' })).success).toBe(false);
+    expect(songSchema.safeParse(strum({ bpm: 120 })).success).toBe(true);
+    expect(songSchema.safeParse(strum({ bpm: 500 })).success).toBe(false);
+    expect(songSchema.safeParse(strum({ bpm: 39 })).success).toBe(false);
+  });
+
   it('examples vazio é erro', () => {
     expect(songSchema.safeParse({ ...baseSong, examples: [] }).success).toBe(false);
   });

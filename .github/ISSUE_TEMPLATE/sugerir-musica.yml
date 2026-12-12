@@ -1,0 +1,59 @@
+name: Sugerir uma música
+description: Proponha uma música para entrar no site.
+title: "[Sugestão] "
+labels: ["sugestao"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Só entra música com **duas fontes escritas** (cifra ou tab) que confirmem o tom e a afinação. Sem letras: o site guarda título, artista, tom, afinação, trecho e acordes de um trecho.
+  - type: input
+    id: titulo
+    attributes:
+      label: Título
+      description: No original. Para japonês, o padrão é "título original - romaji".
+    validations:
+      required: true
+  - type: input
+    id: artista
+    attributes:
+      label: Artista
+    validations:
+      required: true
+  - type: input
+    id: trecho
+    attributes:
+      label: Trecho para estudar
+      description: Por exemplo, riff da intro ou refrão.
+    validations:
+      required: true
+  - type: input
+    id: tom
+    attributes:
+      label: Tom
+      description: Por exemplo, Em ou F#m.
+    validations:
+      required: true
+  - type: input
+    id: afinacao
+    attributes:
+      label: Afinação
+      description: Por exemplo, padrão, Drop D ou meio tom abaixo.
+    validations:
+      required: true
+  - type: input
+    id: fonte-1
+    attributes:
+      label: Fonte 1
+      description: Link de uma cifra ou tab.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: fonte-2
+    attributes:
+      label: Fonte 2
+      description: Link de uma segunda cifra ou tab, de outro site. O Songsterr conta como uma fonte só.
+      placeholder: https://
+    validations:
+      required: true
