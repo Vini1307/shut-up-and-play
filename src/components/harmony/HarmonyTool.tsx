@@ -7,7 +7,7 @@ import {
   type ProgressionPreset,
   type ProgressionState,
 } from '../../lib/progressionState';
-import type { Mode, SpelledNote } from '../../theory';
+import { keyNamePt, type Mode, type SpelledNote } from '../../theory';
 import { KeyPicker } from './KeyPicker';
 import { ProgressionBuilder } from './ProgressionBuilder';
 import styles from './harmony.module.css';
@@ -58,6 +58,9 @@ export function HarmonyTool({ presets }: HarmonyToolProps) {
   return (
     <div className={styles.tool}>
       <KeyPicker tonic={state.tonic} mode={state.mode} onChange={changeKey} />
+      <p className={styles.keyName} role="status" data-testid="tom">
+        {keyNamePt(state.tonic, state.mode)}
+      </p>
       <div className={styles.group} role="group" aria-label="Tipo de acorde">
         {KINDS.map((k) => (
           <button

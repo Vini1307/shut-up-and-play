@@ -123,3 +123,18 @@ test('afinador e metrônomo: respondem 200 e todo link interno começa com o bas
     for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
   }
 });
+
+test('campo harmônico e transpositor: respondem 200, links com o base e "Abrir no montador" no montador', async ({ page }) => {
+  for (const route of ['campo-harmonico/', 'transpositor/']) {
+    const res = await page.goto(`${BASE}${route}`);
+    expect(res?.status(), route).toBe(200);
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
+  }
+  await page.goto(`${BASE}campo-harmonico/`);
+  const links = page.getByRole('link', { name: /Abrir no montador/ });
+  expect(await links.count()).toBeGreaterThan(0);
+  const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+  for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}campo-harmonico/\\?`));
+});

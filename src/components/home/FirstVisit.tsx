@@ -17,6 +17,8 @@ const SHORTCUTS = [
   { href: url('/trilha/0/'), label: 'Trilha de estudo', note: 'Do primeiro dia aos primeiros riffs.' },
   { href: url('/afinador/'), label: 'Afinador', note: 'Para afinar pelo microfone ou de ouvido.' },
   { href: url('/metronomo/'), label: 'Metrônomo', note: 'Para tocar no tempo, com swing e compassos ímpares.' },
+  { href: url('/campo-harmonico/'), label: 'Campo harmônico', note: 'Os acordes de cada tom e progressões para tocar em loop.' },
+  { href: url('/transpositor/'), label: 'Transpositor', note: 'Troque o tom de uma cifra e veja onde pôr o capotraste.' },
 ];
 
 /** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */
