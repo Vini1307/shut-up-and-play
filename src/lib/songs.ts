@@ -6,6 +6,9 @@ export type SongData = z.infer<typeof songSchema>;
 
 const REPO_ISSUES = 'https://github.com/Vini1307/shut-up-and-play/issues/new';
 
+/** Formulário "Sugerir música". */
+export const SUGGEST_SONG_URL = `${REPO_ISSUES}?template=sugerir-musica.yml`;
+
 /** `紅蓮華 - Gurenge`, ou só o título original quando não há `titleLatin`. */
 export function songDisplayTitle(s: SongData): string {
   return s.titleLatin ? `${s.titleOriginal} - ${s.titleLatin}` : s.titleOriginal;

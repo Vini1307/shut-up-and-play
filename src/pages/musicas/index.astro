@@ -1,0 +1,154 @@
+---
+// Lista de músicas verificadas. O HTML estático traz a lista completa, agrupada por gênero
+// (SEO e sem JS); a ilha SongSearch esconde essa lista ao montar e filtra no cliente.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { SongSearch, type SongSearchMeta } from '../../components/song/SongSearch';
+import { songPath } from '../../lib/songPage';
+import { buildSearchIndex } from '../../lib/songSearch';
+import { songDifficulty, songDisplayTitle } from '../../lib/songs';
+import { url } from '../../lib/url';
+import { getTuning } from '../../theory';
+
+const songs = (await getCollection('songs')).filter((s) => s.data.verified);
+const index = buildSearchIndex(songs);
+const meta: Record<string, SongSearchMeta> = Object.fromEntries(
+  songs.map((s) => [s.id, { difficulty: songDifficulty(s.data), tuningName: getTuning(s.data.tuning)!.name }]),
+);
+
+const groups = [...new Set(songs.map((s) => s.data.genre))].sort().map((genre) => ({
+  genre,
+  songs: songs
+    .filter((s) => s.data.genre === genre)
+    .map((s) => ({
+      href: songPath(s.id),
+      title: songDisplayTitle(s.data),
+      japanese: /[぀-ヿ㐀-鿿]/.test(s.data.titleOriginal),
+      original: s.data.titleOriginal,
+      latin: s.data.titleLatin,
+      artist: s.data.artist,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR')),
+}));
+---
+
+<BaseLayout
+  title="Músicas"
+  description="Músicas para tocar na guitarra, com tom, afinação, acordes do trecho e fontes. Busque em português, japonês ou romaji e filtre por gênero ou afinação."
+>
+  <article class="songs-index">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Músicas</p>
+        <h1>Músicas</h1>
+      </div>
+      <section class="how-to" aria-labelledby="como-usar">
+        <h2 id="como-usar">Como usar</h2>
+        <p>
+          Digite o nome da música ou do artista em português, japonês ou romaji. Para refinar,
+          filtre por gênero ou afinação. Abra uma música para ver o tom, os acordes do trecho e
+          onde ela ensina cada conceito da trilha.
+        </p>
+        <p class="tip"><strong>Dica:</strong> comece pelas músicas de dificuldade 1.</p>
+      </section>
+    </header>
+
+    <SongSearch client:load index={index} meta={meta} />
+
+    <div data-song-static>
+      {
+        groups.map((g) => (
+          <section class="group" aria-labelledby={`genero-${g.genre}`}>
+            <h2 id={`genero-${g.genre}`}>{g.genre}</h2>
+            <ul class="list">
+              {g.songs.map((s) => (
+                <li>
+                  <a href={s.href}>
+                    {s.japanese && s.latin ? (
+                      <>
+                        <span lang="ja">{s.original}</span> - {s.latin}
+                      </>
+                    ) : s.japanese ? (
+                      <span lang="ja">{s.title}</span>
+                    ) : (
+                      s.title
+                    )}
+                  </a>
+                  <span class="muted"> · {s.artist}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Tocar na afinação errada. Muitas músicas pesadas usam uma afinação abaixada ou um drop:
+        confira a afinação da música antes de começar, senão os acordes e o riff não soam como
+        no disco.
+      </p>
+    </section>
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul class="links">
+        <li><a href={url('/afinacoes/')}>Afinações</a></li>
+        <li><a href={url('/acordes/')}>Acordes</a></li>
+        <li><a href={url('/trilha/0/')}>Trilha de estudo</a></li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .songs-index {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .how-to,
+  .mistake {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  .how-to h2 {
+    font-size: var(--step-2);
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  .group {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-end: var(--space-5);
+  }
+  .group h2 {
+    font-size: var(--step-2);
+  }
+  .list,
+  .links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+  .list a,
+  .links a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .muted {
+    color: var(--muted);
+  }
+  [data-song-static][hidden] {
+    display: none;
+  }
+</style>

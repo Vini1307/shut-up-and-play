@@ -1,0 +1,84 @@
+/* Busca de músicas. Texto em --text/--muted sobre --surface; todo controle com pelo menos --tap. */
+.tool {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  color: var(--text);
+}
+@media (min-width: 40rem) {
+  .tool {
+    padding: var(--space-6);
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-6);
+}
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+.input {
+  font: inherit;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+}
+
+.count {
+  font-weight: 600;
+}
+.empty {
+  max-width: var(--measure);
+}
+.empty a {
+  display: inline-block;
+  min-height: var(--tap);
+  line-height: var(--tap);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.item {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+.item:hover {
+  border-color: var(--border-strong);
+}
+.item:hover .title {
+  text-decoration: underline;
+}
+.title {
+  font-weight: 700;
+}
+.meta {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
