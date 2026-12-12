@@ -1,6 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const BASE = '/shut-up-and-play/';
+
+// músicas verificadas = o que o site lista (conta direto nos YAML)
+const SONGS_DIR = 'src/content/songs';
+const VERIFIED = readdirSync(SONGS_DIR).filter(
+  (f) => f.endsWith('.yaml') && /^verified: true$/m.test(readFileSync(`${SONGS_DIR}/${f}`, 'utf8')),
+).length;
 
 /** Erros de console e exceções não tratadas da página. */
 function collectErrors(page: Page): string[] {
@@ -29,6 +36,7 @@ test.describe('lista de músicas', () => {
     await expect(page.locator('[data-song-static]')).toBeHidden();
     await page.getByLabel('Buscar música ou artista').fill('come as');
     await expect(page.getByRole('link', { name: 'Come as You Are' })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: '紅蓮華 - Gurenge' })).toHaveCount(0);
   });
 });
 
@@ -38,9 +46,12 @@ test.describe('lista de músicas sem JavaScript', () => {
   test('a lista estática traz todas as músicas verificadas, com links', async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'sem JS só verificado no Chrome');
     await page.goto('musicas/');
+    // JS desligado: a lista estática continua visível (a ilha nunca a esconde)
+    await expect(page.locator('[data-song-static]')).toBeVisible();
     const links = page.locator('[data-song-static] a[href]');
     const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
-    expect(hrefs).toHaveLength(21);
+    expect(VERIFIED).toBeGreaterThan(0);
+    expect(hrefs).toHaveLength(VERIFIED);
     for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}musicas/[a-z0-9-]+/$`));
     await expect(page.getByRole('link', { name: '紅蓮華 - Gurenge' })).toBeVisible();
   });
@@ -71,6 +82,8 @@ test.describe('página de uma música', () => {
     const section = page.locator('section[aria-labelledby="acordes-trecho"]');
     const chip = section.getByRole('link', { name: 'C', exact: true }).first();
     await expect(chip).toBeVisible();
+    // até a ilha montar o chip é um link comum que navega: espera o popover (só a ilha o renderiza)
+    await expect(section.locator('[popover]').first()).toBeAttached();
     const before = page.url();
     await chip.tap();
     await expect(section.locator('[role="tooltip"][data-open]')).toBeVisible();
