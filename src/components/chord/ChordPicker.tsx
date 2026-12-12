@@ -50,11 +50,14 @@ function writeRootToUrl(slug: string): void {
  */
 export function ChordPicker() {
   const [rootSlug, setRootSlug] = useState(DEFAULT_ROOT);
+  // marca a ilha como hidratada (o HTML estático não tem os cliques)
+  const [ready, setReady] = useState(false);
 
   useLayoutEffect(() => {
     const fromUrl = rootFromSearch(window.location.search);
     if (fromUrl) setRootSlug(fromUrl);
     else if (new URLSearchParams(window.location.search).has('raiz')) writeRootToUrl(DEFAULT_ROOT);
+    setReady(true);
   }, []);
 
   const root = (ROOTS.find((r) => r.slug === rootSlug) ?? ROOTS[0]!).note;
@@ -65,7 +68,7 @@ export function ChordPicker() {
   }
 
   return (
-    <div className={styles.picker} data-chord-picker="">
+    <div className={styles.picker} data-chord-picker="" data-ready={ready ? '' : undefined}>
       <div className={styles.roots} role="group" aria-label="Raiz">
         {ROOTS.map((r) => (
           <button

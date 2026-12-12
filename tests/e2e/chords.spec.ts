@@ -19,6 +19,13 @@ async function press(target: Locator, info: TestInfo) {
   else await target.click();
 }
 
+/** O ChordPicker sai no HTML estático e hidrata depois (client:media): espera o data-ready. */
+async function readyPicker(page: Page): Promise<Locator> {
+  const picker = page.locator('[data-chord-picker][data-ready]');
+  await expect(picker).toBeVisible();
+  return picker;
+}
+
 /** Os chips do <Acorde> trocam o link de fallback na hidratação: espera os popovers existirem. */
 async function waitForChips(page: Page, scope = page.locator('body'), count?: number) {
   const pops = scope.locator('[popover]');
@@ -97,6 +104,29 @@ test.describe('popover do <Acorde>', () => {
     await expect(page).toHaveURL(new RegExp(`${BASE}acordes/la/maior/$`));
   });
 
+  test('computador: foco pelo teclado abre, Esc fecha e devolve o foco ao chip', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'só no desktop');
+    await page.goto('acordes/la/menor/');
+    const seeAlso = page.getByRole('region', { name: 'Veja também' });
+    await waitForChips(page, seeAlso);
+    const chip = seeAlso.getByRole('link', { name: 'A', exact: true });
+    const tooltip = page.getByRole('tooltip');
+
+    // Tab a partir do título da seção até o primeiro chip (foco de teclado, não programático)
+    await page.getByRole('heading', { name: 'Na mesma raiz' }).evaluate((h) => {
+      h.setAttribute('tabindex', '-1');
+      (h as HTMLElement).focus();
+    });
+    await page.keyboard.press('Tab');
+    await expect(chip).toBeFocused();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip.getByRole('img', { name: /^Diagrama de A\b/ })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toBeHidden();
+    await expect(chip).toBeFocused();
+  });
+
   test('iPhone: 1º toque abre sem navegar; "Ver acorde completo" navega', async ({ page }, info) => {
     test.skip(info.project.name !== 'iPhone 15', 'só no iPhone');
     await page.goto('acordes/la/menor/');
@@ -111,6 +141,13 @@ test.describe('popover do <Acorde>', () => {
     await page.waitForTimeout(500);
     expect(page.url()).toBe(before);
 
+    // tocar fora (área neutra, sem nada interativo) fecha
+    await page.getByRole('heading', { name: 'Veja também' }).tap();
+    await expect(tooltip).toBeHidden();
+    expect(page.url()).toBe(before);
+
+    await seeAlso.getByRole('link', { name: 'A', exact: true }).tap();
+    await expect(tooltip).toBeVisible();
     await tooltip.getByRole('link', { name: 'Ver acorde completo' }).tap();
     await expect(page).toHaveURL(new RegExp(`${BASE}acordes/la/maior/$`));
   });
@@ -148,8 +185,7 @@ test.describe('índice /acordes/', () => {
   test('celular: seletor de raiz no lugar da grade, com estado em ?raiz=', async ({ page }, info) => {
     test.skip(info.project.name === 'chromium', 'só no celular');
     await page.goto('acordes/');
-    const picker = page.locator('[data-chord-picker]');
-    await expect(picker).toBeVisible();
+    const picker = await readyPicker(page);
 
     // a grade continua no HTML (SEO), fora da tela e fora do foco/leitor de tela
     const grid = page.locator('[data-chord-grid]');
@@ -169,7 +205,7 @@ test.describe('índice /acordes/', () => {
     await expect(picker.getByRole('link', { name: /^Em\b/ })).toHaveAttribute('href', `${BASE}acordes/mi/menor/`);
 
     await page.reload();
-    await expect(page.locator('[data-chord-picker]').getByRole('button', { name: /^E Mi$/ })).toHaveAttribute(
+    await expect((await readyPicker(page)).getByRole('button', { name: /^E Mi$/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -182,7 +218,7 @@ test.describe('índice /acordes/', () => {
   test('celular: ?raiz= inválido cai para Dó', async ({ page }, info) => {
     test.skip(info.project.name === 'chromium', 'só no celular');
     await page.goto('acordes/?raiz=xyz');
-    const picker = page.locator('[data-chord-picker]');
+    const picker = await readyPicker(page);
     await expect(picker.getByRole('button', { name: /^C Dó$/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/\/acordes\/$/);
   });
