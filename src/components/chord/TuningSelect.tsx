@@ -14,13 +14,16 @@ const FAMILIES: { id: Tuning['family']; label: string }[] = [
 ];
 
 export interface TuningSelectProps {
-  /** Chamado depois de gravar a nova afinação em `$settings` (ex.: para atualizar a URL). */
+  /** Afinação mostrada. Sem ela, o seletor lê `$settings.tuning` (e grava lá ao trocar). */
+  value?: TuningId;
+  /** Chamado ao escolher uma afinação (com `value`, quem chama decide o que gravar). */
   onChange?: (id: TuningId) => void;
 }
 
-/** Seletor das 15 afinações, agrupadas por família. Lê e grava `$settings.tuning`. */
-export function TuningSelect({ onChange }: TuningSelectProps) {
-  const { tuning } = useStore($settings);
+/** Seletor das 15 afinações, agrupadas por família. */
+export function TuningSelect({ value, onChange }: TuningSelectProps) {
+  const { tuning: saved } = useStore($settings);
+  const tuning = value ?? saved;
   const id = useId();
   return (
     <div className={styles.field}>
@@ -34,7 +37,7 @@ export function TuningSelect({ onChange }: TuningSelectProps) {
         onChange={(e) => {
           const t = getTuning(e.currentTarget.value);
           if (!t) return;
-          updateSettings({ tuning: t.id });
+          if (value === undefined) updateSettings({ tuning: t.id });
           onChange?.(t.id);
         }}
       >

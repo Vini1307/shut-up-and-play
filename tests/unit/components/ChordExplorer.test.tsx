@@ -57,6 +57,36 @@ describe('ChordExplorer', () => {
     expect(window.location.pathname).toBe(PATH);
   });
 
+  it('afinação do link não sobrescreve a salva', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-d' });
+    visit('?afinacao=open-g');
+    render(<ChordExplorer rootSlug="la" quality="menor" />);
+    expect(select().value).toBe('open-g');
+    expect($settings.get().tuning).toBe('drop-d');
+  });
+
+  it('trocar o select depois de abrir um link grava a escolha e a URL', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-d' });
+    visit('?afinacao=open-g');
+    render(<ChordExplorer rootSlug="la" quality="menor" />);
+    fireEvent.change(select(), { target: { value: 'drop-c' } });
+    expect($settings.get().tuning).toBe('drop-c');
+    expect(window.location.search).toBe('?afinacao=drop-c');
+    expect(select().value).toBe('drop-c');
+  });
+
+  it('sem query e com afinação salva não padrão, a URL ganha ?afinacao=', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-d' });
+    render(<ChordExplorer rootSlug="la" quality="menor" />);
+    expect(select().value).toBe('drop-d');
+    expect(window.location.search).toBe('?afinacao=drop-d');
+  });
+
+  it('sem query e com afinação salva padrão, a URL fica sem query', () => {
+    render(<ChordExplorer rootSlug="la" quality="menor" />);
+    expect(window.location.search).toBe('');
+  });
+
   it('trocar o select grava em $settings e na URL, sem recarregar', () => {
     render(<ChordExplorer rootSlug="la" quality="menor" />);
     fireEvent.change(select(), { target: { value: 'open-g' } });

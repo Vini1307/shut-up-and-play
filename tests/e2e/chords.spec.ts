@@ -76,6 +76,17 @@ test.describe('página de acorde', () => {
     await expect(page).toHaveURL(/\?afinacao=drop-d$/);
   });
 
+  test('a afinação do link não sobrescreve a salva', async ({ page }) => {
+    await page.goto('acordes/la/menor/');
+    await page.getByLabel('Afinação').selectOption('drop-d');
+    await expect(page).toHaveURL(/\?afinacao=drop-d$/);
+    await page.goto('acordes/do/maior/?afinacao=open-g');
+    await expect(page.getByLabel('Afinação')).toHaveValue('open-g');
+    await page.goto('acordes/re/maior/');
+    await expect(page.getByLabel('Afinação')).toHaveValue('drop-d');
+    await expect(page).toHaveURL(/\/acordes\/re\/maior\/\?afinacao=drop-d$/);
+  });
+
   test('a navegação marca "Acordes" como a seção atual', async ({ page }) => {
     await page.goto('acordes/la/menor/');
     const nav = page.getByRole('navigation', { name: 'Principal' });

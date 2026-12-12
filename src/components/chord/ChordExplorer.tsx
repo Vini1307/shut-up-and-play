@@ -1,5 +1,4 @@
-import { useStore } from '@nanostores/react';
-import { useLayoutEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { chordFromSlugs, resolveTuningParam } from '../../lib/chordRoutes';
 import { updateSettings } from '../settings/actions';
 import { $settings } from '../../stores/settings';
@@ -38,18 +37,19 @@ function writeTuningToUrl(id: TuningId): void {
 /** Ferramenta da página de acorde: afinação, rótulo das bolinhas e o cartão do acorde. */
 export function ChordExplorer({ rootSlug, quality }: ChordExplorerProps) {
   const chord = useMemo(() => chordFromSlugs(rootSlug, quality), [rootSlug, quality]);
-  const { tuning: tuningId } = useStore($settings);
+  // a afinação da página vive em estado local: a do link não mexe na salva em `$settings`
+  const [tuningId, setTuningId] = useState<TuningId>(() => $settings.get().tuning);
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
 
-  // a URL manda: ?afinacao= válido vira a afinação escolhida; alias é reescrito para o ID
-  // canônico e valor inválido some da URL. Antes da pintura, para não piscar outro diagrama.
+  // a URL manda: ?afinacao= válido vira a afinação da página; alias é reescrito para o ID
+  // canônico e valor inválido some da URL. Sem query, a afinação salva entra na URL para o link
+  // copiado levá-la. Antes da pintura, para não piscar outro diagrama.
   useLayoutEffect(() => {
-    const { tuning: fromUrl, canonicalSearch } = resolveTuningParam(
-      window.location.search,
-      $settings.get().tuning,
-    );
-    if (fromUrl !== $settings.get().tuning) updateSettings({ tuning: fromUrl });
+    const saved = $settings.get().tuning;
+    const { tuning: fromUrl, canonicalSearch } = resolveTuningParam(window.location.search, saved);
+    setTuningId(fromUrl);
     if (canonicalSearch !== null) replaceSearch(canonicalSearch);
+    else if (!new URLSearchParams(window.location.search).has('afinacao')) writeTuningToUrl(saved);
   }, []);
 
   const count = useMemo(
@@ -59,15 +59,17 @@ export function ChordExplorer({ rootSlug, quality }: ChordExplorerProps) {
 
   if (!chord) return null;
 
-  function backToStandard() {
-    updateSettings({ tuning: 'padrao' });
-    writeTuningToUrl('padrao');
+  /** Escolha explícita: vale para a página, para `$settings` e para a URL. */
+  function choose(id: TuningId) {
+    setTuningId(id);
+    updateSettings({ tuning: id });
+    writeTuningToUrl(id);
   }
 
   return (
     <div className={styles.explorer}>
       <div className={styles.controls}>
-        <TuningSelect onChange={writeTuningToUrl} />
+        <TuningSelect value={tuningId} onChange={choose} />
         <LabelModeToggle />
       </div>
 
@@ -77,7 +79,7 @@ export function ChordExplorer({ rootSlug, quality }: ChordExplorerProps) {
         <div className={styles.empty} role="status">
           <p>{`Não achamos uma digitação confortável de ${chordSymbol(chord.root, chord.quality)} em ${tuning.name}.`}</p>
           {tuning.id !== 'padrao' && (
-            <button type="button" className={styles.emptyButton} onClick={backToStandard}>
+            <button type="button" className={styles.emptyButton} onClick={() => choose('padrao')}>
               Ver na afinação padrão
             </button>
           )}
