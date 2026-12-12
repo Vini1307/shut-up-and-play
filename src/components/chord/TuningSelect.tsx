@@ -5,7 +5,8 @@ import { $settings } from '../../stores/settings';
 import { TUNINGS, getTuning, tuningLabel, type Tuning, type TuningId } from '../../theory';
 import styles from './ChordExplorer.module.css';
 
-const FAMILIES: { id: Tuning['family']; label: string }[] = [
+/** Famílias de afinação, na ordem do seletor e do índice /afinacoes/. */
+export const TUNING_FAMILIES: readonly { id: Tuning['family']; label: string }[] = [
   { id: 'padrao', label: 'Padrão' },
   { id: 'abaixada', label: 'Abaixadas' },
   { id: 'drop', label: 'Drop' },
@@ -41,7 +42,7 @@ export function TuningSelect({ value, onChange }: TuningSelectProps) {
           onChange?.(t.id);
         }}
       >
-        {FAMILIES.map((f) => (
+        {TUNING_FAMILIES.map((f) => (
           <optgroup key={f.id} label={f.label}>
             {TUNINGS.filter((t) => t.family === f.id).map((t) => (
               <option key={t.id} value={t.id}>

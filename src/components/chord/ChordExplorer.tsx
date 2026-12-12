@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { chordFromSlugs, resolveTuningParam } from '../../lib/chordRoutes';
+import { tuningPath } from '../../lib/tuningRoutes';
 import { updateSettings } from '../settings/actions';
 import { $settings } from '../../stores/settings';
 import {
@@ -72,6 +73,11 @@ export function ChordExplorer({ rootSlug, quality }: ChordExplorerProps) {
         <TuningSelect value={tuningId} onChange={choose} />
         <LabelModeToggle />
       </div>
+      {tuning.id !== 'padrao' && (
+        <a className={styles.tuningLink} href={tuningPath(tuning.id)}>
+          {`Sobre a afinação ${tuning.name}`}
+        </a>
+      )}
 
       {count > 0 ? (
         <ChordCard root={chord.root} quality={chord.quality} tuning={tuning} />

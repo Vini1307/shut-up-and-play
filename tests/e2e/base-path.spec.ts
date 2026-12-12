@@ -76,3 +76,40 @@ test('links de acorde do índice: amostra com prefixo e sem 404', async ({ page,
     expect(res.status(), p).toBe(200);
   }
 });
+
+test('afinações: as 15 páginas canônicas e as 3 de alias respondem 200', async ({ request }) => {
+  const ids = [
+    'padrao',
+    'meio-tom-abaixo',
+    'd-padrao',
+    'do-padrao',
+    'si-padrao',
+    'drop-d',
+    'drop-c-sustenido',
+    'drop-c',
+    'drop-b',
+    'drop-a',
+    'open-g',
+    'open-d',
+    'open-e',
+    '7-cordas-padrao',
+    '7-cordas-la',
+  ];
+  const aliases = ['mi-bemol', 'um-tom-abaixo', 'drop-d-bemol'];
+  for (const id of [...ids, ...aliases]) {
+    const p = `${BASE}afinacoes/${id}/`;
+    const res = await request.get(p);
+    expect(res.status(), p).toBe(200);
+  }
+});
+
+test('sitemap: tem as afinações canônicas e não tem as de alias (noindex)', async ({ request }) => {
+  const res = await request.get(`${BASE}sitemap-0.xml`);
+  expect(res.status()).toBe(200);
+  const xml = await res.text();
+  expect(xml).toContain(`${BASE}afinacoes/drop-c-sustenido/</loc>`);
+  expect(xml).toContain(`${BASE}afinacoes/</loc>`);
+  for (const a of ['mi-bemol', 'um-tom-abaixo', 'drop-d-bemol']) {
+    expect(xml, a).not.toContain(`/afinacoes/${a}/`);
+  }
+});

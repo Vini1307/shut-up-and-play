@@ -42,6 +42,15 @@
   border-color: var(--text);
 }
 
+/* link para a página da afinação escolhida (fora da padrão) */
+.tuningLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-top: calc(-1 * var(--space-2));
+}
+
 /* ---------- dedos / notas / graus ---------- */
 .toggle {
   display: inline-flex;

@@ -1,9 +1,180 @@
 ---
-import ComingSoon from '../../components/layout/ComingSoon.astro';
+// Catálogo das 15 afinações, agrupadas por família. Cada cartão leva à página da afinação.
+// Tudo sai no HTML estático; só o selo "Afinação do site" depende do JS (lê `$settings`).
+import { getEntry } from 'astro:content';
+import { TUNING_FAMILIES } from '../../components/chord/TuningSelect';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { tuningPath } from '../../lib/tuningRoutes';
+import { TUNINGS, tuningLabel } from '../../theory';
+
+const groups = await Promise.all(
+  TUNING_FAMILIES.map(async (f) => ({
+    ...f,
+    tunings: await Promise.all(
+      TUNINGS.filter((t) => t.family === f.id).map(async (t) => {
+        const text = await getEntry('tuningTexts', t.id);
+        if (!text) throw new Error(`Sem texto para a afinação ${t.id}`);
+        return {
+          id: t.id,
+          name: t.name,
+          label: tuningLabel(t),
+          summary: text.data.summary,
+          heavier: t.heavierStrings,
+          href: tuningPath(t.id),
+        };
+      }),
+    ),
+  })),
+);
 ---
 
-<ComingSoon
+<BaseLayout
   title="Afinações"
-  description="Afinações da guitarra: padrão, abaixadas, drop e abertas."
-  sentence="Em breve: cada afinação com as notas das cordas e como chegar nela a partir da padrão."
-/>
+  description="As 15 afinações da guitarra no site: padrão, abaixadas, drop, abertas e 7 cordas, com as notas de cada corda e como chegar nelas a partir da padrão."
+>
+  <article class="tunings-index">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Afinações</p>
+        <h1>Afinações</h1>
+      </div>
+      <section class="how-to" aria-labelledby="como-usar">
+        <h2 id="como-usar">Como usar</h2>
+        <p>
+          A afinação padrão é a referência: as outras partem dela, mudando a nota de uma ou mais
+          cordas. Quanto mais baixa a afinação, mais grave e pesado fica o som. Abra uma afinação
+          para ver a nota de cada corda, ouvir cada uma e saber como chegar nela a partir da padrão.
+        </p>
+      </section>
+    </header>
+
+    {
+      groups.map((g) => (
+        <section class="group" data-tuning-group={g.id} aria-labelledby={`familia-${g.id}`}>
+          <h2 id={`familia-${g.id}`}>{g.label}</h2>
+          <ul class="cards">
+            {g.tunings.map((t) => (
+              <li>
+                <a class="card" href={t.href} data-tuning-card={t.id}>
+                  <span class="name">{t.name}</span>
+                  <span class="label">{t.label}</span>
+                  <span class="summary">{t.summary}</span>
+                  <span class="badges">
+                    {t.heavier && <span class="badge">Cordas mais grossas</span>}
+                    <span class="badge badge-site" data-site-badge={t.id} hidden>
+                      Afinação do site
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  // selo "Afinação do site": o cartão está no HTML; aqui só aparece o selo da afinação salva
+  import { $settings } from '../../stores/settings';
+
+  $settings.subscribe(({ tuning }) => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-site-badge]')) {
+      el.hidden = el.dataset['siteBadge'] !== tuning;
+    }
+  });
+</script>
+
+<style>
+  .tunings-index {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .how-to {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  .how-to h2 {
+    font-size: var(--step-2);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .group h2 {
+    font-size: var(--step-3);
+  }
+
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .cards li {
+    display: grid;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+  }
+  .card:hover .name {
+    text-decoration: underline;
+  }
+
+  .name {
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .summary {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .badge {
+    padding: 0.1em var(--space-3);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .badge[hidden] {
+    display: none;
+  }
+  .badge-site {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+</style>
