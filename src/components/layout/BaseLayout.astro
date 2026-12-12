@@ -17,13 +17,17 @@ interface Props {
   description: string;
   /** Título completo da aba, quando a página precisa de um formato próprio (SEO). */
   fullTitle?: string;
+  /** Caminho canônico (com a base), quando difere da URL atual (ex.: páginas de alias). */
+  canonicalPath?: string;
+  /** Pede aos buscadores para não indexar (ex.: alias de outra página). */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const fullTitle =
   Astro.props.fullTitle ?? (title === 'Shut Up & Play' ? title : `${title} · Shut Up & Play`);
 // canônico sem query: ?afinacao= e afins são estado da ilha, não outra página
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro.site).href;
 ---
 
 <html lang="pt-BR" data-theme="sg-cherry">
@@ -34,6 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <ThemeStyles />
   </head>
   <body>

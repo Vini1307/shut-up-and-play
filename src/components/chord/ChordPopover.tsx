@@ -25,6 +25,7 @@ import {
   toPitchClass,
   type ChordQualityId,
   type SpelledNote,
+  type TuningId,
 } from '../../theory';
 import { Fretboard } from '../fretboard/Fretboard';
 import { voicingDiagram } from './diagram';
@@ -33,6 +34,8 @@ import styles from './ChordPopover.module.css';
 export interface ChordPopoverProps {
   symbol: string;
   label?: string;
+  /** Afinação fixa (ex.: na página de uma afinação). Sem ela, segue `$settings.tuning`. */
+  tuning?: TuningId;
 }
 
 export interface ResolvedChord {
@@ -45,8 +48,11 @@ export interface ResolvedChord {
   href: string | null;
 }
 
-/** Símbolo → acorde, slug da raiz e página. A raiz vai pela altura (D♭ → do-sustenido). */
-export function resolveChord(symbol: string): ResolvedChord | null {
+/**
+ * Símbolo → acorde, slug da raiz e página. A raiz vai pela altura (D♭ → do-sustenido).
+ * Com `tuning`, a página já abre nessa afinação (`?afinacao=`).
+ */
+export function resolveChord(symbol: string, tuning?: TuningId): ResolvedChord | null {
   const parsed = parseChordSymbol(symbol);
   if (!parsed) return null;
   const { root, quality } = parsed;
@@ -57,7 +63,7 @@ export function resolveChord(symbol: string): ResolvedChord | null {
     quality,
     rootSlug,
     text: chordSymbol(root, quality),
-    href: MVP_QUALITY_IDS.includes(quality) ? chordPath(rootSlug, quality) : null,
+    href: MVP_QUALITY_IDS.includes(quality) ? chordPath(rootSlug, quality, tuning) : null,
   };
 }
 
@@ -93,8 +99,8 @@ function placeByRect(chip: HTMLElement, pop: HTMLElement): void {
  * Computador: hover e foco abrem, clique navega. Toque: 1º toque abre, 2º navega; tocar
  * fora fecha. Esc fecha sempre. Fechado, não calcula digitação nem escuta o documento.
  */
-export function ChordPopover({ symbol, label }: ChordPopoverProps) {
-  const chord = useMemo(() => resolveChord(symbol), [symbol]);
+export function ChordPopover({ symbol, label, tuning }: ChordPopoverProps) {
+  const chord = useMemo(() => resolveChord(symbol, tuning), [symbol, tuning]);
   const id = useId();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -226,16 +232,16 @@ export function ChordPopover({ symbol, label }: ChordPopoverProps) {
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
       >
-        {open && <PopoverBody chord={chord} />}
+        {open && <PopoverBody chord={chord} tuningId={tuning} />}
       </span>
     </span>
   );
 }
 
 /** Conteúdo do popover: só montado quando aberto (a digitação é calculada aqui). */
-function PopoverBody({ chord }: { chord: ResolvedChord }) {
-  const { tuning: tuningId, leftHanded, labelMode } = useStore($settings);
-  const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
+function PopoverBody({ chord, tuningId }: { chord: ResolvedChord; tuningId: TuningId | undefined }) {
+  const { tuning: saved, leftHanded, labelMode } = useStore($settings);
+  const tuning = getTuning(tuningId ?? saved) ?? getTuning('padrao')!;
   const { root, quality, text } = chord;
   const voicing = useMemo(() => generateVoicings(root, quality, tuning, { limit: 1 })[0], [root, quality, tuning]);
   const notes = useMemo(() => chordNotes(root, quality), [root, quality]);

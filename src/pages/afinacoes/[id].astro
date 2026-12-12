@@ -1,0 +1,353 @@
+---
+// Uma página estática por afinação (15) e uma por alias (3). O alias mostra a mesma página,
+// com o canonical no ID canônico e noindex (sem redirect por JS).
+import { getCollection, getEntry } from 'astro:content';
+import Acorde from '../../components/chord/Acorde.astro';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { OpenStrings } from '../../components/tuning/OpenStrings';
+import openStyles from '../../components/tuning/OpenStrings.module.css';
+import { UseTuningButton } from '../../components/tuning/UseTuningButton';
+import { tuningPath, tuningStaticPaths } from '../../lib/tuningRoutes';
+import {
+  getTuning,
+  midiToNote,
+  noteSymbol,
+  notePt,
+  parseChordSymbol,
+  retuneSteps,
+  tuningLabel,
+  type TuningId,
+} from '../../theory';
+
+export function getStaticPaths() {
+  return tuningStaticPaths();
+}
+
+interface Props {
+  tuningId: TuningId;
+  alias: boolean;
+}
+
+const { tuningId, alias } = Astro.props;
+const tuning = getTuning(tuningId)!;
+const padrao = getTuning('padrao')!;
+
+const text = await getEntry('tuningTexts', tuningId);
+if (!text) throw new Error(`Sem texto para a afinação ${tuningId}`);
+const t = text.data;
+
+const label = tuningLabel(tuning);
+const fullTitle = `Afinação ${tuning.name} na guitarra: ${label} | Shut Up & Play`;
+
+// cordas da 1 (mais aguda) até a última, para o fallback sem JS da ilha
+const count = tuning.strings.length;
+const strings = Array.from({ length: count }, (_, i) => {
+  const note = midiToNote(tuning.strings[count - 1 - i]!, tuning.spelling).note;
+  return { n: i + 1, pt: notePt(note), symbol: noteSymbol(note) };
+});
+
+const steps = tuningId === 'padrao' ? [] : retuneSteps(padrao, tuning);
+
+// acordes: o power chord na corda mais grave (grafia da afinação) e os abertos de sempre
+const lowest = noteSymbol(midiToNote(tuning.strings[0]!, tuning.spelling).note);
+const chords = [...new Set([`${lowest}5`, 'Em', 'Am', 'C', 'G', 'D'])];
+for (const c of chords) {
+  if (!parseChordSymbol(c)) throw new Error(`Símbolo de acorde inválido: ${c}`);
+}
+
+// músicas: só verificadas, nesta afinação
+const songs = (await getCollection('songs', (s) => s.data.verified && s.data.tuning === tuningId)).sort(
+  (a, b) => a.data.artist.localeCompare(b.data.artist, 'pt-BR'),
+);
+
+// veja também
+const related = t.related.map((id) => ({ id, name: getTuning(id)!.name, href: tuningPath(id) }));
+const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('concepts', id)))).flatMap((c) =>
+  c ? [{ id: c.id, title: c.data.title }] : [],
+);
+---
+
+<BaseLayout
+  title={`Afinação ${tuning.name}`}
+  fullTitle={fullTitle}
+  description={t.summary}
+  canonicalPath={tuningPath(tuningId)}
+  noindex={alias}
+>
+  <article class="tuning-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Afinação</p>
+        <h1>{tuning.name}</h1>
+      </div>
+      <p class="label">
+        <span class="mono">{label}</span>
+        <span class="muted">da corda mais grave para a mais aguda</span>
+      </p>
+      <p class="lead">{t.summary}</p>
+    </header>
+
+    <div class="guide">
+      <section aria-labelledby="como-usar">
+        <h2 id="como-usar">Como usar</h2>
+        <p>{t.howTo}</p>
+      </section>
+      <section aria-labelledby="dica">
+        <h2 id="dica">Dica</h2>
+        <p>{t.tip}</p>
+      </section>
+    </div>
+
+    <div class="strings-grid">
+      <section aria-labelledby="as-cordas">
+        <h2 id="as-cordas">As cordas</h2>
+        <OpenStrings client:only="react" tuningId={tuningId}>
+          <ol slot="fallback" class={openStyles.list}>
+            {
+              strings.map((s) => (
+                <li class={openStyles.item}>
+                  <span class={openStyles.number}>Corda {s.n}</span>
+                  <span class={openStyles.note}>
+                    {s.pt} <span class={openStyles.symbol}>({s.symbol})</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+        </OpenStrings>
+      </section>
+
+      <section aria-labelledby="da-padrao">
+        <h2 id="da-padrao">Da padrão para cá</h2>
+        {
+          steps.length > 0 ? (
+            <ol class="steps">
+              {steps.map((s) => (
+                <li data-action={s.action}>{s.text}</li>
+              ))}
+            </ol>
+          ) : (
+            <p>Esta é a afinação de referência: as outras partem dela.</p>
+          )
+        }
+      </section>
+    </div>
+
+    {
+      tuning.heavierStrings && (
+        <div class="callout" role="note">
+          <p>
+            <strong>Precisa de cordas mais grossas.</strong> Afinação tão grave deixa as cordas comuns frouxas: elas
+            trastejam e desafinam fácil. Use um jogo de cordas mais grossas e, se puder, peça uma regulagem da
+            guitarra numa loja de instrumentos.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      t.enharmonic && (
+        <section aria-labelledby="mesmo-som">
+          <h2 id="mesmo-som">Mesmo som, outro nome</h2>
+          <p>{t.enharmonic}</p>
+        </section>
+      )
+    }
+
+    <div class="guide">
+      <section aria-labelledby="como-soa">
+        <h2 id="como-soa">Como soa</h2>
+        <p>{t.sound}</p>
+      </section>
+      <section aria-labelledby="onde-aparece">
+        <h2 id="onde-aparece">Onde aparece</h2>
+        <p>{t.styles}</p>
+      </section>
+    </div>
+
+    <section aria-labelledby="acordes">
+      <h2 id="acordes">Acordes nesta afinação</h2>
+      <p class="muted">Passe o mouse ou toque num acorde para ver o desenho já nesta afinação.</p>
+      <ul class="chips">
+        {
+          chords.map((c) => (
+            <li>
+              <Acorde s={c} tuning={tuningId} />
+            </li>
+          ))
+        }
+      </ul>
+      <UseTuningButton client:only="react" tuningId={tuningId} />
+    </section>
+
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>{t.commonMistake}</p>
+    </section>
+
+    <section aria-labelledby="musicas">
+      <h2 id="musicas">Músicas nesta afinação</h2>
+      {
+        songs.length > 0 ? (
+          <ul class="songs">
+            {songs.map(({ id, data: song }) => (
+              <li data-song={id}>
+                <span class="song-title">
+                  <span lang={song.titleLatin ? 'ja' : undefined}>{song.titleOriginal}</span>
+                  {song.titleLatin && <> - {song.titleLatin}</>}
+                </span>
+                <span class="muted">{song.artist}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Ainda não temos músicas verificadas nesta afinação.</p>
+        )
+      }
+    </section>
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <div class="see-also-grid">
+        <div>
+          <h3>Afinações parecidas</h3>
+          <ul class="links">
+            {
+              related.map((r) => (
+                <li>
+                  <a href={r.href}>{r.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          concepts.length > 0 && (
+            <div>
+              <h3>Conceitos</h3>
+              <ul class="links">
+                {concepts.map((c) => (
+                  <li data-concept={c.id}>{c.title}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .tuning-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+  .label .mono {
+    font-size: var(--step-3);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+  .label .muted {
+    font-size: var(--step--1);
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  /* pares de seções lado a lado em telas largas */
+  .guide,
+  .strings-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 64rem) {
+    .guide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-7);
+    }
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.4em;
+  }
+  .steps li::marker {
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+
+  .callout {
+    padding: var(--space-4) var(--space-5);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  }
+
+  .mistake {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+
+  .chips {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    font-size: var(--step-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .songs,
+  .links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .songs li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .song-title {
+    font-weight: 600;
+  }
+  .links a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+
+  .see-also-grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .see-also h3 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+</style>

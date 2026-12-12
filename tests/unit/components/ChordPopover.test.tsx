@@ -127,6 +127,20 @@ describe('ChordPopover', () => {
     expect(more.getAttribute('href')).toBe('/shut-up-and-play/acordes/la/menor/?afinacao=drop-d');
   });
 
+  it('com tuning="drop-d" ignora $settings: D5 com as cordas 6, 5 e 4 soltas e link com a afinação', () => {
+    settings({ tuning: 'padrao' });
+    render(<ChordPopover symbol="D5" tuning="drop-d" />);
+    const chip = screen.getByRole('link', { name: 'D5' });
+    expect(chip.getAttribute('href')).toBe('/shut-up-and-play/acordes/re/5/?afinacao=drop-d');
+    openByFocus(chip);
+    const svg = screen.getByRole('img');
+    for (const s of [0, 1, 2]) {
+      expect(svg.querySelector(`[data-string="${s}"][data-fret="0"]`), `corda ${6 - s}`).not.toBeNull();
+    }
+    const more = screen.getByRole('link', { name: 'Ver acorde completo' });
+    expect(more.getAttribute('href')!.endsWith('?afinacao=drop-d')).toBe(true);
+  });
+
   it('símbolo inválido vira só texto: sem botão, link ou popover', () => {
     const errors = vi.spyOn(console, 'error');
     const { container } = render(<ChordPopover symbol="xyz" />);

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playStrum, preloadAudio, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
+import { AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
 import { $settings } from '../../stores/settings';
 import {
@@ -178,7 +179,7 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
         </div>
 
         <div role="status" className={styles.status}>
-          {audioFailed && 'Não foi possível carregar o áudio. O diagrama continua funcionando.'}
+          {audioFailed && AUDIO_FAILED_MESSAGE}
         </div>
 
         {iosNotice && (

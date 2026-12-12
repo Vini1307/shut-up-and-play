@@ -1,0 +1,108 @@
+/*
+ * Cordas soltas de uma afinação. Celular: uma linha por corda (1 em cima).
+ * A partir de 48rem: as cordas lado a lado; no modo canhoto a ordem horizontal espelha.
+ * Texto só em --text/--muted sobre --surface e --on-primary sobre --primary (contraste AA).
+ */
+.wrap {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+}
+
+@media (min-width: 48rem) {
+  .list {
+    display: flex;
+  }
+  .list[data-lefty='true'] {
+    flex-direction: row-reverse;
+  }
+  .item {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: var(--space-4) var(--space-2);
+  }
+}
+
+.number {
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: var(--step-2);
+  font-weight: 600;
+}
+.symbol {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.button:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+.button:active {
+  transform: translateY(1px);
+}
+
+.status:empty {
+  display: none;
+}
+.status,
+.notice {
+  font-size: var(--step--1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.textButton {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: transparent;
+  font-weight: 600;
+}
+

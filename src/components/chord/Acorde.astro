@@ -1,21 +1,24 @@
 ---
 // Nome de acorde no texto com o diagrama em popover. Uso: <Acorde s="Am" />.
+// Com `tuning` (ex.: na página de uma afinação), o desenho e os links usam essa afinação.
 // Sem JS (e até a ilha montar) fica um link comum para a página do acorde, com o mesmo
 // visual do chip. Símbolo inválido vira só texto; tipo sem página no MVP (E9) não é link.
 import { ChordPopover, resolveChord } from './ChordPopover';
 import styles from './ChordPopover.module.css';
+import type { TuningId } from '../../theory';
 
 interface Props {
   s: string;
+  tuning?: TuningId;
 }
 
-const { s } = Astro.props;
-const chord = resolveChord(s);
+const { s, tuning } = Astro.props;
+const chord = resolveChord(s, tuning);
 ---
 
 {
   chord ? (
-    <ChordPopover client:only="react" symbol={s}>
+    <ChordPopover client:only="react" symbol={s} {...(tuning ? { tuning } : {})}>
       <Fragment slot="fallback">
         {chord.href ? (
           <a class={styles.chip} href={chord.href}>

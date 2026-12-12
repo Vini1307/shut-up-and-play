@@ -1,0 +1,8 @@
+/** Começo comum dos avisos de quando `playStrum` devolve `{ ok: false }`. */
+const AUDIO_FAILED = 'Não foi possível carregar o áudio.';
+
+/** Aviso no cartão de acorde. */
+export const AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O diagrama continua funcionando.`;
+
+/** Aviso na lista de cordas soltas de uma afinação. */
+export const OPEN_STRINGS_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} As notas das cordas continuam aqui.`;

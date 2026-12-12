@@ -1,0 +1,19 @@
+/* Botão "Usar esta afinação no site"; pressionado, vira contorno (já é a do site). */
+.button {
+  justify-self: start;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-5);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.button:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+.button[aria-pressed='true'] {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
