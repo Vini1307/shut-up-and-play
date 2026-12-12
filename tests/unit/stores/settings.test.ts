@@ -18,6 +18,7 @@ const DEFAULTS: Settings = {
   accidentals: 'auto',
   labelMode: 'dedos',
   tuning: 'padrao',
+  a4: 440,
   iosNoticeDismissed: false,
 };
 
@@ -118,6 +119,14 @@ describe('stores', () => {
     const { TUNING_IDS } = await import('../../../src/theory/tunings');
     for (const id of TUNING_IDS) expect(parseSettings({ tuning: id }).tuning).toBe(id);
     expect(parseSettings({ tuning: 'PADRAO' }).tuning).toBe('padrao');
+  });
+
+  it('parseSettings: a4 aceita só 432, 440, 442 e 444', async () => {
+    const { parseSettings, DEFAULT_SETTINGS } = await import('../../../src/stores/settings');
+    expect(DEFAULT_SETTINGS.a4).toBe(440);
+    expect(parseSettings({ a4: 442 }).a4).toBe(442);
+    expect(parseSettings({ a4: 450 }).a4).toBe(440);
+    expect(parseSettings({ a4: '432' }).a4).toBe(440);
   });
 
   it('parseProgress: campos inválidos caem no padrão, lastVisited opcional', async () => {

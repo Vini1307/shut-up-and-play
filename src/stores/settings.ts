@@ -1,4 +1,5 @@
 import { atom } from 'nanostores';
+import { A4_OPTIONS, type A4 } from '../theory/pitch';
 import { TUNING_IDS, type TuningId } from '../theory/tunings';
 import {
   hasAnySupKey,
@@ -34,6 +35,7 @@ export interface Settings {
   accidentals: 'auto';
   labelMode: (typeof LABEL_MODES)[number];
   tuning: TuningId;
+  a4: A4;
   iosNoticeDismissed: boolean;
 }
 
@@ -44,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   accidentals: 'auto',
   labelMode: 'dedos',
   tuning: 'padrao',
+  a4: 440,
   iosNoticeDismissed: false,
 };
 
@@ -63,6 +66,7 @@ export function parseSettings(raw: unknown): Settings {
     accidentals: 'auto',
     labelMode: oneOf(raw['labelMode'], LABEL_MODES, d.labelMode),
     tuning: oneOf(raw['tuning'], TUNING_IDS, d.tuning),
+    a4: oneOf(raw['a4'], A4_OPTIONS, d.a4),
     iosNoticeDismissed: oneOf(raw['iosNoticeDismissed'], BOOLS, d.iosNoticeDismissed),
   };
 }

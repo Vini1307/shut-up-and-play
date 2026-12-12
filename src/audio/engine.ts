@@ -1,4 +1,5 @@
 import { url } from '../lib/url';
+import { midiToFreq, type A4 } from '../theory/pitch';
 import type { StrumEvent } from './schedule';
 
 type ToneModule = typeof import('tone');
@@ -108,7 +109,7 @@ function settlesInTime(p: Promise<unknown>, ms: number): Promise<boolean> {
 
 async function strum(
   events: StrumEvent[],
-  opts: { onNote?: (stringIndex: number) => void },
+  opts: { onNote?: (stringIndex: number) => void; a4?: A4 },
 ): Promise<PlayResult> {
   try {
     // Com o módulo já carregado, `start()` roda de forma síncrona, ainda dentro do gesto:
@@ -124,7 +125,7 @@ async function strum(
     events.forEach((e, i) => {
       const time = t0 + e.offsetMs / 1000;
       synth.triggerAttackRelease(
-        T.Frequency(e.midi, 'midi').toFrequency(),
+        midiToFreq(e.midi, opts.a4 ?? 440),
         NOTE_SECONDS,
         time,
         velocityAt(i, events.length),
@@ -147,7 +148,7 @@ async function strum(
  */
 export function playStrum(
   events: StrumEvent[],
-  opts: { onNote?: (stringIndex: number) => void } = {},
+  opts: { onNote?: (stringIndex: number) => void; a4?: A4 } = {},
 ): Promise<PlayResult> {
   if (inFlight) return inFlight;
   const p = strum(events, opts).finally(() => {

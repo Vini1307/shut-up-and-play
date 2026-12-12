@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { strumSchedule } from '../../../src/audio/schedule';
+import { midiToFreq } from '../../../src/theory/pitch';
 
 type Events = ReturnType<typeof strumSchedule>;
 const events: Events = [
@@ -79,11 +80,7 @@ describe('playStrum', () => {
     expect(start).toHaveBeenCalledOnce();
     expect(attacks).toHaveLength(3);
     expect(attacks.map((a) => a.time)).toEqual([10, 10.025, 10.05]);
-    expect(attacks.map((a) => a.freq)).toEqual([
-      { midi: 45, unit: 'midi' },
-      { midi: 52, unit: 'midi' },
-      { midi: 57, unit: 'midi' },
-    ]);
+    expect(attacks.map((a) => a.freq)).toEqual([45, 52, 57].map((m) => midiToFreq(m, 440)));
     expect(attacks.every((a) => a.dur === 2.5)).toBe(true);
     const vel = attacks.map((a) => a.vel);
     expect(vel.every((v) => v > 0.7 && v <= 0.95)).toBe(true);
@@ -91,6 +88,16 @@ describe('playStrum', () => {
     expect(draws.map((d) => d.time)).toEqual([10, 10.025, 10.05]);
     draws.forEach((d) => d.cb());
     expect(onNote.mock.calls.map((c) => c[0])).toEqual([1, 2, 3]);
+  });
+
+  it('a4 muda a frequência da nota; sem a4 vale 440', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {});
+    const { playStrum } = await import('../../../src/audio/engine');
+    const a4Event = [{ midi: 69, stringIndex: 0, offsetMs: 0 }];
+    await playStrum(a4Event, { a4: 432 });
+    await playStrum(a4Event);
+    expect(attacks.map((a) => a.freq)).toEqual([432, 440]);
   });
 
   it('usa um só Sampler com as amostras de violão sob o base path', async () => {
