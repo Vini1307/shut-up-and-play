@@ -22,6 +22,7 @@
     "@nanostores/react": "^2.0.1",
     "astro": "^7.5.0",
     "nanostores": "^1.5.5",
+    "pitchy": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tonal": "^6.19.1",
