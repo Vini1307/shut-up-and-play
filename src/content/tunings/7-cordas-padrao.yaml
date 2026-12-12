@@ -2,7 +2,7 @@ summary: "Guitarra de 7 cordas com a corda 7 em Si e as outras como na padrão: 
 sound: "Soa como a padrão, com um Si grave a mais embaixo. Dá peso sem afrouxar nenhuma corda."
 styles: "Comum no metal progressivo, no djent, no nu metal e no metal moderno."
 howTo: "A interface do site usa 6 cordas por padrão, e esta afinação pede uma guitarra de 7 cordas. A corda 7 é a mais grossa de todas, vizinha da corda 6. No afinador, deixe a corda 7 em Si e as cordas 6 a 1 como na padrão: Mi, Lá, Ré, Sol, Si e Mi."
-tip: "Todos os desenhos da padrão continuam valendo nas cordas 6 a 1. A corda 7 é um extra para riffs e acordes mais graves."
+tip: "Todos os desenhos da padrão continuam valendo nas cordas 6 a 1. A corda 7 é um extra para riffs (frases curtas que se repetem) e acordes mais graves."
 commonMistake: "Errar a contagem das cordas. Na guitarra de 7, a corda 1 continua sendo a mais fina. A mais grossa agora é a 7, não a 6."
 conceptIds:
   - riff-cordas-graves
