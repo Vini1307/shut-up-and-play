@@ -1,0 +1,177 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useMicPitch } from '../../../src/components/tuner/useMicPitch';
+
+const track = { stop: vi.fn() };
+const stream = { getTracks: () => [track] };
+const analyser = {
+  fftSize: 0,
+  getFloatTimeDomainData: vi.fn(),
+  connect: vi.fn(),
+  disconnect: vi.fn(),
+};
+const source = { connect: vi.fn(), disconnect: vi.fn() };
+const ctxClose = vi.fn().mockResolvedValue(undefined);
+const sentinel = { release: vi.fn().mockResolvedValue(undefined) };
+const wakeRequest = vi.fn();
+const getUserMedia = vi.fn();
+
+class FakeAudioContext {
+  sampleRate = 48000;
+  createMediaStreamSource = vi.fn(() => source);
+  createAnalyser = vi.fn(() => analyser);
+  close = ctxClose;
+}
+
+const original = {
+  mediaDevices: Object.getOwnPropertyDescriptor(navigator, 'mediaDevices'),
+  secure: Object.getOwnPropertyDescriptor(window, 'isSecureContext'),
+  raf: window.requestAnimationFrame,
+  caf: window.cancelAnimationFrame,
+  AudioContext: (window as unknown as Record<string, unknown>).AudioContext,
+};
+
+function def(obj: object, key: string, value: unknown) {
+  Object.defineProperty(obj, key, { value, configurable: true, writable: true });
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  getUserMedia.mockResolvedValue(stream);
+  wakeRequest.mockResolvedValue(sentinel);
+  def(navigator, 'mediaDevices', { getUserMedia });
+  def(navigator, 'wakeLock', { request: wakeRequest });
+  def(window, 'isSecureContext', true);
+  def(window, 'AudioContext', FakeAudioContext);
+  window.requestAnimationFrame = vi.fn(() => 7) as unknown as typeof window.requestAnimationFrame;
+  window.cancelAnimationFrame = vi.fn();
+});
+
+afterEach(() => {
+  if (original.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', original.mediaDevices);
+  else delete (navigator as unknown as Record<string, unknown>).mediaDevices;
+  delete (navigator as unknown as Record<string, unknown>).wakeLock;
+  if (original.secure) Object.defineProperty(window, 'isSecureContext', original.secure);
+  else delete (window as unknown as Record<string, unknown>).isSecureContext;
+  def(window, 'AudioContext', original.AudioContext);
+  window.requestAnimationFrame = original.raf;
+  window.cancelAnimationFrame = original.caf;
+});
+
+describe('useMicPitch', () => {
+  it('começa em idle sem pedir o microfone', () => {
+    const { result } = renderHook(() => useMicPitch());
+    expect(result.current.state).toBe('idle');
+    expect(result.current.freq).toBeNull();
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['NotAllowedError', 'negado'],
+    ['SecurityError', 'negado'],
+    ['NotFoundError', 'sem-microfone'],
+    ['OverconstrainedError', 'sem-microfone'],
+    ['AbortError', 'erro'],
+  ])('getUserMedia rejeitando %s vira %s', async (name, expected) => {
+    getUserMedia.mockRejectedValue(new DOMException('', name));
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    expect(result.current.state).toBe(expected);
+  });
+
+  it('erro que não é DOMException vira erro', async () => {
+    getUserMedia.mockRejectedValue(new Error('x'));
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    expect(result.current.state).toBe('erro');
+  });
+
+  it('contexto inseguro vira inseguro sem chamar getUserMedia', async () => {
+    def(window, 'isSecureContext', false);
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    expect(result.current.state).toBe('inseguro');
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it('sem mediaDevices vira sem-suporte', async () => {
+    def(navigator, 'mediaDevices', undefined);
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    expect(result.current.state).toBe('sem-suporte');
+  });
+
+  it('sucesso: ouvindo, restrições de áudio, fftSize 4096 e wake lock', async () => {
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    expect(result.current.state).toBe('ouvindo');
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+    expect(analyser.fftSize).toBe(4096);
+    expect(wakeRequest).toHaveBeenCalledWith('screen');
+    expect(window.requestAnimationFrame).toHaveBeenCalled();
+  });
+
+  it('lê o analisador em rAF com buffer de 4096 e expõe a frequência', async () => {
+    let frame: FrameRequestCallback = () => {};
+    window.requestAnimationFrame = vi.fn((cb: FrameRequestCallback) => {
+      frame = cb;
+      return 1;
+    }) as unknown as typeof window.requestAnimationFrame;
+    const sr = 48000;
+    const f = 110;
+    analyser.getFloatTimeDomainData.mockImplementation((buf: Float32Array) => {
+      expect(buf.length).toBe(4096);
+      for (let i = 0; i < buf.length; i++) buf[i] = 0.5 * Math.sin((2 * Math.PI * f * i) / sr);
+    });
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    for (let i = 0; i < 6; i++) act(() => frame(0));
+    expect(result.current.freq).not.toBeNull();
+    expect(Math.abs(result.current.freq! - f)).toBeLessThan(1);
+  });
+
+  it('stop para as faixas, fecha o contexto, cancela o rAF e libera o wake lock', async () => {
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    await flush();
+    act(() => result.current.stop());
+    expect(track.stop).toHaveBeenCalled();
+    expect(ctxClose).toHaveBeenCalled();
+    expect(window.cancelAnimationFrame).toHaveBeenCalledWith(7);
+    expect(sentinel.release).toHaveBeenCalled();
+    expect(result.current.state).toBe('idle');
+    expect(result.current.freq).toBeNull();
+  });
+
+  it('unmount para faixas, fecha contexto e libera o sentinel', async () => {
+    const { result, unmount } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    await flush();
+    unmount();
+    expect(track.stop).toHaveBeenCalled();
+    expect(ctxClose).toHaveBeenCalled();
+    expect(sentinel.release).toHaveBeenCalled();
+  });
+
+  it('stop durante o pedido de permissão não deixa o microfone aberto', async () => {
+    let resolve!: (s: unknown) => void;
+    getUserMedia.mockReturnValue(new Promise((r) => (resolve = r)));
+    const { result } = renderHook(() => useMicPitch());
+    let p!: Promise<void>;
+    act(() => {
+      p = result.current.start();
+    });
+    expect(result.current.state).toBe('pedindo');
+    act(() => result.current.stop());
+    await act(async () => {
+      resolve(stream);
+      await p;
+    });
+    expect(track.stop).toHaveBeenCalled();
+    expect(result.current.state).toBe('idle');
+  });
+});

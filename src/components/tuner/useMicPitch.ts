@@ -1,0 +1,125 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPitchDetector, createSmoother } from '../../audio/pitch';
+import { keepScreenOn } from '../../lib/wakeLock';
+
+export type MicState =
+  | 'idle'
+  | 'pedindo'
+  | 'ouvindo'
+  | 'negado'
+  | 'sem-microfone'
+  | 'inseguro'
+  | 'sem-suporte'
+  | 'erro';
+
+const BUFFER_SIZE = 4096;
+
+interface Session {
+  stream: MediaStream;
+  ctx: AudioContext;
+  raf: number;
+  wake: { release(): void } | null;
+}
+
+function errorState(e: unknown): MicState {
+  const name = e instanceof DOMException ? e.name : '';
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'negado';
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'sem-microfone';
+  return 'erro';
+}
+
+export function useMicPitch(): {
+  state: MicState;
+  freq: number | null;
+  start(): Promise<void>;
+  stop(): void;
+} {
+  const [state, setState] = useState<MicState>('idle');
+  const [freq, setFreq] = useState<number | null>(null);
+  const session = useRef<Session | null>(null);
+  const attempt = useRef(0);
+  const mounted = useRef(true);
+
+  const teardown = useCallback(() => {
+    const s = session.current;
+    session.current = null;
+    if (!s) return;
+    cancelAnimationFrame(s.raf);
+    s.wake?.release();
+    s.stream.getTracks().forEach((t) => t.stop());
+    void s.ctx.close().catch(() => {});
+  }, []);
+
+  const stop = useCallback(() => {
+    attempt.current++;
+    teardown();
+    if (mounted.current) {
+      setFreq(null);
+      setState('idle');
+    }
+  }, [teardown]);
+
+  const start = useCallback(async () => {
+    teardown();
+    const id = ++attempt.current;
+    setFreq(null);
+    if (!window.isSecureContext) return setState('inseguro');
+    if (!navigator.mediaDevices?.getUserMedia) return setState('sem-suporte');
+    const Ctor: typeof AudioContext | undefined =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return setState('sem-suporte');
+
+    setState('pedindo');
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch (e) {
+      if (id === attempt.current && mounted.current) setState(errorState(e));
+      return;
+    }
+    if (id !== attempt.current || !mounted.current) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
+    let ctx: AudioContext | null = null;
+    try {
+      ctx = new Ctor();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = BUFFER_SIZE;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const detect = createPitchDetector(BUFFER_SIZE);
+      const smoother = createSmoother(5);
+      const buf = new Float32Array(BUFFER_SIZE);
+      const sampleRate = ctx.sampleRate;
+      const s: Session = { stream, ctx, raf: 0, wake: keepScreenOn() };
+      session.current = s;
+      const tick = () => {
+        analyser.getFloatTimeDomainData(buf);
+        setFreq(smoother.push(detect(buf, sampleRate)?.freq ?? null));
+        s.raf = requestAnimationFrame(tick);
+      };
+      s.raf = requestAnimationFrame(tick);
+      setState('ouvindo');
+    } catch (e) {
+      session.current = null;
+      stream.getTracks().forEach((t) => t.stop());
+      void ctx?.close().catch(() => {});
+      setState('erro');
+    }
+  }, [teardown]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      attempt.current++;
+      teardown();
+    };
+  }, [teardown]);
+
+  return { state, freq, start, stop };
+}
