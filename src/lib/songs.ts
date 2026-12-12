@@ -1,8 +1,40 @@
 import type { z } from 'astro/zod';
 import { toRomaji } from 'wanakana';
-import type { songSchema } from '../content/schemas';
+import type { GENRES, songSchema } from '../content/schemas';
 
 export type SongData = z.infer<typeof songSchema>;
+export type Genre = (typeof GENRES)[number];
+
+/** Nome do gênero na interface; o slug fica para valores, URLs e ids. */
+export const GENRE_LABELS: Record<Genre, string> = {
+  metal: 'Metal',
+  'nu-metal': 'Nu metal',
+  grunge: 'Grunge',
+  punk: 'Punk',
+  rock: 'Rock',
+  blues: 'Blues',
+  funk: 'Funk',
+  'j-rock': 'J-rock',
+  'j-pop': 'J-pop',
+  'city-pop': 'City pop',
+  anisong: 'Anisong',
+};
+
+export function genreLabel(genre: string): string {
+  return GENRE_LABELS[genre as Genre] ?? genre;
+}
+
+const JAPANESE = /[぀-ヿ㐀-鿿]/;
+
+/**
+ * Separa a parte em japonês de um título de exibição (`紅蓮華 - Gurenge`): `ja` leva o
+ * `lang="ja"` e só existe quando há kana ou kanji. `rest` é o que sobra, com o ` - Gurenge`.
+ */
+export function splitJapaneseTitle(title: string): { ja: string | null; rest: string } {
+  if (!JAPANESE.test(title)) return { ja: null, rest: title };
+  const cut = title.indexOf(' - ');
+  return cut < 0 ? { ja: title, rest: '' } : { ja: title.slice(0, cut), rest: title.slice(cut) };
+}
 
 const REPO_ISSUES = 'https://github.com/Vini1307/shut-up-and-play/issues/new';
 

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { searchSongs, type SearchEntry } from '../../lib/songSearch';
 import { songPath } from '../../lib/songPage';
-import { SUGGEST_SONG_URL } from '../../lib/songs';
+import { genreLabel, splitJapaneseTitle, SUGGEST_SONG_URL } from '../../lib/songs';
 import styles from './SongSearch.module.css';
 
 export interface SongSearchMeta {
@@ -14,17 +14,13 @@ interface Props {
   meta: Record<string, SongSearchMeta>;
 }
 
-const JAPANESE = /[぀-ヿ㐀-鿿]/;
-
-/** Título com `lang="ja"` só na parte original, e só quando ela tem kana ou kanji. */
+/** Título com `lang="ja"` só na parte japonesa. */
 function SongTitle({ title }: { title: string }) {
-  if (!JAPANESE.test(title)) return <>{title}</>;
-  const cut = title.indexOf(' - ');
-  if (cut < 0) return <span lang="ja">{title}</span>;
+  const { ja, rest } = splitJapaneseTitle(title);
   return (
     <>
-      <span lang="ja">{title.slice(0, cut)}</span>
-      {title.slice(cut)}
+      {ja !== null && <span lang="ja">{ja}</span>}
+      {rest}
     </>
   );
 }
@@ -47,10 +43,17 @@ export function SongSearch({ index, meta }: Props) {
   const [tuning, setTuning] = useState('');
   const ids = { q: useId(), genre: useId(), tuning: useId() };
 
+  // meta vem do build: faltar uma entrada é bug, não dado opcional
+  const metaOf = (id: string): SongSearchMeta => {
+    const m = meta[id];
+    if (!m) throw new Error(`SongSearch: sem meta para a música ${id}`);
+    return m;
+  };
+
   const genres = useMemo(() => [...new Set(index.map((e) => e.genre))].sort(), [index]);
   const tunings = useMemo(
     () =>
-      [...new Map(index.map((e) => [e.tuning, meta[e.id]?.tuningName ?? e.tuning])).entries()].sort((a, b) =>
+      [...new Map(index.map((e) => [e.tuning, metaOf(e.id).tuningName])).entries()].sort((a, b) =>
         a[1].localeCompare(b[1], 'pt-BR'),
       ),
     [index, meta],
@@ -73,12 +76,14 @@ export function SongSearch({ index, meta }: Props) {
   // URL na forma canônica: só os parâmetros preenchidos.
   useEffect(() => {
     if (!mounted) return;
-    const p = new URLSearchParams();
-    if (q) p.set('q', q);
-    if (genre) p.set('genero', genre);
-    if (tuning) p.set('afinacao', tuning);
+    const p = new URLSearchParams(location.search);
+    for (const [k, v] of [['q', q], ['genero', genre], ['afinacao', tuning]] as const) {
+      if (v) p.set(k, v);
+      else p.delete(k);
+    }
     const qs = p.toString();
-    history.replaceState(history.state, '', `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`);
+    const next = `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`;
+    if (next !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(history.state, '', next);
   }, [mounted, q, genre, tuning]);
 
   const results = useMemo(
@@ -88,6 +93,8 @@ export function SongSearch({ index, meta }: Props) {
 
   return (
     <div className={styles.tool}>
+      {mounted && (
+        <>
       <div className={styles.field}>
         <label htmlFor={ids.q} className={styles.label}>
           Buscar música ou artista
@@ -110,7 +117,7 @@ export function SongSearch({ index, meta }: Props) {
             <option value="">Todos</option>
             {genres.map((g) => (
               <option key={g} value={g}>
-                {g}
+                {genreLabel(g)}
               </option>
             ))}
           </select>
@@ -134,17 +141,19 @@ export function SongSearch({ index, meta }: Props) {
           </select>
         </div>
       </div>
+        </>
+      )}
 
+      <p className={styles.count} aria-live="polite">
+        {mounted && `${results.length} ${results.length === 1 ? 'música' : 'músicas'}`}
+      </p>
       {mounted && (
         <>
-          <p className={styles.count} aria-live="polite">
-            {results.length} {results.length === 1 ? 'música' : 'músicas'}
-          </p>
           {results.length === 0 ? (
             <p className={styles.empty}>
               Nenhuma música encontrada.{' '}
               <a href={SUGGEST_SONG_URL} target="_blank" rel="noopener">
-                Sugira uma no GitHub.
+                Sugira uma no GitHub.<span className="visually-hidden"> (abre em nova aba)</span>
               </a>
             </p>
           ) : (
@@ -156,7 +165,7 @@ export function SongSearch({ index, meta }: Props) {
                       <SongTitle title={e.title} />
                     </span>
                     <span className={styles.meta}>
-                      {e.artist} · {meta[e.id]?.tuningName ?? e.tuning} · dificuldade {meta[e.id]?.difficulty ?? '?'} de 5
+                      {e.artist} · {metaOf(e.id).tuningName} · dificuldade {metaOf(e.id).difficulty} de 5
                     </span>
                   </a>
                 </li>

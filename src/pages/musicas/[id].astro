@@ -19,7 +19,7 @@ import {
   songStaticPaths,
   strumChord,
 } from '../../lib/songPage';
-import { songSearchLinks, type SongData } from '../../lib/songs';
+import { songDisplayTitle, songSearchLinks, splitJapaneseTitle, type SongData } from '../../lib/songs';
 import { tuningPath } from '../../lib/tuningRoutes';
 import { url } from '../../lib/url';
 import { getTuning, type TuningId } from '../../theory';
@@ -55,7 +55,7 @@ const examples = await Promise.all(
 );
 
 const reportHref = songReportUrl(id, song, Astro.site!);
-const japanese = song.titleLatin !== undefined;
+const heading = splitJapaneseTitle(songDisplayTitle(song));
 ---
 
 <BaseLayout
@@ -68,15 +68,8 @@ const japanese = song.titleLatin !== undefined;
       <div class="poster-title">
         <p class="eyebrow">Música</p>
         <h1>
-          {
-            japanese ? (
-              <>
-                <span lang="ja">{song.titleOriginal}</span> - {song.titleLatin}
-              </>
-            ) : (
-              song.titleOriginal
-            )
-          }
+          {heading.ja !== null && <span lang="ja">{heading.ja}</span>}
+          {heading.rest}
         </h1>
       </div>
       <p class="artist">

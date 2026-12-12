@@ -3,7 +3,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { artistStaticPaths, keyNamePt, songPath } from '../../lib/songPage';
-import { songDifficulty, type SongData } from '../../lib/songs';
+import { songDifficulty, songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
 import { url } from '../../lib/url';
 import { getTuning, type TuningId } from '../../theory';
 
@@ -40,16 +40,12 @@ const count = songs.length === 1 ? '1 música verificada' : `${songs.length} mú
         {
           songs.map(({ id, data: s }) => {
             const tuningId = s.tuning as TuningId;
+            const title = splitJapaneseTitle(songDisplayTitle(s));
             return (
               <li data-song={id}>
                 <a class="song-title" href={songPath(id)}>
-                  {s.titleLatin ? (
-                    <>
-                      <span lang="ja">{s.titleOriginal}</span> - {s.titleLatin}
-                    </>
-                  ) : (
-                    s.titleOriginal
-                  )}
+                  {title.ja !== null && <span lang="ja">{title.ja}</span>}
+                  {title.rest}
                 </a>
                 <span class="muted">
                   Tom: {keyNamePt(s.key)} · Afinação: {getTuning(tuningId)!.name} ·

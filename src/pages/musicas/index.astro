@@ -6,7 +6,7 @@ import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { SongSearch, type SongSearchMeta } from '../../components/song/SongSearch';
 import { songPath } from '../../lib/songPage';
 import { buildSearchIndex } from '../../lib/songSearch';
-import { songDifficulty, songDisplayTitle } from '../../lib/songs';
+import { genreLabel, songDifficulty, songDisplayTitle, splitJapaneseTitle } from '../../lib/songs';
 import { url } from '../../lib/url';
 import { getTuning } from '../../theory';
 
@@ -23,9 +23,7 @@ const groups = [...new Set(songs.map((s) => s.data.genre))].sort().map((genre) =
     .map((s) => ({
       href: songPath(s.id),
       title: songDisplayTitle(s.data),
-      japanese: /[぀-ヿ㐀-鿿]/.test(s.data.titleOriginal),
-      original: s.data.titleOriginal,
-      latin: s.data.titleLatin,
+      ...splitJapaneseTitle(songDisplayTitle(s.data)),
       artist: s.data.artist,
     }))
     .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR')),
@@ -59,20 +57,13 @@ const groups = [...new Set(songs.map((s) => s.data.genre))].sort().map((genre) =
       {
         groups.map((g) => (
           <section class="group" aria-labelledby={`genero-${g.genre}`}>
-            <h2 id={`genero-${g.genre}`}>{g.genre}</h2>
+            <h2 id={`genero-${g.genre}`}>{genreLabel(g.genre)}</h2>
             <ul class="list">
               {g.songs.map((s) => (
                 <li>
                   <a href={s.href}>
-                    {s.japanese && s.latin ? (
-                      <>
-                        <span lang="ja">{s.original}</span> - {s.latin}
-                      </>
-                    ) : s.japanese ? (
-                      <span lang="ja">{s.title}</span>
-                    ) : (
-                      s.title
-                    )}
+                    {s.ja !== null && <span lang="ja">{s.ja}</span>}
+                    {s.rest}
                   </a>
                   <span class="muted"> · {s.artist}</span>
                 </li>
