@@ -39,6 +39,15 @@ afterEach(() => {
 });
 
 describe('ChordExplorer', () => {
+  it('?afinacao=padrao com drop-d salvo mostra Padrão, mantém a query e não mexe em $settings', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-d' });
+    visit('?afinacao=padrao');
+    render(<ChordExplorer rootSlug="la" quality="menor" />);
+    expect(select().value).toBe('padrao');
+    expect(window.location.search).toBe('?afinacao=padrao');
+    expect($settings.get().tuning).toBe('drop-d');
+  });
+
   it('alias na URL vira o ID canônico e o select mostra a afinação', () => {
     visit('?afinacao=drop-d-bemol');
     render(<ChordExplorer rootSlug="la" quality="menor" />);

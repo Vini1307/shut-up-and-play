@@ -46,7 +46,10 @@ const strings = Array.from({ length: count }, (_, i) => {
   return { n: i + 1, pt: notePt(note), symbol: noteSymbol(note) };
 });
 
-const steps = tuningId === 'padrao' ? [] : retuneSteps(padrao, tuning);
+// 7 cordas parte da 7 cordas padrão; as demais, da 6 cordas padrão
+const from7 = tuning.family === '7-cordas' && tuningId !== '7-cordas-padrao';
+const base = from7 ? getTuning('7-cordas-padrao')! : padrao;
+const steps = tuningId === 'padrao' || tuningId === '7-cordas-padrao' ? [] : retuneSteps(base, tuning);
 
 // acordes: o power chord na corda mais grave (grafia da afinação) e os abertos de sempre
 const lowest = noteSymbol(midiToNote(tuning.strings[0]!, tuning.spelling).note);
@@ -118,7 +121,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
       </section>
 
       <section aria-labelledby="da-padrao">
-        <h2 id="da-padrao">Da padrão para cá</h2>
+        <h2 id="da-padrao">{from7 ? 'Da 7 cordas padrão para cá' : 'Da padrão para cá'}</h2>
         {
           steps.length > 0 ? (
             <ol class="steps">

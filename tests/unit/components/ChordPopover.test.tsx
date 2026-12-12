@@ -141,6 +141,16 @@ describe('ChordPopover', () => {
     expect(more.getAttribute('href')!.endsWith('?afinacao=drop-d')).toBe(true);
   });
 
+  it('com tuning="padrao" e drop-d salvo, chip e "Ver acorde completo" mantêm ?afinacao=padrao', () => {
+    settings({ tuning: 'drop-d' });
+    render(<ChordPopover symbol="Em" tuning="padrao" />);
+    const chip = screen.getByRole('link', { name: 'Em' });
+    expect(chip.getAttribute('href')!.endsWith('?afinacao=padrao')).toBe(true);
+    openByFocus(chip);
+    const more = screen.getByRole('link', { name: 'Ver acorde completo' });
+    expect(more.getAttribute('href')!.endsWith('?afinacao=padrao')).toBe(true);
+  });
+
   it('símbolo inválido vira só texto: sem botão, link ou popover', () => {
     const errors = vi.spyOn(console, 'error');
     const { container } = render(<ChordPopover symbol="xyz" />);

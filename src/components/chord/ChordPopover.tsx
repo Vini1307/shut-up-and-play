@@ -63,7 +63,7 @@ export function resolveChord(symbol: string, tuning?: TuningId): ResolvedChord |
     quality,
     rootSlug,
     text: chordSymbol(root, quality),
-    href: MVP_QUALITY_IDS.includes(quality) ? chordPath(rootSlug, quality, tuning) : null,
+    href: MVP_QUALITY_IDS.includes(quality) ? chordPath(rootSlug, quality, tuning, true) : null,
   };
 }
 
@@ -267,7 +267,7 @@ function PopoverBody({ chord, tuningId }: { chord: ResolvedChord; tuningId: Tuni
         </span>
       )}
       {chord.href && (
-        <a className={styles.more} href={chordPath(chord.rootSlug, quality, tuning.id)}>
+        <a className={styles.more} href={chordPath(chord.rootSlug, quality, tuning.id, tuningId !== undefined)}>
           Ver acorde completo
         </a>
       )}

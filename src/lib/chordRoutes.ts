@@ -8,8 +8,17 @@ import {
 } from '../theory';
 import { url } from './url';
 
-export function chordPath(rootSlug: string, quality: ChordQualityId, tuningId?: TuningId): string {
-  const query = tuningId && tuningId !== 'padrao' ? `?afinacao=${tuningId}` : '';
+/**
+ * `keepPadrao`: links com afinação fixa mantêm `?afinacao=padrao`, senão a página de acorde
+ * cairia na afinação salva do visitante.
+ */
+export function chordPath(
+  rootSlug: string,
+  quality: ChordQualityId,
+  tuningId?: TuningId,
+  keepPadrao = false,
+): string {
+  const query = tuningId && (keepPadrao || tuningId !== 'padrao') ? `?afinacao=${tuningId}` : '';
   return url(`/acordes/${rootSlug}/${quality}/${query}`);
 }
 
