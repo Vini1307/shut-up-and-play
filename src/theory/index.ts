@@ -6,3 +6,4 @@ export * from './retune';
 export * from './pitch';
 export * from './keys';
 export * from './transpose';
+export * from './easy';

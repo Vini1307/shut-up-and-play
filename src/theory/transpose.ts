@@ -85,6 +85,18 @@ export interface CapoOption {
   easy: number;
 }
 
+/** Formas tocadas com o capotraste: tom que soa menos o capo e a afinação, em ♯, na ordem dada. */
+export function capoShapes(
+  chords: { root: SpelledNote; quality: ChordQualityId }[],
+  capo: number,
+  tuningOffset = 0,
+): { root: SpelledNote; quality: ChordQualityId }[] {
+  return chords.map((c) => ({
+    root: spellPitchClass(shift(c.root, -capo - tuningOffset), 'sharp'),
+    quality: c.quality,
+  }));
+}
+
 export function capoSuggestions(
   chords: { root: SpelledNote; quality: ChordQualityId }[],
   opts: { tuningOffset?: number; maxCapo?: number } = {},
@@ -92,10 +104,7 @@ export function capoSuggestions(
   const { tuningOffset = 0, maxCapo = 7 } = opts;
   const options: CapoOption[] = [];
   for (let capo = 0; capo <= maxCapo; capo++) {
-    const shapes = chords.map((c) => ({
-      root: spellPitchClass(shift(c.root, -capo - tuningOffset), 'sharp'),
-      quality: c.quality,
-    }));
+    const shapes = capoShapes(chords, capo, tuningOffset);
     const easy = shapes.filter((s) =>
       EASY_SHAPES.some((e) => e.quality === s.quality && toPitchClass(e.root) === toPitchClass(s.root)),
     ).length;
