@@ -45,7 +45,7 @@ export function KeyPicker({ tonic, mode, onChange }: KeyPickerProps) {
               type="button"
               className={styles.keyButton}
               aria-pressed={p === pc}
-              aria-label={`Tônica ${notePt(t)}`}
+              aria-label={`Tônica ${noteSymbol(t)} (${notePt(t)})`}
               onClick={() => onChange(t, mode)}
             >
               {noteSymbol(t)}

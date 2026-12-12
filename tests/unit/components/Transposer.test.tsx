@@ -78,7 +78,7 @@ describe('Transposer', () => {
     expect(
       screen.getByText('Drop e afinações abertas mudam cordas diferentes, então o guia usa a afinação padrão.'),
     ).toBeTruthy();
-    const select = screen.getByLabelText('Qual afinação a sua guitarra está?') as HTMLSelectElement;
+    const select = screen.getByLabelText('Em qual afinação está a sua guitarra?') as HTMLSelectElement;
     expect(select.value).toBe('padrao');
     expect([...select.options].some((o) => o.value === 'drop-d')).toBe(false);
   });
@@ -86,7 +86,7 @@ describe('Transposer', () => {
   it('afinação uniforme do ajuste vem primeiro e selecionada', () => {
     $settings.set({ ...DEFAULT_SETTINGS, tuning: 'd-padrao' });
     renderAt('');
-    const select = screen.getByLabelText('Qual afinação a sua guitarra está?') as HTMLSelectElement;
+    const select = screen.getByLabelText('Em qual afinação está a sua guitarra?') as HTMLSelectElement;
     expect(select.value).toBe('d-padrao');
     expect(select.options[0]!.value).toBe('d-padrao');
   });
@@ -113,6 +113,53 @@ describe('Transposer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Copiar' }));
     await screen.findByText('Copiado');
     expect(writes).toEqual(['Intro: A\nF♯m']);
+  });
+});
+
+describe('Transposer: entrada e avisos', () => {
+  it('digitar "-3" nos semitons dá −3 e "12" não zera', () => {
+    renderAt('?acordes=C&semitons=2');
+    const input = screen.getByLabelText('Semitons') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '' } });
+    expect(input.value).toBe('');
+    fireEvent.change(input, { target: { value: '-3' } });
+    expect(input.value).toBe('-3');
+    expect(param('semitons')).toBe('-3');
+    expect(result().textContent).toBe('A');
+    fireEvent.change(input, { target: { value: '12' } });
+    expect(input.value).toBe('12');
+    expect(param('semitons')).toBe('-3');
+    fireEvent.blur(input);
+    expect(input.value).toBe('-3');
+  });
+
+  it('o aviso de afinações não uniformes some ao escolher outra afinação', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-d' });
+    renderAt('');
+    const msg = /Drop e afinações abertas/;
+    expect(screen.queryByText(msg)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Em qual afinação está a sua guitarra?'), {
+      target: { value: 'd-padrao' },
+    });
+    expect(screen.queryByText(msg)).toBeNull();
+  });
+
+  it('a legenda de "não reconhecido" só aparece com trecho não reconhecido', () => {
+    renderAt(`?acordes=${encodeURIComponent('G | Em')}`);
+    expect(screen.queryByText(/Sublinhado pontilhado/)).toBeNull();
+    cleanup();
+    renderAt(`?acordes=${encodeURIComponent('Intro: G')}`);
+    expect(screen.getByText('Sublinhado pontilhado = não reconhecido.')).toBeTruthy();
+  });
+
+  it('Copiar com falha mostra "Não deu para copiar"', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => Promise.reject(new Error('negado')) },
+    });
+    renderAt('?acordes=C');
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar' }));
+    await screen.findByText('Não deu para copiar');
   });
 });
 

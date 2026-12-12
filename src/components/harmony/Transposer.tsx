@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   TUNINGS,
   capoSuggestions,
@@ -13,6 +13,7 @@ import {
   type TuningId,
 } from '../../theory';
 import { $settings, type Settings } from '../../stores/settings';
+import { updateSettings } from '../settings/actions';
 import { ChordPopover } from '../chord/ChordPopover';
 import styles from './Transposer.module.css';
 
@@ -56,7 +57,9 @@ export function Transposer() {
   const [initial] = useState(readUrl);
   const [text, setText] = useState(initial.text);
   const [semitones, setSemitones] = useState(initial.semitones);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [shiftDraft, setShiftDraft] = useState<string | null>(null);
   const [guideTuning, setGuideTuning] = useState<TuningId>(() => {
     const cur = getTuning($settings.get().tuning);
     return cur && uniformOffset(cur) !== null ? cur.id : 'padrao';
@@ -107,18 +110,24 @@ export function Transposer() {
   const best = options[0];
   const total = options[0] ? options[0].shapes.length : 0;
 
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  const hasUnknown = tokens.some((t) => t.kind !== 'chord' && !/^(\s+|\|)$/.test(t.original));
+
   function shiftBy(d: number) {
+    setShiftDraft(null);
     setSemitones((s) => Math.min(MAX_SHIFT, Math.max(-MAX_SHIFT, s + d)));
   }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(transposedText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopyStatus('copied');
     } catch {
-      setCopied(false);
+      setCopyStatus('failed');
     }
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyStatus(null), 2000);
   }
 
   return (
@@ -154,8 +163,16 @@ export function Transposer() {
               min={-MAX_SHIFT}
               max={MAX_SHIFT}
               step={1}
-              value={semitones}
-              onChange={(e) => setSemitones(parseShift(e.target.value))}
+              value={shiftDraft ?? semitones}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setShiftDraft(raw);
+                if (/^-?\d+$/.test(raw)) {
+                  const n = Number(raw);
+                  if (n >= -MAX_SHIFT && n <= MAX_SHIFT) setSemitones(n);
+                }
+              }}
+              onBlur={() => setShiftDraft(null)}
             />
             <button type="button" className={styles.button} onClick={() => shiftBy(1)}>
               +½ tom
@@ -175,7 +192,7 @@ export function Transposer() {
                 type="button"
                 className={styles.button}
                 aria-pressed={settings.accidentals === s.id}
-                onClick={() => $settings.set({ ...$settings.get(), accidentals: s.id })}
+                onClick={() => updateSettings({ accidentals: s.id })}
               >
                 {s.label}
               </button>
@@ -205,12 +222,13 @@ export function Transposer() {
             );
           })}
         </div>
+        {hasUnknown && <p className={styles.hint}>Sublinhado pontilhado = {UNRECOGNIZED}.</p>}
         <div className={styles.group}>
           <button type="button" className={styles.button} onClick={copy}>
             Copiar
           </button>
           <span className={styles.hint} role="status">
-            {copied ? 'Copiado' : ''}
+            {copyStatus === 'copied' ? 'Copiado' : copyStatus === 'failed' ? 'Não deu para copiar' : ''}
           </span>
         </div>
       </section>
@@ -221,7 +239,7 @@ export function Transposer() {
         </h3>
         <div className={styles.field}>
           <label htmlFor={ids.tuning} className={styles.label}>
-            Qual afinação a sua guitarra está?
+            Em qual afinação está a sua guitarra?
           </label>
           <select
             id={ids.tuning}
@@ -235,7 +253,7 @@ export function Transposer() {
               </option>
             ))}
           </select>
-          {!currentIsUniform && (
+          {!currentIsUniform && guideTuning === 'padrao' && (
             <p className={styles.hint}>
               Drop e afinações abertas mudam cordas diferentes, então o guia usa a afinação padrão.
             </p>
