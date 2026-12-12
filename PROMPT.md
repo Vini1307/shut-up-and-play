@@ -94,8 +94,22 @@ Ainda não visto nos sites de referência (não bloqueia): layout no celular e o
   - Explicar no "Como usar" o que o modo faz
 - **Acessibilidade geral**: navegação por teclado, contraste adequado (ver "Temas"), opção de reduzir animações, tamanho de fonte ajustável e cores que não dependam só de cor para diferenciar (ex.: tônica marcada com cor **e** forma)
 
+### Ideias da pesquisa de sites em português (12/12/2026)
+Vistas no Strino (strino.app), Cifras.com.br, Musicca, Super Partituras e Cifra Club (este só por fontes indiretas: o site bloqueou o acesso). Cada ideia já indica onde entra no roadmap.
+- **Afinador** (item 8): tocar a nota de cada corda na tela para afinar de ouvido (sem microfone ou em lugar barulhento); Lá de referência 432/440/442/444 Hz; aviso "o som do microfone não sai do seu aparelho" junto do pedido de permissão.
+- **Metrônomo** (item 8): clicar num tempo alterna acento/normal/mudo; subdivisões incluindo tercinas (shuffle); atalhos de teclado (espaço toca/para, setas mudam o BPM, T marca o tempo); dica "tocou limpo 3 vezes, suba 4–8 BPM".
+- **Acordes** (complemento do item 6): ouvir nota por nota (arpejo) e tocar cada corda; função harmônica do acorde ("C é tônica em Dó maior e subdominante em Sol").
+- **`<Batida>`** (item 9, usado também na Trilha 0–1): padrão de batida com setas ↓↑ que **toca junto com o metrônomo**. Os sites brasileiros só mostram a batida parada; aqui é diferencial. Alguns ritmos brasileiros de base (balada, pop-rock nacional, reggae) sem tirar o foco do site.
+- **Versão fácil da música** (item 9): simplificar a progressão (C7M → C, pestana → forma aberta + capotraste) e selo de dificuldade 1–5 derivado do nível da trilha.
+- **"Reportar erro"** (item 9) em cada música e acorde: link que abre uma issue no GitHub já preenchida (usa os modelos de issue de "Comunidade e escalabilidade").
+- **Modo impressão** (item 9): CSS de impressão para a página da música.
+- **Escalas** (item 12): "mesmas notas, outra tônica" (escalas e modos relativos); "acordes que nascem desta escala"; uma frase com a personalidade de cada escala.
+- **Treinador de notas com a guitarra de verdade** (V1, junto do item 16): a nota aparece/cai na tela e a pessoa toca na guitarra; o microfone reconhece (qualquer oitava vale). Reaproveita a detecção de nota do afinador.
+
+**Avaliado e descartado:** tirar acordes de link do YouTube/TikTok com IA (precisa de servidor e esbarra em direito autoral); letra com auto-rolagem e "criar minha versão" da cifra (o site não publica letras); cavaquinho, ukulele e site em vários idiomas (tiram o foco; no máximo citar o violão 7 cordas do choro, com o grave em Dó); login, embaixadores e videoaulas (precisam de servidor); jogo de teclado estilo "toque as notas que caem" e loops de percussão gravados.
+
 ### Sugestões para avaliar (depois do V2)
-Gerador de riff (notas soltas da pentatônica/escala sobre power chord, com a tônica como âncora; **V2**, depois que a trilha ensinar escala), identificador de acorde (os dois concorrentes têm), arpejos, "acordes → escalas para solar", treinador de notas no braço, leitor de ritmo, backing track em loop no Campo harmônico, glossário, favoritos (acordes, escalas e músicas salvos em `localStorage`), alphaTab, Giscus.
+Gerador de riff (notas soltas da pentatônica/escala sobre power chord, com a tônica como âncora; **V2**, depois que a trilha ensinar escala), identificador de acorde (os dois concorrentes têm), arpejos, "acordes → escalas para solar", leitor de ritmo, backing track em loop no Campo harmônico, glossário, favoritos (acordes, escalas e músicas salvos em `localStorage`), alphaTab, Giscus.
 
 ## Trilha de aprendizado
 Baseada em duas referências: https://www.guitarorb.com/learning-guitar-roadmap/ (ordem das habilidades) e https://www.fachords.com/guitar-practice-routine/ (estrutura do treino diário). A ideia é juntar o **mapa de habilidades** de uma com a **rotina de treino** da outra. Detalhes e justificativas: `docs/pesquisa/02-teoria-e-trilha.md` §2–3.
@@ -141,17 +155,17 @@ Critério: o que um iniciante usa **na primeira semana** e o que **sustenta todo
 
 6. **Acordes**: tríades, power chords, tétrades e sus/add, com várias digitações, fórmula, "som", "Como usar" e exemplos. Uma página por acorde, estado na URL, recalculado para a afinação escolhida. Inclui o componente `<Acorde>` inline: desenho do acorde num popover ao passar o mouse/tocar.
 7. **Afinações**: padrão, E♭, D, Drop D/C♯/C/B, Open G/D/E e 7 cordas como opção. Explica a enarmonia e mostra as músicas de cada uma.
-8. **Afinador** (microfone) e **metrônomo** (compassos irregulares e compostos, swing) com Wake Lock.
-9. **Músicas**: um arquivo por música (só `verified: true` aparece), páginas por música/artista e busca em kanji, kana ou romaji.
+8. **Afinador** (microfone) e **metrônomo** (compassos irregulares e compostos, swing) com Wake Lock. Incluir as ideias de afinador e metrônomo da "pesquisa de sites em português".
+9. **Músicas**: um arquivo por música (só `verified: true` aparece), páginas por música/artista e busca em kanji, kana ou romaji. Com `<Batida>`, versão fácil, "reportar erro" e modo impressão (ver "pesquisa de sites em português").
 10. **Trilha níveis 0–2** com critérios e checkbox de progresso em `localStorage`.
 11. **Home** com "Comece aqui" na primeira visita e painel simples nas seguintes.
 
 ### V1 (marco 2): teoria e solo
-12. Escalas: braço inteiro + desenhos, pentatônica, blues, maior.
+12. Escalas: braço inteiro + desenhos, pentatônica, blues, maior. Com escalas relativas, acordes da escala e a "personalidade" de cada uma.
 13. Intervalos, com áudio.
 14. Técnicas, com `<Tab>` própria.
 15. Seção Blues.
-16. Treino de ouvido (intervalos e maior/menor).
+16. Treino de ouvido (intervalos e maior/menor) e treinador de notas com a guitarra de verdade (microfone).
 17. Trilha níveis 3–4.
 18. Campo harmônico e ciclo das quintas, com o **montador de progressão** (loop + metrônomo + transpor).
 19. Transpositor/capotraste.
