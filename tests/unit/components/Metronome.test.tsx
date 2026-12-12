@@ -137,4 +137,11 @@ describe('Metronome', () => {
     expect(engine.stop).toHaveBeenCalled();
     expect(release).toHaveBeenCalledTimes(1);
   });
+
+  it('Espaço com o foco num botão de tempo não aciona o atalho global', async () => {
+    mount();
+    const beat = screen.getByRole('button', { name: 'Tempo 2: normal' });
+    await act(async () => press({ key: ' ' }, beat));
+    expect(engine.start).not.toHaveBeenCalled();
+  });
 });

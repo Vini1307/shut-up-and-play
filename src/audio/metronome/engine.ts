@@ -81,19 +81,26 @@ export function createMetronomeEngine(): MetronomeEngine {
     if (!playing || !current) return;
     const p = current;
     const transport = T.getTransport();
-    const spb = 60 / transport.bpm.value;
-    const draw = T.getDraw();
+    const ppq = transport.PPQ;
     const beats = beatsPerBar(p.meter);
+    const barStart = Math.round(transport.getTicksAtTime(time));
 
+    /*
+     * Cada clique e cada pulso visual é um evento do Transport, posicionado em ticks a partir
+     * do início do compasso: (1) Transport.cancel() em stop() os remove, então nada soa depois
+     * de parar; (2) uma troca de BPM no meio do compasso não desloca nada, pois a grade de
+     * ticks acompanha o BPM. O que cai exatamente no início do compasso toca já, com `time`.
+     */
+    const at = (ticks: number, fn: (t: number) => void) => {
+      if (ticks <= 0) fn(time);
+      else transport.schedule((t) => playing && fn(t), `${barStart + ticks}i`);
+    };
     for (let b = 0; b < beats; b++) {
-      draw.schedule(() => listeners.forEach((cb) => cb(b)), time + b * spb);
+      at(b * ppq, (t) => T.getDraw().schedule(() => listeners.forEach((cb) => cb(b)), t));
     }
     for (const c of buildBar(p)) {
-      synth?.triggerAttackRelease(
-        FREQ[c.level],
-        CLICK_SECONDS,
-        time + c.atBeats * spb,
-        c.level === 'sub' ? SUB_VELOCITY : 1,
+      at(Math.round(c.atBeats * ppq), (t) =>
+        synth?.triggerAttackRelease(FREQ[c.level], CLICK_SECONDS, t, c.level === 'sub' ? SUB_VELOCITY : 1),
       );
     }
 
@@ -106,6 +113,7 @@ export function createMetronomeEngine(): MetronomeEngine {
 
   async function begin(p: MetronomeParams): Promise<{ ok: boolean }> {
     const gen = generation;
+    current = p;
     try {
       // Com o módulo já carregado, `start()` roda síncrono, ainda dentro do gesto do usuário.
       const T = tone ?? (await loadTone());
@@ -117,8 +125,9 @@ export function createMetronomeEngine(): MetronomeEngine {
         envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.02 },
       }).toDestination();
       const transport = T.getTransport();
-      current = p;
-      transport.bpm.value = p.bpm;
+      const latest = current ?? p; // update() ou start() durante o carregamento valem mais que `p`
+      current = latest;
+      transport.bpm.value = latest.bpm;
       playing = true;
       schedule(T, 0);
       transport.start();
@@ -156,7 +165,10 @@ export function createMetronomeEngine(): MetronomeEngine {
       if (repeatId !== null) transport.clear(repeatId);
       repeatId = null;
       transport.stop();
-      transport.cancel();
+      transport.cancel(); // remove também os cliques e pulsos já agendados no Transport
+      tone.getDraw().cancel();
+      synth?.dispose(); // corta qualquer som já enviado ao áudio
+      synth = null;
     },
     onBeat(cb) {
       listeners.add(cb);

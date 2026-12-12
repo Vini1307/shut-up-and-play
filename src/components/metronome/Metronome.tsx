@@ -152,13 +152,16 @@ export function Metronome() {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
       const s = shortcuts.current;
+      // num botão, o Espaço já aciona o próprio botão; o atalho global tocaria em dobro
+      const onButton = e.target instanceof Element && e.target.closest('button') !== null;
       if (e.key === ' ') {
+        if (onButton) return;
         e.preventDefault();
         s.toggle();
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
         s.nudge((e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1));
-      } else if (e.key === 't' || e.key === 'T') {
+      } else if ((e.key === 't' || e.key === 'T') && !onButton) {
         s.tap();
       }
     }
