@@ -276,7 +276,8 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
     font-size: var(--step-3);
   }
 
-  /* pares de seções lado a lado em telas largas */
+  /* .guide: pares de seções lado a lado em telas largas; .strings-grid fica numa coluna
+     (as cordas já ocupam a largura toda em linha) */
   .guide,
   .strings-grid {
     display: grid;

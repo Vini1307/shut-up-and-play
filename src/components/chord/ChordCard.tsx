@@ -1,8 +1,9 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { playStrum, preloadAudio, preloadSamples } from '../../audio/engine';
+import { playStrum, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { AUDIO_FAILED_MESSAGE } from '../../audio/messages';
+import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
 import { $settings } from '../../stores/settings';
 import {
@@ -56,15 +57,7 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
 
   // só no cliente: o servidor não sabe se é iPhone
   useEffect(() => setIosNotice(shouldShowIosNotice()), []);
-  // baixa o Tone.js com o navegador ocioso, para o primeiro toque já começar o áudio no gesto
-  useEffect(() => {
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(() => void preloadAudio(), { timeout: 3000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const t = setTimeout(() => void preloadAudio(), 1500);
-    return () => clearTimeout(t);
-  }, []);
+  useIdleAudioPreload();
   useEffect(() => {
     mounted.current = true;
     const pending = timers.current;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { playStrum, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { OPEN_STRINGS_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
+import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { $settings } from '../../stores/settings';
 import { getTuning, midiToNote, notePt, noteSymbol, type TuningId } from '../../theory';
 import styles from './OpenStrings.module.css';
@@ -22,6 +23,7 @@ export function OpenStrings({ tuningId }: OpenStringsProps) {
 
   // só no cliente: o servidor não sabe se é iPhone
   useEffect(() => setIosNotice(shouldShowIosNotice()), []);
+  useIdleAudioPreload();
   useEffect(() => {
     mounted.current = true;
     return () => {
