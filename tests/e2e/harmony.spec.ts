@@ -85,3 +85,30 @@ test.describe('atalhos da home', () => {
     await expect(nav.getByRole('link', { name: /Transpositor/ })).toHaveAttribute('href', `${BASE}transpositor/`);
   });
 });
+
+test.describe('layout das páginas de ferramenta', () => {
+  for (const route of ['afinador/', 'metronomo/', 'campo-harmonico/', 'transpositor/']) {
+    test(`${route}: .tool-switch cabe na largura da tela`, async ({ page }) => {
+      await page.goto(route);
+      const box = await page.locator('.tool-switch').boundingBox();
+      const width = page.viewportSize()!.width;
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      for (const link of await page.locator('.tool-switch a').all()) {
+        const b = (await link.boundingBox())!;
+        expect(b.x + b.width).toBeLessThanOrEqual(width);
+        expect(b.height).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+
+  for (const route of ['campo-harmonico/', 'transpositor/']) {
+    test(`${route}: a aba Ferramentas do menu fica marcada`, async ({ page }) => {
+      await page.goto(route);
+      await expect(page.getByRole('navigation', { name: 'Principal' }).locator('[aria-current="page"]')).toHaveText(
+        /Ferramentas/,
+      );
+    });
+  }
+});
