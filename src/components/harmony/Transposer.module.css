@@ -1,0 +1,142 @@
+/*
+ * Transpositor. Texto só em --text/--muted sobre --surface. Todo controle tem pelo menos
+ * --tap (44 px) de altura e largura.
+ */
+.tool {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  color: var(--text);
+}
+@media (min-width: 40rem) {
+  .tool {
+    padding: var(--space-6);
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-6);
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+.heading {
+  font-size: var(--step-1);
+}
+.hint {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.textarea,
+.select,
+.number {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+}
+.textarea {
+  min-height: calc(var(--tap) * 2);
+  padding: var(--space-3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  resize: vertical;
+}
+.select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 var(--space-6) 0 var(--space-3);
+}
+.number {
+  min-height: var(--tap);
+  width: 5rem;
+  text-align: center;
+}
+
+.button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.button[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+@media (hover: hover) {
+  .button:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+}
+
+.result {
+  padding: var(--space-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.unknown {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.summary {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  color: var(--text);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--primary);
+  background: var(--bg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.table th {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+[data-reduced-motion='true'] .button {
+  transition: none;
+}

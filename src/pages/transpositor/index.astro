@@ -1,0 +1,72 @@
+---
+import Acorde from '../../components/chord/Acorde.astro';
+import { Transposer } from '../../components/harmony/Transposer';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { url } from '../../lib/url';
+---
+
+<ToolPage
+  title="Transpositor"
+  fullTitle="Transpositor de acordes e guia de capotraste | Shut Up & Play"
+  description="Cole os acordes de uma música, suba ou desça o tom e veja onde colocar o capotraste para tocar com formas fáceis."
+  heading="Transpositor"
+  lead="Mude o tom de uma música e descubra o capotraste que mantém as formas fáceis."
+  current="transpositor"
+>
+  <Transposer client:only="react" />
+  <noscript>
+    <p>O transpositor precisa de JavaScript para transpor os acordes.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>Cole os acordes da música na caixa de texto.</li>
+        <li>Escolha quantos semitons subir ou descer, de meio em meio tom.</li>
+        <li>Leia o capotraste sugerido e as formas que você vai tocar.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Afinar a guitarra meio tom abaixo é o mesmo que tocar um tom abaixo com as mesmas formas.
+        Com a guitarra em E♭, as formas de <Acorde s="E" />, <Acorde s="A" /> e <Acorde s="D" />
+        soam como <Acorde s="Eb" />, <Acorde s="Ab" /> e <Acorde s="Db" />.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <ul>
+        <li>
+          <strong>Transpor</strong> é somar os mesmos semitons em todo acorde, inclusive no baixo do
+          acorde com barra. A música muda de altura, mas as relações entre os acordes ficam iguais.
+        </li>
+        <li>
+          <strong>Capotraste:</strong> ele sobe a guitarra inteira. Com o capotraste na casa 2, a
+          forma de <Acorde s="G" /> soa como <Acorde s="A" />. Por isso dá para tocar um tom difícil
+          com formas fáceis.
+        </li>
+      </ul>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Transpor só a raiz e esquecer o baixo do acorde com barra: <code>D/F♯</code> subindo um tom
+        vira <code>E/G♯</code>, não <code>E/F♯</code>. Outra confusão é achar que "subir 1 tom" é o
+        mesmo que "1 semitom": 1 tom são 2 semitons.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a href={url('/campo-harmonico/')}>Campo harmônico</a></li>
+        <li><a href={url('/afinacoes/')}>Afinações</a></li>
+        <li><a href={url('/acordes/')}>Acordes</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
