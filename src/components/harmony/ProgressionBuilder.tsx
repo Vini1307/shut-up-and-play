@@ -82,6 +82,8 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
   const [current, setCurrent] = useState<number | null>(null);
   const [audioFailed, setAudioFailed] = useState(false);
   const [bpmDraft, setBpmDraft] = useState<string | null>(null);
+  // valor do controle deslizante durante o arrasto: só vira andamento ao soltar
+  const [rangeDraft, setRangeDraft] = useState<number | null>(null);
   const playingRef = useRef(false);
   const presetId = useId();
   const tempoId = useId();
@@ -144,6 +146,12 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
   function transpose(semitones: number) {
     const pc = ((toPitchClass(tonic) + semitones + 12) % 12) as PitchClass;
     onChange({ ...state, tonic: preferredTonic(pc, mode) });
+  }
+
+  function commitRange() {
+    if (rangeDraft === null) return;
+    setBpm(rangeDraft);
+    setRangeDraft(null);
   }
 
   function setBpm(n: number) {
@@ -364,8 +372,11 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
             aria-label="Andamento"
             min={BPM_MIN}
             max={BPM_MAX}
-            value={bpm}
-            onChange={(e) => setBpm(Number(e.currentTarget.value))}
+            value={rangeDraft ?? bpm}
+            onChange={(e) => setRangeDraft(Number(e.currentTarget.value))}
+            onPointerUp={commitRange}
+            onKeyUp={commitRange}
+            onBlur={commitRange}
           />
           <input
             type="number"

@@ -197,8 +197,10 @@
   border-radius: var(--radius-m);
   cursor: pointer;
 }
-.play:hover {
-  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+@media (hover: hover) {
+  .play:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
 }
 
 .tempo {

@@ -137,12 +137,46 @@ describe('ProgressionBuilder (na HarmonyTool)', () => {
     const play = screen.getByRole('button', { name: 'Tocar' });
     fireEvent.click(play);
     expect(play.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.change(screen.getByRole('slider', { name: 'Andamento' }), { target: { value: '120' } });
+    const slider = screen.getByRole('slider', { name: 'Andamento' });
+    fireEvent.change(slider, { target: { value: '120' } });
+    fireEvent.pointerUp(slider);
     expect(startLoop).toHaveBeenCalledTimes(2);
     expect(stopLoop).not.toHaveBeenCalled();
     expect(param('bpm')).toBe('120');
     unmount();
     expect(stopLoop).toHaveBeenCalled();
+  });
+
+  it('arrastar o andamento tocando só reinicia o loop ao soltar', () => {
+    renderTool();
+    fireEvent.click(screen.getByRole('button', { name: 'Tocar' }));
+    expect(startLoop).toHaveBeenCalledTimes(1);
+    const slider = screen.getByRole('slider', { name: 'Andamento' });
+    for (const v of ['90', '100', '110', '120']) fireEvent.change(slider, { target: { value: v } });
+    expect(startLoop).toHaveBeenCalledTimes(1);
+    expect(param('bpm')).not.toBe('120');
+    fireEvent.pointerUp(slider);
+    expect(startLoop).toHaveBeenCalledTimes(2);
+    expect(param('bpm')).toBe('120');
+    expect(stopLoop).not.toHaveBeenCalled();
+  });
+
+  it('as setas do teclado no andamento confirmam ao soltar a tecla', () => {
+    renderTool();
+    fireEvent.click(screen.getByRole('button', { name: 'Tocar' }));
+    const slider = screen.getByRole('slider', { name: 'Andamento' });
+    fireEvent.change(slider, { target: { value: '101' } });
+    fireEvent.keyUp(slider, { key: 'ArrowRight' });
+    expect(startLoop).toHaveBeenCalledTimes(2);
+    expect(param('bpm')).toBe('101');
+  });
+
+  it('"+½ tom" tocando troca o loop sem parar o som', () => {
+    renderTool();
+    fireEvent.click(screen.getByRole('button', { name: 'Tocar' }));
+    fireEvent.click(screen.getByRole('button', { name: '+½ tom' }));
+    expect(startLoop).toHaveBeenCalledTimes(2);
+    expect(stopLoop).not.toHaveBeenCalled();
   });
 
   it('pagehide e astro:before-swap param o som', () => {
