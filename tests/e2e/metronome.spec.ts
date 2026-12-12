@@ -33,7 +33,7 @@ test('Tocar vira Parar', async ({ page }, info) => {
 });
 
 test('iPhone: o primeiro toque em Tocar inicia o som sem aviso de erro', async ({ page }, info) => {
-  test.skip(info.project.name !== 'iPhone 15', 'regressão do WebKit: Tone.start() fora do gesto ficava pendente');
+  test.skip(info.project.name !== 'iPhone 15', 'só WebKit; o headless não aplica a regra de gesto do iOS (passa também sem a correção), então vale como teste de fumaça');
   await page.goto('metronomo/');
   // dá tempo ao carregamento ocioso do Tone.js, como num usuário que olha a página antes de tocar
   await page.waitForTimeout(2500);
