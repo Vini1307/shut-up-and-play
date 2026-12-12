@@ -1,3 +1,4 @@
+import { PitchDetector } from 'pitchy';
 import { describe, expect, it } from 'vitest';
 import { createPitchDetector, createSmoother } from '../../../src/audio/pitch';
 import { harmonic, sine, whiteNoise } from './signals';
@@ -18,6 +19,15 @@ describe('detector de altura', () => {
   it('harmônicos fortes não derrubam para a oitava errada', () => {
     expect(Math.abs(detect(harmonic(55, SR, N, [0.4, 1, 0.3]), SR)!.freq - 55)).toBeLessThan(0.5);
     expect(Math.abs(detect(harmonic(110, SR, N, [1, 0.6, 0.4]), SR)!.freq - 110)).toBeLessThan(0.5);
+  });
+
+  it('fundamental fraca: o pitchy erra uma oitava acima e a correção de oitava devolve a fundamental', () => {
+    for (const f of [55, 82.41]) {
+      const buf = harmonic(f, SR, N, [0.2, 1, 0.1]);
+      const [raw] = PitchDetector.forFloat32Array(N).findPitch(buf, SR);
+      expect(Math.abs(raw - 2 * f)).toBeLessThan(1); // sem a correção, o resultado seria 2f
+      expect(Math.abs(detect(buf, SR)!.freq - f)).toBeLessThan(0.5);
+    }
   });
 
   it('silêncio, ruído e fora da faixa devolvem null', () => {
