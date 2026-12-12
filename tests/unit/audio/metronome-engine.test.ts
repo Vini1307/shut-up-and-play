@@ -27,7 +27,8 @@ function mockTone() {
       events = [];
     }),
     clear: vi.fn((id: number) => cleared.push(id)),
-    schedule: vi.fn((cb: (t: number) => void, at: string) => {
+    schedule: vi.fn(),
+    scheduleOnce: vi.fn((cb: (t: number) => void, at: string) => {
       events.push({ ticks: parseInt(at, 10), cb });
       return events.length;
     }),
@@ -176,6 +177,14 @@ describe('motor do metrônomo', () => {
     pending.forEach((e) => e.cb(1)); // mesmo se algum escapasse, o motor não toca
     expect(attacks).toHaveLength(0);
     expect(synths[0]!.disposed).toBe(true);
+  });
+
+  it('cliques são eventos de uma vez só (scheduleOnce), para a linha do tempo não crescer', async () => {
+    const { engine, transport, runBar } = await make();
+    await engine.start(P);
+    runBar(0);
+    expect(transport.scheduleOnce).toHaveBeenCalled();
+    expect(transport.schedule).not.toHaveBeenCalled();
   });
 
   it('stop cancela os pulsos visuais pendentes (sem destaque velho depois de parar e tocar)', async () => {

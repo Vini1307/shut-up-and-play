@@ -93,7 +93,7 @@ export function createMetronomeEngine(): MetronomeEngine {
      */
     const at = (ticks: number, fn: (t: number) => void) => {
       if (ticks <= 0) fn(time);
-      else transport.schedule((t) => playing && fn(t), `${barStart + ticks}i`);
+      else transport.scheduleOnce((t) => playing && fn(t), `${barStart + ticks}i`);
     };
     for (let b = 0; b < beats; b++) {
       at(b * ppq, (t) => T.getDraw().schedule(() => listeners.forEach((cb) => cb(b)), t));
@@ -105,7 +105,6 @@ export function createMetronomeEngine(): MetronomeEngine {
     }
 
     if (beats !== scheduledBeats) {
-      const barStart = Math.round(transport.getTicksAtTime(time));
       if (repeatId !== null) transport.clear(repeatId);
       schedule(T, barStart + beats * transport.PPQ);
     }
