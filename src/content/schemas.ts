@@ -1,5 +1,12 @@
 import { z } from 'astro/zod';
-import { MVP_QUALITY_IDS, parseNote, TUNING_IDS, type ChordQualityId, type TuningId } from '../theory';
+import {
+  MVP_QUALITY_IDS,
+  parseDegree,
+  parseNote,
+  TUNING_IDS,
+  type ChordQualityId,
+  type TuningId,
+} from '../theory';
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
@@ -137,4 +144,22 @@ export const tuningTextSchema = z.object({
   enharmonic: tuningText.optional(),
   conceptIds: z.array(z.string().min(1)).optional(),
   related: z.array(z.enum(TUNING_IDS as unknown as [TuningId, ...TuningId[]])).min(1).max(4),
+});
+
+/** Um compasso: `"tok"` ou `"tok_tok"` (dois graus dividem o compasso ao meio). */
+const barToken = z
+  .string()
+  .refine((b) => {
+    const parts = b.split('_');
+    return parts.length <= 2 && parts.every((t) => parseDegree(t) !== null);
+  }, { message: 'compasso deve ser um grau válido ou dois graus separados por _' });
+
+export const progressionSchema = z.object({
+  name: z.string().min(1).max(60),
+  mode: z.enum(['maior', 'menor']),
+  bars: z.array(barToken).min(1).max(12),
+  defaultTonic: z.string().min(1),
+  summary: z.string().min(1).max(300),
+  level: levelNumber,
+  order: z.number().int(),
 });

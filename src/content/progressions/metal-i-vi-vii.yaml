@@ -1,0 +1,7 @@
+name: "i – VI – VII (metal)"
+mode: menor
+bars: [i5, VI5, VII5, i5]
+defaultTonic: mi
+summary: "Subida clássica do metal usando só power chords sobre a tônica, o sexto e o sétimo graus do modo menor. É a base de muitos riffs pesados com distorção."
+level: 2
+order: 7

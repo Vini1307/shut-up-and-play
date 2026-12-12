@@ -111,7 +111,20 @@ describe('stores', () => {
         iosNoticeDismissed: 1,
         extra: 1,
       }),
-    ).toEqual({ ...DEFAULTS, reducedMotion: 'on', fontScale: 1.25, labelMode: 'graus' });
+    ).toEqual({
+      ...DEFAULTS,
+      reducedMotion: 'on',
+      fontScale: 1.25,
+      accidentals: 'sharp',
+      labelMode: 'graus',
+    });
+  });
+
+  it('parseSettings: accidentals aceita auto/sharp/flat e cai em auto no resto', async () => {
+    const { parseSettings } = await import('../../../src/stores/settings');
+    expect(parseSettings({ accidentals: 'flat' }).accidentals).toBe('flat');
+    expect(parseSettings({ accidentals: 'auto' }).accidentals).toBe('auto');
+    expect(parseSettings({ accidentals: 'x' }).accidentals).toBe('auto');
   });
 
   it('parseSettings: afinação validada contra TUNING_IDS', async () => {

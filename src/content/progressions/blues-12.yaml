@@ -1,0 +1,7 @@
+name: "Blues de 12 compassos"
+mode: maior
+bars: [I7, I7, I7, I7, IV7, IV7, I7, I7, V7, IV7, I7, V7]
+defaultTonic: mi
+summary: "Forma fixa de 12 compassos com acordes de sétima sobre I, IV e V. É a espinha dorsal do blues e do rock and roll, e também de muitos solos e jams."
+level: 2
+order: 4

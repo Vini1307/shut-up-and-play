@@ -26,13 +26,14 @@ const SETTINGS_KEY = 'sup:settings:v1';
 
 const REDUCED_MOTION = ['system', 'on', 'off'] as const;
 const FONT_SCALES = [1, 1.125, 1.25] as const;
+const ACCIDENTALS = ['auto', 'sharp', 'flat'] as const;
 const LABEL_MODES = ['dedos', 'notas', 'graus'] as const;
 
 export interface Settings {
   leftHanded: boolean;
   reducedMotion: (typeof REDUCED_MOTION)[number];
   fontScale: (typeof FONT_SCALES)[number];
-  accidentals: 'auto';
+  accidentals: (typeof ACCIDENTALS)[number];
   labelMode: (typeof LABEL_MODES)[number];
   tuning: TuningId;
   a4: A4;
@@ -63,7 +64,7 @@ export function parseSettings(raw: unknown): Settings {
     leftHanded: oneOf(raw['leftHanded'], BOOLS, d.leftHanded),
     reducedMotion: oneOf(raw['reducedMotion'], REDUCED_MOTION, d.reducedMotion),
     fontScale: oneOf(raw['fontScale'], FONT_SCALES, d.fontScale),
-    accidentals: 'auto',
+    accidentals: oneOf(raw['accidentals'], ACCIDENTALS, d.accidentals),
     labelMode: oneOf(raw['labelMode'], LABEL_MODES, d.labelMode),
     tuning: oneOf(raw['tuning'], TUNING_IDS, d.tuning),
     a4: oneOf(raw['a4'], A4_OPTIONS, d.a4),

@@ -69,3 +69,11 @@ export function tuningLabel(t: Tuning): string {
     .map((m) => noteSymbol(midiToNote(m, t.spelling).note))
     .join(' ');
 }
+
+/** Desvio em semitons para o padrão quando as 6 cordas mudam por igual; senão null. */
+export function uniformOffset(t: Tuning): number | null {
+  const std = getTuning('padrao')!;
+  if (t.strings.length !== std.strings.length) return null;
+  const d = t.strings[0]! - std.strings[0]!;
+  return t.strings.every((m, i) => m - std.strings[i]! === d) ? d : null;
+}

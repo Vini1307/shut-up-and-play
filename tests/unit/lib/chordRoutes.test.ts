@@ -4,8 +4,9 @@ import {
   chordPath,
   chordStaticPaths,
   resolveTuningParam,
+  rootSlugForNote,
 } from '../../../src/lib/chordRoutes';
-import { noteSymbol } from '../../../src/theory';
+import { noteSymbol, parseNote } from '../../../src/theory';
 
 describe('chordStaticPaths', () => {
   it('gera 156 páginas, sem tipos do V2', () => {
@@ -64,5 +65,13 @@ describe('chordFromSlugs', () => {
     expect(chordFromSlugs('h', 'menor')).toBeNull();
     expect(chordFromSlugs('la', '9')).toBeNull();
     expect(chordFromSlugs('constructor', 'menor')).toBeNull();
+  });
+});
+
+describe('rootSlugForNote', () => {
+  it('enarmonia aponta para a raiz canônica', () => {
+    expect(rootSlugForNote(parseNote('Db')!)).toBe('do-sustenido');
+    expect(rootSlugForNote(parseNote('A#')!)).toBe('si-bemol');
+    expect(rootSlugForNote(parseNote('C')!)).toBe('do');
   });
 });

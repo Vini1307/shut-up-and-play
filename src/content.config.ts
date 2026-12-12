@@ -1,6 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { chordTypeSchema, conceptSchema, levelSchema, songSchema, tuningTextSchema } from './content/schemas';
+import {
+  chordTypeSchema,
+  conceptSchema,
+  levelSchema,
+  progressionSchema,
+  songSchema,
+  tuningTextSchema,
+} from './content/schemas';
 
 const songs = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/songs' }),
@@ -27,4 +34,9 @@ const tuningTexts = defineCollection({
   schema: tuningTextSchema,
 });
 
-export const collections = { songs, concepts, levels, chordTypes, tuningTexts };
+const progressions = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/progressions' }),
+  schema: progressionSchema,
+});
+
+export const collections = { songs, concepts, levels, chordTypes, tuningTexts, progressions };

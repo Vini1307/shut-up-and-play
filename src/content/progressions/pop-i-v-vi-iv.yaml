@@ -1,0 +1,7 @@
+name: "I – V – vi – IV (pop)"
+mode: maior
+bars: [I, V, vi, IV]
+defaultTonic: do
+summary: "A progressão mais usada do pop: tônica, dominante, relativa menor e subdominante. Aparece em incontáveis músicas de pop, rock e j-pop, e soa familiar logo no primeiro compasso."
+level: 1
+order: 1

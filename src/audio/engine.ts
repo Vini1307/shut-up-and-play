@@ -1,9 +1,12 @@
 import { url } from '../lib/url';
 import { midiToFreq, type A4 } from '../theory/pitch';
 import type { StrumEvent } from './schedule';
+import type { LoopBeat } from './loop';
 
 type ToneModule = typeof import('tone');
 type Sampler = InstanceType<ToneModule['Sampler']>;
+type Part = { stop(): unknown; dispose(): unknown };
+type ClickSynth = InstanceType<ToneModule['Synth']>;
 
 export type PlayResult = { ok: true } | { ok: false; reason: 'load-failed' };
 
@@ -162,4 +165,102 @@ export function playStrum(
   });
   inFlight = p;
   return p;
+}
+
+const CLICK_ACCENT_HZ = 1500;
+const CLICK_HZ = 1000;
+const CLICK_SECONDS = 0.03;
+
+let clickSynth: ClickSynth | null = null;
+let loopPart: Part | null = null;
+/** Cada startLoop/stopLoop troca a geração: pedidos antigos ainda carregando se descartam. */
+let loopGen = 0;
+
+/** Clique curto, criado uma vez (não há Metrônomo para reaproveitar). */
+function getClick(T: ToneModule): ClickSynth {
+  clickSynth ??= new T.Synth({
+    oscillator: { type: 'square' },
+    envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.03 },
+    volume: -14,
+  }).toDestination();
+  return clickSynth;
+}
+
+function disposePart(): void {
+  if (!loopPart) return;
+  loopPart.stop();
+  loopPart.dispose();
+  loopPart = null;
+}
+
+async function loop(
+  cycle: { beats: LoopBeat[]; durationSec: number },
+  strums: StrumEvent[][][],
+  opts: { onBeat?: (b: LoopBeat) => void },
+  gen: number,
+): Promise<PlayResult> {
+  try {
+    const T = tone ?? (await loadTone());
+    const started = settlesInTime(T.start(), START_TIMEOUT_MS);
+    const sampler = loadSampler(T);
+    const samplerOk = settlesInTime(sampler, SAMPLES_TIMEOUT_MS);
+    if (!(await started) || !(await samplerOk)) return { ok: false, reason: 'load-failed' };
+    const synth = await sampler;
+    if (gen !== loopGen) return { ok: true }; // parado ou substituído enquanto carregava
+    const click = getClick(T);
+    const draw = T.getDraw();
+    // Um ciclo novo substitui o antigo: nunca duas Parts tocando.
+    T.getTransport().stop();
+    disposePart();
+    const part = new T.Part(
+      (time, value) => {
+        const b = value as LoopBeat;
+        const evs = strums[b.barIndex]?.[b.chordIndex] ?? [];
+        evs.forEach((e, i) => {
+          synth.triggerAttackRelease(
+            T.Frequency(e.midi, 'midi').toFrequency(),
+            NOTE_SECONDS,
+            time + e.offsetMs / 1000,
+            velocityAt(i, evs.length),
+          );
+        });
+        click.triggerAttackRelease(b.accent ? CLICK_ACCENT_HZ : CLICK_HZ, CLICK_SECONDS, time);
+        if (opts.onBeat) {
+          const cb = opts.onBeat;
+          draw.schedule(() => cb(b), time);
+        }
+      },
+      cycle.beats.map((b) => [b.timeSec, b]),
+    );
+    part.loop = true;
+    part.loopEnd = cycle.durationSec;
+    part.start(0);
+    loopPart = part;
+    T.getTransport().start();
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: 'load-failed' };
+  }
+}
+
+/**
+ * Toca a progressão em ciclo, com clique. `strums[barIndex][chordIndex]` é a batida para baixo
+ * do acorde. Chamar de novo com o loop tocando substitui o ciclo. Nunca rejeita.
+ */
+export function startLoop(
+  cycle: { beats: LoopBeat[]; durationSec: number },
+  strums: StrumEvent[][][],
+  opts: { onBeat?: (b: LoopBeat) => void } = {},
+): Promise<PlayResult> {
+  return loop(cycle, strums, opts, ++loopGen);
+}
+
+export function stopLoop(): void {
+  loopGen++;
+  disposePart();
+  tone?.getTransport().stop();
+}
+
+export function isLooping(): boolean {
+  return loopPart !== null;
 }
