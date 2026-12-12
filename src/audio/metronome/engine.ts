@@ -1,4 +1,5 @@
 import { beatsPerBar, buildBar } from './pattern';
+import { getLoadedTone, loadTone } from '../engine';
 import type { MetronomeParams } from './params';
 
 type ToneModule = typeof import('tone');
@@ -22,20 +23,6 @@ const FREQ = { acento: 1760, normal: 1320, sub: 880 } as const;
 const SUB_VELOCITY = 0.316;
 const CLICK_SECONDS = 0.03;
 
-let tone: ToneModule | null = null;
-let loading: Promise<ToneModule> | null = null;
-
-function loadTone(): Promise<ToneModule> {
-  loading ??= import('tone').then(
-    (m) => (tone = m),
-    (e: unknown) => {
-      loading = null; // deixa tentar de novo no próximo toque
-      throw e;
-    },
-  );
-  return loading;
-}
-
 function settlesInTime(p: Promise<unknown>, ms: number): Promise<boolean> {
   return new Promise((resolve) => {
     const t = setTimeout(() => resolve(false), ms);
@@ -55,8 +42,8 @@ export function createMetronomeEngine(): MetronomeEngine {
   /** Pulsos por compasso do repeat agendado hoje. */
   let scheduledBeats = 0;
   let synth: Synth | null = null;
-  /** Sobe a cada stop(): um start() ainda carregando o Tone não pode ligar o metrônomo depois de parado. */
-  let generation = 0;
+  /** Última intenção do usuário: start() liga, stop() desliga. Um start() ainda carregando o Tone só liga se ainda for desejado. */
+  let wanted = false;
 
   /**
    * Um repeat por compasso, em TICKS (`Ni`), não em segundos: o intervalo acompanha o BPM do
@@ -111,13 +98,12 @@ export function createMetronomeEngine(): MetronomeEngine {
   }
 
   async function begin(p: MetronomeParams): Promise<{ ok: boolean }> {
-    const gen = generation;
     current = p;
     try {
       // Com o módulo já carregado, `start()` roda síncrono, ainda dentro do gesto do usuário.
-      const T = tone ?? (await loadTone());
+      const T = getLoadedTone() ?? (await loadTone());
       if (!(await settlesInTime(T.start(), START_TIMEOUT_MS))) return { ok: false };
-      if (gen !== generation) return { ok: true };
+      if (!wanted) return { ok: true };
       if (playing) return { ok: true };
       synth ??= new T.Synth({
         oscillator: { type: 'triangle' },
@@ -138,6 +124,7 @@ export function createMetronomeEngine(): MetronomeEngine {
 
   return {
     start(p) {
+      wanted = true;
       if (playing) {
         this.update(p);
         return Promise.resolve({ ok: true });
@@ -154,11 +141,13 @@ export function createMetronomeEngine(): MetronomeEngine {
     },
     update(p) {
       current = p;
+      const tone = getLoadedTone();
       if (playing && tone) tone.getTransport().bpm.value = p.bpm;
     },
     stop() {
       playing = false;
-      generation++;
+      wanted = false;
+      const tone = getLoadedTone();
       if (!tone) return;
       const transport = tone.getTransport();
       if (repeatId !== null) transport.clear(repeatId);

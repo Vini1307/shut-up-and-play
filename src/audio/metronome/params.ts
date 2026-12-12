@@ -8,13 +8,16 @@ export interface MetronomeParams {
   accents: Accent[];
 }
 
-export const DEFAULT_PARAMS: MetronomeParams = {
+/** Parâmetros só de leitura: quem precisa editar copia (`accents: [...DEFAULT_PARAMS.accents]`). */
+export type ReadonlyParams = Readonly<Omit<MetronomeParams, 'accents'>> & { readonly accents: readonly Accent[] };
+
+export const DEFAULT_PARAMS: ReadonlyParams = Object.freeze({
   bpm: 80,
   meter: '4/4',
   subdivision: 1,
   swing: 50,
-  accents: defaultAccents('4/4'),
-};
+  accents: Object.freeze(defaultAccents('4/4')),
+});
 
 function clampInt(raw: string | null, min: number, max: number, fallback: number): number {
   if (raw === null || raw.trim() === '') return fallback;
@@ -23,7 +26,7 @@ function clampInt(raw: string | null, min: number, max: number, fallback: number
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
-export function toSearch(p: MetronomeParams): string {
+export function toSearch(p: ReadonlyParams): string {
   const q: string[] = [];
   if (p.bpm !== DEFAULT_PARAMS.bpm) q.push(`bpm=${p.bpm}`);
   if (p.meter !== DEFAULT_PARAMS.meter) q.push(`compasso=${p.meter.replace('/', '-')}`);

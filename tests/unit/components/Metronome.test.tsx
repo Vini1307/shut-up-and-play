@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Metronome } from '../../../src/components/metronome/Metronome';
+import { preloadAudio } from '../../../src/audio/engine';
+import { useIdleAudioPreload } from '../../../src/audio/useIdleAudioPreload';
 import { keepScreenOn } from '../../../src/lib/wakeLock';
 
 const engine = vi.hoisted(() => ({
@@ -10,6 +12,8 @@ const engine = vi.hoisted(() => ({
   onBeat: vi.fn((_cb: (beat: number) => void) => () => {}),
 }));
 vi.mock('../../../src/audio/metronome/engine', () => ({ createMetronomeEngine: () => engine }));
+vi.mock('../../../src/audio/useIdleAudioPreload', () => ({ useIdleAudioPreload: vi.fn() }));
+vi.mock('../../../src/audio/engine', () => ({ preloadAudio: vi.fn(async () => {}) }));
 vi.mock('../../../src/lib/wakeLock', () => ({ keepScreenOn: vi.fn() }));
 
 const release = vi.fn();
@@ -143,5 +147,25 @@ describe('Metronome', () => {
     const beat = screen.getByRole('button', { name: 'Tempo 2: normal' });
     await act(async () => press({ key: ' ' }, beat));
     expect(engine.start).not.toHaveBeenCalled();
+  });
+
+  it('aquece o Tone.js com o navegador ocioso e ao apontar para "Tocar"', () => {
+    mount();
+    expect(useIdleAudioPreload).toHaveBeenCalled();
+    vi.mocked(preloadAudio).mockClear();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Tocar' }));
+    expect(preloadAudio).toHaveBeenCalledTimes(1);
+  });
+
+  it('T marca o tempo mesmo com o foco num botão (depois de clicar em Tap)', () => {
+    mount();
+    const tapButton = screen.getByRole('button', { name: 'Tap' });
+    tapButton.focus();
+    const now = vi.spyOn(performance, 'now');
+    for (const t of [0, 500]) {
+      now.mockReturnValue(t);
+      press({ key: 't' }, tapButton);
+    }
+    expect(screen.getByTestId('bpm').textContent).toBe('120');
   });
 });

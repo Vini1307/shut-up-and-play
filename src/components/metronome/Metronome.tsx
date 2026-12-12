@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { preloadAudio } from '../../audio/engine';
+import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { createMetronomeEngine, type MetronomeEngine } from '../../audio/metronome/engine';
 import { DEFAULT_PARAMS, parseParams, toSearch, type MetronomeParams } from '../../audio/metronome/params';
 import {
@@ -57,6 +59,7 @@ export function Metronome() {
   const taps = useRef<number[]>([]);
   const mounted = useRef(true);
   const noteId = useId();
+  useIdleAudioPreload();
 
   function engine(): MetronomeEngine {
     engineRef.current ??= createMetronomeEngine();
@@ -152,7 +155,7 @@ export function Metronome() {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
       const s = shortcuts.current;
-      // num botão, o Espaço já aciona o próprio botão; o atalho global tocaria em dobro
+      // num botão, o Espaço já aciona o próprio botão (o atalho global tocaria em dobro); o T não
       const onButton = e.target instanceof Element && e.target.closest('button') !== null;
       if (e.key === ' ') {
         if (onButton) return;
@@ -161,7 +164,7 @@ export function Metronome() {
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
         s.nudge((e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1));
-      } else if ((e.key === 't' || e.key === 'T') && !onButton) {
+      } else if (e.key === 't' || e.key === 'T') {
         s.tap();
       }
     }
@@ -287,7 +290,12 @@ export function Metronome() {
       )}
 
       <div className={styles.actions}>
-        <button type="button" className={styles.primary} onClick={toggle}>
+        <button
+          type="button"
+          className={styles.primary}
+          onPointerDown={() => void preloadAudio()}
+          onClick={toggle}
+        >
           {playing ? 'Parar' : 'Tocar'}
         </button>
         <p className={styles.shortcuts}>

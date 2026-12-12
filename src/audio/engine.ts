@@ -25,7 +25,8 @@ let loading: Promise<ToneModule> | null = null;
 let inFlight: Promise<PlayResult> | null = null;
 let samplerLoading: Promise<Sampler> | null = null;
 
-function loadTone(): Promise<ToneModule> {
+/** Carrega o módulo do Tone.js uma única vez (compartilhado com o metrônomo). */
+export function loadTone(): Promise<ToneModule> {
   loading ??= import('tone').then(
     (m) => (tone = m),
     (e: unknown) => {
@@ -34,6 +35,11 @@ function loadTone(): Promise<ToneModule> {
     },
   );
   return loading;
+}
+
+/** O módulo do Tone.js se já foi carregado; permite chamar `start()` de forma síncrona no gesto. */
+export function getLoadedTone(): ToneModule | null {
+  return tone;
 }
 
 function createSampler(T: ToneModule): Promise<Sampler> {

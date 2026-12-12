@@ -32,6 +32,18 @@ test('Tocar vira Parar', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
+test('iPhone: o primeiro toque em Tocar inicia o som sem aviso de erro', async ({ page }, info) => {
+  test.skip(info.project.name !== 'iPhone 15', 'regressão do WebKit: Tone.start() fora do gesto ficava pendente');
+  await page.goto('metronomo/');
+  // dá tempo ao carregamento ocioso do Tone.js, como num usuário que olha a página antes de tocar
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: 'Tocar' }).click();
+  await expect(page.getByRole('button', { name: 'Parar' })).toBeVisible();
+  await page.waitForTimeout(2000); // o prazo do start() é 1,5 s: o aviso apareceria dentro dele
+  await expect(page.getByRole('button', { name: 'Parar' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('');
+});
+
 test('Espaço toca e para', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'áudio só verificado no Chrome');
   await page.goto('metronomo/');

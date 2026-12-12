@@ -45,3 +45,10 @@ describe('toSearch', () => {
     for (const p of ps) expect(parseParams(toSearch(p)).params).toEqual(p);
   });
 });
+
+describe('DEFAULT_PARAMS', () => {
+  it('é imutável: acentos não podem ser alterados por quem importa o padrão', () => {
+    expect(Object.isFrozen(DEFAULT_PARAMS)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PARAMS.accents)).toBe(true);
+  });
+});

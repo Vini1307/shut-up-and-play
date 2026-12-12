@@ -11,7 +11,7 @@ interface Repeat {
 }
 
 /** Tone falso: registra o que o motor agenda no Transport. */
-function mockTone() {
+function mockTone(gate?: Promise<void>) {
   const repeats: Repeat[] = [];
   const cleared: number[] = [];
   const attacks: { freq: number; time: number; vel: number }[] = [];
@@ -39,7 +39,9 @@ function mockTone() {
       return id;
     }),
   };
-  vi.doMock('tone', () => {
+  const toneStart = vi.fn(async () => {});
+  vi.doMock('tone', async () => {
+    await gate;
     class Synth {
       volume = { value: 0 };
       state = { disposed: false };
@@ -57,7 +59,7 @@ function mockTone() {
       }
     }
     return {
-      start: vi.fn(async () => {}),
+      start: toneStart,
       getTransport: () => transport,
       getDraw: () => ({
         schedule: (cb: () => void, time: number) => draws.push({ time, cb }),
@@ -74,14 +76,14 @@ function mockTone() {
     const spb = 60 / transport.bpm.value;
     [...events].sort((a, b) => a.ticks - b.ticks).forEach((e) => e.cb(t0 + (e.ticks / 192) * spb));
   }
-  return { transport, repeats, cleared, attacks, draws, synths, runBar, getEvents: () => events };
+  return { toneStart, transport, repeats, cleared, attacks, draws, synths, runBar, getEvents: () => events };
 }
 
 beforeEach(() => vi.resetModules());
 afterEach(() => vi.doUnmock('tone'));
 
-async function make() {
-  const m = mockTone();
+async function make(gate?: Promise<void>) {
+  const m = mockTone(gate);
   const { createMetronomeEngine } = await import('../../../src/audio/metronome/engine');
   return { ...m, engine: createMetronomeEngine() };
 }
@@ -217,5 +219,37 @@ describe('motor do metrônomo', () => {
     engine.update({ ...P, bpm: 81 });
     expect(await pending).toEqual({ ok: true });
     expect(transport.bpm.value).toBe(81);
+  });
+
+  it('Tocar, Parar, Tocar enquanto o Tone carrega: depois de carregar o metrônomo toca de verdade', async () => {
+    let open!: () => void;
+    const { engine, transport } = await make(new Promise<void>((r) => (open = r)));
+    const first = engine.start(P);
+    engine.stop();
+    const second = engine.start(P);
+    open();
+    expect(await second).toEqual({ ok: true });
+    await first;
+    expect(transport.scheduleRepeat).toHaveBeenCalledTimes(1);
+    expect(transport.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('Tocar, Parar enquanto o Tone carrega: depois de carregar nada é agendado', async () => {
+    let open!: () => void;
+    const { engine, transport } = await make(new Promise<void>((r) => (open = r)));
+    const first = engine.start(P);
+    engine.stop();
+    open();
+    await first;
+    expect(transport.scheduleRepeat).not.toHaveBeenCalled();
+    expect(transport.start).not.toHaveBeenCalled();
+  });
+
+  it('com o Tone já carregado, start() chama Tone.start() de forma síncrona, dentro do gesto', async () => {
+    const { engine, toneStart } = await make();
+    const { loadTone } = await import('../../../src/audio/engine');
+    await loadTone();
+    void engine.start(P); // sem await: nada além do código síncrono roda
+    expect(toneStart).toHaveBeenCalledTimes(1);
   });
 });
