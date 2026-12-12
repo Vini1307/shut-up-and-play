@@ -12,6 +12,7 @@ const analyser = {
 };
 const source = { connect: vi.fn(), disconnect: vi.fn() };
 const ctxClose = vi.fn().mockResolvedValue(undefined);
+const ctxResume = vi.fn().mockResolvedValue(undefined);
 const sentinel = { release: vi.fn().mockResolvedValue(undefined) };
 const wakeRequest = vi.fn();
 const getUserMedia = vi.fn();
@@ -21,6 +22,7 @@ class FakeAudioContext {
   createMediaStreamSource = vi.fn(() => source);
   createAnalyser = vi.fn(() => analyser);
   close = ctxClose;
+  resume = ctxResume;
 }
 
 const original = {
@@ -111,6 +113,7 @@ describe('useMicPitch', () => {
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
     expect(analyser.fftSize).toBe(4096);
+    expect(ctxResume).toHaveBeenCalled();
     expect(wakeRequest).toHaveBeenCalledWith('screen');
     expect(window.requestAnimationFrame).toHaveBeenCalled();
   });
@@ -173,5 +176,20 @@ describe('useMicPitch', () => {
     });
     expect(track.stop).toHaveBeenCalled();
     expect(result.current.state).toBe('idle');
+  });
+
+  it('falha ao montar o grafo de áudio: erro, faixas paradas e sem wake lock', async () => {
+    analyser.connect.mockImplementationOnce(() => {
+      throw new Error('boom');
+    });
+    source.connect.mockImplementationOnce(() => {
+      throw new Error('boom');
+    });
+    const { result } = renderHook(() => useMicPitch());
+    await act(() => result.current.start());
+    expect(result.current.state).toBe('erro');
+    expect(track.stop).toHaveBeenCalled();
+    expect(ctxClose).toHaveBeenCalled();
+    expect(wakeRequest).not.toHaveBeenCalled();
   });
 });

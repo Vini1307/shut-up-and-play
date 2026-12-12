@@ -1,5 +1,6 @@
 interface Sentinel {
   release(): Promise<void>;
+  addEventListener?(type: 'release', cb: () => void): void;
 }
 
 /** Mantém a tela acesa. Nunca rejeita; sem suporte vira no-op. */
@@ -15,7 +16,12 @@ export function keepScreenOn(): { release(): void } {
     try {
       const s = await wl.request('screen');
       if (released) void s.release().catch(() => {});
-      else sentinel = s;
+      else {
+        sentinel = s;
+        s.addEventListener?.('release', () => {
+          if (sentinel === s) sentinel = null;
+        });
+      }
     } catch {
       // sem permissão ou bateria baixa: segue sem manter a tela acesa
     } finally {
@@ -25,8 +31,7 @@ export function keepScreenOn(): { release(): void } {
 
   const onVisible = () => {
     if (document.visibilityState === 'visible') {
-      // o navegador solta o lock quando a aba some
-      sentinel = null;
+      // o navegador solta o lock ao esconder a aba (evento 'release'); só re-adquire se não há um ativo
       void acquire();
     }
   };

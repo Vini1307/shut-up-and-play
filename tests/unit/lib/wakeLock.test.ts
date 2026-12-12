@@ -46,16 +46,42 @@ describe('keepScreenOn', () => {
     expect(sentinel.release).toHaveBeenCalled();
   });
 
-  it('re-adquire ao voltar a ficar visível, até ser liberado', async () => {
-    const request = vi.fn().mockResolvedValue({ release: vi.fn().mockResolvedValue(undefined) });
+  function makeSentinel() {
+    const listeners: Array<() => void> = [];
+    return {
+      release: vi.fn().mockResolvedValue(undefined),
+      addEventListener: (_: string, cb: () => void) => listeners.push(cb),
+      fire: () => listeners.forEach((cb) => cb()),
+    };
+  }
+
+  it('não re-adquire se ainda segura um sentinel (sem vazar)', async () => {
+    const request = vi.fn().mockImplementation(async () => makeSentinel());
     setWakeLock({ request });
     const lock = keepScreenOn();
     await flush();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
     expect(request).toHaveBeenCalledTimes(1);
+    lock.release();
+  });
+
+  it('re-adquire após o sentinel ser liberado pelo navegador, até ser liberado', async () => {
+    const sentinels: ReturnType<typeof makeSentinel>[] = [];
+    const request = vi.fn().mockImplementation(async () => {
+      const s = makeSentinel();
+      sentinels.push(s);
+      return s;
+    });
+    setWakeLock({ request });
+    const lock = keepScreenOn();
+    await flush();
+    sentinels[0]!.fire();
     document.dispatchEvent(new Event('visibilitychange'));
     await flush();
     expect(request).toHaveBeenCalledTimes(2);
     lock.release();
+    sentinels[1]!.fire();
     document.dispatchEvent(new Event('visibilitychange'));
     await flush();
     expect(request).toHaveBeenCalledTimes(2);

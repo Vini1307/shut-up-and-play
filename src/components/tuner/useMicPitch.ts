@@ -88,6 +88,8 @@ export function useMicPitch(): {
     let ctx: AudioContext | null = null;
     try {
       ctx = new Ctor();
+      // no iOS Safari, um contexto criado após await pode ficar 'suspended'
+      void ctx.resume?.()?.catch?.(() => {});
       const analyser = ctx.createAnalyser();
       analyser.fftSize = BUFFER_SIZE;
       ctx.createMediaStreamSource(stream).connect(analyser);
@@ -95,7 +97,7 @@ export function useMicPitch(): {
       const smoother = createSmoother(5);
       const buf = new Float32Array(BUFFER_SIZE);
       const sampleRate = ctx.sampleRate;
-      const s: Session = { stream, ctx, raf: 0, wake: keepScreenOn() };
+      const s: Session = { stream, ctx, raf: 0, wake: null };
       session.current = s;
       const tick = () => {
         analyser.getFloatTimeDomainData(buf);
@@ -103,6 +105,7 @@ export function useMicPitch(): {
         s.raf = requestAnimationFrame(tick);
       };
       s.raf = requestAnimationFrame(tick);
+      s.wake = keepScreenOn();
       setState('ouvindo');
     } catch (e) {
       session.current = null;
