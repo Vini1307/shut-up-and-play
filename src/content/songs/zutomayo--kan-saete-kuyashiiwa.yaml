@@ -19,5 +19,5 @@ sources:
   - title: "ChordWiki: 勘冴えて悔しいわ (Key: F)"
     url: "https://ja.chordwiki.org/wiki/%E5%8B%98%E5%86%B4%E3%81%88%E3%81%A6%E6%82%94%E3%81%97%E3%81%84%E3%82%8F"
     kind: cifra
-verified: true
-notes: "Fá maior (relativa de Ré menor), afinação padrão. O loop B♭–A7–Dm–F aparece nas duas fontes; o U-FRET escreve B♭ como A♯ e o ChordWiki usa B♭maj7(9) e Dm7, por isso não há progressão copiada."
+verified: false
+notes: "Rascunho: só o ChordWiki escreve o tom (Key: F). O loop B♭–A7–Dm–F do U-FRET também cabe em Ré menor (A7–Dm é V–i), então os acordes não tiram a dúvida entre F e Dm. Não achei segunda fonte com o tom escrito (J-Total e Hooktheory não têm a música)."

@@ -8,10 +8,10 @@ tuning: padrao
 capo: 0
 examples:
   - conceptId: acordes-abertos
-    section: frase de abertura (C–D–Em)
+    section: frase de abertura (C–D–Em, com um Bm com pestana no meio)
     level: 1
 fromPlaylist: true
-searchTerms: [gurenge, ぐれんげ, lisa gurenge]
+searchTerms: [gurenge, ぐれんげ, 紅蓮華, lisa, lisa gurenge]
 progression:
   - section: frase de abertura
     chords: [C, D, Em, Bm, C, D, Em]
@@ -26,4 +26,4 @@ sources:
     url: "https://ja.chordwiki.org/wiki/%E7%B4%85%E8%93%AE%E8%8F%AF"
     kind: cifra
 verified: true
-notes: "Mi menor (relativa de Sol maior), capo 0: o J-Total escreve Original Key G e o ChordWiki, Key: Em. A frase de abertura é C–D–Em–Bm, C–D–Em nas duas fontes; o verso é Em–D–C–D. O refrão principal usa também um D♯dim de passagem."
+notes: "Mi menor (relativa de Sol maior), capo 0. As fontes escritas divergem no rótulo: o J-Total escreve Original Key G (a relativa maior) e o ChordWiki, Key: Em; os acordes do U-FRET e do J-Total terminam as frases em Em, por isso o tom guardado é Em. A frase de abertura é C–D–Em–Bm, C–D–Em nas duas fontes (o Bm é o único acorde com pestana); o verso é Em–D–C–D. O refrão principal usa também um D♯dim de passagem."

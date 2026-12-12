@@ -1,0 +1,23 @@
+titleOriginal: うっせぇわ
+titleLatin: Usseewa
+titleLatinOfficial: true
+artist: Ado
+genre: j-pop
+key: Bm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: abertura (Bm menor e F♯ maior)
+    level: 1
+fromPlaylist: true
+searchTerms: [usseewa, usseewa ado, うっせぇわ, うっせえわ, ado, あど]
+sources:
+  - title: "J-Total Music: Ado うっせぇわ (Original Key Bm, Capo 2, Play Am)"
+    url: "https://music.j-total.net/data/001a/129_Ado/001.html"
+    kind: cifra
+  - title: "U-FRET: うっせぇわ (Ado), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=73689"
+    kind: cifra
+verified: true
+notes: "Si menor, afinação padrão. O J-Total escreve Original Key Bm (desenhos de Am com capo 2: Am–F–E7–Am); o U-FRET abre com Bm e F♯–Bm, o V maior resolvendo no i menor, sem dúvida com Ré maior."

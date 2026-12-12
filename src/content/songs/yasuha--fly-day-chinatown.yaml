@@ -19,5 +19,8 @@ sources:
   - title: "ChordWiki: フライディ・チャイナタウン (Key: A)"
     url: "https://ja.chordwiki.org/wiki/%E3%83%95%E3%83%A9%E3%82%A4%E3%83%87%E3%82%A3%E3%83%BB%E3%83%81%E3%83%A3%E3%82%A4%E3%83%8A%E3%82%BF%E3%82%A6%E3%83%B3"
     kind: cifra
-verified: true
-notes: "Lá maior (relativa de Fá♯ menor), afinação padrão. O refrão do U-FRET é Dmaj7–C♯7–F♯m–Em7–A7; o ChordWiki confirma o tom (Key: A), mas o trecho que li não repete esse refrão, por isso não há progressão copiada."
+  - title: "Hooktheory: Flyday Chinatown by Yasuha (key: F♯ Minor)"
+    url: "https://hooktheory.com/theorytab/view/yasuha/flyday-chinatown"
+    kind: wiki
+verified: false
+notes: "Rascunho: as fontes que escrevem o tom discordam. O ChordWiki diz Key: A e o Hooktheory diz F♯ Minor (relativas); os acordes do U-FRET abrem e fecham em F♯m. Na dúvida, verified: false até aparecer uma terceira fonte escrita."

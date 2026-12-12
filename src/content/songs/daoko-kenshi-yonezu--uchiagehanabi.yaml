@@ -1,0 +1,26 @@
+titleOriginal: 打上花火
+titleLatin: Uchiagehanabi
+titleLatinOfficial: true
+artist: DAOKO × Kenshi Yonezu
+genre: j-pop
+key: F#
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: loop da música (B–C♯–D♯m–F♯)
+    level: 1
+fromPlaylist: true
+searchTerms: [uchiagehanabi, uchiage hanabi, うちあげはなび, 打上花火, daoko, だおこ, 米津玄師, よねづけんし, kenshi yonezu]
+progression:
+  - section: loop da música
+    chords: [B, C#, D#m, F#]
+sources:
+  - title: "J-Total Music: 打上花火 (DAOKO×米津玄師) (Original Key F#, Capo 4, Play D)"
+    url: "https://music.j-total.net/data/016ta/057_DAOKO/001.html"
+    kind: cifra
+  - title: "U-FRET: 打上花火 (DAOKO×米津玄師), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=38923"
+    kind: cifra
+verified: true
+notes: "Fá♯ maior, afinação padrão. O J-Total escreve Original Key F# e mostra o loop com capo 4 em desenhos de Ré (G–A–Bm–D), que soa igual ao B–C♯–D♯m–F♯ do U-FRET. O loop IV–V–vi–I volta sempre ao F♯."

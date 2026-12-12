@@ -1,0 +1,23 @@
+titleOriginal: 熱情のスペクトラム
+titleLatin: Netsujo No Spectrum
+titleLatinOfficial: true
+artist: Ikimonogakari
+genre: anisong
+key: Bm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-maior-e-menor
+    section: começo da música (Bm–Em–A–D)
+    level: 1
+fromPlaylist: true
+searchTerms: [netsujo no spectrum, ねつじょうのすぺくとらむ, 熱情のスペクトラム, いきものがかり, ikimonogakari, nanatsu no taizai]
+sources:
+  - title: "J-Total Music: いきものがかり 熱情のスペクトラム (Original Key Bm, Capo 2, Play Am)"
+    url: "https://music.j-total.net/data/002i/064_ikimonogakari/097.html"
+    kind: cifra
+  - title: "U-FRET: 熱情のスペクトラム (いきものがかり), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=18414"
+    kind: cifra
+verified: true
+notes: "Si menor, afinação padrão. O J-Total escreve Original Key Bm; no U-FRET as frases resolvem de F♯ (maior) para Bm, o que tira a dúvida com Ré maior. A música começa Bm–Em–A–D (dois menores e dois maiores); o J-Total escreve com sétimas (Em7, A7), por isso não há progressão copiada."

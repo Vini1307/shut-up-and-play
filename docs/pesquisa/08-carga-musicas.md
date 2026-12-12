@@ -20,7 +20,7 @@ Observação sobre o **painel de afinação do Cifra Club**: ele só distingue p
 
 Observação sobre **afinação nas cifras japonesas**: U-FRET, J-Total e ChordWiki não têm campo de afinação; a cifra é escrita para afinação padrão, no tom original, sem indicação de afinação baixa ou drop. A afinação `padrao` das músicas japonesas vem disso (as duas fontes, sem exceção).
 
-## Músicas publicadas (`verified: true`): 22
+## Músicas publicadas (`verified: true`): 21
 
 Legenda da coluna "Confirma": **T** = tom, **A** = afinação, **P** = acordes do trecho em `progression`. Nenhuma música tem `strum`: nenhuma das fontes lidas mostra a batida por escrito.
 
@@ -45,7 +45,7 @@ Legenda da coluna "Confirma": **T** = tom, **A** = afinação, **P** = acordes d
 | `ac-dc--back-in-black` (fora da playlist) | E / `padrao` | https://tabs.ultimate-guitar.com/tab/acdc/back-in-black-tabs-212065 | T (Key E), A (Standard) |
 | | | https://www.cifraclub.com.br/ac-dc/back-in-black/ | T (Tom: E), A (Padrão), riff E5 D5 A5 |
 
-### Blues (3)
+### Blues (2)
 
 | Arquivo | Tom / afinação | Fonte | Confirma |
 |---|---|---|---|
@@ -56,16 +56,17 @@ Legenda da coluna "Confirma": **T** = tom, **A** = afinação, **P** = acordes d
 | `freddie-king--hide-away` (fora da playlist) | E / `padrao` | https://guitarworld.com/lessons/freddie-king-lesson-texas-blues-video-tab-andy-aledort-in-deep | T e conceito ("12-bar shuffle in E"); não fala de afinação |
 | | | https://www.cifraclub.com.br/freddie-king/hide-away/ | T (Tom: E), A (painel Padrão, sem linha de afinação) |
 | | | https://tabs.ultimate-guitar.com/tab/freddie-king/hide-away-tabs-402096 | A ("Tuning: Standard") |
-| `gary-moore--still-got-the-blues` | Am / `padrao` | https://tabs.ultimate-guitar.com/tab/gary-moore/still-got-the-blues-chords-1248942 | T (Key Am), A (Standard) |
-| | | https://www.cifraclub.com.br/gary-moore/still-got-the-blues/ | T (Tom: Am), A (Padrão) |
 
 ### Japonesas: J-rock, J-pop, city pop, anisong (11)
 
+Nas japonesas com ChordWiki (IGNITE, Sign, unravel), só o ChordWiki escreve o tom; o U-FRET confirma pelos acordes, que resolvem no tom sem dúvida de relativa (G♯dim–Am e F–G–Am em IGNITE; D no começo e no fim das frases de Sign; E♭–Fsus4–F–Gm em unravel).
+
+
 | Arquivo | Tom / afinação | Fonte | Confirma |
 |---|---|---|---|
-| `lisa--gurenge` | Em / `padrao` | https://www.ufret.jp/song.php?data=50903 | T pelos acordes, P (abertura C D Em Bm C D Em) |
-| | | https://music.j-total.net/data/040ri/017_LiSA/022.html | T ("Original Key：G / Capo：0 / Play：G", relativa de Em), P (abertura C D Em Bm C D Em) |
-| | | https://ja.chordwiki.org/wiki/%E7%B4%85%E8%93%AE%E8%8F%AF | T ("Key: Em"); escreve a abertura com outros voicings (C69, Dsus4, Em7), por isso não serviu para P |
+| `lisa--gurenge` | Em / `padrao` | https://www.ufret.jp/song.php?data=50903 | P (abertura C D Em Bm C D Em); T pelos acordes: as frases terminam em Em, o que decide o conflito abaixo |
+| | | https://music.j-total.net/data/040ri/017_LiSA/022.html | **Não confirma T**: escreve "Original Key：G" (a relativa maior), em **conflito** com o ChordWiki. Confirma A (capo 0, sem afinação alterada) e P (abertura C D Em Bm C D Em) |
+| | | https://ja.chordwiki.org/wiki/%E7%B4%85%E8%93%AE%E8%8F%AF | T ("Key: Em"); com os acordes do U-FRET terminando em Em, o conflito com o J-Total fica resolvido a favor de Em; escreve a abertura com outros voicings (C69, Dsus4, Em7), por isso não serviu para P |
 | `eir-aoi--ignite` | Am / `padrao` | https://www.ufret.jp/song.php?data=17320 | P (intro Fmaj7 G Em7 Am), T pelos acordes |
 | | | https://ja.chordwiki.org/wiki/IGNITE | T ("Key: Am"), P (FM7 G Em7 Am) |
 | `flow--sign` | D / `padrao` | https://www.ufret.jp/song.php?data=10910 | P (intro D A Bm F♯m G A Bm) |
@@ -78,14 +79,15 @@ Legenda da coluna "Confirma": **T** = tom, **A** = afinação, **P** = acordes d
 | | | https://music.j-total.net/data/038yo/019_yonezu_kenshi/005.html | T ("Original Key：B / Capo：4 / Play：G"); Em D C G com capo 4 = P |
 | `yoasobi--gunjo` | B♭ / `padrao` | https://www.ufret.jp/song.php?data=69002 | Abertura D♯(=E♭) D Gm |
 | | | https://ja.chordwiki.org/wiki/%E7%BE%A4%E9%9D%92%EF%BC%88YOASOBI%EF%BC%89 | T ("Key: Bb", depois "Key: B" no fim), abertura EbM7 D7 Gm |
+| | | https://www.hooktheory.com/theorytab/view/yoasobi/gunjou | T ("B♭ Major" em verso, pré-refrão e refrão). Segunda fonte que escreve o tom, lida com WebFetch na revisão |
 | `tk-from-ling-tosite-sigure--unravel` | Gm / `padrao` | https://www.ufret.jp/song.php?data=14589 | E♭maj7 Fsus4 F Gm |
 | | | https://ja.chordwiki.org/wiki/unravel | T ("Key: Gm"), EbM7 Fsus4 F Gm7 |
-| `yasuha--fly-day-chinatown` | A / `padrao` | https://www.ufret.jp/song.php?data=32382 | Refrão Dmaj7 C♯7 F♯m Em7 A7 |
-| | | https://ja.chordwiki.org/wiki/%E3%83%95%E3%83%A9%E3%82%A4%E3%83%87%E3%82%A3%E3%83%BB%E3%83%81%E3%83%A3%E3%82%A4%E3%83%8A%E3%82%BF%E3%82%A6%E3%83%B3 | T ("Key: A") |
-| `zutomayo--kan-saete-kuyashiiwa` | F / `padrao` | https://www.ufret.jp/song.php?data=52174 | Loop A♯(=B♭) A7 Dm F |
-| | | https://ja.chordwiki.org/wiki/%E5%8B%98%E5%86%B4%E3%81%88%E3%81%A6%E6%82%94%E3%81%97%E3%81%84%E3%82%8F | T ("Key: F"), BbM7(9) A7 Dm7 F |
-| `taeko-onuki--4-00-am` | B♭m / `padrao` | https://www.ufret.jp/song.php?data=120762 | Refrão G♭maj7 F7 B♭m7 |
-| | | https://ja.chordwiki.org/wiki/4%3A00AM | T ("Key: Bbm") |
+| `ikimonogakari--netsujo-no-spectrum` (revisão) | Bm / `padrao` | https://music.j-total.net/data/002i/064_ikimonogakari/097.html | T ("Original Key：Bm / Capo：2 / Play：Am"); Am Dm7 G7 C com capo 2 = Bm Em7 A7 D |
+| | | https://www.ufret.jp/song.php?data=18414 | Bm Em A D, C♯m7-5 F♯/A♯ Bm, Em F♯ Bm: o F♯ maior resolve em Bm, sem dúvida com Ré maior |
+| `ado--usseewa` (revisão) | Bm / `padrao` | https://music.j-total.net/data/001a/129_Ado/001.html | T ("Original Key：Bm / Capo：2 / Play：Am"); Am F E7 Am com capo 2 = Bm G F♯7 Bm |
+| | | https://www.ufret.jp/song.php?data=73689 | Bm, F♯ Bm, G F♯ Bm: V maior resolvendo no i menor |
+| `daoko-kenshi-yonezu--uchiagehanabi` (revisão) | F♯ / `padrao` | https://music.j-total.net/data/016ta/057_DAOKO/001.html | T ("Original Key：F# / Capo：4 / Play：D"); G A Bm D com capo 4 = P |
+| | | https://www.ufret.jp/song.php?data=38923 | P (loop B C♯ D♯m F♯, IV–V–vi–I, sempre voltando ao F♯) |
 
 ### Contagem
 
@@ -93,8 +95,8 @@ Legenda da coluna "Confirma": **T** = tom, **A** = afinação, **P** = acordes d
 |---|---|
 | Japonesas (J-rock/J-pop/city pop/anisong) | 11 |
 | Rock/metal/grunge/punk/nu metal | 8 |
-| Blues | 3 |
-| **Total `verified: true`** | **22** |
+| Blues | 2 |
+| **Total `verified: true`** | **21** |
 
 ## Rascunhos antigos corrigidos
 
@@ -130,11 +132,15 @@ Legenda da coluna "Confirma": **T** = tom, **A** = afinação, **P** = acordes d
 | B.B. King – The Thrill Is Gone, Muddy Waters – Hoochie Coochie Man | Tom diverge (Cifra Club D × cifra do UG em Bm; Cifra Club A × cifra do UG em E) |
 | LiSA – ADAMAS, 炎 | O ChordWiki marca várias mudanças de tom; fiquei sem trecho simples com duas fontes |
 | SHISHAMO, the peggies, 秒針を噛む, TAIDADA | Uma fonte só (pesquisa 05) ou conceito acima do nível 2 |
-| 廻廻奇譚, うっせぇわ, 麗しき人 | Sem página no ChordWiki e sem segunda fonte achada |
+| 廻廻奇譚, 麗しき人 | Sem página no ChordWiki nem no J-Total; sem segunda fonte achada |
+| ZUTOMAYO – 勘冴えて悔しいわ (era `verified: true`, agora rascunho `verified: false`) | Só o ChordWiki escreve o tom (F). O loop B♭–A7–Dm–F do U-FRET cabe também em Ré menor (A7–Dm é V–i). Não está no J-Total; o Hooktheory não tem a música (404 em hooktheory.com/theorytab/view/zutomayo/kan-saete-kuyashiiwa) |
+| Yasuha – フライディ・チャイナタウン (era `verified: true`, agora rascunho `verified: false`) | As fontes escritas discordam: o ChordWiki diz Key A e o Hooktheory (https://hooktheory.com/theorytab/view/yasuha/flyday-chinatown) diz F♯ Minor em todas as seções. Não está no J-Total |
+| Taeko Onuki – 4:00 A.M. (arquivo removido na revisão) | Tom confirmado (U-FRET + ChordWiki Key: B♭m), mas o único exemplo usava "Acorde maior e menor" para um trecho de tétrades (G♭maj7–F7–B♭m7). Nenhum conceito dos níveis 0–2 cabe |
+| Gary Moore – Still Got The Blues (arquivo removido na revisão) | Tom e afinação confirmados (UG + Cifra Club: Am, padrão), mas o trecho é de tétrades (Cmaj7, Fmaj7, Bm7♭5): "Acorde maior e menor" não serve e nenhum outro conceito dos níveis 0–2 cabe |
 
 ## Limites e pendências
 
-- O **tom no U-FRET** não vem escrito; vem dos acordes no tom original. Em toda música japonesa a outra fonte (J-Total ou ChordWiki) diz o tom por escrito.
+- O **tom no U-FRET** não vem escrito; vem dos acordes no tom original. Em toda música japonesa publicada há uma fonte que escreve o tom (J-Total, ChordWiki ou Hooktheory); quando é só uma, os acordes do U-FRET precisam resolver no tom sem dúvida de relativa. Gurenge é o único caso de conflito entre fontes escritas (J-Total G × ChordWiki Em), resolvido pelos acordes.
 - Em três músicas ocidentais (Everlong, I Am the Highway, Pride and Joy) uma das fontes não preenche o campo de tom; o tom vem dos acordes daquela página e do texto da outra fonte. Está anotado na linha.
-- Várias músicas japonesas usam o conceito **Acorde maior e menor** (nível 1): o trecho escolhido mistura acordes maiores e menores na mesma frase. Os conceitos de Royal Road, 丸サ e modulação ainda não existem no site.
+- Várias músicas (11 arquivos publicados) usam o conceito **Acorde maior e menor** (nível 1): o trecho escolhido mistura acordes maiores e menores na mesma frase. Os conceitos de Royal Road, 丸サ e modulação ainda não existem no site.
 - **Batida (`strum`)**: nenhuma fonte lida mostra a batida por escrito, então nenhuma música tem esse campo.
