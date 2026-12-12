@@ -1,5 +1,17 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EASY_SHAPES, chordSymbol, easyVersion, simplifyQuality } from '../../../src/theory';
+import { parse as parseYaml } from 'yaml';
+import {
+  EASY_SHAPES,
+  OPEN_SHAPES,
+  chordSymbol,
+  easyVersion,
+  generateVoicings,
+  getTuning,
+  isEasyShape,
+  simplifyQuality,
+} from '../../../src/theory';
 
 const easySymbols = EASY_SHAPES.map((s) => chordSymbol(s.root, s.quality));
 
@@ -61,4 +73,77 @@ describe('easyVersion', () => {
   it('ignora símbolos que não são acorde no meio', () => {
     expect(easyVersion(['C', 'xyz', 'G'])!.shapes).toEqual(['C', 'G']);
   });
+});
+
+describe('OPEN_SHAPES', () => {
+  it('cada forma aberta tem a digitação anotada, sem pestana, na afinação padrão', () => {
+    const padrao = getTuning('padrao')!;
+    for (const o of OPEN_SHAPES) {
+      const v = generateVoicings(o.root, o.quality, padrao).find(
+        (x) => x.frets.map((f) => f ?? 'x').join('') === o.frets,
+      );
+      expect(v, `${chordSymbol(o.root, o.quality)} ${o.frets}`).toBeDefined();
+      expect(v!.barre).toBeUndefined();
+    }
+  });
+  it('isEasyShape aceita as formas fáceis e as abertas, e recusa pestana', () => {
+    expect(isEasyShape('Fmaj7')).toBe(true);
+    expect(isEasyShape('Dsus4')).toBe(true);
+    expect(isEasyShape('Am')).toBe(true);
+    expect(isEasyShape('F')).toBe(false);
+    expect(isEasyShape('Bm')).toBe(false);
+    expect(isEasyShape('xyz')).toBe(false);
+  });
+});
+
+describe('easyVersion não piora acorde aberto', () => {
+  it('IGNITE: mantém o Fmaj7 aberto (não vira F com pestana)', () => {
+    const v = easyVersion(['Fmaj7', 'G', 'Em7', 'Am'])!;
+    expect(v.capo).toBe(0);
+    expect(v.shapes).toEqual(['F7M', 'G', 'Em', 'Am']);
+    expect(v.easyCount).toBe(4);
+    expect(v.changed).toBe(true);
+  });
+  it('acorde aberto cuja forma simples tem pestana fica como está', () => {
+    const v = easyVersion(['Fmaj7', 'C'])!;
+    expect(v.shapes).toEqual(['F7M', 'C']);
+    expect(v.changed).toBe(false);
+    expect(v.easyCount).toBe(2);
+  });
+  it('a forma simples fácil ainda vence (Dsus4 → D)', () => {
+    expect(easyVersion(['Dsus4', 'D', 'Asus2', 'A'])!.shapes).toEqual(['D', 'D', 'A', 'A']);
+  });
+  it('o capotraste não troca um acorde aberto por pestana (G não vira F no capo 2)', () => {
+    const v = easyVersion(['D', 'A', 'Bm', 'F#m', 'G', 'A', 'Bm'])!;
+    expect(v.capo).toBe(7);
+    expect(v.shapes).toEqual(['G', 'D', 'Em', 'Bm', 'C', 'D', 'Em']);
+    expect(v.easyCount).toBe(6);
+  });
+
+  const songsDir = join(process.cwd(), 'src/content/songs');
+  const songProgressions = readdirSync(songsDir)
+    .filter((f) => f.endsWith('.yaml'))
+    .map((f) => parseYaml(readFileSync(join(songsDir, f), 'utf8')) as { progression?: { chords: string[] }[] })
+    .map((d) => (d.progression ?? []).flatMap((p) => p.chords))
+    .filter((c) => c.length > 0);
+  const progressions = [
+    ...songProgressions,
+    ['Fmaj7', 'G', 'Em7', 'Am'],
+    ['Fmaj7', 'Bb', 'C'],
+    ['Cadd9', 'F', 'Bb'],
+    ['Bm7', 'E', 'F#m', 'C#m'],
+    ['Esus4', 'E', 'Ab', 'Db'],
+    ['Gmaj7', 'Cmaj7', 'F', 'Bb'],
+  ];
+  it.each(progressions.map((p) => [p.join(' '), p]))(
+    'nenhum acorde aberto/fácil vira forma difícil: %s',
+    (_, chords) => {
+      const v = easyVersion(chords)!;
+      chords.forEach((c, i) => {
+        if (isEasyShape(c)) expect(isEasyShape(v.shapes[i]!), `${c} → ${v.shapes[i]} (capo ${v.capo})`).toBe(true);
+      });
+      // nunca mais pestanas que a original
+      expect(v.easyCount).toBeGreaterThanOrEqual(chords.filter(isEasyShape).length);
+    },
+  );
 });
