@@ -25,7 +25,7 @@ function song(over: Record<string, unknown> = {}): SongData {
     artist: 'Foo Fighters',
     genre: 'rock',
     key: 'D',
-    tuning: 'drop-d',
+    tuning: 'padrao',
     examples: [{ conceptId: 'drop-d', section: 'riff', level: 2 }],
     ...over,
   });
@@ -78,6 +78,14 @@ describe('songPageSections', () => {
   });
 });
 
+describe('versão fácil e afinação', () => {
+  it('afinação diferente da padrão: sem versão fácil', () => {
+    const s = songPageSections(song({ tuning: 'drop-d', progression: [{ section: 'riff', chords: ['D', 'C', 'G'] }] }));
+    expect(s.progression).toBe(true);
+    expect(s.easy).toBeNull();
+  });
+});
+
 describe('strumChord', () => {
   it('primeiro acorde do trecho, ou a tônica', () => {
     expect(strumChord(gurenge())).toBe('C');
@@ -95,6 +103,24 @@ describe('easyNote', () => {
     const s = songPageSections(song({ progression: [{ section: 'verso', chords: ['F', 'Bb', 'C'] }] }));
     expect(s.easy!.capo).toBeGreaterThan(0);
     expect(easyNote(s.easy!)).toBe('Trocamos pestana por forma aberta com capotraste. Soa parecido, não igual.');
+  });
+  it('Gurenge: sem versão mais fácil, o Bm continua com pestana', () => {
+    const s = songPageSections(gurenge());
+    expect(s.easy!.changed).toBe(false);
+    expect(easyNote(s.easy!)).toBe('Não achamos versão mais fácil: o Bm continua com pestana.');
+  });
+  it('nomeia o acorde como a música escreve (Bb → B♭, não A♯)', () => {
+    const s = songPageSections(song({ progression: [{ section: 'verso', chords: ['Dm', 'C', 'Bb', 'A'] }] }));
+    expect(s.easy!.changed).toBe(false);
+    expect(easyNote(s.easy!)).toBe('Não achamos versão mais fácil: o B♭ continua com pestana.');
+  });
+  it('várias formas com pestana: plural, sem repetir, com ♯/♭', () => {
+    expect(
+      easyNote({ capo: 0, shapes: ['C', 'F♯m', 'B♭', 'F♯m'], original: ['C', 'F#m', 'Bb', 'F#m'], changed: false, easyCount: 1 }),
+    ).toBe('Não achamos versão mais fácil: o F♯m e o B♭ continuam com pestana.');
+    expect(
+      easyNote({ capo: 0, shapes: ['F', 'B♭', 'Bm'], original: ['F', 'Bb', 'Bm'], changed: false, easyCount: 0 }),
+    ).toBe('Não achamos versão mais fácil: o F, o B♭ e o Bm continuam com pestana.');
   });
   it('nada a simplificar', () => {
     const s = songPageSections(song({ progression: [{ section: 'verso', chords: ['G', 'C', 'D'] }] }));

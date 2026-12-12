@@ -28,7 +28,7 @@ const isCurrent = (item: Item) =>
   [item.match].flat().some((m) => (item.exact ? path === m : path.startsWith(m)));
 ---
 
-<nav class="main-nav" aria-label="Principal">
+<nav class="main-nav" aria-label="Principal" data-print-hide>
   <ul role="list">
     {
       items.map((item) => (

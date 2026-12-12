@@ -1,5 +1,17 @@
 // Dados derivados das páginas de música e de artista: o que cada seção mostra e as rotas.
-import { chordSymbol, easyVersion, getTuning, notePt, parseChordLine, parseNote, simplifyQuality, toUnicode } from '../theory';
+import {
+  chordSymbol,
+  EASY_SHAPES,
+  easyVersion,
+  getTuning,
+  notePt,
+  parseChordLine,
+  parseChordSymbol,
+  parseNote,
+  simplifyQuality,
+  toPitchClass,
+  toUnicode,
+} from '../theory';
 import type { EasyVersion } from '../theory/easy';
 import { artistSlug, reportIssueUrl, songDisplayTitle, type SongData } from './songs';
 import { url } from './url';
@@ -23,15 +35,19 @@ export interface SongPageSections {
   outsidePlaylist: boolean;
 }
 
-/** Uma versão fácil para a música inteira (um capotraste só), separada por trecho. */
+/**
+ * Uma versão fácil para a música inteira (um capotraste só), separada por trecho.
+ * Só na afinação padrão: as formas e o capotraste do easyVersion partem dela.
+ */
 function easyForSong(s: SongData): EasySongVersion | null {
+  if (s.tuning !== 'padrao') return null;
   const sections = s.progression ?? [];
   const all = sections.flatMap((p) => p.chords);
   const ev = all.length > 0 ? easyVersion(all) : null;
   if (!ev) return null;
   // o esquema só aceita acordes válidos, então as formas casam um a um com os trechos
   if (ev.shapes.length !== all.length) {
-    return { ...ev, sections: [{ section: 'trecho', shapes: ev.shapes }] };
+    throw new Error(`easyForSong: ${ev.shapes.length} formas para ${all.length} acordes`);
   }
   let i = 0;
   return {
@@ -42,6 +58,20 @@ function easyForSong(s: SongData): EasySongVersion | null {
       return { section: p.section, shapes };
     }),
   };
+}
+
+function isEasyShape(symbol: string): boolean {
+  const c = parseChordSymbol(symbol);
+  return (
+    c !== null &&
+    EASY_SHAPES.some((e) => e.quality === c.quality && toPitchClass(e.root) === toPitchClass(c.root))
+  );
+}
+
+/** `o A`, `o A e o B`, `o A, o B e o C`. */
+function listChords(symbols: string[]): string {
+  const items = symbols.map((x) => `o ${x}`);
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`;
 }
 
 /** Quais seções opcionais a página mostra: nenhuma seção vazia. */
@@ -63,7 +93,14 @@ export function strumChord(s: SongData): string {
 
 /** Frase da versão fácil, a partir do que de fato mudou. */
 export function easyNote(ev: EasyVersion): string {
-  if (!ev.changed) return 'Os acordes deste trecho já são os mais fáceis.';
+  if (!ev.changed) {
+    // sem mudança, capo 0 e formas = acordes originais: nomeia como a música escreve (B♭, não A♯)
+    const hard = [...new Set(ev.original.filter((_, i) => !isEasyShape(ev.shapes[i]!)).map(toUnicode))];
+    if (ev.easyCount >= ev.shapes.length || hard.length === 0) {
+      return 'Os acordes deste trecho já são os mais fáceis.';
+    }
+    return `Não achamos versão mais fácil: ${listChords(hard)} ${hard.length === 1 ? 'continua' : 'continuam'} com pestana.`;
+  }
   const pairs = new Map<string, string>();
   for (const symbol of ev.original) {
     const t = parseChordLine(symbol.trim())[0];

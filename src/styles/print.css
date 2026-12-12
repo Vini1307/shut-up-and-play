@@ -1,9 +1,6 @@
 /* Impressão (carregado com media="print" no BaseLayout): a página da música vira folha de
-   estudo. Some o que só serve na tela; fundo branco, texto preto, seções inteiras. */
-.site-header,
-.main-nav,
-.skip-link,
-button,
+   estudo. Some o que só serve na tela (marcado com data-print-hide;
+   não esconder todo <button>: o chip de acorde sem página é um botão); fundo branco, texto preto, seções inteiras. */
 [data-print-hide] {
   display: none !important;
 }

@@ -45,8 +45,8 @@ const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro
     <link rel="stylesheet" href={printCss} media="print" />
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header class="site-header">
+    <a class="skip-link" href="#conteudo" data-print-hide>Pular para o conteúdo</a>
+    <header class="site-header" data-print-hide>
       <a class="wordmark" href={url('/')} aria-label="Shut Up & Play: início">
         Shut Up<span class="amp" aria-hidden="true">&amp;</span>Play
       </a>
