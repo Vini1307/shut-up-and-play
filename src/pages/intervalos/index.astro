@@ -3,6 +3,8 @@
 // último, o explorador com seletor (abre na quinta justa, ou no `?intervalo=` da URL).
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
+// a ilha é client:only e o Astro não junta o CSS dos filhos dela: sem isto o braço sai preto no build
+import '../../components/fretboard/Fretboard.module.css';
 import { IntervalExplorer } from '../../components/interval/IntervalExplorer';
 import { intervalPath } from '../../lib/intervalRoutes';
 import { INTERVALS, ROOTS, intervalNote, noteSymbol } from '../../theory';
@@ -49,7 +51,7 @@ const rows = INTERVALS.map((i) => {
 
     <section class="all" aria-labelledby="todos">
       <h2 id="todos">Os 12 intervalos</h2>
-      <div class="table-wrap" role="region" aria-labelledby="todos" tabindex="0">
+      <div class="table-wrap" role="region" aria-label="Tabela dos intervalos" tabindex="0">
         <table class="table" data-interval-table>
           <thead>
             <tr>
@@ -105,13 +107,16 @@ const rows = INTERVALS.map((i) => {
     max-width: var(--measure);
   }
 
-  /* reserva a altura do explorador (client:only, com o seletor de 12) para o rodapé não pular */
-  .tool {
-    min-height: 112rem; /* ~1900–2220 px medidos de 320 a 375 px */
+  /* reserva a altura do explorador (client:only, com o seletor de 12) para o rodapé não pular:
+     só com JS e só até a ilha montar (o Astro tira o `ssr` dela ao hidratar) */
+  @media (scripting: enabled) {
+    .tool:has(:global(astro-island[ssr])) {
+      min-height: 118rem; /* ~1900–2220 px de 320 a 375 px */
+    }
   }
-  @media (min-width: 768px) {
-    .tool {
-      min-height: 64rem; /* ~1040–1150 px medidos de 768 a 1440 px */
+  @media (scripting: enabled) and (min-width: 768px) {
+    .tool:has(:global(astro-island[ssr])) {
+      min-height: 64rem; /* ~1040–1150 px de 768 a 1440 px */
     }
   }
 

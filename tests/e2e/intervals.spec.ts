@@ -29,13 +29,15 @@ test.describe('página de intervalo sem JavaScript', () => {
     await page.goto(QUINTA);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quinta justa (5J)');
     await expect(page.getByTestId('semitons')).toHaveText('7 semitons');
-    await expect(page.getByTestId('exemplo')).toContainText('A → E');
+    await expect(page.getByTestId('exemplo')).toHaveText('Em Lá: Lá (A) → Mi (E)');
     await expect(page.getByTestId('inversao')).toHaveText('Invertido, vira 4J');
     // as referências também ficam legíveis, com a fonte externa
     const refs = page.getByRole('region', { name: 'Músicas de referência' });
-    const source = refs.getByRole('link', { name: 'Fonte: Star Wars' });
+    const source = refs.getByRole('link', { name: 'Fonte: Star Wars (abre em nova aba)' });
     await expect(source).toHaveAttribute('target', '_blank');
     await expect(source).toHaveAttribute('rel', 'noopener');
+    // sem JS, o espaço da ilha não fica reservado (nada de buraco)
+    expect(await page.locator('section.tool').evaluate((s) => getComputedStyle(s).minHeight)).toBe('auto');
   });
 
   test('trítono é a própria inversão; a oitava não tem inversão', async ({ page }) => {
@@ -61,6 +63,24 @@ test.describe('página de intervalo', () => {
     await expect(boards(page).first()).toHaveAccessibleName(/^Quinta justa \(5J\) a partir de Lá, tônica na corda 6/);
     await expect(boards(page).nth(1)).toHaveAccessibleName(/tônica na corda 5/);
     expect(errors).toEqual([]);
+  });
+
+  test('o CSS do braço vem no build: o braço não sai preto', async ({ page }) => {
+    await page.goto(QUINTA);
+    await waitForExplorer(page);
+    const fill = await boards(page)
+      .first()
+      .locator('rect')
+      .first()
+      .evaluate((r) => getComputedStyle(r).fill);
+    expect(fill).not.toBe('rgb(0, 0, 0)');
+  });
+
+  test('depois de montar, o espaço reservado da ilha sai', async ({ page }) => {
+    await page.goto(QUINTA);
+    await waitForExplorer(page);
+    await expect(page.locator('astro-island[component-export="IntervalExplorer"]')).not.toHaveAttribute('ssr', /.*/);
+    expect(await page.locator('section.tool').evaluate((s) => getComputedStyle(s).minHeight)).toBe('auto');
   });
 
   test('clicar em "Subindo" não gera erro no console', async ({ page }) => {

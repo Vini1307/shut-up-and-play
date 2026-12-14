@@ -126,6 +126,22 @@ describe('IntervalExplorer', () => {
     expect(window.location.search).toBe('?tonica=re&afinacao=drop-d');
   });
 
+  it('fora da afinação padrão, avisa que o texto da página usa a padrão', () => {
+    const { container } = render(<IntervalExplorer intervalId="quinta-justa" />);
+    const note = () => container.querySelector('[data-tuning-note]');
+    expect(note()).toBeNull();
+    fireEvent.change(screen.getByLabelText('Afinação'), { target: { value: 'drop-d' } });
+    expect(note()?.textContent).toBe('Os desenhos seguem a afinação Drop D. O texto da página usa a afinação padrão.');
+    fireEvent.change(screen.getByLabelText('Afinação'), { target: { value: 'padrao' } });
+    expect(note()).toBeNull();
+  });
+
+  it('no índice (sem texto de página), não há aviso de afinação', () => {
+    visit(INDEX, '?afinacao=drop-d');
+    const { container } = render(<IntervalExplorer />);
+    expect(container.querySelector('[data-tuning-note]')).toBeNull();
+  });
+
   it('em graus, a tônica mostra "1" e o alvo "5J"', () => {
     $settings.set({ ...DEFAULT_SETTINGS, labelMode: 'graus' });
     const { container } = render(<IntervalExplorer intervalId="quinta-justa" />);

@@ -4,11 +4,13 @@
 // IntervalExplorer desenha os dois desenhos no braço e toca.
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
+// a ilha é client:only e o Astro não junta o CSS dos filhos dela: sem isto o braço sai preto no build
+import '../../components/fretboard/Fretboard.module.css';
 import { IntervalExplorer } from '../../components/interval/IntervalExplorer';
 import { INTERVAL_IDS, intervalPath, intervalStaticPaths, intervalTitle } from '../../lib/intervalRoutes';
 import { songDisplayTitle } from '../../lib/songs';
 import { url } from '../../lib/url';
-import { INTERVALS, ROOTS, getInterval, intervalNote, noteSymbol, type IntervalId } from '../../theory';
+import { INTERVALS, ROOTS, getInterval, intervalNote, notePt, noteSymbol, type IntervalId } from '../../theory';
 
 export function getStaticPaths() {
   return intervalStaticPaths();
@@ -28,12 +30,16 @@ const title = intervalTitle(id);
 const n = info.semitones;
 const semitonesText = `${n} ${n === 1 ? 'semitom' : 'semitons'}`;
 const la = ROOTS.find((r) => r.slug === 'la')!.note;
-const example = `${noteSymbol(la)} → ${noteSymbol(intervalNote(la, id))}`;
+const target = intervalNote(la, id);
+/** "Lá (A)": nome em português com a letra, como no resto do site. */
+const named = (n: typeof la) => `${notePt(n)} (${noteSymbol(n)})`;
+const example = `${named(la)} → ${named(target)}`;
+const exampleText = `de ${named(la)} a ${named(target)}`;
 // inversão: o intervalo que completa a oitava (12 − semitons); a 8ª não tem
 const inversion = n < 12 ? INTERVALS.find((i) => i.semitones === 12 - n)! : null;
 
 const fullTitle = `${title} na guitarra: som, desenho no braço e músicas | Shut Up & Play`;
-const description = `${title}: ${semitonesText}, em Lá vai de ${example}. ${t.sound}`;
+const description = `${title}: ${semitonesText}. Em Lá, vai ${exampleText}. ${t.sound}`;
 
 const references = await Promise.all(
   t.references.map(async (r) => {
@@ -77,13 +83,13 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('co
       {/* client:only: a ilha lê a URL e as preferências salvas ao montar */}
       <IntervalExplorer client:only="react" intervalId={id} />
       <noscript>
-        <p>O braço e o som precisam de JavaScript. Em Lá, a {info.name.toLowerCase()} vai de {example}.</p>
+        <p>O braço e o som precisam de JavaScript. Em Lá, {id === 'tritono' ? 'o' : 'a'} {info.name.toLowerCase()} vai {exampleText}.</p>
       </noscript>
     </section>
 
     <section aria-labelledby="no-braco">
       <h2 id="no-braco">Como achar no braço</h2>
-      <p>{t.whereOnNeck}</p>
+      <p><strong>Na afinação padrão:</strong> {t.whereOnNeck}</p>
     </section>
 
     <section aria-labelledby="referencias">
@@ -100,7 +106,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('co
               <p>{r.where.charAt(0).toUpperCase() + r.where.slice(1)}.</p>
               <p class="ref-links">
                 {r.songHref && <a href={r.songHref}>Ver {r.songTitle} no site</a>}
-                <a class="source" href={r.source} target="_blank" rel="noopener" aria-label={`Fonte: ${r.song}`}>
+                <a class="source" href={r.source} target="_blank" rel="noopener" aria-label={`Fonte: ${r.song} (abre em nova aba)`}>
                   fonte
                 </a>
               </p>
@@ -212,13 +218,17 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('co
     font-weight: 500;
   }
 
-  /* reserva a altura do explorador (client:only) para o conteúdo abaixo não pular ao montar */
-  .tool {
-    min-height: 90rem; /* ~1450–1530 px medidos de 320 a 375 px */
+  /* reserva a altura do explorador (client:only) só enquanto ele não monta (o Astro tira o `ssr`
+     da ilha ao hidratar) e só com JS: sem JS ou depois de montar, nada de buraco. Medido num
+     intervalo típico (5J, trítono em Lá); os extremos (8ª em Mi♭) passam disso e empurram um pouco. */
+  @media (scripting: enabled) {
+    .tool:has(:global(astro-island[ssr])) {
+      min-height: 92rem; /* ~1450–1530 px de 320 a 375 px */
+    }
   }
-  @media (min-width: 768px) {
-    .tool {
-      min-height: 52rem; /* ~840–920 px medidos de 768 a 1440 px */
+  @media (scripting: enabled) and (min-width: 768px) {
+    .tool:has(:global(astro-island[ssr])) {
+      min-height: 52rem; /* ~840–920 px de 768 a 1440 px */
     }
   }
 

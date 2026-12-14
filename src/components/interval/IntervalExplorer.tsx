@@ -257,6 +257,12 @@ export function IntervalExplorer({ intervalId }: IntervalExplorerProps) {
         })}
       </div>
 
+      {intervalId && tuningId !== 'padrao' && (
+        <p className={styles.hint} data-tuning-note>
+          Os desenhos seguem a afinação {tuning.name}. O texto da página usa a afinação padrão.
+        </p>
+      )}
+
       <div
         className={styles.play}
         role="group"
