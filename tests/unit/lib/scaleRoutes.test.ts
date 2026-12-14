@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SCALE_TYPE_IDS,
+  resolveShapeParam,
+  resolveTuningParam,
+  scaleFromSlugs,
+  scalePath,
+  scaleStaticPaths,
+} from '../../../src/lib/scaleRoutes';
+import { noteSymbol } from '../../../src/theory';
+
+describe('scalePath', () => {
+  it('usa o prefixo base e o formato /escalas/<raiz>/<tipo>/', () => {
+    expect(scalePath('la', 'pentatonica-menor')).toBe('/shut-up-and-play/escalas/la/pentatonica-menor/');
+  });
+  it('acrescenta afinação e desenho', () => {
+    expect(
+      scalePath('la', 'pentatonica-menor', { tuning: 'drop-d', shape: 2 }).endsWith(
+        '/escalas/la/pentatonica-menor/?afinacao=drop-d&desenho=2',
+      ),
+    ).toBe(true);
+  });
+  it('omite afinacao=padrao e desenho vazio', () => {
+    expect(scalePath('do', 'maior', { tuning: 'padrao' })).toBe('/shut-up-and-play/escalas/do/maior/');
+    expect(scalePath('do', 'maior', { tuning: 'padrao', shape: 3 })).toBe(
+      '/shut-up-and-play/escalas/do/maior/?desenho=3',
+    );
+  });
+});
+
+describe('scaleStaticPaths', () => {
+  it('gera 60 caminhos (12 raízes × 5 tipos)', () => {
+    const paths = scaleStaticPaths();
+    expect(paths).toHaveLength(60);
+    expect(new Set(paths.map((p) => p.params.tipo))).toEqual(new Set(SCALE_TYPE_IDS));
+    expect(paths[0]!.params.raiz).toBe(paths[0]!.props.rootSlug);
+    expect(paths[0]!.params.tipo).toBe(paths[0]!.props.type);
+  });
+});
+
+describe('scaleFromSlugs', () => {
+  it('resolve raiz e tipo', () => {
+    const s = scaleFromSlugs('fa-sustenido', 'menor')!;
+    expect(noteSymbol(s.tonic)).toBe('F♯');
+    expect(s.rootSlug).toBe('fa-sustenido');
+    expect(s.type).toBe('menor');
+  });
+  it('rejeita slugs inválidos', () => {
+    expect(scaleFromSlugs('h', 'maior')).toBeNull();
+    expect(scaleFromSlugs('la', 'dorico')).toBeNull();
+    expect(scaleFromSlugs('constructor', 'maior')).toBeNull();
+  });
+});
+
+describe('resolveShapeParam', () => {
+  it('fora do intervalo cai no braço inteiro e remove o parâmetro', () => {
+    expect(resolveShapeParam('?desenho=6', 5)).toEqual({ shape: null, canonicalSearch: '' });
+    expect(resolveShapeParam('?desenho=0', 5)).toEqual({ shape: null, canonicalSearch: '' });
+    expect(resolveShapeParam('?desenho=abc', 7)).toEqual({ shape: null, canonicalSearch: '' });
+    expect(resolveShapeParam('?desenho=2.5', 7)).toEqual({ shape: null, canonicalSearch: '' });
+  });
+  it('preserva os outros parâmetros ao remover', () => {
+    expect(resolveShapeParam('?afinacao=drop-d&desenho=9', 7)).toEqual({
+      shape: null,
+      canonicalSearch: '?afinacao=drop-d',
+    });
+  });
+  it('válido não reescreve', () => {
+    expect(resolveShapeParam('?desenho=2', 5)).toEqual({ shape: 2, canonicalSearch: null });
+    expect(resolveShapeParam('?desenho=7', 7)).toEqual({ shape: 7, canonicalSearch: null });
+  });
+  it('sem parâmetro não reescreve', () => {
+    expect(resolveShapeParam('', 5)).toEqual({ shape: null, canonicalSearch: null });
+  });
+  it('reexporta resolveTuningParam', () => {
+    expect(resolveTuningParam('?afinacao=drop-d', 'padrao').tuning).toBe('drop-d');
+  });
+});
