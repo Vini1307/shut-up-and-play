@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'astro/zod';
 import type { ChordQualityId, IntervalId, ScaleTypeId, TuningId } from '../../../src/theory';
 import {
+  bluesSongSchema,
   chordTypeSchema,
   conceptSchema,
   intervalSchema,
@@ -474,5 +475,46 @@ describe('techniqueSchema', () => {
     expect(
       techniqueSchema.safeParse({ ...base, related: ['bend', 'vibrato', 'slide', 'dedilhado'] }).success,
     ).toBe(false);
+  });
+});
+
+describe('bluesSongSchema', () => {
+  const base = {
+    song: 'Hide Away',
+    artist: 'Freddie King',
+    concept: 'Shuffle de 12 compassos em Mi.',
+    section: 'o tema',
+    level: 4,
+    outsidePlaylist: true,
+    sources: [
+      { title: 'Fonte 1', url: 'https://example.com/1' },
+      { title: 'Fonte 2', url: 'https://example.com/2' },
+    ],
+    order: 1,
+  };
+
+  it('aceita uma música válida, com campos opcionais', () => {
+    expect(bluesSongSchema.safeParse(base).error?.issues).toBeUndefined();
+    const full = { ...base, version: 'gravação de 1960', songId: 'freddie-king--hide-away', conceptIds: ['shuffle-12-compassos'] };
+    expect(bluesSongSchema.safeParse(full).error?.issues).toBeUndefined();
+  });
+
+  it('recusa música com 1 fonte só', () => {
+    expect(bluesSongSchema.safeParse({ ...base, sources: [base.sources[0]] }).success).toBe(false);
+  });
+
+  it('recusa fonte sem https://', () => {
+    const http = { ...base, sources: [base.sources[0], { title: 'X', url: 'http://example.com' }] };
+    expect(bluesSongSchema.safeParse(http).success).toBe(false);
+  });
+
+  it('campos obrigatórios, nível 0–7 e order inteiro', () => {
+    for (const field of ['song', 'artist', 'concept', 'section', 'outsidePlaylist', 'order', 'level']) {
+      const { [field]: _omit, ...rest } = base as Record<string, unknown>;
+      expect(bluesSongSchema.safeParse(rest).success, field).toBe(false);
+    }
+    expect(bluesSongSchema.safeParse({ ...base, song: '' }).success).toBe(false);
+    expect(bluesSongSchema.safeParse({ ...base, level: 8 }).success).toBe(false);
+    expect(bluesSongSchema.safeParse({ ...base, order: 1.5 }).success).toBe(false);
   });
 });

@@ -1,0 +1,18 @@
+song: "Sweet Home Chicago"
+artist: "Robert Johnson"
+concept: "Shuffle de 12 compassos: a forma do blues com o balanço do shuffle."
+section: "a música toda"
+level: 3
+version: "gravação de 1936"
+outsidePlaylist: true
+sources:
+  - title: "The Blues Guitar: Sweet Home Chicago, tutorial e tab"
+    url: "https://thebluesguitar.blogspot.com/2022/04/sweet-home-chicago-tutorial-tab.html"
+  - title: "TrueFire: Sweet Home Chicago"
+    url: "https://blog.truefire.com/guitar-lessons/sweet-home-chicago/"
+  - title: "Guitar World: Unraveling the mysteries of Chicago and Texas blues"
+    url: "https://www.guitarworld.com/lessons/unraveling-mysteries-chicago-and-texas-blues"
+  - title: "Wikipedia: Sweet Home Chicago"
+    url: "https://en.wikipedia.org/wiki/Sweet_Home_Chicago"
+conceptIds: [blues-12-compassos, shuffle-12-compassos]
+order: 1

@@ -1,0 +1,16 @@
+song: "Hide Away"
+artist: "Freddie King"
+concept: "Instrumental clássico: um shuffle de 12 compassos em Mi."
+section: "o tema"
+level: 4
+outsidePlaylist: true
+sources:
+  - title: "Guitar World: Freddie King lesson (Andy Aledort, In Deep)"
+    url: "https://guitarworld.com/lessons/freddie-king-lesson-texas-blues-video-tab-andy-aledort-in-deep"
+  - title: "Jon MacLennan: Hide Away guitar lesson"
+    url: "https://www.jonmaclennan.com/blog/hide-away-guitar-lesson"
+  - title: "Wikipedia: Hide Away (instrumental)"
+    url: "https://en.wikipedia.org/wiki/Hide_Away_(instrumental)"
+songId: "freddie-king--hide-away"
+conceptIds: [blues-12-compassos, shuffle-12-compassos]
+order: 4

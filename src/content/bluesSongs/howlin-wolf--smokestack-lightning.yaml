@@ -1,0 +1,14 @@
+song: "Smokestack Lightning"
+artist: "Howlin' Wolf"
+concept: "Riff de um acorde só: a mesma figura se repete sobre um acorde, sem progressão."
+section: "o riff da guitarra"
+level: 3
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: Smokestack Lightning"
+    url: "https://en.wikipedia.org/wiki/Smokestack_Lightning"
+  - title: "Guitar World: How to play old-school blues"
+    url: "https://www.guitarworld.com/lessons/how-to-play-old-school-blues"
+  - title: "Andy Guitar: Smokestack Lightnin' by Howlin' Wolf"
+    url: "https://www.andyguitar.co.uk/online-lessons/song-8-smokestack-lightnin-by-howlin-wolf/"
+order: 9

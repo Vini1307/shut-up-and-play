@@ -1,0 +1,14 @@
+song: "Still Got the Blues"
+artist: "Gary Moore"
+concept: "Blues moderno com uma progressão em ciclo de quartas: cada acorde sobe uma quarta até o próximo."
+section: "a progressão da introdução e do verso"
+level: 5
+outsidePlaylist: false
+sources:
+  - title: "Hooktheory: Still Got the Blues"
+    url: "https://www.hooktheory.com/theorytab/view/gary-moore/still-got-the-blues"
+  - title: "GuitarTabsExplorer: Still Got the Blues (cifra)"
+    url: "https://www.guitartabsexplorer.com/moore-gary/still-got-the-blues-crd"
+  - title: "Blues Guitar Unleashed: Circle of 4ths"
+    url: "https://bluesguitarunleashed.com/circle-of-4ths"
+order: 10

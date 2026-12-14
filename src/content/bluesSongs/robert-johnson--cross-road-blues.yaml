@@ -1,0 +1,14 @@
+song: "Cross Road Blues"
+artist: "Robert Johnson"
+concept: "Delta blues acústico, com slide e a guitarra em Sol aberto (Open G). A forma não segue os 12 compassos."
+section: "a música toda"
+level: 3
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: Cross Road Blues"
+    url: "https://en.wikipedia.org/wiki/Cross_Road_Blues"
+  - title: "Guitar World: What to remember when learning Robert Johnson's Cross Road Blues"
+    url: "https://guitarworld.com/lessons/what-to-remember-when-learning-robert-johnsons-cross-road-blues"
+  - title: "Guitar World: Unlocking the guitar mysteries of Robert Johnson"
+    url: "https://www.guitarworld.com/lessons/deep-unlocking-guitar-mysteries-delta-blues-great-robert-johnson"
+order: 8

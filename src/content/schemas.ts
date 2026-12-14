@@ -294,3 +294,23 @@ export const techniqueSchema = z.object({
   conceptIds: z.array(z.string().min(1)).optional(),
   related: z.array(z.enum(TECHNIQUE_ID_ENUM)).min(1).max(3),
 });
+
+/** Texto curto (até 400 caracteres) de uma música de blues para estudar. */
+const bluesText = z.string().min(1).max(400);
+
+/** Música de blues para estudar: o conceito e o trecho, com 2 fontes escritas ou mais. */
+export const bluesSongSchema = z.object({
+  song: bluesText,
+  artist: bluesText,
+  concept: bluesText,
+  section: bluesText,
+  level: levelNumber,
+  version: bluesText.optional(),
+  outsidePlaylist: z.boolean(),
+  sources: z
+    .array(z.object({ title: bluesText, url: z.url().startsWith('https://') }))
+    .min(2),
+  songId: z.string().min(1).optional(),
+  conceptIds: z.array(z.string().min(1)).optional(),
+  order: z.number().int(),
+});

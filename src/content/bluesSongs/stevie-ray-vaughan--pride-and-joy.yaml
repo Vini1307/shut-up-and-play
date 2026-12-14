@@ -1,0 +1,16 @@
+song: "Pride and Joy"
+artist: "Stevie Ray Vaughan"
+concept: "Shuffle texano em Mi, com a guitarra afinada meio tom abaixo: soa em Mi♭."
+section: "a base de shuffle"
+level: 5
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: Pride and Joy (Stevie Ray Vaughan song)"
+    url: "https://en.wikipedia.org/wiki/Pride_and_Joy_(Stevie_Ray_Vaughan_song)"
+  - title: "Guitar World: How to play Stevie Ray Vaughan's Pride and Joy"
+    url: "https://www.guitarworld.com/lessons/how-play-stevie-ray-vaughans-pride-and-joy-sliding-chords"
+  - title: "Lick Library: Pride and Joy"
+    url: "https://www.licklibrary.com/learn/lessons/stevie-ray-vaughan/pride-and-joy-1"
+songId: "stevie-ray-vaughan--pride-and-joy"
+conceptIds: [shuffle-12-compassos]
+order: 2

@@ -8,12 +8,15 @@ import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
+import { bluesSearch, readBluesParams } from '../../../src/lib/bluesForm';
+import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
 import { parseParams } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
 import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
 import { parseTab } from '../../../src/tab';
 import { getTuning } from '../../../src/theory';
 import {
+  bluesSongSchema,
   chordTypeSchema,
   conceptSchema,
   intervalSchema,
@@ -67,16 +70,35 @@ const dynamicRoutes = new Set([
   ...tuningStaticPaths().map((p) => `afinacoes/${p.params.id}`),
   ...intervalStaticPaths().map((p) => `intervalos/${p.params.intervalo}`),
   ...techniqueStaticPaths().map((p) => `tecnicas/${p.params.tecnica}`),
+  ...scaleStaticPaths().map((p) => `escalas/${p.params.raiz}/${p.params.tipo}`),
+  // `/blues/`: a página chega na Tarefa 4 do plano do blues; os conceitos já apontam para ela.
+  'blues',
 ]);
 
 const progressionFallback = { tonic: parseKeySlug('do')!, mode: 'maior' as const, bars: [['I']] as [string][], bpm: 80 };
 
-/** Só bpm, sub e swing, e cada valor é lido sem ajuste (80 BPM pode vir explícito, mesmo sendo o padrão). */
+/**
+ * Só bpm, sub, swing e compasso, e cada valor é lido sem ajuste (80 BPM pode vir explícito,
+ * mesmo sendo o padrão; `compasso=12-8` precisa ser um compasso que o metrônomo conhece).
+ */
 function metronomeQueryOk(search: string): boolean {
   const q = new URLSearchParams(search);
   const { params } = parseParams(search);
-  const read: Record<string, number> = { bpm: params.bpm, sub: params.subdivision, swing: params.swing };
-  return [...q.keys()].every((k) => k in read && Number(q.get(k)) === read[k]);
+  const read: Record<string, string> = {
+    bpm: String(params.bpm),
+    sub: String(params.subdivision),
+    swing: String(params.swing),
+    compasso: params.meter.replace('/', '-'),
+  };
+  return [...q.keys()].every((k) => {
+    const v = q.get(k) ?? '';
+    return k in read && (k === 'compasso' ? v === read[k] : Number(v) === Number(read[k]));
+  });
+}
+
+/** A query do `/blues/` é canônica: a mesma que `bluesSearch` escreve depois de ler. */
+function bluesQueryOk(search: string): boolean {
+  return bluesSearch(readBluesParams(search).options) === search;
 }
 
 /** `tool` aponta para uma rota gerada; nas ferramentas que leem a query, ela já é canônica. */
@@ -92,7 +114,8 @@ function toolProblem(tool: string): string | null {
     if (p === 'metronomo' && !metronomeQueryOk(search)) return `query inválida: ${search}`;
     if (p === 'campo-harmonico' && readProgressionState(search, progressionFallback).canonicalSearch !== null)
       return `query inválida: ${search}`;
-    if (p !== 'metronomo' && p !== 'campo-harmonico') return `${p} não lê query`;
+    if (p === 'blues' && !bluesQueryOk(search)) return `query inválida: ${search}`;
+    if (p !== 'metronomo' && p !== 'campo-harmonico' && p !== 'blues') return `${p} não lê query`;
   }
   return null;
 }
@@ -120,6 +143,11 @@ const techniques = files('techniques', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
   data: readYaml('techniques', f) as Record<string, any>,
+}));
+const bluesSongs = files('bluesSongs', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('bluesSongs', f) as Record<string, any>,
 }));
 const progressions = files('progressions', '.yaml').map((f) => ({
   file: f,
@@ -208,6 +236,45 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('tecnicas/palm-mute')).toBeNull();
     expect(toolProblem('tecnicas/sweep')).toMatch(/não existe/);
     expect(toolProblem('tecnicas/palm-mute?bpm=70')).toBe('tecnicas/palm-mute não lê query');
+    expect(toolProblem('metronomo?bpm=60&compasso=12-8')).toBeNull();
+    expect(toolProblem('metronomo?bpm=60&compasso=13-8')).toMatch(/query inválida/);
+    expect(toolProblem('escalas/la/pentatonica-menor')).toBeNull();
+    expect(toolProblem('escalas/la/dorico')).toMatch(/não existe/);
+    expect(toolProblem('blues')).toBeNull();
+    expect(toolProblem('blues?acordes=menor')).toBeNull();
+    expect(toolProblem('blues?tom=la&acordes=power&quick=1&final=resolve')).toBeNull();
+    expect(toolProblem('blues?acordes=setima')).toMatch(/query inválida/);
+    expect(toolProblem('blues?tom=xx')).toMatch(/query inválida/);
+    expect(toolProblem('blues?quick=1&tom=la')).toMatch(/query inválida/);
+  });
+
+  it('os 6 conceitos de blues existem, com tool válido', () => {
+    const ids = ['blues-12-compassos', 'acordes-7-e-9', 'mistura-de-pentatonicas', 'pergunta-e-resposta', 'blues-lento-12-8', 'blues-menor'];
+    for (const id of ids) {
+      const c = concepts.find((x) => x.id === id);
+      expect(c, id).toBeDefined();
+      const tool = (c!.data as any).tool as string | undefined;
+      expect(tool, id).toBeDefined();
+      expect(toolProblem(tool!), id).toBeNull();
+    }
+  });
+
+  it('há músicas de blues, e cada uma passa no bluesSongSchema', () => {
+    expect(bluesSongs.length).toBeGreaterThan(0);
+    for (const { file, data } of bluesSongs) {
+      expect(bluesSongSchema.safeParse(data).error?.issues, file).toBeUndefined();
+    }
+  });
+
+  it('conceptIds e songId das músicas de blues resolvem; os order são únicos', () => {
+    const songIds = new Set(songs.map((s) => s.file.replace(/\.yaml$/, '')));
+    const missing = bluesSongs.flatMap(({ id, data }) => [
+      ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
+      ...(data.songId !== undefined && !songIds.has(data.songId) ? [`${id}: songId ${data.songId}`] : []),
+    ]);
+    expect(missing).toEqual([]);
+    const orders = bluesSongs.map(({ data }) => data.order);
+    expect(new Set(orders).size).toBe(orders.length);
   });
 
   it('toda afinação de música existe', () => {

@@ -1,0 +1,18 @@
+song: "Call It Stormy Monday"
+artist: "T-Bone Walker"
+concept: "Acordes de 9ª no blues: G9, C9 e D9 no lugar de G7, C7 e D7, num blues de 12 compassos em Sol."
+section: "a base"
+level: 5
+version: "gravação de 1947; a versão dos Allman Brothers usa outros acordes"
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: Call It Stormy Monday (But Tuesday Is Just as Bad)"
+    url: "https://en.wikipedia.org/wiki/Call_It_Stormy_Monday_(But_Tuesday_Is_Just_as_Bad)"
+  - title: "Guitar World: Kirk Fletcher on T-Bone Walker"
+    url: "https://www.guitarworld.com/lessons/kirk-fletcher-t-bone-walker"
+  - title: "Jon MacLennan: Stormy Monday guitar lesson"
+    url: "https://www.jonmaclennan.com/blog/stormy-monday-guitar-lesson"
+  - title: "Sonic Junction (Duke Robillard): Stormy Monday chords"
+    url: "https://sonicjunction.com/lessons/t-bone-walker-stormy-monday-chords"
+conceptIds: [acordes-7-e-9, blues-12-compassos]
+order: 5

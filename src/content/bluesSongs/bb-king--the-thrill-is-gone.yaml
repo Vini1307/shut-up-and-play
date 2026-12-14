@@ -1,0 +1,17 @@
+song: "The Thrill Is Gone"
+artist: "B.B. King"
+concept: "Blues menor de 12 compassos, em Si menor. No fim da volta, o ♭VI (Gmaj7) desce para o V (F♯7). O solo usa vibrato e bends."
+section: "a progressão e o solo"
+level: 3
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: The Thrill Is Gone"
+    url: "https://en.wikipedia.org/wiki/The_Thrill_Is_Gone"
+  - title: "Guitar World: How to play B.B. King's The Thrill Is Gone"
+    url: "https://www.guitarworld.com/lessons/artist-lessons/how-to-play-bb-king-the-thrill-is-gone"
+  - title: "Jon MacLennan: The Thrill Is Gone guitar lesson"
+    url: "https://jonmaclennan.com/blog/the-thrill-is-gone-guitar-lesson"
+  - title: "Hooktheory: Thrill Is Gone"
+    url: "https://www.hooktheory.com/theorytab/view/b.b.-king/thrill-is-gone"
+conceptIds: [blues-menor]
+order: 6

@@ -1,0 +1,12 @@
+song: "Red House"
+artist: "Jimi Hendrix"
+concept: "Blues em Si, com a guitarra meio tom abaixo. A abertura arpeja B7, Bdim7 e B7: um acorde diminuto de passagem entre dois acordes 7."
+section: "a abertura"
+level: 4
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: Red House (song)"
+    url: "https://en.wikipedia.org/wiki/Red_House_(song)"
+  - title: "Guitar World: The ultimate transition chord, part 2"
+    url: "https://www.guitarworld.com/lessons/the-ultimate-transition-chord-part-2-major-and-bluesy-dim7-resolutions"
+order: 3

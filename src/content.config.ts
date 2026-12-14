@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import {
+  bluesSongSchema,
   chordTypeSchema,
   conceptSchema,
   intervalSchema,
@@ -57,6 +58,11 @@ const techniques = defineCollection({
   schema: techniqueSchema,
 });
 
+const bluesSongs = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/bluesSongs' }),
+  schema: bluesSongSchema,
+});
+
 export const collections = {
   songs,
   concepts,
@@ -67,4 +73,5 @@ export const collections = {
   scaleTypes,
   intervals,
   techniques,
+  bluesSongs,
 };

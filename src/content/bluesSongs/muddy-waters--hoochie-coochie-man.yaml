@@ -1,0 +1,14 @@
+song: "Hoochie Coochie Man"
+artist: "Muddy Waters"
+concept: "Riff com paradas (stop-time): a banda toca o riff e para. A forma tem 16 compassos, não 12."
+section: "o verso"
+level: 3
+outsidePlaylist: true
+sources:
+  - title: "Wikipedia: Hoochie Coochie Man"
+    url: "https://en.wikipedia.org/wiki/Hoochie_Coochie_Man"
+  - title: "TrueFire: Hoochie Coochie Man"
+    url: "https://blog.truefire.com/guitar-lessons/hoochie-coochie-man/"
+  - title: "Dummies: How to play blues on the guitar with a basic single-note riff"
+    url: "https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-blues-on-the-guitar-with-a-basic-single-note-riff-149148/"
+order: 7
