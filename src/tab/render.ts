@@ -7,11 +7,15 @@ export interface TabLayout {
   /**
    * Rótulo que COMEÇA em cada coluna ('' = nenhum): 'P.M.', 'P.H.', 'trem.', '↓' ou '↑'.
    * Um rótulo pode ultrapassar a largura da coluna e invadir as seguintes da mesma linha;
-   * ele não alarga a coluna. No pm, só a primeira coluna de cada trecho tem rótulo.
+   * ele não alarga a coluna. No pm, ph e tp, só a primeira coluna de cada trecho tem rótulo.
    */
   annotations: { pm: string[]; ph: string[]; tp: string[]; pick: string[] };
   /** pmRun[c] = a coluna c está coberta por um trecho de palm mute (inclui a primeira). */
   pmRun: boolean[];
+  /** phRun[c] = a coluna c está coberta por um trecho de pinch harmonic (inclui a primeira). */
+  phRun: boolean[];
+  /** tpRun[c] = a coluna c está coberta por um trecho de tremolo picking (inclui a primeira). */
+  tpRun: boolean[];
   /** Largura de cada coluna: só as células das cordas, mais 1 traço de folga. */
   widths: number[];
 }
@@ -63,13 +67,14 @@ export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
     for (const note of col.notes) {
       rows[note.string - 1]![c] = cellText(cols, c, note, col.effects);
     }
-    if (has(col.effects, 'pm')) {
-      const prev = cols[c - 1];
-      const continues = prev?.kind === 'beat' && has(prev.effects, 'pm');
-      if (!continues) ann.pm[c] = 'P.M.';
+    // Colunas seguidas com o mesmo efeito formam um trecho: rótulo só na primeira.
+    // Barra ou pausa quebram o trecho (a coluna anterior não é `beat`).
+    const prev = cols[c - 1];
+    for (const [kind, label] of [['pm', 'P.M.'], ['ph', 'P.H.'], ['tp', 'trem.']] as const) {
+      if (!has(col.effects, kind)) continue;
+      const continues = prev?.kind === 'beat' && has(prev.effects, kind);
+      if (!continues) ann[kind][c] = label;
     }
-    if (has(col.effects, 'ph')) ann.ph[c] = 'P.H.';
-    if (has(col.effects, 'tp')) ann.tp[c] = 'trem.';
     if (has(col.effects, 'sd')) ann.pick[c] = '↓';
     else if (has(col.effects, 'su')) ann.pick[c] = '↑';
   });
@@ -81,9 +86,17 @@ export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
     return w + 1;
   });
 
-  const pmRun = cols.map((col) => col.kind === 'beat' && has(col.effects, 'pm'));
+  const run = (kind: 'pm' | 'ph' | 'tp') => cols.map((col) => col.kind === 'beat' && has(col.effects, kind));
 
-  return { labels: stringLabels(tuning), rows, annotations: ann, pmRun, widths };
+  return {
+    labels: stringLabels(tuning),
+    rows,
+    annotations: ann,
+    pmRun: run('pm'),
+    phRun: run('ph'),
+    tpRun: run('tp'),
+    widths,
+  };
 }
 
 /** Início (em caracteres, depois de `e|-`) de cada coluna. */
@@ -108,7 +121,7 @@ export function annotationRows(layout: TabLayout): { kind: AnnotationKind; text:
   const { annotations, widths } = layout;
   const offsets = columnOffsets(widths);
   const out: { kind: AnnotationKind; text: string }[] = [];
-  const annRow = (kind: AnnotationKind, cells: string[], pm = false) => {
+  const annRow = (kind: AnnotationKind, cells: string[], runs?: readonly boolean[]) => {
     if (!cells.some((t) => t !== '')) return;
     const chars: string[] = [];
     const put = (at: number, text: string) => {
@@ -123,9 +136,9 @@ export function annotationRows(layout: TabLayout): { kind: AnnotationKind; text:
       const start = Math.max(offsets[c]!, prevEnd + 1);
       put(start, t);
       let end = start + [...t].length;
-      if (pm) {
+      if (runs) {
         let last = c;
-        while (layout.pmRun[last + 1]) last++;
+        while (runs[last + 1]) last++;
         const runEnd = offsets[last]! + widths[last]!;
         while (end < runEnd) chars[end++] = '-';
       }
@@ -134,9 +147,9 @@ export function annotationRows(layout: TabLayout): { kind: AnnotationKind; text:
     out.push({ kind, text: chars.join('').trimEnd() });
   };
   annRow('pick', annotations.pick);
-  annRow('pm', annotations.pm, true);
-  annRow('ph', annotations.ph);
-  annRow('tp', annotations.tp);
+  annRow('pm', annotations.pm, layout.pmRun);
+  annRow('ph', annotations.ph, layout.phRun);
+  annRow('tp', annotations.tp, layout.tpRun);
   return out;
 }
 

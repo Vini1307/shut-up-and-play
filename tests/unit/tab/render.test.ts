@@ -53,8 +53,33 @@ describe('tabToText', () => {
     expect(l.annotations.pm).toEqual(['P.M.', '', '']);
   });
   it('rótulos sobrepostos ganham um espaço', () => {
-    const t = tabToText(lay('0.6{ph} 0.6{ph}')).split('\n')[0]!;
-    expect(t).toBe('   P.H. P.H.');
+    const t = tabToText(lay('0.6{tp} 0.6 0.6{tp}')).split('\n')[0]!;
+    expect(t).toBe('   trem. trem.');
+  });
+  it('tp seguidos formam um trecho: trem. uma vez e traços; barra quebra o trecho', () => {
+    const l = lay('0.6{tp} 0.6{tp} 0.6{tp} 0.6{tp} | 5.3{tp}');
+    expect(l.tpRun).toEqual([true, true, true, true, false, true]);
+    expect(l.annotations.tp).toEqual(['trem.', '', '', '', '', 'trem.']);
+    expect(tabToText(l)).toBe(
+      [
+        '   trem.---  trem.',
+        'e|---------|---|',
+        'B|---------|---|',
+        'G|---------|-5-|',
+        'D|---------|---|',
+        'A|---------|---|',
+        'E|-0-0-0-0-|---|',
+      ].join('\n'),
+    );
+  });
+  it('ph seguidos formam um trecho; pausa quebra o trecho', () => {
+    const l = lay('7.3{ph} 7.3{ph v}');
+    expect(l.phRun).toEqual([true, true]);
+    expect(l.annotations.ph).toEqual(['P.H.', '']);
+    expect(tabToText(l)).toBe(
+      ['   P.H.-', 'e|------|', 'B|------|', 'G|-7-7~-|', 'D|------|', 'A|------|', 'E|------|'].join('\n'),
+    );
+    expect(lay('7.3{ph} r 7.3{ph}').annotations.ph).toEqual(['P.H.', '', 'P.H.']);
   });
   it('só imprime anotações com conteúdo; bar vira | e espaço', () => {
     expect(tabToText(lay('0.6 | 3.6')).split('\n')).toHaveLength(6);

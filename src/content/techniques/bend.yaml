@@ -4,10 +4,10 @@ level: 3
 summary: "Empurrar a corda para o lado para a nota subir, como uma voz."
 whatIs: "No bend, você toca uma nota e empurra a corda para o lado, sem soltar. A corda estica e a nota sobe. Um bend de 1 tom sobe 2 casas. Um de meio tom sobe 1 casa. Na tab, 7b9 quer dizer: toque a casa 7 e faça o bend até soar a casa 9."
 howTo:
+  - "Toque a casa 9 da corda 3: é a nota aonde o bend de 1 tom tem de chegar."
   - "Aperte a casa 7 da corda 3 com o dedo 3. Deixe os dedos 1 e 2 nas casas de trás, ajudando a empurrar."
   - "Apoie o polegar por cima do braço, como um gancho. Ele dá a força."
-  - "Toque e gire o pulso, como quem gira uma maçaneta. A corda sobe em direção ao teto."
-  - "Antes, toque a casa 9: é a nota aonde o bend de 1 tom tem de chegar."
+  - "Toque e gire o pulso, como quem gira uma maçaneta. A corda sobe em direção ao teto, até a nota da casa 9."
   - "Depois faça o bend de meio tom na corda 2: da casa 8 até a nota da casa 9."
 tip: "A força vem do giro do pulso, não dos dedos. Com três dedos juntos na corda, o bend fica mais firme e cansa menos."
 commonMistake: "Parar antes da nota certa. O bend fica no meio do caminho e soa desafinado. Toque a nota de chegada antes e leve o bend até ela."
