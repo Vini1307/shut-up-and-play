@@ -43,7 +43,10 @@ test('primeira visita mostra "Comece aqui"', async ({ page }) => {
     page.getByRole('link', { name: 'Já toco, quero ir direto para as ferramentas' }),
   ).toHaveAttribute('href', '/shut-up-and-play/acordes/');
   // todo mundo já pode tocar um acorde na home, inclusive na primeira visita
-  await expect(page.getByRole('img', { name: /^Diagrama de Em/ })).toBeVisible();
+  const board = page.getByRole('img', { name: /^Diagrama de Em/ });
+  await expect(board).toBeVisible();
+  // Sem o CSS do braço, o SVG continua visível, mas os trastes ficam sem traço.
+  await expect(board.locator('line').first()).not.toHaveCSS('stroke', 'none');
   await expect(page.getByRole('button', { name: '▼ Tocar para baixo' })).toBeVisible();
   expect(errors).toEqual([]);
 });
