@@ -15,7 +15,8 @@
   padding: var(--space-2) 0;
   border-radius: var(--radius-s);
 }
-.scroll:focus-visible {
+.scroll:focus-visible,
+.fallback:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -40,6 +41,10 @@
 .column[data-active='true'] {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
+/* sobre o fundo aceso, o rótulo usa --text: --muted fica abaixo de 4,5:1 */
+.column[data-active='true'] .annotation {
+  color: var(--text);
+}
 [data-reduced-motion='true'] .column[data-active='true'] {
   background: none;
 }
@@ -56,6 +61,7 @@
 
 .fallback {
   overflow-x: auto;
+  max-width: 100%;
   margin: 0;
   font-family: var(--font-mono);
   line-height: 1.35;
@@ -66,10 +72,12 @@
   color: var(--muted);
 }
 
+/* list-item mantém o marcador nativo; o padding garante ≥ 44 px de altura */
 .text summary {
+  display: list-item;
   min-height: var(--tap);
-  display: flex;
-  align-items: center;
+  padding-block: var(--space-3);
+  box-sizing: border-box;
   cursor: pointer;
   font-weight: 600;
 }

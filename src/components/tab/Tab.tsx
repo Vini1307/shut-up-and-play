@@ -89,6 +89,8 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   /** Cada execução (ou outra tab começando) troca a geração: destaques velhos param. */
   const gen = useRef(0);
   const clearTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Fim garantido do destaque: o Tone descarta o último callback de tela se ele atrasar. */
+  const endTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const mounted = useRef(true);
   /** Execução esperando o áudio carregar: o motor devolveria a mesma promessa. */
   const loading = useRef(false);
@@ -100,6 +102,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   function stopHighlight() {
     gen.current++;
     clearTimeout(clearTimer.current);
+    clearTimeout(endTimer.current);
     setActive(null);
   }
 
@@ -113,6 +116,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
       mounted.current = false;
       unlisten();
       clearTimeout(clearTimer.current);
+      clearTimeout(endTimer.current);
       if ($tabPlaying.get() === id) $tabPlaying.set(null);
     };
   }, [id]);
@@ -125,7 +129,9 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   if (!parsed) {
     return (
       <figure className={styles.tab}>
-        <pre className={styles.fallback}>{src}</pre>
+        <pre className={styles.fallback} role="region" tabIndex={0} aria-label={`Tab: ${caption}`}>
+          {src}
+        </pre>
         <figcaption className={styles.caption}>{figcaption}</figcaption>
       </figure>
     );
@@ -166,7 +172,17 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
         : {}),
     });
     loading.current = false;
-    if (!result.ok && gen.current === my) release();
+    if (gen.current === my) {
+      if (!result.ok) release();
+      else if (highlight) {
+        // mesmo sem o último onStep (atrasado, ou a promessa era de outra tab), o destaque acaba
+        endTimer.current = setTimeout(() => {
+          if (!mounted.current || gen.current !== my) return;
+          setActive(null);
+          release();
+        }, (steps.length + 1) * stepMs);
+      }
+    }
     if (mounted.current) setAudioFailed(!result.ok);
   }
 

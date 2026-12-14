@@ -73,4 +73,21 @@ describe('THEMES', () => {
       expect(contrastRatio(onNeck(t), t.neck)).toBeGreaterThanOrEqual(4.5);
     });
   }
+
+  /** `color-mix(in srgb, a p%, transparent)` pintado sobre `base` (mistura em sRGB). */
+  const over = (a: string, p: number, base: string) => {
+    const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+    return `#${[0, 1, 2]
+      .map((i) => Math.round(ch(a, i) * p + ch(base, i) * (1 - p)).toString(16).padStart(2, '0'))
+      .join('')}`;
+  };
+
+  for (const id of THEME_IDS) {
+    for (const bg of ['bg', 'surface'] as const) {
+      it(`${id}: texto sobre a coluna acesa da tab (accent 30% sobre ${bg}) ≥ 4,5:1`, () => {
+        const t = THEMES[id];
+        expect(contrastRatio(t.text, over(t.accent, 0.3, t[bg]))).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
 });

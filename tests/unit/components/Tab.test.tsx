@@ -101,6 +101,29 @@ describe('Tab', () => {
     expect($tabPlaying.get()).toBeNull();
   });
 
+  it('sem o último onStep (descartado pelo Tone), o destaque acaba em (passos + 1) × stepMs', async () => {
+    vi.useFakeTimers();
+    const { container } = render(<Tab src={SRC} caption="x" bpm={100} subdivision={4} />);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Ouvir/ })));
+    const opts = vi.mocked(playSteps).mock.calls[0]![1];
+    act(() => opts.onStep!(1));
+    expect($tabPlaying.get()).not.toBeNull();
+    act(() => vi.advanceTimersByTime(7 * 150 - 1));
+    expect(activeCols(container)).toEqual(['1']);
+    act(() => vi.advanceTimersByTime(1));
+    expect(activeCols(container)).toEqual([]);
+    expect($tabPlaying.get()).toBeNull();
+  });
+
+  it('sem nenhum onStep (promessa de outra tab), a tab solta $tabPlaying no fim', async () => {
+    vi.useFakeTimers();
+    render(<Tab src={SRC} caption="x" bpm={100} subdivision={4} />);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /Ouvir/ })));
+    expect($tabPlaying.get()).not.toBeNull();
+    act(() => vi.advanceTimersByTime(7 * 150));
+    expect($tabPlaying.get()).toBeNull();
+  });
+
   it('duas tabs: tocar a segunda apaga o destaque da primeira', async () => {
     render(
       <>
@@ -150,6 +173,8 @@ describe('Tab', () => {
     vi.stubEnv('DEV', false);
     const { container } = render(<Tab src="9.9" caption="x" />);
     expect(container.querySelector('pre')!.textContent).toBe('9.9');
+    expect(screen.getByRole('region', { name: 'Tab: x' })).toBe(container.querySelector('pre'));
+    expect(container.querySelector('pre')!.getAttribute('tabindex')).toBe('0');
     vi.mocked(console.error).mockRestore();
   });
 });
