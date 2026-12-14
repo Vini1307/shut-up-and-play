@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BluesForm } from '../../../src/components/blues/BluesForm';
+import { BluesForm, bluesSentence } from '../../../src/components/blues/BluesForm';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
 
 const PATH = '/shut-up-and-play/blues/';
@@ -56,6 +56,37 @@ describe('BluesForm', () => {
     const before = link();
     fireEvent.click(screen.getByRole('button', { name: 'Lá' }));
     expect(link()).not.toBe(before);
+  });
+
+  it('?tom=la&acordes=menor&quick=1 é lido ao montar: botões e células', () => {
+    visit('?tom=la&acordes=menor&quick=1');
+    render(<BluesForm />);
+    expect(window.location.search).toBe('?tom=la&acordes=menor&quick=1');
+    const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+    expect(pressed('Lá')).toBe('true');
+    expect(pressed('Mi')).toBe('false');
+    expect(pressed('Blues menor')).toBe('true');
+    expect(pressed('Com sétima')).toBe('false');
+    expect(pressed('Quick change')).toBe('true');
+    expect(cells()[0]!.textContent).toContain('Am7');
+    expect(cells()[1]!.textContent).toContain('iv7');
+    expect(cells()[1]!.textContent).toContain('Dm7');
+    expect(cells()[8]!.textContent).toContain('F7');
+  });
+
+  it('a lista dos compassos tem role="list"', () => {
+    render(<BluesForm />);
+    expect(screen.getByRole('list', { name: 'Os 12 compassos' }).tagName).toBe('OL');
+  });
+
+  it('a frase do quick change segue os graus de cada tipo de acorde', () => {
+    const base = { tonic: 'mi', quick: true, ending: 'turnaround' } as const;
+    expect(bluesSentence({ ...base, chords: 'setima' })).toContain('o IV7 aparece já no compasso 2 e volta para o I7 no 3');
+    expect(bluesSentence({ ...base, chords: 'power' })).toContain('o IV5 aparece já no compasso 2 e volta para o I5 no 3');
+    const menor = bluesSentence({ ...base, chords: 'menor' });
+    expect(menor).toContain('o iv7 aparece já no compasso 2 e volta para o i7 no 3');
+    expect(menor).not.toMatch(/\bIV\b|\bI\b/);
+    expect(bluesSentence({ ...base, quick: false, chords: 'menor' })).not.toContain('Quick change');
   });
 
   it('turnaround: legenda; resolve a remove', () => {

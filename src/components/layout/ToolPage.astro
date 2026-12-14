@@ -1,6 +1,6 @@
 ---
 // Moldura das páginas de ferramenta (afinador, metrônomo, campo harmônico e transpositor): cabeçalho no padrão das páginas de
-// acorde, links entre as ferramentas (e para as escalas, os intervalos e as técnicas, que têm páginas próprias), a ilha no slot padrão e os textos nos slots
+// acorde, links entre as ferramentas (e para as escalas, os intervalos, as técnicas e o blues, que têm páginas próprias), a ilha no slot padrão e os textos nos slots
 // `guide` (Como usar, Dica, Teoria) e `after` (Erro comum, Veja também).
 import { url } from '../../lib/url';
 import BaseLayout from './BaseLayout.astro';
@@ -23,6 +23,7 @@ const tools = [
   { id: 'escalas', label: 'Escalas', href: url('/escalas/') },
   { id: 'intervalos', label: 'Intervalos', href: url('/intervalos/') },
   { id: 'tecnicas', label: 'Técnicas', href: url('/tecnicas/') },
+  { id: 'blues', label: 'Blues', href: url('/blues/') },
 ] as const;
 ---
 

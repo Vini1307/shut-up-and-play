@@ -1,0 +1,296 @@
+---
+// Seção do blues: a forma de 12 compassos (ilha com o estado em `?tom=…`), os cartões do que
+// estudar (na ordem dos conceitos do PROMPT), as músicas com duas fontes e o blues brasileiro.
+// Tudo legível sem JS: a ilha é client:load, renderizada no servidor no padrão (Mi, sétima).
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { BluesForm } from '../../components/blues/BluesForm';
+import { songPath } from '../../lib/songPage';
+import { SUGGEST_SONG_URL, searchLinks, songDisplayTitle, songSearchLinks } from '../../lib/songs';
+import { url } from '../../lib/url';
+
+/** Um cartão de "O que estudar": um conceito (título e resumo vêm dele) ou links para outras páginas. */
+type Card =
+  | { kind: 'concept'; id: string }
+  | { kind: 'links'; id: string; title: string; summary: string; links: { label: string; href: string }[] };
+
+// a ordem da lista de conceitos do blues no PROMPT
+const CARDS: Card[] = [
+  { kind: 'concept', id: 'blues-12-compassos' },
+  { kind: 'concept', id: 'shuffle-12-compassos' },
+  { kind: 'concept', id: 'acordes-7-e-9' },
+  {
+    kind: 'links',
+    id: 'escala-blues',
+    title: 'Escala blues',
+    summary: 'A pentatônica menor com uma nota a mais, a ♭5: a "blue note".',
+    links: [{ label: 'Escala blues em Mi', href: url('/escalas/mi/blues/') }],
+  },
+  { kind: 'concept', id: 'mistura-de-pentatonicas' },
+  { kind: 'concept', id: 'pergunta-e-resposta' },
+  {
+    kind: 'links',
+    id: 'bend-e-vibrato',
+    title: 'Bends e vibrato',
+    summary: 'Puxar a corda até a nota certa e fazer a nota cantar: é o que dá a voz do solo de blues.',
+    links: [
+      { label: 'Bend', href: url('/tecnicas/bend/') },
+      { label: 'Vibrato', href: url('/tecnicas/vibrato/') },
+    ],
+  },
+  { kind: 'concept', id: 'blues-lento-12-8' },
+  { kind: 'concept', id: 'blues-menor' },
+  {
+    kind: 'links',
+    id: 'slide-e-afinacoes-abertas',
+    title: 'Slide e afinações abertas',
+    summary: 'Um tubo deslizando sobre as cordas, com a guitarra afinada num acorde.',
+    links: [
+      { label: 'Slide com bottleneck', href: url('/tecnicas/slide-bottleneck/') },
+      { label: 'Open G', href: url('/afinacoes/open-g/') },
+    ],
+  },
+];
+
+const cards = await Promise.all(
+  CARDS.map(async (c) => {
+    if (c.kind === 'links') return c;
+    const entry = await getEntry('concepts', c.id);
+    if (!entry) throw new Error(`blues: conceito ${c.id} não existe`);
+    return {
+      id: c.id,
+      title: entry.data.title,
+      summary: entry.data.summary,
+      links: [{ label: `Ver ${entry.data.title.charAt(0).toLowerCase()}${entry.data.title.slice(1)}`, href: url(`/conceitos/${c.id}/`) }],
+    };
+  }),
+);
+
+const songs = await Promise.all(
+  (await getCollection('bluesSongs'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async ({ id, data: s }) => {
+      if (!s.songId) return { id, ...s, links: searchLinks(`${s.song} ${s.artist}`), songHref: null, songTitle: null };
+      const song = await getEntry('songs', s.songId);
+      if (!song) throw new Error(`blues: música ${s.songId} não existe`);
+      // a música do site já tem os links dela (às vezes escolhidos à mão)
+      return {
+        id,
+        ...s,
+        links: songSearchLinks(song.data),
+        songHref: songPath(s.songId),
+        songTitle: songDisplayTitle(song.data),
+      };
+    }),
+);
+---
+
+<BaseLayout
+  title="Blues"
+  fullTitle="Blues na guitarra: 12 compassos, shuffle, escala blues e músicas para estudar | Shut Up & Play"
+  description="A forma do blues de 12 compassos em qualquer tom, com quick change e turnaround, o que estudar (shuffle, acordes 7 e 9, escala blues, blues menor) e músicas com fonte."
+>
+  <article class="blues-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Seção</p>
+        <h1>Blues</h1>
+      </div>
+      <p class="lead">
+        O rock saiu do blues, e o grunge e o metal saíram do rock: a forma de 12 compassos, o riff em cima de um acorde e
+        a pentatônica dos solos vêm de lá. Quem entende o blues reconhece esse caminho em quase toda música pesada.
+      </p>
+    </header>
+
+    <section aria-labelledby="forma">
+      <h2 id="forma">A forma de 12 compassos</h2>
+      <p>
+        Escolha o tom e o tipo de acorde. Cada caixa é um compasso de 4 tempos; toque um acorde por compasso e volte ao
+        começo no fim.
+      </p>
+      <BluesForm client:load />
+    </section>
+
+    <section aria-labelledby="o-que-estudar">
+      <h2 id="o-que-estudar">O que estudar</h2>
+      <ul class="cards" role="list">
+        {
+          cards.map((c) => (
+            <li class="card" data-card={c.id}>
+              <h3>{c.title}</h3>
+              <p>{c.summary}</p>
+              <p class="card-links">
+                {c.links.map((l) => (
+                  <a href={l.href}>{l.label}</a>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="musicas">
+      <h2 id="musicas">Músicas para estudar</h2>
+      <p>Cada música tem pelo menos duas fontes escritas para o que está dito aqui.</p>
+      <ol class="songs" role="list" data-blues-songs>
+        {
+          songs.map((s) => (
+            <li data-blues-song={s.id}>
+              <p class="song-title">
+                <strong>{s.song}</strong>
+                <span class="muted"> · {s.artist}</span>
+                {s.outsidePlaylist && <span class="tag">fora da playlist</span>}
+              </p>
+              <p>{s.concept}</p>
+              <p class="muted">
+                Trecho: {s.section}.{s.version && <> Versão: {s.version}.</>} Nível {s.level}.
+              </p>
+              <p class="song-links">
+                <a
+                  href={s.links.youtube}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`Buscar no YouTube: ${s.song} (abre em nova aba)`}
+                >
+                  Buscar no YouTube
+                </a>
+                <a
+                  href={s.links.spotify}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`Buscar no Spotify: ${s.song} (abre em nova aba)`}
+                >
+                  Buscar no Spotify
+                </a>
+                {s.songHref && <a href={s.songHref}>Ver {s.songTitle} no site</a>}
+              </p>
+              <p class="sources">
+                <span class="muted">Fontes:</span>
+                {s.sources.map((src, i) => (
+                  <a
+                    class="source"
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`fonte ${i + 1}: ${src.title} (abre em nova aba)`}
+                  >
+                    fonte {i + 1}
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="blues-brasileiro">
+      <h2 id="blues-brasileiro">Blues brasileiro</h2>
+      <p data-brazilian-blues>
+        Ainda não há exemplo de blues brasileiro com duas fontes escritas. Conhece um?
+        <a href={SUGGEST_SONG_URL} target="_blank" rel="noopener">
+          Sugira no GitHub<span class="visually-hidden"> (abre em nova aba)</span>
+        </a>
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .blues-page {
+    display: grid;
+    /* sem isto a trilha cresce até o maior conteúdo e a página ganha rolagem lateral no celular */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    min-width: 0;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+  .card {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+  }
+  .card h3 {
+    font-size: var(--step-1);
+  }
+
+  .card-links,
+  .song-links,
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+  }
+  .card-links a,
+  .song-links a,
+  .sources a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .card-links a {
+    font-weight: 600;
+  }
+
+  .songs {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+  .songs li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .tag {
+    display: inline-block;
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .sources {
+    font-size: var(--step--1);
+  }
+  .source {
+    min-width: var(--tap);
+  }
+
+  [data-brazilian-blues] a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+    font-weight: 600;
+  }
+</style>

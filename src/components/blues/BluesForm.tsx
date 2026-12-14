@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import {
   BLUES_SHUFFLE_HREF,
   DEFAULT_BLUES,
+  bluesBars,
   bluesBuilderHref,
   bluesSearch,
   bluesView,
@@ -11,7 +12,7 @@ import {
   type BluesOptions,
 } from '../../lib/bluesForm';
 import { replaceSearch } from '../../lib/urlState';
-import { ROOTS, notePt } from '../../theory';
+import { ROOTS, formatDegree, notePt } from '../../theory';
 import { ChordPopover } from '../chord/ChordPopover';
 import styles from './BluesForm.module.css';
 
@@ -36,7 +37,13 @@ export function bluesSentence(o: BluesOptions): string {
   } else {
     parts.push('Blues de 12 compassos: quatro no I7, dois no IV7, dois no I7 e fecha com V7, IV7, I7 e V7.');
   }
-  if (o.quick) parts.push('Quick change: o IV aparece já no compasso 2 e volta para o I no 3.');
+  if (o.quick) {
+    // os graus da própria forma: IV7/I7, IV5/I5 ou, no menor, iv7/i7
+    const bars = bluesBars(o);
+    const iv = formatDegree(bars[1]![0]);
+    const i = formatDegree(bars[0]![0]);
+    parts.push(`Quick change: o ${iv} aparece já no compasso 2 e volta para o ${i} no 3.`);
+  }
   parts.push(
     o.ending === 'resolve'
       ? 'Final resolvido: o compasso 12 fica na tônica, para a última volta.'
@@ -123,7 +130,7 @@ export function BluesForm() {
         ))}
       </div>
 
-      <ol className={styles.grid} aria-label="Os 12 compassos">
+      <ol className={styles.grid} role="list" aria-label="Os 12 compassos">
         {view.map((bar) => (
           <li key={bar.index} className={styles.cell}>
             <span className={styles.bar}>Compasso {bar.index + 1}</span>

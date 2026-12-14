@@ -71,8 +71,6 @@ const dynamicRoutes = new Set([
   ...intervalStaticPaths().map((p) => `intervalos/${p.params.intervalo}`),
   ...techniqueStaticPaths().map((p) => `tecnicas/${p.params.tecnica}`),
   ...scaleStaticPaths().map((p) => `escalas/${p.params.raiz}/${p.params.tipo}`),
-  // `/blues/`: a página chega na Tarefa 4 do plano do blues; os conceitos já apontam para ela.
-  'blues',
 ]);
 
 const progressionFallback = { tonic: parseKeySlug('do')!, mode: 'maior' as const, bars: [['I']] as [string][], bpm: 80 };

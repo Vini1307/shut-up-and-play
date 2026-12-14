@@ -239,3 +239,16 @@ test('técnicas: o índice e as páginas respondem 200, links com o base e sem 4
     expect(res.status(), p).toBe(200);
   }
 });
+
+test('blues: /blues/ responde 200, links e ilhas com o base', async ({ page }) => {
+  const res = await page.goto(`${BASE}blues/`);
+  expect(res?.status()).toBe(200);
+  const refs = await internalRefs(page);
+  expect(refs.length).toBeGreaterThan(0);
+  for (const r of refs) expect(r, `"${r}" fora do base em blues/`).toMatch(new RegExp(`^${BASE}`));
+  const islands = await page
+    .locator('astro-island')
+    .evaluateAll((els) => els.flatMap((e) => [e.getAttribute('component-url'), e.getAttribute('renderer-url')]));
+  expect(islands.length).toBeGreaterThan(0);
+  for (const u of islands.filter((v): v is string => v !== null)) expect(u).toMatch(new RegExp(`^${BASE}`));
+});
