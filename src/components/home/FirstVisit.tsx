@@ -32,6 +32,7 @@ const SHORTCUTS = [
   { href: url('/transpositor/'), label: 'Transpositor', note: 'Troque o tom de uma cifra e veja onde pôr o capotraste.' },
   { href: url('/escalas/'), label: 'Escalas', note: 'Pentatônica, blues, maior e menor no braço inteiro.' },
   { href: url('/intervalos/'), label: 'Intervalos', note: 'Do semitom à oitava, com som e músicas de referência.' },
+  { href: url('/tecnicas/'), label: 'Técnicas', note: 'Palm mute, bend, slide e mais, com tab que toca.' },
 ];
 
 /** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */

@@ -1,0 +1,391 @@
+---
+// Uma página estática por técnica (12): o que é, como fazer, exercícios em tab que toca, o link do
+// metrônomo, dica, música de exemplo, erro comum e veja também. Tudo legível sem JS; as tabs são
+// renderizadas no servidor e só hidratam (client:visible) para o "Ouvir".
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+// o Tab é renderizado no servidor, mas o CSS dele vem explícito, como nas páginas de ilha
+import '../../components/tab/Tab.module.css';
+import { Tab } from '../../components/tab/Tab';
+import { DEFAULT_PARAMS, toSearch } from '../../audio/metronome/params';
+import { songPath } from '../../lib/songPage';
+import { searchLinks, songDisplayTitle } from '../../lib/songs';
+import { LEVEL_NAMES, levelPath } from '../../lib/trail';
+import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
+import {
+  HAND_LABELS,
+  TECHNIQUE_IDS,
+  getTechnique,
+  techniquePath,
+  techniqueStaticPaths,
+  techniquesIndexPath,
+  type TechniqueId,
+} from '../../lib/techniques';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return techniqueStaticPaths();
+}
+
+interface Props {
+  id: TechniqueId;
+}
+
+const { id } = Astro.props;
+const entry = await getEntry('techniques', id);
+if (!entry) throw new Error(`Sem texto para a técnica ${id}`);
+const t = entry.data;
+const hand = HAND_LABELS[t.hand];
+
+const fullTitle = `${t.title} na guitarra: como fazer, exercícios em tab e músicas | Shut Up & Play`;
+
+// metrônomo: a query canônica da própria ferramenta
+const SUB_NAMES = { 1: 'semínimas', 2: 'colcheias', 3: 'tercinas', 4: 'semicolcheias' } as const;
+const metronomeHref = url(
+  `/metronomo/${toSearch({ ...DEFAULT_PARAMS, bpm: t.metronome.bpm, subdivision: t.metronome.sub })}`,
+);
+
+const examples = await Promise.all(
+  t.examples.map(async (e) => {
+    const links = searchLinks(`${e.song} ${e.artist}`);
+    if (!e.songId) return { ...e, links, songHref: null, songTitle: null };
+    const song = await getEntry('songs', e.songId);
+    if (!song) throw new Error(`${id}: música ${e.songId} não existe`);
+    return { ...e, links, songHref: songPath(e.songId), songTitle: songDisplayTitle(song.data) };
+  }),
+);
+
+const index = TECHNIQUE_IDS.indexOf(id);
+const prevId = index > 0 ? TECHNIQUE_IDS[index - 1] : undefined;
+const nextId = index < TECHNIQUE_IDS.length - 1 ? TECHNIQUE_IDS[index + 1] : undefined;
+const prev = prevId ? { title: getTechnique(prevId).title, href: techniquePath(prevId) } : null;
+const next = nextId ? { title: getTechnique(nextId).title, href: techniquePath(nextId) } : null;
+
+// veja também: técnicas relacionadas, conceitos e o nível da trilha
+const related = t.related.map((r) => ({ title: getTechnique(r).title, href: techniquePath(r) }));
+const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('concepts', c)))).flatMap((c) =>
+  c ? [{ id: c.id, title: c.data.title, summary: c.data.summary }] : [],
+);
+const levelPublished = (PUBLISHED_LEVELS as readonly number[]).includes(t.level);
+const levelName = LEVEL_NAMES[t.level];
+---
+
+<BaseLayout title={t.title} fullTitle={fullTitle} description={t.summary}>
+  <article class="technique-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Técnica · {hand}</p>
+        <h1>{t.title}</h1>
+      </div>
+      <p class="lead">{t.summary}</p>
+    </header>
+
+    <section aria-labelledby="o-que-e">
+      <h2 id="o-que-e">O que é</h2>
+      <p>{t.whatIs}</p>
+    </section>
+
+    <section aria-labelledby="como-fazer">
+      <h2 id="como-fazer">Como fazer</h2>
+      <ol class="steps">
+        {t.howTo.map((step) => <li>{step}</li>)}
+      </ol>
+    </section>
+
+    <section class="exercises" aria-labelledby="exercicios">
+      <h2 id="exercicios">Exercícios</h2>
+      {
+        t.exercises.map((ex) => (
+          <Tab
+            client:visible
+            src={ex.tab}
+            caption={ex.caption}
+            bpm={ex.bpm}
+            {...(ex.tuning ? { tuning: ex.tuning } : {})}
+            {...(ex.subdivision ? { subdivision: ex.subdivision } : {})}
+          />
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="metronomo">
+      <h2 id="metronomo">Treinar com o metrônomo</h2>
+      <p>
+        Comece a {t.metronome.bpm} BPM, em {SUB_NAMES[t.metronome.sub]}. Toque limpo 3 vezes seguidas e suba de 4 a 8
+        BPM. Errou? Volte um passo.
+      </p>
+      <p>
+        <a class="metronome-link" href={metronomeHref} data-metronome>
+          Abrir o metrônomo a {t.metronome.bpm} BPM
+        </a>
+      </p>
+    </section>
+
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>{t.tip}</p>
+    </section>
+
+    <section aria-labelledby="exemplo">
+      <h2 id="exemplo">{examples.length > 1 ? 'Músicas de exemplo' : 'Música de exemplo'}</h2>
+      {
+        examples.length === 0 ? (
+          <p data-no-example>Ainda sem música de exemplo confirmada por duas fontes.</p>
+        ) : (
+          <ul class="examples" data-examples>
+            {examples.map((e) => (
+              <li>
+                <p class="ex-title">
+                  <strong>{e.song}</strong>
+                  <span class="muted"> · {e.artist}</span>
+                  {e.outsidePlaylist && <span class="tag">fora da playlist</span>}
+                </p>
+                <p>
+                  {e.section.charAt(0).toUpperCase() + e.section.slice(1)}.
+                  {e.version && <span class="muted"> Versão: {e.version}.</span>}
+                </p>
+                <p class="ex-links">
+                  <a href={e.links.youtube} target="_blank" rel="noopener" aria-label={`Buscar ${e.song} no YouTube (abre em nova aba)`}>
+                    Buscar no YouTube
+                  </a>
+                  <a href={e.links.spotify} target="_blank" rel="noopener" aria-label={`Buscar ${e.song} no Spotify (abre em nova aba)`}>
+                    Buscar no Spotify
+                  </a>
+                  {e.songHref && <a href={e.songHref}>Ver {e.songTitle} no site</a>}
+                </p>
+                <p class="sources">
+                  <span class="muted">Fontes:</span>
+                  {e.sources.map((s, i) => (
+                    <a class="source" href={s.url} target="_blank" rel="noopener" aria-label={`Fonte: ${s.title} (abre em nova aba)`}>
+                      fonte {i + 1}
+                    </a>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>{t.commonMistake}</p>
+    </section>
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <div class="see-also-grid">
+        <div>
+          <h3>Técnicas relacionadas</h3>
+          <ul class="links">
+            {
+              related.map((r) => (
+                <li>
+                  <a href={r.href}>{r.title}</a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={techniquesIndexPath()}>Todas as técnicas</a>
+            </li>
+          </ul>
+        </div>
+        {
+          concepts.length > 0 && (
+            <div>
+              <h3>Conceitos</h3>
+              <ul class="concepts">
+                {concepts.map((c) => (
+                  <li data-concept={c.id}>
+                    <a href={url(`/conceitos/${c.id}/`)}>
+                      <strong>{c.title}</strong>
+                    </a>
+                    <span class="muted">{c.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <div>
+          <h3>Na trilha</h3>
+          <p class="level" data-level={t.level}>
+            {
+              levelPublished ? (
+                <a href={url(levelPath(t.level))}>Nível {t.level} da trilha</a>
+              ) : (
+                <span>Nível {t.level} da trilha</span>
+              )
+            }
+            {levelName && <span class="muted">{levelName}</span>}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Outras técnicas" data-print-hide>
+      {
+        prev ? (
+          <a class="prev" href={prev.href} rel="prev">
+            <span class="muted">Anterior</span>
+            <span>← {prev.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a class="next" href={next.href} rel="next">
+            <span class="muted">Próximo</span>
+            <span>{next.title} →</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .technique-page {
+    display: grid;
+    /* sem isto a trilha cresce até o maior conteúdo (a tab) e a página ganha rolagem lateral no celular */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    /* "semicolcheias" é mais larga que a tela a 320 px: sem isto a trilha cresce até a palavra */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .intro h1 {
+    hyphens: auto;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .steps {
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .exercises {
+    gap: var(--space-6);
+  }
+
+  .metronome-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+  }
+
+  .examples {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+  .examples li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .tag {
+    display: inline-block;
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .ex-links,
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+  }
+  .ex-links a,
+  .sources a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .sources {
+    font-size: var(--step--1);
+  }
+  .source {
+    min-width: var(--tap);
+  }
+
+  .mistake {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+
+  .links,
+  .concepts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .links a,
+  .concepts a,
+  .level a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .concepts li,
+  .level {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .see-also-grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .see-also h3 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-5);
+  }
+  .pager a {
+    display: grid;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    align-content: center;
+    font-weight: 600;
+  }
+  .pager .muted {
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .next {
+    grid-column: 2;
+    text-align: end;
+  }
+</style>

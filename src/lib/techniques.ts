@@ -18,6 +18,12 @@ export const TECHNIQUES = [
   { id: 'slide-bottleneck', title: 'Slide com bottleneck', hand: 'esquerda' },
 ] as const satisfies readonly { id: string; title: string; hand: TechniqueHand }[];
 
+/** Rótulo da mão na tela: vale também para canhoto. */
+export const HAND_LABELS: Record<TechniqueHand, string> = {
+  direita: 'Mão da palheta',
+  esquerda: 'Mão do braço',
+};
+
 export type TechniqueId = (typeof TECHNIQUES)[number]['id'];
 
 export const TECHNIQUE_IDS: readonly TechniqueId[] = TECHNIQUES.map((t) => t.id);

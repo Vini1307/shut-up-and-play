@@ -5,6 +5,7 @@ import {
   reportIssueUrl,
   songDifficulty,
   songDisplayTitle,
+  searchLinks,
   songSearchLinks,
   type SongData,
 } from '../../../src/lib/songs';
@@ -44,6 +45,14 @@ describe('artistSlug', () => {
   });
   it('slug vazio é erro', () => {
     expect(() => artistSlug('!!!')).toThrow();
+  });
+});
+
+describe('searchLinks', () => {
+  it('busca o texto livre no YouTube e no Spotify', () => {
+    const l = searchLinks('Master of Puppets Metallica');
+    expect(l.youtube).toBe('https://www.youtube.com/results?search_query=Master%20of%20Puppets%20Metallica');
+    expect(l.spotify).toBe('https://open.spotify.com/search/Master%20of%20Puppets%20Metallica');
   });
 });
 

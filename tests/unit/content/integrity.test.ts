@@ -10,7 +10,7 @@ import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
 import { parseParams } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
-import { TECHNIQUES, TECHNIQUE_IDS } from '../../../src/lib/techniques';
+import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
 import { parseTab } from '../../../src/tab';
 import { getTuning } from '../../../src/theory';
 import {
@@ -66,6 +66,7 @@ const dynamicRoutes = new Set([
   ...chordStaticPaths().map((p) => `acordes/${p.params.raiz}/${p.params.tipo}`),
   ...tuningStaticPaths().map((p) => `afinacoes/${p.params.id}`),
   ...intervalStaticPaths().map((p) => `intervalos/${p.params.intervalo}`),
+  ...techniqueStaticPaths().map((p) => `tecnicas/${p.params.tecnica}`),
 ]);
 
 const progressionFallback = { tonic: parseKeySlug('do')!, mode: 'maior' as const, bars: [['I']] as [string][], bpm: 80 };
@@ -203,6 +204,10 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('intervalos')).toBeNull();
     expect(toolProblem('intervalos/quinta-justa')).toBeNull();
     expect(toolProblem('intervalos/nona')).toMatch(/não existe/);
+    expect(toolProblem('tecnicas')).toBeNull();
+    expect(toolProblem('tecnicas/palm-mute')).toBeNull();
+    expect(toolProblem('tecnicas/sweep')).toMatch(/não existe/);
+    expect(toolProblem('tecnicas/palm-mute?bpm=70')).toBe('tecnicas/palm-mute não lê query');
   });
 
   it('toda afinação de música existe', () => {

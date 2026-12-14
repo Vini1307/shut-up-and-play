@@ -58,11 +58,20 @@ export function artistSlug(artist: string): string {
   return slug;
 }
 
-export function songSearchLinks(s: SongData): { youtube: string; spotify: string } {
-  const q = encodeURIComponent(`${s.artist} ${s.titleOriginal}`);
+/** Links de busca no YouTube e no Spotify para um texto livre (`"música artista"`). */
+export function searchLinks(text: string): { youtube: string; spotify: string } {
+  const q = encodeURIComponent(text);
   return {
-    youtube: s.searchLinks?.youtube ?? `https://www.youtube.com/results?search_query=${q}`,
-    spotify: s.searchLinks?.spotify ?? `https://open.spotify.com/search/${q}`,
+    youtube: `https://www.youtube.com/results?search_query=${q}`,
+    spotify: `https://open.spotify.com/search/${q}`,
+  };
+}
+
+export function songSearchLinks(s: SongData): { youtube: string; spotify: string } {
+  const found = searchLinks(`${s.artist} ${s.titleOriginal}`);
+  return {
+    youtube: s.searchLinks?.youtube ?? found.youtube,
+    spotify: s.searchLinks?.spotify ?? found.spotify,
   };
 }
 

@@ -1,0 +1,106 @@
+---
+// Índice das técnicas: um texto curto e duas listas, "Mão da palheta" e "Mão do braço", com o
+// título, o resumo e o nível de cada técnica.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { HAND_LABELS, TECHNIQUES, techniquePath, type TechniqueHand } from '../../lib/techniques';
+
+const texts = new Map((await getCollection('techniques')).map((e) => [e.id, e.data]));
+
+const groups = (['direita', 'esquerda'] as const satisfies readonly TechniqueHand[]).map((hand) => ({
+  hand,
+  label: HAND_LABELS[hand],
+  items: TECHNIQUES.filter((t) => t.hand === hand).map((t) => {
+    const data = texts.get(t.id);
+    if (!data) throw new Error(`Sem texto para a técnica ${t.id}`);
+    return { id: t.id, title: t.title, summary: data.summary, level: data.level, href: techniquePath(t.id) };
+  }),
+}));
+---
+
+<BaseLayout
+  title="Técnicas"
+  fullTitle="Técnicas de guitarra: palm mute, bend, slide e mais, com tab que toca | Shut Up & Play"
+  description="As técnicas da guitarra, da mão da palheta e da mão do braço: o que é, como fazer, exercícios em tab que toca, o metrônomo e músicas de exemplo."
+>
+  <article class="techniques-index">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Técnicas</p>
+        <h1>O jeito de tocar</h1>
+      </div>
+      <p class="lead">
+        Técnica é o jeito de tocar a nota: abafada, ligada, arrastada, puxada. É ela que dá o peso do metal, o balanço
+        do funk e o choro do blues.
+      </p>
+      <p>
+        Cada técnica tem o passo a passo, exercícios em tab que você pode ouvir, o BPM para começar no metrônomo e uma
+        música onde ela aparece.
+      </p>
+    </header>
+
+    {
+      groups.map((g) => (
+        <section class="group" aria-labelledby={`mao-${g.hand}`} data-hand={g.hand}>
+          <h2 id={`mao-${g.hand}`}>{g.label}</h2>
+          <ul class="list">
+            {g.items.map((t) => (
+              <li data-technique={t.id}>
+                <a href={t.href}>
+                  <strong>{t.title}</strong>
+                </a>
+                <span class="summary">{t.summary}</span>
+                <span class="muted level">Nível {t.level}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .techniques-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .group h2 {
+    font-size: var(--step-3);
+  }
+
+  .list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .list li {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+  }
+  .list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: var(--step-1);
+  }
+  .level {
+    font-size: var(--step--1);
+  }
+</style>

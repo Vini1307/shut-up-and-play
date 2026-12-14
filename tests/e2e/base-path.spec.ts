@@ -212,3 +212,30 @@ test('intervalos: o índice e as páginas respondem 200, links com o base e sem 
     expect(res.status(), p).toBe(200);
   }
 });
+
+test('técnicas: o índice e as páginas respondem 200, links com o base e sem 404', async ({ page, request }) => {
+  for (const route of ['tecnicas/', 'tecnicas/palm-mute/', 'tecnicas/slide/']) {
+    const res = await page.goto(`${BASE}${route}`);
+    expect(res?.status(), route).toBe(200);
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
+    // as ilhas das tabs carregam o componente e o renderer de dentro do base
+    const islands = await page
+      .locator('astro-island')
+      .evaluateAll((els) => els.flatMap((e) => [e.getAttribute('component-url'), e.getAttribute('renderer-url')]));
+    for (const u of islands.filter((v): v is string => v !== null)) expect(u).toMatch(new RegExp(`^${BASE}`));
+  }
+  // as 12 páginas do índice existem
+  await page.goto(`${BASE}tecnicas/`);
+  const hrefs = [
+    ...new Set(
+      await page.locator('[data-technique] a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')),
+    ),
+  ];
+  expect(hrefs).toHaveLength(12);
+  for (const p of hrefs) {
+    const res = await request.get(p);
+    expect(res.status(), p).toBe(200);
+  }
+});

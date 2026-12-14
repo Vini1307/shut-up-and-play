@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  HAND_LABELS,
   TECHNIQUES,
   TECHNIQUE_IDS,
   getTechnique,
@@ -19,6 +20,10 @@ describe('techniques', () => {
   it('7 da mão da palheta e 5 da mão do braço', () => {
     expect(TECHNIQUES.filter((t) => t.hand === 'direita')).toHaveLength(7);
     expect(TECHNIQUES.filter((t) => t.hand === 'esquerda')).toHaveLength(5);
+  });
+
+  it('a mão aparece como "Mão da palheta" e "Mão do braço"', () => {
+    expect(HAND_LABELS).toEqual({ direita: 'Mão da palheta', esquerda: 'Mão do braço' });
   });
 
   it('getTechnique devolve título e mão', () => {
