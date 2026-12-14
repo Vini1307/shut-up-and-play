@@ -16,11 +16,6 @@ references:
     where: "o começo do tema"
     direction: desce
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
-  - song: "The Final Countdown"
-    artist: "Europe"
-    where: "a introdução"
-    direction: desce
-    source: "https://en.wikipedia.org/wiki/Interval_recognition"
 conceptIds:
   - intervalos-quinta-oitava
   - power-chord

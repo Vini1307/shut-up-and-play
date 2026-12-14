@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { SCALE_TYPES, TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
+import { INTERVALS, SCALE_TYPES, TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
 import { INTERVAL_IDS } from '../../../src/lib/intervalRoutes';
 import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
@@ -293,6 +293,10 @@ describe('integridade do conteúdo', () => {
 
   it.each(intervals)('intervalo $file passa no intervalSchema', ({ data }) => {
     expect(intervalSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('o título de cada intervalo é o nome da tabela', () => {
+    for (const { id, data } of intervals) expect(data.title, id).toBe(INTERVALS.find((i) => i.id === id)?.name);
   });
 
   it('conceptIds, related e songId dos intervalos resolvem, e related não aponta para si', () => {

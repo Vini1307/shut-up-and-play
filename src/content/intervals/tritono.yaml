@@ -2,7 +2,7 @@ title: "Trítono"
 sound: "Soa tenso e instável, como uma pergunta sem resposta. Tem 6 semitons, metade da oitava."
 whereOnNeck: "Da corda 6 para a 5, a nota fica 1 casa à frente da tônica. Da corda 3 para a 2 (sol e si), fica 2 casas à frente, porque essas cordas estão a 4 semitons. Em Lá, o trítono é E♭."
 tip: "Tem dois nomes: quarta aumentada (4aum) ou quinta diminuta (5dim). É o mesmo som, 6 semitons. É o único intervalo que é a própria inversão: 6 + 6 = 12."
-commonMistake: "Confundir com a quinta justa. O trítono fica 1 casa antes dela: 6 semitons, contra 7. A quinta soa estável, e o trítono soa tenso."
+commonMistake: "Confundir com a quinta justa. O trítono fica 1 casa antes dela: 6 semitons, contra 7. Na mesma corda, conte 6 casas para o trítono e 7 para a quinta."
 references:
   - song: "Black Sabbath"
     artist: "Black Sabbath"
@@ -14,10 +14,6 @@ references:
     where: "o riff principal gira em torno de E e B♭"
     direction: sobe
     source: "https://en.wikipedia.org/wiki/Enter_Sandman"
-  - song: "Os Simpsons"
-    where: "o começo do tema"
-    direction: sobe
-    source: "https://en.wikipedia.org/wiki/Interval_recognition"
   - song: "Maria"
     artist: "West Side Story"
     where: "o nome Maria, entre Ma e ri"

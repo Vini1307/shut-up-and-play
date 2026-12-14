@@ -1,23 +1,17 @@
 title: "Oitava"
 sound: "Soa como a mesma nota, só mais aguda ou mais grave. Tem 12 semitons: a volta completa das notas."
-whereOnNeck: "Da corda 6 para a 4, a nota fica 2 casas à frente da tônica. Na mesma corda, ela fica 12 casas à frente, onde está a marca dupla do braço. O nome da nota não muda."
-tip: "A oitava é onde a escala recomeça. Tocar a tônica e a oitava juntas dá um som cheio, mas sem terça. Veja em Quinta justa e oitava."
+whereOnNeck: "Da corda 6 para a 4, a nota fica 2 casas à frente da tônica. Na mesma corda, ela fica 12 casas à frente. Na corda solta, é a casa 12, a da marca dupla. O nome da nota não muda."
+tip: "A oitava é onde a escala recomeça. Tocar a tônica e a oitava juntas dá um som cheio, mas sem terça. Veja em Quinta justa, oitava e uníssono."
 commonMistake: "Achar que a oitava é uma nota diferente. Ela tem o mesmo nome da tônica. Se o nome mudou, o intervalo não é uma oitava."
 references:
   - song: "Over the Rainbow"
     where: "o salto entre Some e where"
     direction: sobe
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
-  - song: "Don't Look Back in Anger"
-    artist: "Oasis"
-    where: "citada como exemplo de oitava subindo"
-    direction: sobe
-    source: "https://en.wikipedia.org/wiki/Interval_recognition"
-  - song: "Bulls on Parade"
-    artist: "Rage Against the Machine"
-    where: "citada como exemplo de oitava descendo"
+  - song: "Willow Weep for Me"
+    where: "o começo da melodia"
     direction: desce
-    source: "https://lanegarner.github.io/GarnerGuitar/courses/beginner/course2/ear-training-intro.html"
+    source: "https://www.musicca.com/interval-song-chart"
 conceptIds:
   - intervalos-quinta-oitava
 related:
