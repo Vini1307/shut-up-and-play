@@ -15,7 +15,7 @@ test.describe('trilha', () => {
     await page.goto('trilha/');
     await expect(page.locator('[data-level-card]')).toHaveCount(3);
     await expect(page.getByRole('heading', { level: 2, name: 'Em breve' })).toBeVisible();
-    await expect(page.locator('[data-level-soon]').first()).toBeVisible();
+    await expect(page.locator('[data-level-soon]')).toHaveCount(5);
     await page.locator('[data-level-card="0"] a').click();
     await expect(page).toHaveURL(new RegExp(`${BASE}trilha/0/$`));
     for (const name of ['Acordes & Ritmo', 'Riffs & Solo', 'Teoria', 'Ouvido']) {
@@ -51,15 +51,32 @@ test.describe('trilha', () => {
     }
     await expect(section.getByText(/Você acertou \d+ de 10/)).toBeVisible();
 
+    // a nota da rodada foi gravada (uma rodada, nota entre 0 e 1)
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sup:progress:v1') ?? '{}'));
+    expect(stored.quizzes['n0-teoria']).toHaveLength(1);
+    expect(stored.quizzes['n0-teoria'][0]).toBeGreaterThanOrEqual(0);
+    expect(stored.quizzes['n0-teoria'][0]).toBeLessThanOrEqual(1);
+
     await page.reload();
     const again = await track(page, 'Teoria', 'Começar rodada');
     await expect(again.getByText(/Rodadas seguidas com ≥ 90%: \d de 2/)).toBeVisible();
-    await expect(again.getByRole('button', { name: 'Começar rodada' })).toBeVisible();
+  });
+
+  test('duas rodadas aprovadas salvas: o critério n0-teoria aparece como cumprido', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sup:progress:v1')) {
+        localStorage.setItem('sup:progress:v1', JSON.stringify({ criteria: {}, quizzes: { 'n0-teoria': [1, 0.9] } }));
+      }
+    });
+    await page.goto('trilha/0/');
+    const section = await track(page, 'Teoria', 'Começar rodada');
+    await expect(section.getByText('Cumprido ✓')).toBeVisible();
+    await expect(section.getByText(/Rodadas seguidas/)).toHaveCount(0);
   });
 
   test('conceito linkado abre com as 4 seções', async ({ page }) => {
     await page.goto('trilha/0/');
-    const link = page.locator('[data-concept="partes-da-guitarra"] a');
+    const link = page.locator('[data-concept="partes-da-guitarra"] a').first();
     await link.click();
     await expect(page).toHaveURL(new RegExp(`${BASE}conceitos/partes-da-guitarra/$`));
     for (const h of ['O que é', 'Como fazer', 'Dica', 'Erro comum']) {
