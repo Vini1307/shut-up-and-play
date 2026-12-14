@@ -1,0 +1,104 @@
+/*
+ * Tab de exercício: grade monoespaçada que rola dentro do próprio contêiner (nunca a página),
+ * legenda, versão em texto e "Ouvir". Botões, aviso e status vêm do ScaleExplorer.
+ */
+.tab {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-s);
+}
+.scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: flex;
+  width: max-content;
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  line-height: 1.35;
+  color: var(--text);
+}
+
+/* largura fixa em ch: um rótulo longo (P.M., trem.) transborda para as colunas seguintes */
+.column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  overflow: visible;
+  border-radius: var(--radius-s);
+}
+.column[data-active='true'] {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+[data-reduced-motion='true'] .column[data-active='true'] {
+  background: none;
+}
+
+.cell,
+.annotation {
+  display: block;
+  white-space: pre;
+  overflow: visible;
+}
+.annotation {
+  color: var(--muted);
+}
+
+.fallback {
+  overflow-x: auto;
+  margin: 0;
+  font-family: var(--font-mono);
+  line-height: 1.35;
+}
+
+.caption {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.text summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.text ol {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--step--1);
+}
+
+.play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.playButton {
+  composes: playButton from '../scale/ScaleExplorer.module.css';
+}
+.status {
+  composes: status from '../scale/ScaleExplorer.module.css';
+}
+.note {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.notice {
+  composes: notice from '../scale/ScaleExplorer.module.css';
+}
+.textButton {
+  composes: textButton from '../scale/ScaleExplorer.module.css';
+}

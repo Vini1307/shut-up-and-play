@@ -21,3 +21,6 @@ export const SCALE_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O braço e os desenho
 
 /** Aviso na página de intervalo, ao ouvir as duas notas. */
 export const INTERVAL_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O braço e os desenhos continuam aqui.`;
+
+/** Aviso na tab de uma técnica, ao ouvir o exercício. */
+export const TAB_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} A tab continua aqui.`;

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { strumSchedule } from '../../../src/audio/schedule';
+import type { TabStep } from '../../../src/tab';
 import { midiToFreq } from '../../../src/theory/pitch';
 
 type Events = ReturnType<typeof strumSchedule>;
@@ -585,5 +586,97 @@ describe('playNotes', () => {
     start.mockImplementation(async () => {});
     await expect(playNotes([60], 'together')).resolves.toEqual({ ok: true });
     expect(attacks).toHaveLength(3);
+  });
+});
+
+describe('playSteps', () => {
+  const step = (midis: number[], column: number, extra: Partial<TabStep> = {}): TabStep => ({
+    midis,
+    short: false,
+    tremolo: false,
+    column,
+    ...extra,
+  });
+
+  it('agenda um passo a cada stepMs e chama onStep com a coluna', async () => {
+    vi.resetModules();
+    const { attacks, draws } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    const onStep = vi.fn();
+    const steps = [step([40], 0), step([45], 2), step([50], 3)];
+    expect(await playSteps(steps, { stepMs: 250, onStep })).toEqual({ ok: true });
+    expect(attacks.map((a) => a.time)).toEqual([0, 0.25, 0.5]);
+    expect(attacks.map((a) => a.freq)).toEqual([40, 45, 50].map((m) => midiToFreq(m, 440)));
+    expect(draws.map((d) => d.time)).toEqual([0, 0.25, 0.5]);
+    draws.forEach((d) => d.cb());
+    expect(onStep.mock.calls.map((c) => c[0])).toEqual([0, 2, 3]);
+  });
+
+  it('acorde ataca todas as notas no mesmo instante; pausa só avança o tempo', async () => {
+    vi.resetModules();
+    const { attacks, draws } = mockTone(async () => {}, { now: 1 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps([step([], 0), step([40, 47], 1)], { stepMs: 500, onStep: () => {} });
+    expect(attacks.map((a) => a.time)).toEqual([1.5, 1.5]);
+    expect(draws.map((d) => d.time)).toEqual([1, 1.5]);
+  });
+
+  it('bend agenda a nota de chegada no meio do passo', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps([step([62], 0, { bendTo: 64 })], { stepMs: 400 });
+    expect(attacks.map((a) => [a.freq, a.time])).toEqual([
+      [midiToFreq(62, 440), 0],
+      [midiToFreq(64, 440), 0.2],
+    ]);
+  });
+
+  it('tremolo agenda 4 ataques dentro do passo', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps([step([52], 0, { tremolo: true }), step([52], 1)], { stepMs: 400 });
+    expect(attacks.map((a) => a.time)).toEqual([0, 0.1, 0.2, 0.3, 0.4].map((t) => expect.closeTo(t, 6)));
+  });
+
+  it('short usa a duração curta', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps([step([40], 0, { short: true }), step([40], 1)], { stepMs: 250 });
+    expect(attacks[0]!.dur).toBeLessThanOrEqual(0.15);
+    expect(attacks[1]!.dur).toBeGreaterThan(1);
+  });
+
+  it('sem onStep não agenda nada na tela', async () => {
+    vi.resetModules();
+    const { draws } = mockTone(async () => {});
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps([step([40], 0)], { stepMs: 250 });
+    expect(draws).toEqual([]);
+  });
+
+  it('falha de carregamento resolve load-failed, sem rejeitar', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { loadError: true });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await expect(playSteps([step([40], 0)], { stepMs: 250 })).resolves.toEqual(FAILED);
+    expect(attacks).toEqual([]);
+  });
+
+  it('um segundo pedido durante o carregamento recebe a mesma promessa', async () => {
+    vi.resetModules();
+    let release!: () => void;
+    const start = vi.fn(() => new Promise<void>((r) => (release = r)));
+    const { attacks } = mockTone(start);
+    const { playSteps, preloadAudio } = await import('../../../src/audio/engine');
+    await preloadAudio();
+    const a = playSteps([step([40], 0)], { stepMs: 250 });
+    const b = playSteps([step([40], 0)], { stepMs: 250 });
+    expect(b).toBe(a);
+    release();
+    await expect(a).resolves.toEqual({ ok: true });
+    expect(attacks).toHaveLength(1);
   });
 });

@@ -86,20 +86,29 @@ export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
   return { labels: stringLabels(tuning), rows, annotations: ann, pmRun, widths };
 }
 
-export function tabToText(layout: TabLayout): string {
-  const { labels, rows, annotations, widths } = layout;
-  const lw = labels[0]?.length ?? 0;
-  const isBar = (c: number) => rows[0]?.[c] === '|';
-  const lines: string[] = [];
-  const prefix = ' '.repeat(lw + 2);
-
+/** Início (em caracteres, depois de `e|-`) de cada coluna. */
+export function columnOffsets(widths: readonly number[]): number[] {
   const offsets: number[] = [];
   let total = 0;
   widths.forEach((w) => {
     offsets.push(total);
     total += w;
   });
-  const annRow = (cells: string[], pm = false) => {
+  return offsets;
+}
+
+export type AnnotationKind = 'pick' | 'pm' | 'ph' | 'tp';
+
+/**
+ * As linhas de anotação que têm conteúdo, de cima para baixo (↓/↑, P.M., P.H., trem.), cada uma
+ * com o texto alinhado às colunas (sem o recuo de `e|-` e sem espaços no fim). Um rótulo pode
+ * passar da largura da coluna; um rótulo que encostaria no anterior anda um espaço para a direita.
+ */
+export function annotationRows(layout: TabLayout): { kind: AnnotationKind; text: string }[] {
+  const { annotations, widths } = layout;
+  const offsets = columnOffsets(widths);
+  const out: { kind: AnnotationKind; text: string }[] = [];
+  const annRow = (kind: AnnotationKind, cells: string[], pm = false) => {
     if (!cells.some((t) => t !== '')) return;
     const chars: string[] = [];
     const put = (at: number, text: string) => {
@@ -122,12 +131,21 @@ export function tabToText(layout: TabLayout): string {
       }
       prevEnd = end;
     });
-    lines.push((prefix + chars.join('')).trimEnd());
+    out.push({ kind, text: chars.join('').trimEnd() });
   };
-  annRow(annotations.pick);
-  annRow(annotations.pm, true);
-  annRow(annotations.ph);
-  annRow(annotations.tp);
+  annRow('pick', annotations.pick);
+  annRow('pm', annotations.pm, true);
+  annRow('ph', annotations.ph);
+  annRow('tp', annotations.tp);
+  return out;
+}
+
+export function tabToText(layout: TabLayout): string {
+  const { labels, rows, widths } = layout;
+  const lw = labels[0]?.length ?? 0;
+  const isBar = (c: number) => rows[0]?.[c] === '|';
+  const prefix = ' '.repeat(lw + 2);
+  const lines: string[] = annotationRows(layout).map((r) => prefix + r.text);
 
   labels.forEach((label, i) => {
     let s = `${label}|-`;

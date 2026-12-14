@@ -3,6 +3,7 @@ import { midiToFreq, type A4 } from '../theory/pitch';
 import { parseChordSymbol } from '../theory/chords';
 import { getTuning, type TuningId } from '../theory/tunings';
 import { generateVoicings } from '../theory/voicings';
+import type { TabStep } from '../tab/render';
 import type { BatidaSlot } from './batida';
 import type { LoopBeat } from './loop';
 import { strumSchedule, voicingMidis, type StrumDirection, type StrumEvent } from './schedule';
@@ -215,6 +216,57 @@ export function playNotes(
     if (notesInFlight === p) notesInFlight = null;
   });
   notesInFlight = p;
+  return p;
+}
+
+/** Nota curta da tab (`x` abafada e palm mute): soa só um instante. */
+const TAB_SHORT_SECONDS = 0.12;
+/** Ataques do tremolo dentro de um passo. */
+const TREMOLO_HITS = 4;
+
+let stepsInFlight: Promise<PlayResult> | null = null;
+
+/**
+ * Toca uma tab, um passo a cada `stepMs`. O passo pode ser uma nota, um acorde (notas juntas) ou
+ * uma pausa (sem nota). `short` soa curto. Com `bendTo`, a nota de chegada soa no meio do passo.
+ * `tremolo` ataca 4 vezes dentro do passo. `onStep(column)` roda na tela no instante de cada
+ * passo. Nunca rejeita. Como em `playNotes`, um pedido enquanto o anterior ainda carrega recebe
+ * a MESMA promessa.
+ */
+export function playSteps(
+  steps: TabStep[],
+  opts: { stepMs: number; onStep?: (column: number) => void },
+): Promise<PlayResult> {
+  if (stepsInFlight) return stepsInFlight;
+  const stepSec = opts.stepMs / 1000;
+  const p = withSampler((T, synth) => {
+    const t0 = T.now();
+    const draw = opts.onStep ? T.getDraw() : null;
+    const hit = (midi: number, seconds: number, time: number) =>
+      synth.triggerAttackRelease(midiToFreq(midi, 440), seconds, time, NOTES_VELOCITY);
+    steps.forEach((step, i) => {
+      const time = t0 + i * stepSec;
+      const full = step.short ? TAB_SHORT_SECONDS : NOTE_SECONDS;
+      for (const midi of step.midis) {
+        if (step.tremolo) {
+          const gap = stepSec / TREMOLO_HITS;
+          for (let k = 0; k < TREMOLO_HITS; k++) hit(midi, Math.min(full, gap), time + k * gap);
+        } else if (step.bendTo !== undefined) {
+          hit(midi, Math.min(full, stepSec / 2), time);
+        } else {
+          hit(midi, full, time);
+        }
+      }
+      if (step.bendTo !== undefined) hit(step.bendTo, full, time + stepSec / 2);
+      if (draw && opts.onStep) {
+        const cb = opts.onStep;
+        draw.schedule(() => cb(step.column), time);
+      }
+    });
+  }).finally(() => {
+    if (stepsInFlight === p) stepsInFlight = null;
+  });
+  stepsInFlight = p;
   return p;
 }
 
