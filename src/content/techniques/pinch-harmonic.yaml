@@ -1,0 +1,38 @@
+title: "Pinch harmonic"
+hand: direita
+level: 6
+summary: "Raspar o polegar na corda logo depois da palheta para tirar um grito agudo."
+whatIs: "No pinch harmonic, a palheta toca a corda e a lateral do polegar encosta nela logo em seguida. O toque do polegar faz soar um harmônico, uma nota bem mais aguda que a casa apertada. É o \"grito\" do rock pesado. Na tab, aparece como P.H."
+howTo:
+  - "Segure a palheta com pouca ponta para fora, para o polegar ficar bem perto da corda."
+  - "Aperte a casa 7 da corda 3. Com distorção, o harmônico sai mais fácil."
+  - "Palhete para baixo e deixe a lateral do polegar raspar a corda logo depois, num movimento só."
+  - "Mude o lugar da mão da palheta entre o braço e a ponte, aos poucos. O harmônico aparece só em alguns pontos."
+  - "Achou o grito? Some o vibrato para ele durar mais."
+tip: "O ponto do harmônico muda com a casa apertada. Ao trocar de nota, mova a mão da palheta um pouco também, até o grito voltar."
+commonMistake: "Encostar o polegar e deixar ele parado na corda. Aí a nota morre, em vez de gritar. O polegar só raspa e sai, junto com a palhetada."
+exercises:
+  - caption: "Casa 7 da corda 3: nota normal, depois com pinch harmonic. A última ganha vibrato."
+    tab: "7.3 7.3{ph} 7.3 7.3{ph v} | 7.3 7.3{ph} 7.3 7.3{ph v}"
+    bpm: 60
+    subdivision: 1
+  - caption: "O mesmo na casa 5. No fim, alterne as casas 7 e 5 e procure o ponto de cada uma."
+    tab: "5.3 5.3{ph} 5.3 5.3{ph v} | 7.3{ph v} r 5.3{ph v} r"
+    bpm: 60
+    subdivision: 1
+metronome:
+  bpm: 60
+  sub: 1
+examples:
+  - song: "La Grange"
+    artist: "ZZ Top"
+    section: "2º solo"
+    outsidePlaylist: true
+    sources:
+      - title: "Guitar World: Pinch harmonics"
+        url: "https://www.guitarworld.com/lessons/techniques/pinch-harmonics"
+      - title: "Gearnews: Pinch harmonics"
+        url: "https://www.gearnews.com/pinch-harmonics-jaw-dropping-guitar-screams/"
+related:
+  - vibrato
+  - palm-mute

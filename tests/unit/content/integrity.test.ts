@@ -10,6 +10,9 @@ import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
 import { parseParams } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
+import { TECHNIQUES, TECHNIQUE_IDS } from '../../../src/lib/techniques';
+import { parseTab } from '../../../src/tab';
+import { getTuning } from '../../../src/theory';
 import {
   chordTypeSchema,
   conceptSchema,
@@ -18,6 +21,7 @@ import {
   progressionSchema,
   scaleTypeSchema,
   songSchema,
+  techniqueSchema,
   tuningTextSchema,
 } from '../../../src/content/schemas';
 
@@ -110,6 +114,11 @@ const intervals = files('intervals', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
   data: readYaml('intervals', f) as Record<string, any>,
+}));
+const techniques = files('techniques', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('techniques', f) as Record<string, any>,
 }));
 const progressions = files('progressions', '.yaml').map((f) => ({
   file: f,
@@ -318,6 +327,64 @@ describe('integridade do conteúdo', () => {
         .map((r: any) => `${id}: source ${r.song}`),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it('há exatamente 1 texto para cada técnica, e nenhum outro', () => {
+    expect(techniques.map((t) => t.id).sort()).toEqual([...TECHNIQUE_IDS].sort());
+  });
+
+  it.each(techniques)('técnica $file passa no techniqueSchema', ({ data }) => {
+    expect(techniqueSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('title e hand de cada técnica batem com TECHNIQUES', () => {
+    for (const { id, data } of techniques) {
+      const t = TECHNIQUES.find((x) => x.id === id);
+      expect(data.title, id).toBe(t?.title);
+      expect(data.hand, id).toBe(t?.hand);
+    }
+  });
+
+  it('toda tab de exercício passa no parseTab com a afinação do exercício', () => {
+    const bad = techniques.flatMap(({ id, data }) =>
+      (data.exercises ?? []).flatMap((ex: any, i: number) => {
+        const tuning = getTuning(ex.tuning ?? 'padrao');
+        if (!tuning) return [`${id}#${i}: afinação ${ex.tuning}`];
+        try {
+          parseTab(ex.tab, tuning.strings.length);
+          return [];
+        } catch (e) {
+          return [`${id}#${i}: ${(e as Error).message}`];
+        }
+      }),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('conceptIds, related e songId das técnicas resolvem; fontes são https', () => {
+    const ids = new Set<string>(TECHNIQUE_IDS);
+    const songIds = new Set(songs.map((s) => s.file.replace(/\.yaml$/, '')));
+    const missing = techniques.flatMap(({ id, data }) => [
+      ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
+      ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
+      ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesma`),
+      ...(data.examples ?? [])
+        .filter((e: any) => e.songId !== undefined && !songIds.has(e.songId))
+        .map((e: any) => `${id}: songId ${e.songId}`),
+      ...(data.examples ?? []).flatMap((e: any) =>
+        (e.sources ?? [])
+          .filter((s: any) => typeof s.url !== 'string' || !s.url.startsWith('https://'))
+          .map((s: any) => `${id}: fonte ${s.title}`),
+      ),
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it('o metrônomo de cada técnica gera uma query canônica', () => {
+    const bad = techniques
+      .filter(({ data }) => toolProblem(`metronomo?bpm=${data.metronome.bpm}&sub=${data.metronome.sub}`) !== null)
+      .map((t) => t.id);
+    expect(bad).toEqual([]);
   });
 
   it('existem as 9 progressões prontas, e nenhuma outra', () => {

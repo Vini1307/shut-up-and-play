@@ -1,0 +1,38 @@
+title: "Bend"
+hand: esquerda
+level: 3
+summary: "Empurrar a corda para o lado para a nota subir, como uma voz."
+whatIs: "No bend, você toca uma nota e empurra a corda para o lado, sem soltar. A corda estica e a nota sobe. Um bend de 1 tom sobe 2 casas. Um de meio tom sobe 1 casa. Na tab, 7b9 quer dizer: toque a casa 7 e faça o bend até soar a casa 9."
+howTo:
+  - "Aperte a casa 7 da corda 3 com o dedo 3. Deixe os dedos 1 e 2 nas casas de trás, ajudando a empurrar."
+  - "Apoie o polegar por cima do braço, como um gancho. Ele dá a força."
+  - "Toque e gire o pulso, como quem gira uma maçaneta. A corda sobe em direção ao teto."
+  - "Antes, toque a casa 9: é a nota aonde o bend de 1 tom tem de chegar."
+  - "Depois faça o bend de meio tom na corda 2: da casa 8 até a nota da casa 9."
+tip: "A força vem do giro do pulso, não dos dedos. Com três dedos juntos na corda, o bend fica mais firme e cansa menos."
+commonMistake: "Parar antes da nota certa. O bend fica no meio do caminho e soa desafinado. Toque a nota de chegada antes e leve o bend até ela."
+exercises:
+  - caption: "Bend de 1 tom na corda 3: primeiro a nota de chegada (casa 9), depois o bend da casa 7."
+    tab: "9.3 r 7.3{b 2} r | 9.3 r 7.3{b 2} r"
+    bpm: 60
+    subdivision: 1
+  - caption: "Bend de meio tom na corda 2: casa 9, depois o bend da casa 8."
+    tab: "9.2 r 8.2{b 1} r | 9.2 r 8.2{b 1} r"
+    bpm: 60
+    subdivision: 1
+metronome:
+  bpm: 60
+  sub: 1
+examples:
+  - song: "The Thrill Is Gone"
+    artist: "B.B. King"
+    section: "solo"
+    outsidePlaylist: true
+    sources:
+      - title: "Guitar World: How to play The Thrill Is Gone"
+        url: "https://www.guitarworld.com/lessons/artist-lessons/how-to-play-bb-king-the-thrill-is-gone"
+      - title: "Lick Library: The Thrill Is Gone"
+        url: "https://www.licklibrary.com/learn/lessons/bb-king/the-thrill-is-gone"
+related:
+  - vibrato
+  - hammer-on-pull-off

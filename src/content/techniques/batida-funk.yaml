@@ -1,0 +1,41 @@
+title: "Batida funk em semicolcheias"
+hand: direita
+level: 5
+summary: "A mão da palheta não para em semicolcheias e o acorde soa só em alguns golpes; os outros saem abafados."
+whatIs: "Na batida funk, a mão da palheta sobe e desce sem parar, 4 golpes por tempo. Na maioria dos golpes, a mão do braço deixa as cordas abafadas e sai só um \"tchic\" seco. Em alguns golpes, ela aperta o acorde e ele soa. Esse som raspado é o \"chicken scratch\"."
+howTo:
+  - "Monte o acorde de E9 na casa 7 e afrouxe a pressão. Os dedos encostam, mas não apertam: as cordas ficam abafadas."
+  - "Com o metrônomo em semicolcheias, mova a mão da palheta: baixo, cima, baixo, cima, 4 por clique."
+  - "Toque só os abafados, sem parar o braço, até o ritmo ficar firme."
+  - "Agora aperte o acorde só no primeiro golpe de cada tempo e solte logo depois."
+  - "A mão da palheta nunca para. Quem decide se o golpe soa ou abafa é a mão do braço."
+tip: "Deixe o dedo mínimo ou a lateral da mão do braço encostada nas cordas que não estão no acorde. Assim só as cordas certas soam quando você aperta."
+commonMistake: "Parar a mão da palheta nos golpes abafados. O ritmo se perde. O braço segue o pêndulo o tempo todo, mesmo quando o golpe não soa."
+exercises:
+  - caption: "Só abafados, em semicolcheias: baixo, cima, baixo, cima."
+    tab: "(x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su}"
+    bpm: 60
+    subdivision: 4
+  - caption: "E9 no primeiro golpe de cada tempo, os outros três abafados."
+    tab: "(7.5 6.4 7.3 7.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (7.5 6.4 7.3 7.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (7.5 6.4 7.3 7.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su} (7.5 6.4 7.3 7.2){sd} (x.5 x.4 x.3 x.2){su} (x.5 x.4 x.3 x.2){sd} (x.5 x.4 x.3 x.2){su}"
+    bpm: 60
+    subdivision: 4
+metronome:
+  bpm: 60
+  sub: 4
+examples:
+  - song: "Papa's Got a Brand New Bag"
+    artist: "James Brown"
+    section: "a guitarra base, com o \"chicken scratch\" abafado de Jimmy Nolen"
+    outsidePlaylist: true
+    sources:
+      - title: "Guitar World: Jimmy Nolen, James Brown's funk guitar"
+        url: "https://www.guitarworld.com/features/jimmy-nolen-james-brown-funk-guitar"
+      - title: "Bonedo: Play-alike Jimmy Nolen (em alemão)"
+        url: "https://www.bonedo.de/artikel/play-alike-jimmy-nolen-workshop/"
+conceptIds:
+  - contar-colcheias
+  - batida-basica
+related:
+  - palhetada-alternada
+  - palm-mute

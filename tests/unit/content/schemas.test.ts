@@ -9,8 +9,10 @@ import {
   progressionSchema,
   songSchema,
   scaleTypeSchema,
+  techniqueSchema,
   tuningTextSchema,
 } from '../../../src/content/schemas';
+import type { TechniqueId } from '../../../src/lib/techniques';
 
 const source = (n: number) => ({
   title: `Fonte ${n}`,
@@ -372,6 +374,105 @@ describe('intervalSchema', () => {
     expect(intervalSchema.safeParse({ ...base, related: [] }).success).toBe(false);
     expect(
       intervalSchema.safeParse({ ...base, related: ['oitava', 'tritono', 'quinta-justa', 'segunda-menor'] }).success,
+    ).toBe(false);
+  });
+});
+
+describe('techniqueSchema', () => {
+  const example = {
+    song: 'Música',
+    artist: 'Artista',
+    section: 'riff principal',
+    outsidePlaylist: true,
+    sources: [
+      { title: 'Fonte 1', url: 'https://example.com/1' },
+      { title: 'Fonte 2', url: 'https://example.com/2' },
+    ],
+  };
+  const exercise = { caption: 'Corda 6 solta com palm mute.', tab: '0.6{pm} 0.6{pm} | 0.6 0.6', bpm: 70 };
+  const base = {
+    title: 'Palm mute',
+    hand: 'direita',
+    level: 2,
+    summary: 'Abafar as cordas.',
+    whatIs: 'É encostar a mão nas cordas.',
+    howTo: ['Passo 1.', 'Passo 2.', 'Passo 3.'],
+    tip: 'Dica.',
+    commonMistake: 'Erro.',
+    exercises: [exercise],
+    metronome: { bpm: 70, sub: 2 },
+    examples: [example],
+    conceptIds: ['palm-mute'],
+    related: ['downpicking'],
+  };
+  const textFields = ['title', 'summary', 'whatIs', 'tip', 'commonMistake'];
+
+  it('aceita uma técnica válida, com campos opcionais', () => {
+    expect(techniqueSchema.safeParse(base).error?.issues).toBeUndefined();
+    const full = {
+      ...base,
+      exercises: [{ ...exercise, tuning: 'open-g', subdivision: 1 }],
+      examples: [{ ...example, version: 'gravação de estúdio', songId: 'x--y' }],
+    };
+    expect(techniqueSchema.safeParse(full).error?.issues).toBeUndefined();
+    const { conceptIds: _omit, ...rest } = base;
+    expect(techniqueSchema.safeParse(rest).success).toBe(true);
+    expect(techniqueSchema.safeParse({ ...base, examples: [] }).success).toBe(true);
+  });
+
+  it('campo de texto vazio ou acima de 400 caracteres é erro', () => {
+    for (const field of textFields) {
+      expect(techniqueSchema.safeParse({ ...base, [field]: '' }).success, field).toBe(false);
+      expect(techniqueSchema.safeParse({ ...base, [field]: 'a'.repeat(400) }).success, field).toBe(true);
+      expect(techniqueSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
+    }
+    expect(techniqueSchema.safeParse({ ...base, howTo: ['', 'b', 'c'] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, exercises: [{ ...exercise, caption: '' }] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, examples: [{ ...example, section: '' }] }).success).toBe(false);
+  });
+
+  it('howTo: de 3 a 6 passos', () => {
+    expect(techniqueSchema.safeParse({ ...base, howTo: ['a', 'b'] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, howTo: Array(6).fill('a') }).success).toBe(true);
+    expect(techniqueSchema.safeParse({ ...base, howTo: Array(7).fill('a') }).success).toBe(false);
+  });
+
+  it('hand desconhecida é erro', () => {
+    expect(techniqueSchema.safeParse({ ...base, hand: 'canhota' }).success).toBe(false);
+  });
+
+  it('exercises: de 1 a 3, e tab inválida para a afinação é erro', () => {
+    expect(techniqueSchema.safeParse({ ...base, exercises: [] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, exercises: Array(4).fill(exercise) }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, exercises: [{ ...exercise, tab: '0.7' }] }).success).toBe(false);
+    expect(
+      techniqueSchema.safeParse({ ...base, exercises: [{ ...exercise, tab: '0.7', tuning: '7-cordas-padrao' }] }).success,
+    ).toBe(true);
+    expect(techniqueSchema.safeParse({ ...base, exercises: [{ ...exercise, tab: '5.3{h}' }] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, exercises: [{ ...exercise, subdivision: 5 }] }).success).toBe(false);
+  });
+
+  it('examples: no máximo 2, cada um com pelo menos 2 fontes https', () => {
+    expect(techniqueSchema.safeParse({ ...base, examples: Array(3).fill(example) }).success).toBe(false);
+    const one = { ...example, sources: [example.sources[0]] };
+    expect(techniqueSchema.safeParse({ ...base, examples: [one] }).success).toBe(false);
+    const http = { ...example, sources: [example.sources[0], { title: 'X', url: 'http://example.com' }] };
+    expect(techniqueSchema.safeParse({ ...base, examples: [http] }).success).toBe(false);
+    const { outsidePlaylist: _o, ...noFlag } = example;
+    expect(techniqueSchema.safeParse({ ...base, examples: [noFlag] }).success).toBe(false);
+  });
+
+  it('metronome: bpm e sub válidos', () => {
+    expect(techniqueSchema.safeParse({ ...base, metronome: { bpm: 70, sub: 5 } }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, metronome: { bpm: 10, sub: 2 } }).success).toBe(false);
+  });
+
+  it('related: tipado, de 1 a 3, e id desconhecido é erro', () => {
+    expectTypeOf<z.infer<typeof techniqueSchema>['related']>().toEqualTypeOf<TechniqueId[]>();
+    expect(techniqueSchema.safeParse({ ...base, related: ['xyz'] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, related: [] }).success).toBe(false);
+    expect(
+      techniqueSchema.safeParse({ ...base, related: ['bend', 'vibrato', 'slide', 'dedilhado'] }).success,
     ).toBe(false);
   });
 });

@@ -1,0 +1,43 @@
+title: "Slide com bottleneck"
+hand: esquerda
+level: 3
+summary: "Deslizar um tubo de vidro ou metal sobre as cordas, o som clássico do blues."
+whatIs: "No slide com bottleneck, um tubo de vidro ou metal no dedo faz o papel dos trastes. O tubo só encosta nas cordas, sem apertar, e desliza pelo braço. O nome vem do gargalo de garrafa que os bluesmen usavam. Quase sempre se toca numa afinação aberta, em que as cordas soltas já formam um acorde."
+howTo:
+  - "Afine em Open G. Coloque o tubo no dedo anelar ou no mínimo."
+  - "Encoste o tubo nas cordas bem em cima do traste da casa, e não entre os trastes como no dedo."
+  - "Não aperte: o tubo só toca as cordas. Apertar demais faz as cordas baterem nos trastes."
+  - "Deixe os dedos de trás do tubo encostados nas cordas, de leve, para abafar o som que sobra."
+  - "Toque as cordas 3, 2 e 1 com o tubo sobre a casa 12: é um acorde de Sol. Depois vá para as casas 5 e 7."
+tip: "Chegue na nota deslizando de uma casa abaixo e faça um vibrato curto, movendo o tubo de um lado para o outro sobre o traste."
+commonMistake: "Parar o tubo no meio da casa, como faria com o dedo. A nota sai desafinada, mais grave. Com o tubo, o lugar certo é em cima do traste."
+exercises:
+  - caption: "Open G: chegue na casa 12 deslizando da casa 11, nas cordas 3, 2 e 1, e faça vibrato."
+    tab: "(11.3 11.2 11.1){sl} (12.3 12.2 12.1){v} r r | (11.3 11.2 11.1){sl} (12.3 12.2 12.1){v} r r"
+    tuning: open-g
+    bpm: 60
+    subdivision: 1
+  - caption: "Open G: Sol na casa 12, Dó na casa 5 e Ré na casa 7, nas cordas 3, 2 e 1."
+    tab: "(12.3 12.2 12.1){v} r (5.3 5.2 5.1){v} r | (7.3 7.2 7.1){v} r (12.3 12.2 12.1){v} r"
+    tuning: open-g
+    bpm: 60
+    subdivision: 1
+metronome:
+  bpm: 60
+  sub: 1
+examples:
+  - song: "Dust My Broom"
+    artist: "Elmore James"
+    section: "riff da introdução, com o slide sobre a casa 12 nas cordas agudas"
+    version: "gravação de 1951"
+    outsidePlaylist: true
+    sources:
+      - title: "Guitar World: Best slide guitar songs"
+        url: "https://www.guitarworld.com/features/best-slide-guitar-songs"
+      - title: "Premier Guitar: A newbie's guide to slide"
+        url: "https://www.premierguitar.com/diy/dust-that-broom-a-newbies-guide-to-slide"
+      - title: "Guitar Alliance: Dust My Broom"
+        url: "https://guitaralliance.net/dust-broom-elmore-james"
+related:
+  - slide
+  - vibrato

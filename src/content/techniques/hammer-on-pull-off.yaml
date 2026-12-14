@@ -1,0 +1,44 @@
+title: "Hammer-on e pull-off"
+hand: esquerda
+level: 2
+summary: "Tocar a segunda nota só com a mão do braço, sem palhetar de novo."
+whatIs: "São ligados: a segunda nota sai sem nova palhetada. No hammer-on (h na tab), você \"martela\" um dedo numa casa mais aguda da mesma corda. No pull-off (p na tab), você tira o dedo da casa mais aguda puxando a corda de leve, e soa a casa mais grave."
+howTo:
+  - "Hammer-on: na corda 3, toque a casa 5 com o dedo 1."
+  - "Sem palhetar, bata a ponta do dedo 3 na casa 7, rápido e firme, perto do traste."
+  - "Pull-off: aperte as casas 5 e 7 da corda 3, com os dedos 1 e 3, e toque."
+  - "Tire o dedo 3 puxando a corda um pouco para baixo, na direção do chão. A casa 5 soa."
+  - "Treine devagar, com o metrônomo a 60 BPM, uma nota por clique."
+tip: "A segunda nota deve soar quase tão forte quanto a primeira. Se ela sair fraca, use mais firmeza no dedo, não mais velocidade."
+commonMistake: "No pull-off, só levantar o dedo para cima. A nota de baixo sai fraca, quase sumindo. O dedo precisa \"beliscar\" a corda ao sair."
+exercises:
+  - caption: "Hammer-on da casa 5 para a 7 na corda 3. Palhete só a casa 5."
+    tab: "5.3{h} 7.3 5.3{h} 7.3 | 5.3{h} 7.3 5.3{h} 7.3"
+    bpm: 60
+    subdivision: 1
+  - caption: "Pull-off da casa 7 para a 5. Deixe o dedo 1 já apertando a casa 5."
+    tab: "7.3{h} 5.3 7.3{h} 5.3 | 7.3{h} 5.3 7.3{h} 5.3"
+    bpm: 60
+    subdivision: 1
+  - caption: "Os dois juntos: uma palhetada, três notas."
+    tab: "5.3{h} 7.3{h} 5.3 r | 5.3{h} 7.3{h} 5.3 r"
+    bpm: 60
+    subdivision: 1
+metronome:
+  bpm: 60
+  sub: 1
+examples:
+  - song: "Snow (Hey Oh)"
+    artist: "Red Hot Chili Peppers"
+    section: "riff principal; a Lick Library cita também a ponte e os fills"
+    outsidePlaylist: false
+    sources:
+      - title: "Applied Guitar Theory: Snow riff"
+        url: "https://appliedguitartheory.com/lessons/snow-riff-red-hot-chili-peppers/"
+      - title: "Lick Library: Snow (Hey Oh)"
+        url: "https://www.licklibrary.com/learn/lessons/red-hot-chili-peppers/snow-hey-oh"
+conceptIds:
+  - hammer-on-pull-off-slide
+related:
+  - slide
+  - bend

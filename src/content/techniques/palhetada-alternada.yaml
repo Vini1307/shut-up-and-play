@@ -1,0 +1,41 @@
+title: "Palhetada alternada"
+hand: direita
+level: 6
+summary: "Alternar palhetada para baixo e para cima, para tocar rápido sem cansar."
+whatIs: "Na palhetada alternada, a palheta toca a corda descendo e toca de novo subindo. Cada movimento vale uma nota, então você toca o dobro de notas com o mesmo esforço. É a base para frases rápidas e arpejos."
+howTo:
+  - "Segure a palheta firme, com só a pontinha para fora."
+  - "Na corda 6 solta, toque para baixo no número e para cima no \"e\": baixo, cima, baixo, cima."
+  - "Mantenha a mão subindo e descendo sem parar, como um pêndulo, mesmo quando trocar de casa."
+  - "Faça o cromático 1-2-3-4: um dedo por casa, alternando a palhetada em cada nota."
+  - "Comece a 60 BPM e só suba quando as notas para cima soarem tão fortes quanto as para baixo."
+tip: "Movimento pequeno. A palheta passa só um pouco da corda, para os dois lados. Quanto menor o caminho, mais rápido você chega na próxima nota."
+commonMistake: "Recomeçar para baixo em toda corda nova. A ordem se perde e o ritmo tropeça. Siga o pêndulo: se a última nota foi para baixo, a próxima é para cima."
+exercises:
+  - caption: "Corda 6 solta, colcheias alternando baixo e cima."
+    tab: "0.6{sd} 0.6{su} 0.6{sd} 0.6{su} 0.6{sd} 0.6{su} 0.6{sd} 0.6{su}"
+    bpm: 60
+    subdivision: 2
+  - caption: "Cromático 1-2-3-4 nas cordas 6, 5, 4 e 3, sempre alternando."
+    tab: "1.6{sd} 2.6{su} 3.6{sd} 4.6{su} 1.5{sd} 2.5{su} 3.5{sd} 4.5{su} | 1.4{sd} 2.4{su} 3.4{sd} 4.4{su} 1.3{sd} 2.3{su} 3.3{sd} 4.3{su}"
+    bpm: 60
+    subdivision: 2
+metronome:
+  bpm: 60
+  sub: 2
+examples:
+  - song: "Snow (Hey Oh)"
+    artist: "Red Hot Chili Peppers"
+    section: "riff da intro"
+    outsidePlaylist: false
+    sources:
+      - title: "Applied Guitar Theory: Snow riff"
+        url: "https://appliedguitartheory.com/lessons/snow-riff-red-hot-chili-peppers/"
+      - title: "Lick Library: Snow (Hey Oh)"
+        url: "https://www.licklibrary.com/learn/lessons/red-hot-chili-peppers/snow-hey-oh"
+conceptIds:
+  - exercicio-cromatico
+  - contar-colcheias
+related:
+  - downpicking
+  - tremolo-picking

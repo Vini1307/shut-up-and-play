@@ -1,0 +1,46 @@
+title: "Slide"
+hand: esquerda
+level: 2
+summary: "Deslizar o dedo pela corda, sem soltar, para chegar em outra nota."
+whatIs: "No slide, você toca uma nota e desliza o dedo, sem soltar a corda, até outra casa. O som passa pelas casas do caminho e chega na nota nova sem palhetar de novo. Na tab, / é slide subindo e \\ é slide descendo."
+howTo:
+  - "Toque a casa 5 da corda 3 com o dedo 3."
+  - "Sem diminuir a pressão, deslize até a casa 7 e pare em cima dela."
+  - "Para descer, faça o caminho contrário: da casa 7 para a 5 na corda 4."
+  - "Depois deslize duas notas juntas, com dois dedos, como um acorde pequeno."
+  - "Treine com o metrônomo a 60 BPM: o dedo chega na nota nova junto com o clique."
+tip: "Olhe para a casa de chegada antes de sair. O dedo para no lugar certo quando os olhos já estão lá."
+commonMistake: "Aliviar a pressão no meio do caminho. A nota some antes de chegar. Mantenha a pressão igual do começo ao fim do slide."
+exercises:
+  - caption: "Slide subindo na corda 3, da casa 5 para a 7."
+    tab: "5.3{sl} 7.3 5.3{sl} 7.3 | 5.3{sl} 7.3 5.3{sl} 7.3"
+    bpm: 60
+    subdivision: 1
+  - caption: "Slide descendo na corda 4, da casa 7 para a 5."
+    tab: "7.4{sl} 5.4 7.4{sl} 5.4 | 7.4{sl} 5.4 7.4{sl} 5.4"
+    bpm: 60
+    subdivision: 1
+  - caption: "Duas notas juntas, nas cordas 3 e 2: deslize da casa 5 para a 7 e volte."
+    tab: "(5.3 5.2){sl} (7.3 7.2){sl} (5.3 5.2) r | (5.3 5.2){sl} (7.3 7.2){sl} (5.3 5.2) r"
+    bpm: 60
+    subdivision: 1
+metronome:
+  bpm: 60
+  sub: 1
+examples:
+  - song: "Pride and Joy"
+    artist: "Stevie Ray Vaughan & Double Trouble"
+    section: "solo"
+    version: "gravação de estúdio, do disco Texas Flood"
+    outsidePlaylist: true
+    songId: stevie-ray-vaughan--pride-and-joy
+    sources:
+      - title: "Guitar World: Pride and Joy sliding chords"
+        url: "https://www.guitarworld.com/lessons/how-play-stevie-ray-vaughans-pride-and-joy-sliding-chords"
+      - title: "Lick Library: Pride and Joy"
+        url: "https://www.licklibrary.com/learn/lessons/stevie-ray-vaughan/pride-and-joy-1"
+conceptIds:
+  - hammer-on-pull-off-slide
+related:
+  - hammer-on-pull-off
+  - slide-bottleneck

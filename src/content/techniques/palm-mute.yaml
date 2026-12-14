@@ -1,0 +1,42 @@
+title: "Palm mute"
+hand: direita
+level: 2
+summary: "Abafar as cordas com a lateral da mão da palheta para um som seco e pesado."
+whatIs: "Palm mute é encostar a lateral da mão da palheta nas cordas, perto da ponte, enquanto você toca. A nota sai curta e grave, um \"tchug\" no lugar do som aberto. Na tab, aparece como P.M. em cima das notas."
+howTo:
+  - "Encoste a parte carnuda da lateral da mão, do lado do dedo mínimo, nas cordas graves."
+  - "Deixe a mão em cima de onde as cordas saem da ponte, as peças de metal no fim do corpo."
+  - "Toque a corda 6 solta, para baixo, e mantenha a mão apoiada."
+  - "Ajuste o ponto. Mão muito para dentro e a nota vira só um \"tuc\". Mão em cima da ponte e quase não abafa. Procure a nota curta que ainda se ouve."
+  - "Com o metrônomo a 70 BPM, toque colcheias. Depois alterne 4 com palm mute e 4 sem."
+tip: "Treine abrindo e fechando: 4 colcheias com palm mute, 4 sem. Muito riff faz isso, e você aprende a achar o ponto certo rápido."
+commonMistake: "Apertar as cordas com a mão. A pressão estica as cordas e a nota sai mais aguda, desafinada. A mão só encosta, com o peso dela mesma."
+exercises:
+  - caption: "Corda 6 solta, só colcheias com palm mute."
+    tab: "0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} | 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm}"
+    bpm: 70
+    subdivision: 2
+  - caption: "Abre e fecha: 4 notas abafadas e 4 abertas. No fim, notas abafadas e um power chord de Mi aberto."
+    tab: "0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6 0.6 0.6 0.6 | 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} (0.6 2.5) (0.6 2.5)"
+    bpm: 70
+    subdivision: 2
+metronome:
+  bpm: 70
+  sub: 2
+examples:
+  - song: "Master of Puppets"
+    artist: "Metallica"
+    section: "riff principal da intro: notas abafadas entre power chords abertos"
+    version: "gravação de estúdio"
+    outsidePlaylist: true
+    sources:
+      - title: "MusicRadar: How to improve your palm muting"
+        url: "https://www.musicradar.com/how-to/how-to-improve-your-palm-muting-on-guitar"
+      - title: "Guitar World: How to play Master of Puppets"
+        url: "https://www.guitarworld.com/lessons/how-to-play-master-of-puppets-on-guitar"
+conceptIds:
+  - palm-mute
+  - power-chord
+related:
+  - downpicking
+  - tremolo-picking

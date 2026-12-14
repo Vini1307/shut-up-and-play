@@ -1,0 +1,42 @@
+title: "Dedilhado"
+hand: direita
+level: 4
+summary: "Tocar com os dedos, sem palheta: o polegar nos graves e os outros dedos nos agudos."
+whatIs: "No dedilhado, a mão da palheta toca sem palheta. O polegar cuida das cordas graves, a 6, a 5 e a 4. O indicador, o médio e o anelar cuidam das agudas, a 3, a 2 e a 1. Assim você toca o baixo e as notas de cima ao mesmo tempo, ou um acorde nota por nota, em arpejo."
+howTo:
+  - "Apoie a mão de leve, com o polegar à frente dos outros dedos, e deixe o pulso solto."
+  - "Monte o Lá menor. O polegar toca as cordas 5 e 4, o indicador a 3, o médio a 2 e o anelar a 1."
+  - "Toque uma nota de cada vez, devagar, na ordem do exercício: polegar, depois os dedos."
+  - "O polegar empurra a corda para baixo. Os outros dedos puxam a corda para cima, em direção à palma."
+  - "Depois toque o polegar e os dois dedos juntos, e alterne o baixo entre as cordas 5 e 4."
+tip: "Cada dedo tem a sua corda. No começo, não troque. Com o tempo, as mãos acham as cordas sozinhas, sem você olhar."
+commonMistake: "Puxar a corda para fora, longe do corpo da guitarra. Ela bate nos trastes e zumbe. Puxe na direção da palma, rente às outras cordas."
+exercises:
+  - caption: "Arpejo de Lá menor e de Dó, uma nota por vez."
+    tab: "0.5 2.4 2.3 1.2 0.1 1.2 2.3 2.4 | 3.5 2.4 0.3 1.2 0.1 1.2 0.3 2.4"
+    bpm: 60
+    subdivision: 2
+  - caption: "Polegar alternando o baixo; indicador e médio juntos, nas cordas 3 e 2."
+    tab: "0.5 (2.3 1.2) 2.4 (2.3 1.2) 0.5 (2.3 1.2) 2.4 (2.3 1.2) | 3.5 (0.3 1.2) 2.4 (0.3 1.2) 3.5 (0.3 1.2) 2.4 (0.3 1.2)"
+    bpm: 60
+    subdivision: 2
+metronome:
+  bpm: 60
+  sub: 2
+examples:
+  - song: "Sultans of Swing"
+    artist: "Dire Straits"
+    section: "riff principal e solo, com o polegar e dois dedos"
+    version: "gravação de estúdio de 1978"
+    outsidePlaylist: false
+    songId: dire-straits--sultans-of-swing
+    sources:
+      - title: "MusicRadar: Weekend Riff, Sultans of Swing"
+        url: "https://musicradar.com/tuition/guitars/weekend-riff-dire-straits-sultans-of-swing-604540"
+      - title: "Premier Guitar: Mark Knopfler's fingerstyle finesse"
+        url: "https://www.premierguitar.com/lessons/intermediate/mark-knopflers-fingerstyle-finesse"
+conceptIds:
+  - acordes-abertos
+related:
+  - palhetada-alternada
+  - batida-funk

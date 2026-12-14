@@ -1,0 +1,38 @@
+title: "Vibrato"
+hand: esquerda
+level: 3
+summary: "Balançar a nota presa para ela ondular e cantar por mais tempo."
+whatIs: "Vibrato é fazer a nota ondular, subindo e voltando várias vezes, depois de tocada. É como um bend pequeno e repetido. Ele dá vida a uma nota longa, e cada guitarrista tem o seu jeito. Na tab, aparece como ~ depois da casa."
+howTo:
+  - "Aperte a casa 7 da corda 3 com o dedo 3, com os dedos 1 e 2 ajudando atrás."
+  - "Toque e gire o pulso de leve, empurrando a corda um pouco para cima e deixando voltar."
+  - "Repita o movimento num ritmo constante, sem pressa: sobe, volta, sobe, volta."
+  - "Na corda 2, faça o mesmo na casa 5, com o dedo 1."
+  - "Compare a nota parada com a nota com vibrato, uma depois da outra."
+tip: "Vibrato bom tem ritmo. Tente ondular junto com o metrônomo: duas ondas por clique, depois quatro."
+commonMistake: "Ondular rápido e sem controle, como um tremor. A nota parece nervosa. Comece devagar e largo, e só depois acelere."
+exercises:
+  - caption: "Nota parada, depois a mesma nota com vibrato. Casa 7 da corda 3 e casa 5 da corda 2."
+    tab: "7.3 r 7.3{v} r | 5.2 r 5.2{v} r"
+    bpm: 60
+    subdivision: 1
+  - caption: "Frase curta que termina com vibrato na casa 7 da corda 3."
+    tab: "5.1 8.2 5.2 7.3{v} | 5.2 7.3 5.3 7.3{v}"
+    bpm: 60
+    subdivision: 1
+metronome:
+  bpm: 60
+  sub: 1
+examples:
+  - song: "The Thrill Is Gone"
+    artist: "B.B. King"
+    section: "solo"
+    outsidePlaylist: true
+    sources:
+      - title: "Guitar World: How to play The Thrill Is Gone"
+        url: "https://www.guitarworld.com/lessons/artist-lessons/how-to-play-bb-king-the-thrill-is-gone"
+      - title: "Lick Library: The Thrill Is Gone"
+        url: "https://www.licklibrary.com/learn/lessons/bb-king/the-thrill-is-gone"
+related:
+  - bend
+  - slide-bottleneck

@@ -1,5 +1,7 @@
 import { z } from 'astro/zod';
 import { parseStrumPattern } from '../audio/batida';
+import { TECHNIQUE_IDS, type TechniqueId } from '../lib/techniques';
+import { parseTab, TabParseError } from '../tab/parse';
 import {
   MVP_QUALITY_IDS,
   parseChordSymbol,
@@ -8,6 +10,7 @@ import {
   parseNote,
   SCALE_TYPES,
   TUNING_IDS,
+  getTuning,
   type ChordQualityId,
   type IntervalId,
   type ScaleTypeId,
@@ -236,4 +239,58 @@ export const progressionSchema = z.object({
   summary: z.string().min(1).max(300),
   level: levelNumber,
   order: z.number().int(),
+});
+
+/** Texto curto (até 400 caracteres) de uma seção da página de técnica. */
+const techniqueText = z.string().min(1).max(400);
+
+const TECHNIQUE_ID_ENUM = TECHNIQUE_IDS as [TechniqueId, ...TechniqueId[]];
+
+const techniqueExercise = z
+  .object({
+    caption: techniqueText,
+    tab: z.string().min(1).max(1000),
+    tuning: z.enum(TUNING_IDS as unknown as [TuningId, ...TuningId[]]).optional(),
+    bpm: z.number().int().min(40).max(200),
+    subdivision: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+  })
+  .superRefine((ex, ctx) => {
+    const strings = getTuning(ex.tuning ?? 'padrao')?.strings.length ?? 6;
+    try {
+      parseTab(ex.tab, strings);
+    } catch (e) {
+      if (!(e instanceof TabParseError)) throw e;
+      ctx.addIssue({ code: 'custom', path: ['tab'], message: e.message });
+    }
+  });
+
+const techniqueExample = z.object({
+  song: techniqueText,
+  artist: techniqueText,
+  section: techniqueText,
+  version: techniqueText.optional(),
+  outsidePlaylist: z.boolean(),
+  sources: z
+    .array(z.object({ title: techniqueText, url: z.url().startsWith('https://') }))
+    .min(2),
+  songId: z.string().min(1).optional(),
+});
+
+export const techniqueSchema = z.object({
+  title: techniqueText,
+  hand: z.enum(['direita', 'esquerda']),
+  level: levelNumber,
+  summary: techniqueText,
+  whatIs: techniqueText,
+  howTo: z.array(techniqueText).min(3).max(6),
+  tip: techniqueText,
+  commonMistake: techniqueText,
+  exercises: z.array(techniqueExercise).min(1).max(3),
+  metronome: z.object({
+    bpm: z.number().int().min(30).max(250),
+    sub: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  }),
+  examples: z.array(techniqueExample).max(2),
+  conceptIds: z.array(z.string().min(1)).optional(),
+  related: z.array(z.enum(TECHNIQUE_ID_ENUM)).min(1).max(3),
 });

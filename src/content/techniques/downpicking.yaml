@@ -1,0 +1,43 @@
+title: "Downpicking"
+hand: direita
+level: 2
+summary: "Palhetar sempre para baixo, para um riff firme e pesado."
+whatIs: "Downpicking é palhetar só para baixo. A palheta desce, toca a corda e volta para cima pelo ar, sem tocar. Cada nota recebe o mesmo ataque, e o riff soa firme. É a mão da palheta de muito riff de thrash e de punk."
+howTo:
+  - "Ligue o metrônomo com as colcheias marcadas, num BPM confortável, como 70."
+  - "Na corda 6 solta, conte \"1 e 2 e 3 e 4 e\" e toque para baixo em cada número e em cada \"e\"."
+  - "Volte a mão para cima por fora da corda, num movimento curto."
+  - "Passe para o power chord: toque cada colcheia para baixo nas duas cordas juntas."
+  - "Tocou limpo 3 vezes seguidas? Suba de 4 a 8 BPM. Errou? Volte um passo."
+tip: "O movimento vem do pulso, não do cotovelo. Pense em sacudir uma gota de água da mão. O braço fica parado e relaxado."
+commonMistake: "Fazer força para chegar no BPM. O ombro sobe, o braço trava e você cansa em segundos. Se sentir tensão, baixe o BPM e solte o braço."
+exercises:
+  - caption: "Corda 6 solta, colcheias, todas para baixo."
+    tab: "0.6{sd} 0.6{sd} 0.6{sd} 0.6{sd} 0.6{sd} 0.6{sd} 0.6{sd} 0.6{sd}"
+    bpm: 70
+    subdivision: 2
+  - caption: "Power chord de Mi (casa 0) e de Sol (casa 3), colcheias para baixo."
+    tab: "(0.6 2.5){sd} (0.6 2.5){sd} (0.6 2.5){sd} (0.6 2.5){sd} (0.6 2.5){sd} (0.6 2.5){sd} (0.6 2.5){sd} (0.6 2.5){sd} | (3.6 5.5){sd} (3.6 5.5){sd} (3.6 5.5){sd} (3.6 5.5){sd} (3.6 5.5){sd} (3.6 5.5){sd} (3.6 5.5){sd} (3.6 5.5){sd}"
+    bpm: 70
+    subdivision: 2
+metronome:
+  bpm: 70
+  sub: 2
+examples:
+  - song: "Master of Puppets"
+    artist: "Metallica"
+    section: "riff principal"
+    version: "gravação de estúdio"
+    outsidePlaylist: true
+    sources:
+      - title: "MusicRadar: Master of Puppets riff lesson"
+        url: "https://www.musicradar.com/news/stranger-things-metallica-master-of-puppets-riff-lesson"
+      - title: "Guitar World: How to play Master of Puppets"
+        url: "https://www.guitarworld.com/lessons/how-to-play-master-of-puppets-on-guitar"
+conceptIds:
+  - downpicking
+  - contar-colcheias
+  - power-chord
+related:
+  - palm-mute
+  - palhetada-alternada
