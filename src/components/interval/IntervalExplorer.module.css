@@ -1,0 +1,107 @@
+/*
+ * Ferramenta de intervalo: seletores, controles, os dois desenhos e "Ouvir".
+ * Botões, aviso e status vêm do ScaleExplorer (mesmo visual, contraste AA, ≥ 44×44 px).
+ */
+.explorer {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.pickButton {
+  composes: pickButton from '../scale/ScaleExplorer.module.css';
+}
+
+/* 12 intervalos: abreviação + nome, quebrando linha conforme a largura */
+.intervals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-2);
+}
+.intervalButton {
+  composes: pickButton from '../scale/ScaleExplorer.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: start;
+}
+.short {
+  min-width: 2.5ch;
+}
+.name {
+  font-weight: 500;
+}
+
+/* 12 tônicas com o nome em português: colunas que cabem até em 320 px */
+.roots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: var(--space-2);
+}
+.roots .pickButton {
+  padding: 0 var(--space-1);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+/* dois diagramas lado a lado quando cabem; um embaixo do outro no celular estreito */
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-5);
+}
+.shape {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+}
+.shapeLabel {
+  font-weight: 700;
+  text-align: center;
+}
+.board {
+  width: min(100%, 13rem);
+  margin-inline: auto;
+}
+.targets {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--step--1);
+}
+
+.play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.playButton {
+  composes: playButton from '../scale/ScaleExplorer.module.css';
+}
+.status {
+  composes: status from '../scale/ScaleExplorer.module.css';
+}
+.notice {
+  composes: notice from '../scale/ScaleExplorer.module.css';
+}
+.textButton {
+  composes: textButton from '../scale/ScaleExplorer.module.css';
+}

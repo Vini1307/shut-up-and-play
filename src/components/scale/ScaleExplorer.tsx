@@ -5,6 +5,7 @@ import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { SCALE_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { resolveShapeParam, resolveTuningParam, scalePath, scaleTitle } from '../../lib/scaleRoutes';
+import { replaceSearch, writeParam } from '../../lib/urlState';
 import { isMotionReduced, updateSettings } from '../settings/actions';
 import { $settings } from '../../stores/settings';
 import {
@@ -45,21 +46,6 @@ const NECK_TO = 15;
 const MAX_FRET = 24;
 /** Largura mínima do contêiner (em rem) para o braço inteiro ficar na horizontal. */
 const HORIZONTAL_MIN_REM = 40;
-
-/** Troca só a query da URL (sem recarregar). `search` vazio remove a query. */
-function replaceSearch(search: string): void {
-  const { pathname, hash } = window.location;
-  window.history.replaceState(window.history.state, '', pathname + search + hash);
-}
-
-/** Grava (ou apaga, com `null`) um parâmetro da query, mantendo os outros. */
-function writeParam(name: string, value: string | null): void {
-  const params = new URLSearchParams(window.location.search);
-  if (value === null) params.delete(name);
-  else params.set(name, value);
-  const qs = params.toString();
-  replaceSearch(qs ? `?${qs}` : '');
-}
 
 const posKey = (p: { string: number; fret: number }) => `${p.string}-${p.fret}`;
 

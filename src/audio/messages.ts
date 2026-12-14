@@ -18,3 +18,6 @@ export const BATIDA_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} As setas da batida c
 
 /** Aviso na página de escala, ao ouvir a escala. */
 export const SCALE_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O braço e os desenhos continuam aqui.`;
+
+/** Aviso na página de intervalo, ao ouvir as duas notas. */
+export const INTERVAL_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O braço e os desenhos continuam aqui.`;

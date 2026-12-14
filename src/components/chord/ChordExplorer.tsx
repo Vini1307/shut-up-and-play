@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { chordFromSlugs, resolveTuningParam } from '../../lib/chordRoutes';
 import { tuningPath } from '../../lib/tuningRoutes';
+import { replaceSearch, writeParam } from '../../lib/urlState';
 import { updateSettings } from '../settings/actions';
 import { $settings } from '../../stores/settings';
 import {
@@ -21,19 +22,9 @@ export interface ChordExplorerProps {
   quality: ChordQualityId;
 }
 
-/** Troca só a query da URL (sem recarregar). `search` vazio remove a query. */
-function replaceSearch(search: string): void {
-  const { pathname, hash } = window.location;
-  window.history.replaceState(window.history.state, '', pathname + search + hash);
-}
-
 /** Grava a afinação em `?afinacao=`; a padrão não precisa de query (como em `chordPath`). */
 function writeTuningToUrl(id: TuningId): void {
-  const params = new URLSearchParams(window.location.search);
-  if (id === 'padrao') params.delete('afinacao');
-  else params.set('afinacao', id);
-  const qs = params.toString();
-  replaceSearch(qs ? `?${qs}` : '');
+  writeParam('afinacao', id === 'padrao' ? null : id);
 }
 
 /** Ferramenta da página de acorde: afinação, rótulo das bolinhas e o cartão do acorde. */
