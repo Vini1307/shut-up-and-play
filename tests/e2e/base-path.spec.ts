@@ -188,3 +188,27 @@ test('escalas: o índice e as páginas respondem 200, links com o base e sem 404
     expect(res.status(), p).toBe(200);
   }
 });
+
+test('intervalos: o índice e as páginas respondem 200, links com o base e sem 404', async ({ page, request }) => {
+  for (const route of ['intervalos/', 'intervalos/quinta-justa/', 'intervalos/quarta-justa/']) {
+    const res = await page.goto(`${BASE}${route}`);
+    expect(res?.status(), route).toBe(200);
+    // espera a ilha (client:only) montar: o que ela renderiza também conta
+    await expect(page.getByRole('button', { name: 'Subindo' })).toBeVisible();
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
+  }
+  // as 12 páginas da tabela do índice existem
+  await page.goto(`${BASE}intervalos/`);
+  const hrefs = [
+    ...new Set(
+      await page.locator('[data-interval-table] a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')),
+    ),
+  ];
+  expect(hrefs).toHaveLength(12);
+  for (const p of hrefs) {
+    const res = await request.get(p);
+    expect(res.status(), p).toBe(200);
+  }
+});

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { INTERVALS, SCALE_TYPES, TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
-import { INTERVAL_IDS } from '../../../src/lib/intervalRoutes';
+import { INTERVAL_IDS, intervalStaticPaths } from '../../../src/lib/intervalRoutes';
 import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
@@ -61,6 +61,7 @@ const pagesDir = join(process.cwd(), 'src/pages');
 const dynamicRoutes = new Set([
   ...chordStaticPaths().map((p) => `acordes/${p.params.raiz}/${p.params.tipo}`),
   ...tuningStaticPaths().map((p) => `afinacoes/${p.params.id}`),
+  ...intervalStaticPaths().map((p) => `intervalos/${p.params.intervalo}`),
 ]);
 
 const progressionFallback = { tonic: parseKeySlug('do')!, mode: 'maior' as const, bars: [['I']] as [string][], bpm: 80 };
@@ -190,6 +191,9 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('metronomo?bpm=80&sub=2&swing=67')).toBeNull();
     expect(toolProblem('metronomo?tempo=80')).toMatch(/query inválida/);
     expect(toolProblem('campo-harmonico?tom=xx')).toMatch(/query inválida/);
+    expect(toolProblem('intervalos')).toBeNull();
+    expect(toolProblem('intervalos/quinta-justa')).toBeNull();
+    expect(toolProblem('intervalos/nona')).toMatch(/não existe/);
   });
 
   it('toda afinação de música existe', () => {

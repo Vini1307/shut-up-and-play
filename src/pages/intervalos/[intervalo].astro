@@ -1,0 +1,335 @@
+---
+// Uma página estática por intervalo (12). Som, semitons, exemplo em Lá, inversão, onde achar no
+// braço e as músicas de referência ficam em texto estático (legíveis sem JS); a ilha
+// IntervalExplorer desenha os dois desenhos no braço e toca.
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { IntervalExplorer } from '../../components/interval/IntervalExplorer';
+import { INTERVAL_IDS, intervalPath, intervalStaticPaths, intervalTitle } from '../../lib/intervalRoutes';
+import { songDisplayTitle } from '../../lib/songs';
+import { url } from '../../lib/url';
+import { INTERVALS, ROOTS, getInterval, intervalNote, noteSymbol, type IntervalId } from '../../theory';
+
+export function getStaticPaths() {
+  return intervalStaticPaths();
+}
+
+interface Props {
+  id: IntervalId;
+}
+
+const { id } = Astro.props;
+const info = getInterval(id);
+const text = await getEntry('intervals', id);
+if (!text) throw new Error(`Sem texto para o intervalo ${id}`);
+const t = text.data;
+
+const title = intervalTitle(id);
+const n = info.semitones;
+const semitonesText = `${n} ${n === 1 ? 'semitom' : 'semitons'}`;
+const la = ROOTS.find((r) => r.slug === 'la')!.note;
+const example = `${noteSymbol(la)} → ${noteSymbol(intervalNote(la, id))}`;
+// inversão: o intervalo que completa a oitava (12 − semitons); a 8ª não tem
+const inversion = n < 12 ? INTERVALS.find((i) => i.semitones === 12 - n)! : null;
+
+const fullTitle = `${title} na guitarra: som, desenho no braço e músicas | Shut Up & Play`;
+const description = `${title}: ${semitonesText}, em Lá vai de ${example}. ${t.sound}`;
+
+const references = await Promise.all(
+  t.references.map(async (r) => {
+    if (!r.songId) return { ...r, songHref: null, songTitle: null };
+    const song = await getEntry('songs', r.songId);
+    if (!song) throw new Error(`${id}: música ${r.songId} não existe`);
+    return { ...r, songHref: url(`/musicas/${r.songId}/`), songTitle: songDisplayTitle(song.data) };
+  }),
+);
+
+const index = INTERVAL_IDS.indexOf(id);
+const prevId = index > 0 ? INTERVAL_IDS[index - 1] : undefined;
+const nextId = index < INTERVAL_IDS.length - 1 ? INTERVAL_IDS[index + 1] : undefined;
+const prev = prevId ? { title: intervalTitle(prevId), href: intervalPath(prevId) } : null;
+const next = nextId ? { title: intervalTitle(nextId), href: intervalPath(nextId) } : null;
+
+// veja também: os intervalos relacionados e os conceitos
+const related = t.related.map((r) => ({ title: intervalTitle(r), href: intervalPath(r) }));
+const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('concepts', c)))).flatMap((c) =>
+  c ? [{ id: c.id, title: c.data.title, summary: c.data.summary }] : [],
+);
+---
+
+<BaseLayout title={title} fullTitle={fullTitle} description={description}>
+  <article class="interval-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Intervalo</p>
+        <h1>{title}</h1>
+      </div>
+      <p class="lead">{t.sound}</p>
+      <ul class="facts" data-testid="fatos">
+        <li data-testid="semitons">{semitonesText}</li>
+        <li data-testid="exemplo">Em Lá: <span class="mono">{example}</span></li>
+        {inversion && <li data-testid="inversao">Invertido, vira {inversion.short}</li>}
+      </ul>
+    </header>
+
+    <section class="tool" aria-labelledby="ferramenta">
+      <h2 id="ferramenta" class="visually-hidden">Braço da guitarra: {title}</h2>
+      {/* client:only: a ilha lê a URL e as preferências salvas ao montar */}
+      <IntervalExplorer client:only="react" intervalId={id} />
+      <noscript>
+        <p>O braço e o som precisam de JavaScript. Em Lá, a {info.name.toLowerCase()} vai de {example}.</p>
+      </noscript>
+    </section>
+
+    <section aria-labelledby="no-braco">
+      <h2 id="no-braco">Como achar no braço</h2>
+      <p>{t.whereOnNeck}</p>
+    </section>
+
+    <section aria-labelledby="referencias">
+      <h2 id="referencias">Músicas de referência</h2>
+      <ul class="references" data-references>
+        {
+          references.map((r) => (
+            <li>
+              <p class="ref-title">
+                <strong>{r.song}</strong>
+                {r.artist && <span class="muted"> · {r.artist}</span>}
+                <span class="direction">{r.direction}</span>
+              </p>
+              <p>{r.where.charAt(0).toUpperCase() + r.where.slice(1)}.</p>
+              <p class="ref-links">
+                {r.songHref && <a href={r.songHref}>Ver {r.songTitle} no site</a>}
+                <a class="source" href={r.source} target="_blank" rel="noopener" aria-label={`Fonte: ${r.song}`}>
+                  fonte
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="guide">
+      <section aria-labelledby="dica">
+        <h2 id="dica">Dica</h2>
+        <p>{t.tip}</p>
+      </section>
+      <section class="mistake" aria-labelledby="erro-comum">
+        <h2 id="erro-comum">Erro comum</h2>
+        <p>{t.commonMistake}</p>
+      </section>
+    </div>
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <div class="see-also-grid">
+        <div>
+          <h3>Intervalos parecidos</h3>
+          <ul class="links">
+            {
+              related.map((r) => (
+                <li>
+                  <a href={r.href}>{r.title}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          concepts.length > 0 && (
+            <div>
+              <h3>Conceitos</h3>
+              <ul class="concepts">
+                {concepts.map((c) => (
+                  <li data-concept={c.id}>
+                    <a href={url(`/conceitos/${c.id}/`)}>
+                      <strong>{c.title}</strong>
+                    </a>
+                    <span class="muted">{c.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <div>
+          <h3>Todos os intervalos</h3>
+          <ul class="links">
+            <li>
+              <a href={url('/intervalos/')}>Intervalos</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Outros intervalos" data-print-hide>
+      {
+        prev ? (
+          <a class="prev" href={prev.href} rel="prev">
+            <span class="muted">Anterior</span>
+            <span>← {prev.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a class="next" href={next.href} rel="next">
+            <span class="muted">Próximo</span>
+            <span>{next.title} →</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .interval-page {
+    display: grid;
+    /* sem isto a trilha cresce até o maior conteúdo e a página ganha rolagem lateral no celular */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  /* reserva a altura do explorador (client:only) para o conteúdo abaixo não pular ao montar */
+  .tool {
+    min-height: 90rem; /* ~1450–1530 px medidos de 320 a 375 px */
+  }
+  @media (min-width: 768px) {
+    .tool {
+      min-height: 52rem; /* ~840–920 px medidos de 768 a 1440 px */
+    }
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .references {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+  .references li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .direction {
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .ref-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+  .ref-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .source {
+    font-size: var(--step--1);
+    min-width: var(--tap);
+  }
+
+  /* Dica e Erro comum: lado a lado em telas largas */
+  .guide {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 64rem) {
+    .guide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-7);
+    }
+  }
+
+  .mistake {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+
+  .links,
+  .concepts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .links a,
+  .concepts a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .concepts li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .see-also-grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .see-also h3 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-5);
+  }
+  .pager a {
+    display: grid;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    align-content: center;
+    font-weight: 600;
+  }
+  .pager .muted {
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .next {
+    grid-column: 2;
+    text-align: end;
+  }
+</style>

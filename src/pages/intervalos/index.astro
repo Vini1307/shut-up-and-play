@@ -1,0 +1,177 @@
+---
+// Índice dos intervalos: explicação curta, a tabela estática com os 12 (legível sem JS) e, por
+// último, o explorador com seletor (abre na quinta justa, ou no `?intervalo=` da URL).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { IntervalExplorer } from '../../components/interval/IntervalExplorer';
+import { intervalPath } from '../../lib/intervalRoutes';
+import { INTERVALS, ROOTS, intervalNote, noteSymbol } from '../../theory';
+
+const texts = new Map((await getCollection('intervals')).map((e) => [e.id, e.data]));
+const la = ROOTS.find((r) => r.slug === 'la')!.note;
+
+const rows = INTERVALS.map((i) => {
+  const t = texts.get(i.id);
+  if (!t) throw new Error(`Sem texto para o intervalo ${i.id}`);
+  const ref = t.references[0]!;
+  return {
+    id: i.id,
+    short: i.short,
+    name: i.name,
+    semitones: i.semitones,
+    example: `${noteSymbol(la)} → ${noteSymbol(intervalNote(la, i.id))}`,
+    reference: ref.artist ? `${ref.song} (${ref.artist})` : ref.song,
+    href: intervalPath(i.id),
+  };
+});
+---
+
+<BaseLayout
+  title="Intervalos"
+  fullTitle="Intervalos na guitarra: do semitom à oitava, com som e músicas | Shut Up & Play"
+  description="Os 12 intervalos, da segunda menor à oitava: quantos semitons cada um tem, onde achar no braço da guitarra, como soam e músicas de referência."
+>
+  <article class="intervals-index">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Intervalos</p>
+        <h1>Do semitom à oitava</h1>
+      </div>
+      <p class="lead">
+        Intervalo é a distância entre duas notas. É ele que faz um riff soar pesado, alegre ou tenso, e é com ele que
+        você tira músicas de ouvido.
+      </p>
+      <p>
+        A medida é o semitom: uma casa no braço. Para contar, parta da tônica e conte as casas até a outra nota. De
+        Lá (casa 5 da corda 6) até Mi (casa 12) são 7 casas, ou seja, 7 semitons: uma quinta justa.
+      </p>
+    </header>
+
+    <section class="all" aria-labelledby="todos">
+      <h2 id="todos">Os 12 intervalos</h2>
+      <div class="table-wrap" role="region" aria-labelledby="todos" tabindex="0">
+        <table class="table" data-interval-table>
+          <thead>
+            <tr>
+              <th scope="col">Abrev.</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Semitons</th>
+              <th scope="col">Em Lá</th>
+              <th scope="col">Referência</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr data-interval={r.id}>
+                  <td class="short">{r.short}</td>
+                  <th scope="row">
+                    <a href={r.href}>{r.name}</a>
+                  </th>
+                  <td class="num">{r.semitones}</td>
+                  <td class="mono">{r.example}</td>
+                  <td class="ref">{r.reference}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tool" aria-labelledby="explorador">
+      <h2 id="explorador">Ouça e veja no braço</h2>
+      {/* client:only: a ilha lê a URL e as preferências salvas ao montar */}
+      <IntervalExplorer client:only="react" />
+      <noscript>
+        <p>O braço e o som precisam de JavaScript. A tabela acima traz os 12 intervalos.</p>
+      </noscript>
+    </section>
+
+  </article>
+</BaseLayout>
+
+<style>
+  .intervals-index {
+    display: grid;
+    /* sem isto a trilha cresce até o maior conteúdo e a página ganha rolagem lateral no celular */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+
+  /* reserva a altura do explorador (client:only, com o seletor de 12) para o rodapé não pular */
+  .tool {
+    min-height: 112rem; /* ~1900–2220 px medidos de 320 a 375 px */
+  }
+  @media (min-width: 768px) {
+    .tool {
+      min-height: 64rem; /* ~1040–1150 px medidos de 768 a 1440 px */
+    }
+  }
+
+  .all,
+  .tool {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .all h2,
+  .tool h2 {
+    font-size: var(--step-3);
+  }
+
+  /* a tabela rola dentro da própria caixa: a página não ganha rolagem lateral a 320 px */
+  .table-wrap {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: var(--space-1) var(--space-2);
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tbody th a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .short,
+  .mono {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .num {
+    text-align: right;
+  }
+  .ref {
+    min-width: 10rem;
+    color: var(--muted);
+  }
+  tbody tr:hover td,
+  tbody tr:hover th {
+    background: color-mix(in srgb, var(--text) 5%, var(--bg));
+  }
+</style>
