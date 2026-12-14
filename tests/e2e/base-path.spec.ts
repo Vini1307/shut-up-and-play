@@ -156,3 +156,13 @@ test('músicas e artistas: respondem 200, links com o base e as listas de músic
     for (const h of hrefs) expect(h, route).toMatch(new RegExp(`^${BASE}musicas/`));
   }
 });
+
+test('trilha e conceitos: respondem 200 e todo link interno começa com o base', async ({ page }) => {
+  for (const route of ['trilha/', 'trilha/0/', 'trilha/1/', 'trilha/2/', 'conceitos/power-chord/']) {
+    const res = await page.goto(`${BASE}${route}`);
+    expect(res?.status(), route).toBe(200);
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
+  }
+});

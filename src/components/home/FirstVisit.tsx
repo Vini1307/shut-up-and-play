@@ -15,7 +15,7 @@ const SHORTCUTS = [
   { href: url('/acordes/'), label: 'Ver todos os acordes', note: 'Diagrama, notas e som de cada acorde.' },
   { href: url('/afinacoes/'), label: 'Afinações', note: 'Padrão, Drop D, meio tom abaixo e outras.' },
   { href: url('/musicas/'), label: 'Músicas', note: 'Busque por música ou artista, em português, japonês ou romaji.' },
-  { href: url('/trilha/0/'), label: 'Trilha de estudo', note: 'Do primeiro dia aos primeiros riffs.' },
+  { href: url('/trilha/'), label: 'Trilha de estudo', note: 'Do primeiro dia aos primeiros riffs.' },
   { href: url('/afinador/'), label: 'Afinador', note: 'Para afinar pelo microfone ou de ouvido.' },
   { href: url('/metronomo/'), label: 'Metrônomo', note: 'Para tocar no tempo, com swing e compassos ímpares.' },
   { href: url('/campo-harmonico/'), label: 'Campo harmônico', note: 'Os acordes de cada tom e progressões para tocar em loop.' },
