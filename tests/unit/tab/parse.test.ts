@@ -51,6 +51,10 @@ describe('parseTab', () => {
     expect(err('5.3{sl} 7.2').token).toBe('sl');
     expect(err('5.3{h} 5.3').message).toMatch(/iguais/);
   });
+  it('rejeita bend em acorde e corda repetida no acorde', () => {
+    expect(err('(0.6 2.5){b 1}').token).toBe('b');
+    expect(err('(0.6 2.6)').index).toBe(5);
+  });
   it('rejeita efeito desconhecido e estrutura aberta', () => {
     expect(err('5.3{zz}').token).toBe('zz');
     expect(err('(0.6 2.5').token).toBe('(');

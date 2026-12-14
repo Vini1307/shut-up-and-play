@@ -68,7 +68,7 @@ export function parseTab(src: string, stringCount: number): TabColumn[] {
     return { string, fret };
   };
 
-  const parseEffects = (colIndex: number): TabEffect[] => {
+  const parseEffects = (colIndex: number, isChord = false): TabEffect[] => {
     const effects: TabEffect[] = [];
     if (src[pos] !== '{') return effects;
     const open = pos;
@@ -100,6 +100,7 @@ export function parseTab(src: string, stringCount: number): TabColumn[] {
           effects.push({ kind: word });
           break;
         case 'b': {
+          if (isChord) throw new TabParseError('Bend só em nota solta', 'b', start);
           while (pos < end && /\s/.test(src[pos]!)) pos++;
           const ns = pos;
           while (pos < end && !/\s/.test(src[pos]!)) pos++;
@@ -140,10 +141,14 @@ export function parseTab(src: string, stringCount: number): TabColumn[] {
         }
         const w = readWord();
         if (!w.text) throw new TabParseError('Token inválido', src[pos]!, pos);
-        notes.push(parseNote(w));
+        const note = parseNote(w);
+        if (notes.some((x) => x.string === note.string)) {
+          throw new TabParseError(`Corda ${note.string} repetida no acorde`, w.text, w.index);
+        }
+        notes.push(note);
       }
       if (notes.length === 0) throw new TabParseError('Acorde vazio', '()', open);
-      cols.push({ kind: 'beat', notes, effects: parseEffects(cols.length) });
+      cols.push({ kind: 'beat', notes, effects: parseEffects(cols.length, true) });
       continue;
     }
     const w = readWord();

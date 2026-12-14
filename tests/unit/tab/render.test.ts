@@ -31,9 +31,30 @@ describe('tabToText', () => {
     const text = tabToText(lay('0.6{pm} 0.6{pm} 3.6'));
     const lines = text.split('\n');
     expect(lines).toHaveLength(7);
-    expect(lines[0]).toBe('   P.M.---');
-    expect(lines[6]).toBe('E|-0----0-3-|');
-    expect(lines[1]).toBe('e|----------|');
+    expect(lines[0]).toBe('   P.M.');
+    expect(lines[6]).toBe('E|-0-0-3-|');
+    expect(lines[1]).toBe('e|-------|');
+  });
+  it('palm mute não alarga colunas; rótulo vai até o fim do trecho', () => {
+    expect(tabToText(lay('0.6{pm} 0.6{pm} 0.6{pm} 0.6{pm} 3.6 5.6'))).toBe(
+      [
+        '   P.M.----',
+        'e|-------------|',
+        'B|-------------|',
+        'G|-------------|',
+        'D|-------------|',
+        'A|-------------|',
+        'E|-0-0-0-0-3-5-|',
+      ].join('\n'),
+    );
+    const l = lay('0.6{pm} 0.6{pm} 3.6');
+    expect(l.widths).toEqual([2, 2, 2]);
+    expect(l.pmRun).toEqual([true, true, false]);
+    expect(l.annotations.pm).toEqual(['P.M.', '', '']);
+  });
+  it('rótulos sobrepostos ganham um espaço', () => {
+    const t = tabToText(lay('0.6{ph} 0.6{ph}')).split('\n')[0]!;
+    expect(t).toBe('   P.H. P.H.');
   });
   it('só imprime anotações com conteúdo; bar vira | e espaço', () => {
     expect(tabToText(lay('0.6 | 3.6')).split('\n')).toHaveLength(6);
@@ -42,7 +63,7 @@ describe('tabToText', () => {
     expect(t[0]).toContain('↑');
     expect(t[1]).toContain('P.H.');
     expect(t[2]).toContain('trem.');
-    expect(t[3]).toBe('e|-------|---|');
+    expect(t[3]).toBe('e|---|---|');
     expect(t[3]!.split('|').length).toBe(4);
   });
 });

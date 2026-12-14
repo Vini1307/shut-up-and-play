@@ -4,7 +4,15 @@ import { nextNote, type TabColumn, type TabEffect, type TabNote } from './parse'
 export interface TabLayout {
   labels: string[];
   rows: string[][];
+  /**
+   * Rótulo que COMEÇA em cada coluna ('' = nenhum): 'P.M.', 'P.H.', 'trem.', '↓' ou '↑'.
+   * Um rótulo pode ultrapassar a largura da coluna e invadir as seguintes da mesma linha;
+   * ele não alarga a coluna. No pm, só a primeira coluna de cada trecho tem rótulo.
+   */
   annotations: { pm: string[]; ph: string[]; tp: string[]; pick: string[] };
+  /** pmRun[c] = a coluna c está coberta por um trecho de palm mute (inclui a primeira). */
+  pmRun: boolean[];
+  /** Largura de cada coluna: só as células das cordas, mais 1 traço de folga. */
   widths: number[];
 }
 
@@ -58,7 +66,7 @@ export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
     if (has(col.effects, 'pm')) {
       const prev = cols[c - 1];
       const continues = prev?.kind === 'beat' && has(prev.effects, 'pm');
-      ann.pm[c] = continues ? '-' : 'P.M.';
+      if (!continues) ann.pm[c] = 'P.M.';
     }
     if (has(col.effects, 'ph')) ann.ph[c] = 'P.H.';
     if (has(col.effects, 'tp')) ann.tp[c] = 'trem.';
@@ -70,14 +78,12 @@ export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
     if (col.kind === 'bar') return c === cols.length - 1 ? 1 : 2;
     let w = 1;
     for (const row of rows) w = Math.max(w, row[c]!.length);
-    for (const k of ['pm', 'ph', 'tp', 'pick'] as const) {
-      const t = ann[k][c]!;
-      if (t !== '-') w = Math.max(w, t.length);
-    }
     return w + 1;
   });
 
-  return { labels: stringLabels(tuning), rows, annotations: ann, widths };
+  const pmRun = cols.map((col) => col.kind === 'beat' && has(col.effects, 'pm'));
+
+  return { labels: stringLabels(tuning), rows, annotations: ann, pmRun, widths };
 }
 
 export function tabToText(layout: TabLayout): string {
@@ -87,19 +93,41 @@ export function tabToText(layout: TabLayout): string {
   const lines: string[] = [];
   const prefix = ' '.repeat(lw + 2);
 
-  const annRow = (cells: string[], fill: string) => {
+  const offsets: number[] = [];
+  let total = 0;
+  widths.forEach((w) => {
+    offsets.push(total);
+    total += w;
+  });
+  const annRow = (cells: string[], pm = false) => {
     if (!cells.some((t) => t !== '')) return;
-    let s = prefix;
+    const chars: string[] = [];
+    const put = (at: number, text: string) => {
+      while (chars.length < at) chars.push(' ');
+      [...text].forEach((ch, k) => {
+        chars[at + k] = ch;
+      });
+    };
+    let prevEnd = -2; // posição logo após o último rótulo
     cells.forEach((t, c) => {
-      if (isBar(c) || t === '') s += ' '.repeat(widths[c]!);
-      else s += t.padEnd(widths[c]!, fill);
+      if (t === '') return;
+      const start = Math.max(offsets[c]!, prevEnd + 1);
+      put(start, t);
+      let end = start + [...t].length;
+      if (pm) {
+        let last = c;
+        while (layout.pmRun[last + 1]) last++;
+        const runEnd = offsets[last]! + widths[last]!;
+        while (end < runEnd) chars[end++] = '-';
+      }
+      prevEnd = end;
     });
-    lines.push(s.trimEnd());
+    lines.push((prefix + chars.join('')).trimEnd());
   };
-  annRow(annotations.pick, ' ');
-  annRow(annotations.pm, '-');
-  annRow(annotations.ph, ' ');
-  annRow(annotations.tp, ' ');
+  annRow(annotations.pick);
+  annRow(annotations.pm, true);
+  annRow(annotations.ph);
+  annRow(annotations.tp);
 
   labels.forEach((label, i) => {
     let s = `${label}|-`;
