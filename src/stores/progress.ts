@@ -1,5 +1,6 @@
 import { atom } from 'nanostores';
 import { isRecord, readJSON, writeJSON } from './persist';
+import { markToday, recordQuizRound, unmarkToday, withLastVisited } from '../lib/trailProgress';
 
 const PROGRESS_KEY = 'sup:progress:v1';
 
@@ -54,3 +55,19 @@ export function parseProgress(raw: unknown): Progress {
 export const $progress = atom<Progress>(readJSON(PROGRESS_KEY, parseProgress, DEFAULT_PROGRESS));
 
 $progress.listen((v) => writeJSON(PROGRESS_KEY, v));
+
+export function markCriterionToday(id: string): void {
+  $progress.set(markToday($progress.get(), id, new Date()));
+}
+
+export function unmarkCriterionToday(id: string): void {
+  $progress.set(unmarkToday($progress.get(), id, new Date()));
+}
+
+export function saveQuizRound(id: string, score: number): void {
+  $progress.set(recordQuizRound($progress.get(), id, score));
+}
+
+export function visit(path: string, title: string): void {
+  $progress.set(withLastVisited($progress.get(), path, title, new Date()));
+}
