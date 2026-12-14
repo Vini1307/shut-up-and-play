@@ -5,6 +5,7 @@ import {
   DAY_CHORDS,
   nextTrailStep,
   pickOfDay,
+  songOfDay,
   type PanelLevel,
   type PanelSong,
 } from '../../lib/homePanel';
@@ -88,6 +89,8 @@ function ContinueCard({ target }: { target: { path: string; title: string } | nu
 
 function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progress }) {
   const step = nextTrailStep(levels, progress);
+  const nums = levels.map((l) => l.level);
+  const range = `${Math.min(...nums)}–${Math.max(...nums)}`;
   const criteria =
     step.kind === 'next'
       ? (levels.find((l) => l.level === step.level)?.tracks ?? []).map((t) => t.criterion)
@@ -112,7 +115,9 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
         </>
       ) : (
         <>
-          <p className={styles.criterion}>Você concluiu os níveis 0–2. Os próximos chegam em breve.</p>
+          <p className={styles.criterion}>
+            Você concluiu os níveis {range}. Os próximos chegam em breve.
+          </p>
           <a className={styles.cardLink} href={url('/trilha/')}>
             Ver a trilha
           </a>
@@ -123,7 +128,7 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
 }
 
 function DaySong({ songs }: { songs: PanelSong[] }) {
-  const [song] = useState(() => pickOfDay(songs, new Date()));
+  const [song] = useState(() => songOfDay(songs, new Date()));
   if (!song) return null;
   return (
     <div className={styles.song}>

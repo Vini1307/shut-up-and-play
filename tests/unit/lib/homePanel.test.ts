@@ -5,6 +5,7 @@ import {
   dayNumber,
   nextTrailStep,
   pickOfDay,
+  songOfDay,
   type PanelLevel,
 } from '../../../src/lib/homePanel';
 import { TRACK_IDS, type Criterion } from '../../../src/lib/trailProgress';
@@ -72,7 +73,29 @@ describe('continueTarget', () => {
   it.each(['/trilha/1/', '/musicas/lisa--gurenge/', '/conceitos/power-chord/'])('aceita %s', (path) => {
     expect(continueTarget(at(path))).toEqual({ path, title: 'T' });
   });
-  it.each(['https://x.com/', '//x.com/', 'trilha/1/', '/trilha/1', '/trilha/1/?a=1'])('rejeita %s', (path) => {
+  it.each(['https://x.com/', '//x.com/', 'trilha/1/', '/trilha/1', '/trilha/1/?a=1', '/a//b/'])('rejeita %s', (path) => {
     expect(continueTarget(at(path))).toBeNull();
+  });
+});
+
+describe('songOfDay', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id }));
+  const day = new Date(2026, 11, 14, 12);
+  it('undefined sem músicas', () => expect(songOfDay([], day)).toBeUndefined());
+  it('mesmo dia, mesma música, em qualquer ordem', () => {
+    expect(songOfDay(ids, day)).toBe(songOfDay([...ids].reverse(), day));
+    expect(songOfDay(ids, new Date(2026, 11, 14, 23))).toBe(songOfDay(ids, day));
+  });
+  it('incluir outra música só muda a escolha se ela vencer', () => {
+    for (let i = 0; i < 40; i++) {
+      const d = new Date(2026, 0, 1 + i, 12);
+      const before = songOfDay(ids, d)!;
+      const after = songOfDay([...ids, { id: 'novo' }], d)!;
+      expect(after.id === before.id || after.id === 'novo').toBe(true);
+    }
+  });
+  it('varia ao longo dos dias', () => {
+    const picks = new Set(Array.from({ length: 30 }, (_, i) => songOfDay(ids, new Date(2026, 0, 1 + i, 12))!.id));
+    expect(picks.size).toBeGreaterThan(1);
   });
 });

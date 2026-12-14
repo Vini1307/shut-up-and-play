@@ -48,6 +48,30 @@ export function pickOfDay<T>(items: readonly T[], d: Date): T | undefined {
   return items[dayNumber(d) % items.length];
 }
 
+function fnv1a(str: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}
+
+/** Música do dia estável: vence a de menor hash de (id, dia), então incluir outra música não embaralha as demais. */
+export function songOfDay<T extends { id: string }>(songs: readonly T[], d: Date): T | undefined {
+  const day = dayNumber(d);
+  let best: T | undefined;
+  let bestHash = Infinity;
+  for (const s of songs) {
+    const h = fnv1a(`${s.id}:${day}`);
+    if (h < bestHash || (h === bestHash && best !== undefined && s.id < best.id)) {
+      best = s;
+      bestHash = h;
+    }
+  }
+  return best;
+}
+
 export type NextStep =
   | {
       kind: 'next';
