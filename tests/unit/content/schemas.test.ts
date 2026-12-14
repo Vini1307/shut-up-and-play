@@ -1,12 +1,13 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'astro/zod';
-import type { ChordQualityId, TuningId } from '../../../src/theory';
+import type { ChordQualityId, ScaleTypeId, TuningId } from '../../../src/theory';
 import {
   chordTypeSchema,
   conceptSchema,
   levelSchema,
   progressionSchema,
   songSchema,
+  scaleTypeSchema,
   tuningTextSchema,
 } from '../../../src/content/schemas';
 
@@ -223,6 +224,62 @@ describe('tuningTextSchema', () => {
     expect(tuningTextSchema.safeParse({ ...base, howTo: 'a'.repeat(400) }).success).toBe(true);
     for (const field of ['summary', 'sound', 'styles', 'howTo', 'tip', 'commonMistake', 'enharmonic']) {
       expect(tuningTextSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
+    }
+  });
+});
+
+describe('scaleTypeSchema', () => {
+  const base = {
+    title: 'Escala maior',
+    personality: 'A escala alegre.',
+    sound: 'Soa alegre.',
+    whenToUse: 'Em melodias.',
+    howTo: 'Toque do grave ao agudo.',
+    tip: 'Comece devagar.',
+    theory: 'T T S T T T S.',
+    commonMistake: 'Correr demais.',
+    relativeText: 'Mesmas notas, outra tônica.',
+    conceptIds: ['notas-naturais-e-semitons'],
+    related: ['menor', 'pentatonica-maior'],
+  };
+  const fields = ['title', 'personality', 'sound', 'whenToUse', 'howTo', 'tip', 'theory', 'commonMistake', 'relativeText'];
+
+  it('aceita um texto válido', () => {
+    expect(scaleTypeSchema.safeParse(base).error?.issues).toBeUndefined();
+  });
+
+  it('conceptIds é opcional', () => {
+    const { conceptIds: _omit, ...rest } = base;
+    expect(scaleTypeSchema.safeParse(rest).success).toBe(true);
+  });
+
+  it('todo campo de texto é obrigatório e não pode ser vazio', () => {
+    for (const field of fields) {
+      const { [field]: _omit, ...rest } = base as Record<string, unknown>;
+      expect(scaleTypeSchema.safeParse(rest).success, field).toBe(false);
+      expect(scaleTypeSchema.safeParse({ ...base, [field]: '' }).success, field).toBe(false);
+    }
+  });
+
+  it('related é tipado como ScaleTypeId[]', () => {
+    expectTypeOf<z.infer<typeof scaleTypeSchema>['related']>().toEqualTypeOf<ScaleTypeId[]>();
+  });
+
+  it("related: ['xyz'] é erro", () => {
+    expect(scaleTypeSchema.safeParse({ ...base, related: ['xyz'] }).success).toBe(false);
+  });
+
+  it('related vazio é erro, e mais de 4 também', () => {
+    expect(scaleTypeSchema.safeParse({ ...base, related: [] }).success).toBe(false);
+    const five = ['maior', 'menor', 'pentatonica-menor', 'pentatonica-maior', 'blues'];
+    expect(scaleTypeSchema.safeParse({ ...base, related: five }).success).toBe(false);
+    expect(scaleTypeSchema.safeParse({ ...base, related: five.slice(0, 4) }).success).toBe(true);
+  });
+
+  it('texto com mais de 400 caracteres é erro', () => {
+    expect(scaleTypeSchema.safeParse({ ...base, theory: 'a'.repeat(400) }).success).toBe(true);
+    for (const field of fields) {
+      expect(scaleTypeSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
     }
   });
 });

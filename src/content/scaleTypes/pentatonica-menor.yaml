@@ -1,0 +1,15 @@
+title: "Pentatônica menor"
+personality: "É a escala de solo mais usada no rock, no blues e no metal."
+sound: "Soa forte, crua e meio rebelde. Quase toda nota cai bem, porque ela não tem semitons entre as notas vizinhas."
+whenToUse: "Em solos e riffs de rock, blues, grunge, metal e J-rock. É a primeira escala para improvisar sobre uma música em tom menor."
+howTo: "Comece pelo desenho 1: são 2 notas por corda. Toque do grave ao agudo e volte, com um dedo por casa. Depois experimente frases curtas, de 3 ou 4 notas, e termine na tônica."
+tip: "Não precisa tocar todas as notas. Uma frase curta, bem tocada e com pausa, soa melhor que a escala inteira correndo."
+theory: "Tem 5 notas: 1 ♭3 4 5 ♭7. É a menor natural sem o 2 e sem o ♭6, as notas que formam semitom. Em Lá, são A C D E G."
+commonMistake: "Ficar preso no desenho 1 subindo e descendo. Isso é exercício, não solo. Misture as notas, repita, pare e respire."
+relativeText: "A pentatônica menor tem uma pentatônica maior relativa, 3 semitons acima: as mesmas 5 notas, com outra tônica. Lá pentatônica menor (A C D E G) e Dó pentatônica maior (C D E G A) ocupam as mesmas casas do braço."
+conceptIds:
+  - notas-naturais-e-semitons
+related:
+  - pentatonica-maior
+  - blues
+  - menor

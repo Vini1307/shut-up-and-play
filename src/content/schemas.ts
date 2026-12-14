@@ -5,8 +5,10 @@ import {
   parseChordSymbol,
   parseDegree,
   parseNote,
+  SCALE_TYPES,
   TUNING_IDS,
   type ChordQualityId,
+  type ScaleTypeId,
   type TuningId,
 } from '../theory';
 
@@ -173,6 +175,25 @@ export const tuningTextSchema = z.object({
   enharmonic: tuningText.optional(),
   conceptIds: z.array(z.string().min(1)).optional(),
   related: z.array(z.enum(TUNING_IDS as unknown as [TuningId, ...TuningId[]])).min(1).max(4),
+});
+
+/** Texto curto (até 400 caracteres) de uma seção da página de tipo de escala. */
+const scaleText = z.string().min(1).max(400);
+
+const SCALE_TYPE_IDS = SCALE_TYPES.map((t) => t.id) as [ScaleTypeId, ...ScaleTypeId[]];
+
+export const scaleTypeSchema = z.object({
+  title: scaleText,
+  personality: scaleText,
+  sound: scaleText,
+  whenToUse: scaleText,
+  howTo: scaleText,
+  tip: scaleText,
+  theory: scaleText,
+  commonMistake: scaleText,
+  relativeText: scaleText,
+  conceptIds: z.array(z.string().min(1)).optional(),
+  related: z.array(z.enum(SCALE_TYPE_IDS)).min(1).max(4),
 });
 
 /** Um compasso: `"tok"` ou `"tok_tok"` (dois graus dividem o compasso ao meio). */

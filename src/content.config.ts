@@ -5,6 +5,7 @@ import {
   conceptSchema,
   levelSchema,
   progressionSchema,
+  scaleTypeSchema,
   songSchema,
   tuningTextSchema,
 } from './content/schemas';
@@ -39,4 +40,9 @@ const progressions = defineCollection({
   schema: progressionSchema,
 });
 
-export const collections = { songs, concepts, levels, chordTypes, tuningTexts, progressions };
+const scaleTypes = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/scaleTypes' }),
+  schema: scaleTypeSchema,
+});
+
+export const collections = { songs, concepts, levels, chordTypes, tuningTexts, progressions, scaleTypes };

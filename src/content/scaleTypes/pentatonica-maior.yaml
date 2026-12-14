@@ -1,0 +1,14 @@
+title: "Pentatônica maior"
+personality: "É a pentatônica de sorriso no rosto, leve e cantável."
+sound: "Soa alegre, aberta e doce. Não tem semitons entre as notas vizinhas, então nada soa estranho."
+whenToUse: "Em solos e melodias alegres, no pop, no J-pop, no city pop, no anisong e no country. Também aparece no blues e no rock, misturada com a menor."
+howTo: "Comece pelo desenho 1: são 2 notas por corda. Toque do grave ao agudo e volte, com um dedo por casa. Depois toque frases curtas e termine na tônica, a nota marcada."
+tip: "Pense na tônica como casa. Saia dela, passeie pelas outras notas e volte. É isso que faz a frase soar resolvida."
+theory: "Tem 5 notas: 1 2 3 5 6. É a escala maior sem o 4 e sem o 7, as notas que formam semitom. Em Dó, são C D E G A."
+commonMistake: "Usar o mesmo desenho da pentatônica menor sem mudar a tônica. Os dedos são os mesmos, mas a nota onde a frase descansa muda tudo."
+relativeText: "A pentatônica maior tem uma pentatônica menor relativa, 3 semitons abaixo: as mesmas 5 notas, com outra tônica. Dó pentatônica maior (C D E G A) e Lá pentatônica menor (A C D E G) ocupam as mesmas casas do braço."
+conceptIds:
+  - notas-naturais-e-semitons
+related:
+  - pentatonica-menor
+  - maior

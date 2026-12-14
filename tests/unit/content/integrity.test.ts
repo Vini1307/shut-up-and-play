@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
+import { SCALE_TYPES, TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
 import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
@@ -14,6 +14,7 @@ import {
   conceptSchema,
   levelSchema,
   progressionSchema,
+  scaleTypeSchema,
   songSchema,
   tuningTextSchema,
 } from '../../../src/content/schemas';
@@ -96,6 +97,11 @@ const tuningTexts = files('tunings', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
   data: readYaml('tunings', f) as Record<string, any>,
+}));
+const scaleTypes = files('scaleTypes', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('scaleTypes', f) as Record<string, any>,
 }));
 const progressions = files('progressions', '.yaml').map((f) => ({
   file: f,
@@ -252,6 +258,24 @@ describe('integridade do conteúdo', () => {
       ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
       ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
       ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesma`),
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it('há exatamente 1 texto para cada tipo de escala, e nenhum outro', () => {
+    expect(scaleTypes.map((t) => t.id).sort()).toEqual(SCALE_TYPES.map((t) => t.id).sort());
+  });
+
+  it.each(scaleTypes)('tipo de escala $file passa no scaleTypeSchema', ({ data }) => {
+    expect(scaleTypeSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('conceptIds e related dos tipos de escala resolvem, sem apontar para si mesmos', () => {
+    const ids = new Set<string>(SCALE_TYPES.map((t) => t.id));
+    const missing = scaleTypes.flatMap(({ id, data }) => [
+      ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
+      ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
+      ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
     ]);
     expect(missing).toEqual([]);
   });

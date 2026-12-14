@@ -1,0 +1,14 @@
+title: "Escala blues"
+personality: "É a pentatônica menor com uma nota a mais, a blue note, que dá o tempero do blues."
+sound: "Soa suja, chorada e cheia de atitude. A blue note cria uma tensão que pede para resolver na nota vizinha."
+whenToUse: "No blues, no rock, no grunge e no metal. Funciona em solos e riffs sobre o blues de 12 compassos e em músicas em tom menor."
+howTo: "Aprenda primeiro a pentatônica menor. Depois acrescente a blue note, que fica entre o 4 e o 5. Toque devagar, do grave ao agudo, com um dedo por casa."
+tip: "Não pare na blue note. Passe por ela e caia logo no 4 ou no 5, a nota vizinha. Ela é tempero, não prato principal."
+theory: "Tem 6 notas: 1 ♭3 4 ♭5 5 ♭7. O ♭5 é a blue note: fica 6 semitons acima da tônica, entre o 4 e o 5. Em Lá, são A C D E♭ E G."
+commonMistake: "Segurar a blue note por muito tempo. Parada, ela soa como nota errada. Em movimento, ela soa como blues."
+relativeText: "A escala blues é a pentatônica menor mais uma nota: a blue note, o ♭5. Lá blues (A C D E♭ E G) é Lá pentatônica menor (A C D E G) com o E♭ entre o D e o E."
+conceptIds:
+  - shuffle-12-compassos
+related:
+  - pentatonica-menor
+  - pentatonica-maior
