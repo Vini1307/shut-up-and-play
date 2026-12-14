@@ -35,7 +35,7 @@ export function bluesSentence(o: BluesOptions): string {
   } else if (o.chords === 'power') {
     parts.push('Power chords: só a tônica e a quinta, sem a terça e sem a sétima. Os graus são os mesmos do blues de sétima.');
   } else {
-    parts.push('Blues de 12 compassos: quatro no I7, dois no IV7, dois no I7 e fecha com V7, IV7, I7 e V7.');
+    parts.push('Blues de 12 compassos: o I7, o IV7 e o V7 se revezam, um acorde por compasso.');
   }
   if (o.quick) {
     // os graus da própria forma: IV7/I7, IV5/I5 ou, no menor, iv7/i7
@@ -108,26 +108,29 @@ export function BluesForm() {
         </div>
       </div>
 
-      <div className={styles.options} role="group" aria-label="Variações">
-        <button
-          type="button"
-          className={styles.pickButton}
-          aria-pressed={options.quick}
-          onClick={() => change({ quick: !options.quick })}
-        >
-          Quick change
-        </button>
-        {ENDINGS.map((e) => (
+      <div className={styles.group}>
+        <p className={styles.title}>Variações</p>
+        <div className={styles.options} role="group" aria-label="Variações">
           <button
-            key={e.id}
             type="button"
             className={styles.pickButton}
-            aria-pressed={options.ending === e.id}
-            onClick={() => change({ ending: e.id })}
+            aria-pressed={options.quick}
+            onClick={() => change({ quick: !options.quick })}
           >
-            {e.label}
+            Quick change
           </button>
-        ))}
+          {ENDINGS.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              className={styles.pickButton}
+              aria-pressed={options.ending === e.id}
+              onClick={() => change({ ending: e.id })}
+            >
+              {e.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <ol className={styles.grid} role="list" aria-label="Os 12 compassos">

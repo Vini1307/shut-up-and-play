@@ -4,7 +4,10 @@ import {
   degreeToChord,
   formatDegree,
   parseKeySlug,
+  preferredTonic,
+  toPitchClass,
   type Mode,
+  type SpelledNote,
 } from '../theory';
 import { writeProgressionState, type Bar } from './progressionState';
 import { url } from './url';
@@ -49,6 +52,15 @@ export function bluesMode(o: BluesOptions): Mode {
   return o.chords === 'menor' ? 'menor' : 'maior';
 }
 
+/**
+ * A tônica escrita como no resto do site (`preferredTonic`, como o KeyPicker e o montador): Lá♭ menor
+ * vira Sol♯ menor (G♯m7 … E7 D♯7). Empate (Mi♭ menor: 6♭ contra 6♯) fica com a grafia do botão.
+ */
+export function bluesTonic(o: BluesOptions): SpelledNote {
+  const slugNote = parseKeySlug(o.tonic) ?? parseKeySlug(DEFAULT_BLUES.tonic)!;
+  return preferredTonic(toPitchClass(slugNote), bluesMode(o));
+}
+
 export interface BluesBarView {
   index: number;
   degree: string;
@@ -57,7 +69,7 @@ export interface BluesBarView {
 }
 
 export function bluesView(o: BluesOptions): BluesBarView[] {
-  const tonic = parseKeySlug(o.tonic) ?? parseKeySlug(DEFAULT_BLUES.tonic)!;
+  const tonic = bluesTonic(o);
   const mode = bluesMode(o);
   return bluesBars(o).map((bar, index) => {
     const degree = bar[0];
@@ -104,7 +116,7 @@ export function bluesSearch(o: BluesOptions): string {
 
 /** Abre a forma no montador de progressões, no tom, no modo e a 80 BPM (ou `bpm`). */
 export function bluesBuilderHref(o: BluesOptions, bpm = BPM): string {
-  const tonic = parseKeySlug(o.tonic) ?? parseKeySlug(DEFAULT_BLUES.tonic)!;
+  const tonic = bluesTonic(o);
   return url(
     `/campo-harmonico/${writeProgressionState({ tonic, mode: bluesMode(o), bars: bluesBars(o), bpm })}`,
   );

@@ -246,6 +246,12 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('blues?quick=1&tom=la')).toMatch(/query inválida/);
   });
 
+  it('os conceitos de blues e o shuffle têm blues-12-compassos no related', () => {
+    const ids = ['shuffle-12-compassos', 'acordes-7-e-9', 'mistura-de-pentatonicas', 'pergunta-e-resposta', 'blues-lento-12-8', 'blues-menor'];
+    const missing = ids.filter((id) => !((concepts.find((c) => c.id === id)?.data as any)?.related ?? []).includes('blues-12-compassos'));
+    expect(missing).toEqual([]);
+  });
+
   it('os 6 conceitos de blues existem, com tool válido', () => {
     const ids = ['blues-12-compassos', 'acordes-7-e-9', 'mistura-de-pentatonicas', 'pergunta-e-resposta', 'blues-lento-12-8', 'blues-menor'];
     for (const id of ids) {

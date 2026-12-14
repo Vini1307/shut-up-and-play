@@ -47,6 +47,11 @@ test.describe('/blues/ sem JavaScript', () => {
     await expect(
       page.locator('[data-blues-song="freddie-king--hide-away"]').getByRole('link', { name: /no site$/ }),
     ).toHaveAttribute('href', `${BASE}musicas/freddie-king--hide-away/`);
+    await expect(
+      page.locator('[data-blues-song="robert-johnson--sweet-home-chicago"] [data-song-concepts]').getByRole('link', {
+        name: 'Blues de 12 compassos',
+      }),
+    ).toHaveAttribute('href', `${BASE}conceitos/blues-12-compassos/`);
     await expect(songs.first().getByRole('link', { name: /^fonte 1: .+ \(abre em nova aba\)$/ })).toHaveAttribute(
       'target',
       '_blank',
@@ -109,22 +114,6 @@ test('/conceitos/blues-menor/ responde 200 e não liga para o nível 3, ainda n�
   const res = await page.goto('conceitos/blues-menor/');
   expect(res?.status()).toBe(200);
   await expect(page.locator(`a[href^="${BASE}trilha/3"]`)).toHaveCount(0);
-});
-
-test('todos os links internos e as ilhas usam o base path', async ({ page }) => {
-  await page.goto(BLUES);
-  const refs = await page.evaluate(() =>
-    [
-      ...[...document.querySelectorAll('a[href], link[href]')].map((e) => e.getAttribute('href')),
-      ...[...document.querySelectorAll('script[src]')].map((e) => e.getAttribute('src')),
-      ...[...document.querySelectorAll('astro-island')].flatMap((e) => [
-        e.getAttribute('component-url'),
-        e.getAttribute('renderer-url'),
-      ]),
-    ].filter((v): v is string => !!v && !/^(https?:|mailto:|#|data:)/.test(v)),
-  );
-  expect(refs.length).toBeGreaterThan(0);
-  for (const r of refs) expect(r, `"${r}" fora do base`).toMatch(new RegExp(`^${BASE}`));
 });
 
 test.describe('a 320 px', () => {

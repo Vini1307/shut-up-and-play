@@ -7,13 +7,14 @@ import {
   bluesBuilderHref,
   bluesMode,
   bluesSearch,
+  bluesTonic,
   bluesView,
   readBluesParams,
   type BluesChords,
   type BluesOptions,
 } from '../../../src/lib/bluesForm';
 import { parseBars, readProgressionState, serializeBars } from '../../../src/lib/progressionState';
-import { ROOTS, keySlug, parseKeySlug } from '../../../src/theory';
+import { ROOTS, keySlug, parseKeySlug, preferredTonic, toPitchClass } from '../../../src/theory';
 
 const syms = (o: Partial<BluesOptions>) => bluesView({ ...DEFAULT_BLUES, ...o }).map((b) => b.symbol);
 
@@ -38,6 +39,22 @@ describe('bluesView', () => {
     expect([l[0], l[4], l[8], l[9]]).toEqual(['i7', 'iv7', 'VI7', 'V7']);
     expect(bluesMode({ ...DEFAULT_BLUES, chords: 'menor' })).toBe('menor');
   });
+  it('menor: quick change põe iv7 no compasso 2; resolve põe i7 no 12', () => {
+    expect(bluesBars({ ...DEFAULT_BLUES, chords: 'menor', quick: true })[1]).toEqual(['iv7']);
+    expect(bluesBars({ ...DEFAULT_BLUES, chords: 'menor', ending: 'resolve' })[11]).toEqual(['i7']);
+  });
+  it('Lá♭ menor é escrito como Sol♯ menor (preferredTonic), como no resto do site', () => {
+    const s = syms({ tonic: 'la-bemol', chords: 'menor' });
+    expect(s.join(' ')).toBe('G♯m7 G♯m7 G♯m7 G♯m7 C♯m7 C♯m7 G♯m7 G♯m7 E7 D♯7 G♯m7 D♯7');
+    expect(bluesBuilderHref({ ...DEFAULT_BLUES, tonic: 'la-bemol', chords: 'menor' })).toContain('tom=sol-sustenido');
+  });
+  it('Mi♭ menor empata (6♭ contra 6♯) e fica Mi♭ menor, com C♭7 no compasso 9', () => {
+    const o = { ...DEFAULT_BLUES, tonic: 'mi-bemol', chords: 'menor' as const };
+    expect(keySlug(bluesTonic(o))).toBe('mi-bemol');
+    const s = syms(o);
+    expect([s[0], s[4], s[8], s[9]]).toEqual(['E♭m7', 'A♭m7', 'C♭7', 'B♭7']);
+  });
+  it('Lá♭ com sétima continua Lá♭ (maior)', () => expect(syms({ tonic: 'la-bemol' })[0]).toBe('A♭7'));
   it('Si♭ com sétima', () => {
     const s = syms({ tonic: 'si-bemol' });
     expect([s[0], s[4], s[8]]).toEqual(['B♭7', 'E♭7', 'F7']);
@@ -98,7 +115,8 @@ describe('bluesBuilderHref', () => {
         const { state } = readProgressionState(search, {
           tonic: parseKeySlug('la')!, mode: 'maior', bars: [['I']], bpm: 80,
         });
-        expect(keySlug(state.tonic)).toBe(r.slug);
+        expect(keySlug(state.tonic)).toBe(keySlug(preferredTonic(toPitchClass(r.note), bluesMode(o))));
+        expect(state.tonic).toEqual(bluesTonic(o));
         expect(state.mode).toBe(bluesMode(o));
         expect(state.bars).toEqual(bluesBars(o));
         expect(state.bpm).toBe(80);

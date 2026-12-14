@@ -89,6 +89,21 @@ describe('BluesForm', () => {
     expect(bluesSentence({ ...base, quick: false, chords: 'menor' })).not.toContain('Quick change');
   });
 
+  it('a frase de base não contradiz quick change nem resolve', () => {
+    for (const quick of [false, true]) {
+      for (const ending of ['turnaround', 'resolve'] as const) {
+        const s = bluesSentence({ tonic: 'mi', chords: 'setima', quick, ending });
+        expect(s).toContain('o I7, o IV7 e o V7');
+        expect(s).not.toMatch(/quatro no I7|fecha com/);
+      }
+    }
+  });
+
+  it('"Variações" tem título visível, como Tom e Acordes', () => {
+    render(<BluesForm />);
+    for (const t of ['Tom', 'Acordes', 'Variações']) expect(screen.getByText(t, { selector: 'p' })).toBeTruthy();
+  });
+
   it('turnaround: legenda; resolve a remove', () => {
     render(<BluesForm />);
     expect(screen.getByText(/turnaround, volta para o começo/)).toBeTruthy();

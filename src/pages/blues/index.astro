@@ -66,17 +66,31 @@ const cards = await Promise.all(
   }),
 );
 
+/** Os conceitos de cada música, com o título do conceito, para o link `/conceitos/<id>/`. */
+async function conceptLinks(ids: readonly string[] = []): Promise<{ id: string; title: string; href: string }[]> {
+  return Promise.all(
+    ids.map(async (cid) => {
+      const c = await getEntry('concepts', cid);
+      if (!c) throw new Error(`blues: conceito ${cid} não existe`);
+      return { id: cid, title: c.data.title, href: url(`/conceitos/${cid}/`) };
+    }),
+  );
+}
+
 const songs = await Promise.all(
   (await getCollection('bluesSongs'))
     .sort((a, b) => a.data.order - b.data.order)
     .map(async ({ id, data: s }) => {
-      if (!s.songId) return { id, ...s, links: searchLinks(`${s.song} ${s.artist}`), songHref: null, songTitle: null };
+      const concepts = await conceptLinks(s.conceptIds);
+      if (!s.songId)
+        return { id, ...s, concepts, links: searchLinks(`${s.song} ${s.artist}`), songHref: null, songTitle: null };
       const song = await getEntry('songs', s.songId);
       if (!song) throw new Error(`blues: música ${s.songId} não existe`);
       // a música do site já tem os links dela (às vezes escolhidos à mão)
       return {
         id,
         ...s,
+        concepts,
         links: songSearchLinks(song.data),
         songHref: songPath(s.songId),
         songTitle: songDisplayTitle(song.data),
@@ -146,6 +160,14 @@ const songs = await Promise.all(
               <p class="muted">
                 Trecho: {s.section}.{s.version && <> Versão: {s.version}.</>} Nível {s.level}.
               </p>
+              {s.concepts.length > 0 && (
+                <p class="song-concepts" data-song-concepts>
+                  <span class="muted">{s.concepts.length > 1 ? 'Conceitos:' : 'Conceito:'}</span>
+                  {s.concepts.map((c) => (
+                    <a href={c.href}>{c.title}</a>
+                  ))}
+                </p>
+              )}
               <p class="song-links">
                 <a
                   href={s.links.youtube}
@@ -243,6 +265,7 @@ const songs = await Promise.all(
   }
 
   .card-links,
+  .song-concepts,
   .song-links,
   .sources {
     display: flex;
@@ -251,6 +274,7 @@ const songs = await Promise.all(
     gap: 0 var(--space-4);
   }
   .card-links a,
+  .song-concepts a,
   .song-links a,
   .sources a {
     display: inline-flex;
