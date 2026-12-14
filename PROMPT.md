@@ -182,6 +182,11 @@ Critério: o que um iniciante usa **na primeira semana** e o que **sustenta todo
 27. Gerador de riff (pentatônica sobre power chord).
 28. Home completa: acorde do dia e ilustrações com morph entre as 6 guitarras.
 
+### Último (marco 4): imagens
+Fica **para o fim de tudo**, depois da V2 inteira. Detalhes em "Imagens" (Identidade visual) e no plano `docs/superpowers/plans/2026-12-14-imagens.md`.
+
+29. **Imagens**: política e registro de licenças (com `/creditos/` gerada), favicon/ícone, imagens Open Graph geradas no build, ilustrações SVG do nível 0 e fotos das mãos nas técnicas (com loops curtos sem som em bend, slide, vibrato e hammer-on).
+
 ### Depois / avaliar
 Ver "Sugestões para avaliar".
 
@@ -381,6 +386,51 @@ No celular, painéis e opções abrem como **bottom sheets**.
 
 Ideias de design anotadas por site de referência: `docs/pesquisa/06-design-e-stack.md`, Parte A.
 
+### Imagens (por último: item 29 do roadmap)
+O texto já explica bem; a imagem entra **onde ensina**, não para enfeitar. "Sem copyright" não existe na prática: quase tudo tem dono, o que importa é a **licença**.
+
+**Onde entra**
+
+| Onde | Para quê | Origem |
+|---|---|---|
+| Técnicas | Mostrar a posição da mão (o mais difícil de explicar em texto) | **Fotos das minhas mãos** + loops curtos sem som |
+| Trilha nível 0 (partes da guitarra, números das cordas e dos dedos, segurar a palheta) | Primeira dúvida de quem começa | **SVG próprio**, muda com o tema e espelha no canhoto |
+| Open Graph (prévia do link no WhatsApp/Discord) | Compartilhar | **Gerada no build**: pôster da música, nome do acorde |
+| Favicon e ícone | Identidade | SVG próprio (silhueta da SG vinho sobre preto) |
+| Artistas e músicas | — | **Nenhuma foto**: capa de disco tem direitos autorais e foto de artista tem direito de imagem |
+
+**Licenças**
+- **Aceitas:** feitas por nós (entram no CC BY-SA 4.0 do site), CC0, domínio público, CC BY e CC BY-SA.
+- **Proibidas:** qualquer licença NC (não comercial) ou ND (sem derivações; proíbe até recortar), as licenças próprias de Unsplash/Pexels/Pixabay (não deixam relicenciar no CC BY-SA), Google Imagens, Pinterest, print de vídeo, capa de disco e foto de artista.
+- **Gerada por IA:** só decorativa, nunca para ensinar posição de mão (a IA erra dedos, cordas e casas). Registrar a ferramenta e conferir os termos dela.
+- Cada imagem tem um **registro** (arquivo, texto alternativo, autor, fonte, licença, o que foi modificado). A página `/creditos/` é gerada desses registros e um teste falha se faltar registro, se a licença não estiver na lista ou se uma foto tiver metadados EXIF.
+- `LICENSE-CONTENT` avisa que imagens de terceiros mantêm a licença delas. O modelo de PR pede: "a imagem é minha ou tem licença aceita, com link da fonte".
+
+**Fotos das minhas mãos**
+- **Na guitarra**, enquadramento fechado só na região da técnica (2–4 cordas e ~4 casas, ou ponte + mão da palheta). Sem rosto e sem a logo da guitarra.
+- Dois ângulos: **visão de quem toca** (celular por cima do ombro, olhando para baixo) para a mão que aperta as casas; **de frente ou de lado** (celular num apoio na altura da guitarra) para a mão da palheta.
+- Luz do dia de uma janela ao lado, sem flash. Fundo liso e escuro. Celular parado. Sempre na horizontal, todas com o mesmo enquadramento.
+- Mandar o arquivo original. Antes de entrar no repositório, o script tira **GPS e todos os metadados**, recorta e comprime.
+- Fotografar como destro: o site espelha no modo canhoto (só a foto, nunca a legenda).
+- Cada foto é conferida contra o texto da técnica ("Como fazer" e "Erro comum") antes de publicar. Se não bater, refazer só aquela.
+
+| Técnica | O que mostrar | Ângulo | Fotos |
+|---|---|---|---|
+| Palm mute | Lateral da mão da palheta encostada nas cordas, em cima da ponte | De lado, perto | 1 certa + 1 errada (mão longe demais da ponte) |
+| Pinch harmonic | Palheta presa curta, polegar quase passando dela | De frente, perto | 1 |
+| Bend | Dedo na casa; corda empurrada com os dedos de apoio atrás | Visão de quem toca | Antes + depois, ou loop |
+| Vibrato | Dedo na casa e o punho girando | Visão de quem toca | Loop |
+| Slide | Dedo na casa de saída e na de chegada | Visão de quem toca | Saída + chegada, ou loop |
+| Slide com bottleneck | Dedo do tubo; tubo em cima do traste, não entre trastes | Visão de quem toca | 1–2 |
+| Hammer-on / pull-off | Dedo levantado antes de martelar; no pull-off, puxando a corda para o lado | Visão de quem toca | Antes + depois, ou loop |
+| Palhetada alternada | Como segurar a palheta; movimento pequeno | De frente | 1–2 |
+| Downpicking | Palheta e punho no movimento para baixo | De frente | 1 |
+| Tremolo picking | Movimento curto do punho, palheta perto da corda | De frente | 1 |
+| Dedilhado | Polegar e dedos, cada um na sua corda | De frente, um pouco de cima | 1 |
+| Batida funk | Mão abafando as cordas (o "chuck") e mão solta | De frente | 2 |
+
+Loops: 2–3 segundos, sem som, WebM + MP4, até ~400 KB. Param sozinhos quando "reduzir animações" está ligado.
+
 ## Skills e agentes a usar (em ordem)
 | Etapa | Skill / agente | Para quê |
 |---|---|---|
@@ -463,4 +513,5 @@ Quem estuda guitarra quase sempre está com o **celular apoiado na estante ou no
    2. Acordes (com `<Acorde>` em popover) → Afinações → Afinador e metrônomo → Músicas → Trilha 0–2 → Home com "Comece aqui" (fim do MVP)
    3. V1: Escalas → Intervalos → Técnicas → Blues → Treino de ouvido → Trilha 3–4 → Campo harmônico, ciclo e montador de progressão → Transpositor/capotraste → Treino de hoje
    4. V2: Tétrades/extensões → Royal Road e 丸サ → Modo Maestro (gestos pela webcam) → Modos e escalas exóticas → Trilha 5–7 → Diário → PWA → Gerador de riff → Home completa
+   5. **Por último**: Imagens (item 29). Não começar antes de a V2 terminar
 4. README explicando como rodar localmente e publicar no GitHub Pages, e `CONTRIBUTING.md` explicando como sugerir ou adicionar músicas e correções
