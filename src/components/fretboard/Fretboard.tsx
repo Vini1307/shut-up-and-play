@@ -6,6 +6,8 @@ export interface FretboardMarker {
   fret: number; // 0 = corda solta
   label?: string;
   isRoot?: boolean;
+  /** Nota soando agora (ex.: "Ouvir a escala"); quem chama não marca nada com animação reduzida. */
+  active?: boolean;
 }
 
 export interface FretboardProps {
@@ -93,13 +95,23 @@ function horizontalLayout(n: number, from: number, to: number, lefty: boolean): 
 
 function Marker({ m, x, y }: { m: FretboardMarker; x: number; y: number }) {
   const open = m.fret === 0;
-  const cls = [styles.marker, open ? styles.open : '', m.isRoot ? styles.root : '']
+  const cls = [
+    styles.marker,
+    open ? styles.open : '',
+    m.isRoot ? styles.root : '',
+    m.active ? styles.active : '',
+  ]
     .filter(Boolean)
     .join(' ');
   const r = open ? DOT_R - 1.5 : DOT_R;
   const side = r * 2;
   return (
-    <g className={cls} data-string={m.string} data-fret={m.fret}>
+    <g
+      className={cls}
+      data-string={m.string}
+      data-fret={m.fret}
+      data-active={m.active ? '' : undefined}
+    >
       {m.isRoot ? (
         <rect x={x - r} y={y - r} width={side} height={side} rx={r * 0.38} />
       ) : (

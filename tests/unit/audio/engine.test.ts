@@ -525,6 +525,25 @@ describe('playNotes', () => {
     expect(attacks.map((a) => a.time)).toEqual([1, 1.5, 2]);
   });
 
+  it('onNote é chamado no horário de cada nota, com o índice', async () => {
+    vi.resetModules();
+    const { draws } = mockTone(async () => {}, { now: 2 });
+    const { playNotes } = await import('../../../src/audio/engine');
+    const onNote = vi.fn();
+    expect(await playNotes([60, 62, 64], 'sequence', { gapMs: 300, onNote })).toEqual({ ok: true });
+    expect(draws.map((d) => d.time)).toEqual([2, 2.3, 2.6]);
+    draws.forEach((d) => d.cb());
+    expect(onNote.mock.calls.map((c) => c[0])).toEqual([0, 1, 2]);
+  });
+
+  it('sem onNote não agenda nada na tela', async () => {
+    vi.resetModules();
+    const { draws } = mockTone(async () => {});
+    const { playNotes } = await import('../../../src/audio/engine');
+    await playNotes([60, 62], 'sequence');
+    expect(draws).toEqual([]);
+  });
+
   it("'together' agenda as notas no mesmo instante", async () => {
     vi.resetModules();
     const { attacks } = mockTone(async () => {}, { now: 3 });

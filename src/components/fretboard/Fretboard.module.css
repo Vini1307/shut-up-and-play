@@ -91,6 +91,18 @@
   font-size: 8px;
 }
 
+/* nota soando agora: maior e com anel; não depende só da cor */
+.active {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.3);
+}
+.active circle,
+.active rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
 /* ---------- corda vibrando ao tocar ---------- */
 .vibrating {
   transform-box: fill-box;

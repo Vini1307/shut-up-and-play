@@ -57,6 +57,25 @@ describe('Fretboard', () => {
     expect(other.querySelector('rect')).toBeNull();
   });
 
+  it('marcador com active ganha a classe e data-active; os outros não', () => {
+    const { container } = render(
+      <Fretboard
+        {...base({
+          markers: [
+            { string: 0, fret: 3, active: true },
+            { string: 5, fret: 3 },
+          ],
+        })}
+      />,
+    );
+    const on = marker(container, 0);
+    const off = marker(container, 5);
+    expect(on.hasAttribute('data-active')).toBe(true);
+    expect(on.getAttribute('class')).toMatch(/active/);
+    expect(off.hasAttribute('data-active')).toBe(false);
+    expect(off.getAttribute('class') ?? '').not.toMatch(/active/);
+  });
+
   it('tem role="img" com aria-label', () => {
     const { getByRole } = render(<Fretboard {...base()} />);
     expect(getByRole('img').getAttribute('aria-label')).toBe('Diagrama de teste');

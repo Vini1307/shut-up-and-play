@@ -1,0 +1,147 @@
+/*
+ * Ferramenta da página de escala: seletor, controles, braço e o que vem abaixo dele.
+ * Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre --primary (contraste AA).
+ */
+.explorer {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* ---------- tônica e tipo ---------- */
+.picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* 12 tônicas em 6 colunas (2 linhas), cada botão com ≥ 44×44 px */
+.roots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(var(--tap), 1fr));
+  gap: var(--space-2);
+}
+@media (max-width: 359.98px) {
+  .roots {
+    gap: var(--space-1);
+  }
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pickButton {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.pickButton[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+@media (hover: hover) {
+  .pickButton[aria-pressed='false']:hover {
+    border-color: var(--text);
+  }
+}
+
+/* ---------- controles ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+}
+
+/* braço inteiro / desenho 1…N: rola na horizontal se faltar espaço (a página não) */
+.views {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  scrollbar-width: thin;
+}
+.views .pickButton {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---------- braço ---------- */
+.board {
+  min-width: 0;
+}
+.board[data-orientation='vertical'] {
+  /* vertical: do tamanho de um diagrama de acorde (6 cordas não esticam na largura toda) */
+  width: min(100%, 15rem);
+  margin-inline: auto;
+}
+
+/* ---------- ouvir ---------- */
+.play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.playButton {
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.status:empty {
+  display: none;
+}
+
+/* ---------- relativa e acordes ---------- */
+.below {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+}
+
+.relative {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chords li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.degree {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}

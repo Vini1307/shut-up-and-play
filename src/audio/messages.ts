@@ -15,3 +15,6 @@ export const LOOP_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} Os compassos e os dese
 
 /** Aviso na batida de uma música, ao tocar com o metrônomo. */
 export const BATIDA_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} As setas da batida continuam aqui.`;
+
+/** Aviso na página de escala, ao ouvir a escala. */
+export const SCALE_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O braço e os desenhos continuam aqui.`;

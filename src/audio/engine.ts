@@ -189,21 +189,27 @@ let notesInFlight: Promise<PlayResult> | null = null;
 
 /**
  * Toca notas soltas (quiz de ouvido) no mesmo Sampler da batida: em `sequence`, uma a cada
- * `gapMs` (700 ms por padrão); em `together`, todas no mesmo instante. Nunca rejeita. Como em
+ * `gapMs` (700 ms por padrão); em `together`, todas no mesmo instante. `onNote(i)` roda na tela
+ * no instante da i-ésima nota. Nunca rejeita. Como em
  * `playStrum`, um pedido enquanto o anterior ainda carrega recebe a MESMA promessa.
  */
 export function playNotes(
   midis: number[],
   mode: 'sequence' | 'together',
-  opts: { gapMs?: number } = {},
+  opts: { gapMs?: number; onNote?: (index: number) => void } = {},
 ): Promise<PlayResult> {
   if (notesInFlight) return notesInFlight;
   const gapSec = (opts.gapMs ?? NOTES_GAP_MS) / 1000;
   const p = withSampler((T, synth) => {
     const t0 = T.now();
+    const draw = opts.onNote ? T.getDraw() : null;
     midis.forEach((m, i) => {
       const time = mode === 'sequence' ? t0 + i * gapSec : t0;
       synth.triggerAttackRelease(midiToFreq(m, 440), NOTE_SECONDS, time, NOTES_VELOCITY);
+      if (draw && opts.onNote) {
+        const cb = opts.onNote;
+        draw.schedule(() => cb(i), time);
+      }
     });
   }).finally(() => {
     if (notesInFlight === p) notesInFlight = null;
