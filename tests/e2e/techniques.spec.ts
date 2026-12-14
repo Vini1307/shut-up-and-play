@@ -50,13 +50,13 @@ test.describe('página de técnica sem JavaScript', () => {
     await expect(example).toContainText('Master of Puppets');
     await expect(example).toContainText('fora da playlist');
     await expect(example).toContainText('Versão: gravação de estúdio.');
-    const yt = example.getByRole('link', { name: 'Buscar Master of Puppets no YouTube (abre em nova aba)' });
+    const yt = example.getByRole('link', { name: 'Buscar no YouTube: Master of Puppets (abre em nova aba)' });
     await expect(yt).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/results\?search_query=Master%20of%20Puppets%20Metallica$/);
     await expect(example.getByRole('link', { name: /no Spotify/ })).toHaveAttribute(
       'href',
       'https://open.spotify.com/search/Master%20of%20Puppets%20Metallica',
     );
-    const source = example.getByRole('link', { name: 'Fonte: MusicRadar: How to improve your palm muting (abre em nova aba)' });
+    const source = example.getByRole('link', { name: 'fonte 1: MusicRadar: How to improve your palm muting (abre em nova aba)' });
     await expect(source).toHaveAttribute('target', '_blank');
     await expect(source).toHaveAttribute('rel', 'noopener');
 
@@ -85,6 +85,11 @@ test.describe('página de técnica sem JavaScript', () => {
     await expect(example.getByRole('link', { name: /^Ver Sultans Of Swing no site$/ })).toHaveAttribute(
       'href',
       `${BASE}musicas/dire-straits--sultans-of-swing/`,
+    );
+    // com songId, a busca usa os links da própria música do site
+    await expect(example.getByRole('link', { name: /^Buscar no YouTube: / })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/results?search_query=Dire%20Straits%20Sultans%20Of%20Swing',
     );
     await expect(example).not.toContainText('fora da playlist');
     // nível 4 ainda não está publicado: só o texto

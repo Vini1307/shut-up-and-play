@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { strumSchedule } from '../../../src/audio/schedule';
-import type { TabStep } from '../../../src/tab';
+import { parseTab, tabSteps, type TabStep } from '../../../src/tab';
+import { getTuning } from '../../../src/theory';
+
+const std = getTuning('padrao')!;
 import { midiToFreq } from '../../../src/theory/pitch';
 
 type Events = ReturnType<typeof strumSchedule>;
@@ -592,6 +595,7 @@ describe('playNotes', () => {
 describe('playSteps', () => {
   const step = (midis: number[], column: number, extra: Partial<TabStep> = {}): TabStep => ({
     midis,
+    notes: midis.map((midi, k) => ({ midi, string: k + 1, muted: false })),
     short: false,
     tremolo: false,
     column,
@@ -625,11 +629,14 @@ describe('playSteps', () => {
     vi.resetModules();
     const { attacks } = mockTone(async () => {}, { now: 0 });
     const { playSteps } = await import('../../../src/audio/engine');
-    await playSteps([step([62], 0, { bendTo: 64 })], { stepMs: 400 });
+    await playSteps(tabSteps(parseTab('7.3{b 2} 9.3', 6), std), { stepMs: 400 });
     expect(attacks.map((a) => [a.freq, a.time])).toEqual([
       [midiToFreq(62, 440), 0],
       [midiToFreq(64, 440), 0.2],
+      [midiToFreq(64, 440), 0.4],
     ]);
+    // a nota de partida soa meio passo; a de chegada, até a próxima nota da corda
+    expect(attacks.map((a) => a.dur)).toEqual([0.2, expect.closeTo(0.2, 6), 2.5]);
   });
 
   it('tremolo agenda 4 ataques dentro do passo', async () => {
@@ -638,6 +645,7 @@ describe('playSteps', () => {
     const { playSteps } = await import('../../../src/audio/engine');
     await playSteps([step([52], 0, { tremolo: true }), step([52], 1)], { stepMs: 400 });
     expect(attacks.map((a) => a.time)).toEqual([0, 0.1, 0.2, 0.3, 0.4].map((t) => expect.closeTo(t, 6)));
+    expect(attacks.slice(0, 4).map((a) => a.dur)).toEqual([0.1, 0.1, 0.1, 0.1]);
   });
 
   it('short usa a duração curta', async () => {
@@ -647,6 +655,37 @@ describe('playSteps', () => {
     await playSteps([step([40], 0, { short: true }), step([40], 1)], { stepMs: 250 });
     expect(attacks[0]!.dur).toBeLessThanOrEqual(0.15);
     expect(attacks[1]!.dur).toBeGreaterThan(1);
+  });
+
+  it('a próxima nota na mesma corda corta a anterior; outra corda continua soando', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps(tabSteps(parseTab('(5.3 0.6) 7.3', 6), std), { stepMs: 1000 });
+    expect(attacks.map((a) => [a.freq, a.dur])).toEqual([
+      [midiToFreq(60, 440), 1],
+      [midiToFreq(40, 440), 2.5],
+      [midiToFreq(62, 440), 2.5],
+    ]);
+  });
+
+  it('5.3{h} 7.3: a 1ª nota dura no máximo um passo', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps(tabSteps(parseTab('5.3{h} 7.3', 6), std), { stepMs: 500 });
+    expect(attacks[0]!.dur).toBeLessThanOrEqual(0.5);
+  });
+
+  it('x é um ataque mais curto e mais fraco que o palm mute', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 0 });
+    const { playSteps } = await import('../../../src/audio/engine');
+    await playSteps(tabSteps(parseTab('x.6 0.5{pm}', 6), std), { stepMs: 250 });
+    const [x, pm] = attacks;
+    expect(x!.dur).toBeCloseTo(0.03, 6);
+    expect(pm!.dur).toBeCloseTo(0.12, 6);
+    expect(x!.vel).toBeLessThan(pm!.vel);
   });
 
   it('sem onStep não agenda nada na tela', async () => {

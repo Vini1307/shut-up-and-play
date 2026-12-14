@@ -83,7 +83,11 @@ export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
     if (col.kind === 'bar') return c === cols.length - 1 ? 1 : 2;
     let w = 1;
     for (const row of rows) w = Math.max(w, row[c]!.length);
-    return w + 1;
+    // P.H. numa nota só: a coluna cabe o rótulo, para ele não invadir a nota seguinte
+    const ph = ann.ph[c]!;
+    const next = cols[c + 1];
+    const single = ph !== '' && !(next?.kind === 'beat' && has(next.effects, 'ph'));
+    return single ? Math.max(w + 1, [...ph].length + 1) : w + 1;
   });
 
   const run = (kind: 'pm' | 'ph' | 'tp') => cols.map((col) => col.kind === 'beat' && has(col.effects, kind));
@@ -139,7 +143,8 @@ export function annotationRows(layout: TabLayout): { kind: AnnotationKind; text:
       if (runs) {
         let last = c;
         while (runs[last + 1]) last++;
-        const runEnd = offsets[last]! + widths[last]!;
+        // traços só num trecho de mais de uma coluna: numa nota só, o rótulo basta
+        const runEnd = last > c ? offsets[last]! + widths[last]! : end;
         while (end < runEnd) chars[end++] = '-';
       }
       prevEnd = end;
@@ -172,8 +177,17 @@ export function tabToText(layout: TabLayout): string {
   return lines.join('\n');
 }
 
+export interface TabStepNote {
+  midi: number;
+  /** Corda (1 = a mais aguda): uma nota nova na mesma corda corta a anterior. */
+  string: number;
+  /** `x`: nota abafada, só o ataque. */
+  muted: boolean;
+}
+
 export interface TabStep {
   midis: number[];
+  notes: TabStepNote[];
   short: boolean;
   bendTo?: number;
   tremolo: boolean;
@@ -190,13 +204,14 @@ export function tabSteps(cols: TabColumn[], tuning: Tuning): TabStep[] {
   cols.forEach((col, column) => {
     if (col.kind === 'bar') return;
     if (col.kind === 'rest') {
-      steps.push({ midis: [], short: false, tremolo: false, column });
+      steps.push({ midis: [], notes: [], short: false, tremolo: false, column });
       return;
     }
     const midis = col.notes.map((n) => noteMidi(tuning, n));
     const bend = col.effects.find((e) => e.kind === 'b');
     const step: TabStep = {
       midis,
+      notes: col.notes.map((n, k) => ({ midi: midis[k]!, string: n.string, muted: n.fret === 'x' })),
       short: col.notes.some((n) => n.fret === 'x') || has(col.effects, 'pm'),
       tremolo: has(col.effects, 'tp'),
       column,
@@ -237,7 +252,11 @@ export function describeTab(cols: TabColumn[], tuning: Tuning): string[] {
     if (has(e, 'su')) fx.push('palhetada para cima');
     if (has(e, 'v')) fx.push('vibrato');
     const bend = e.find((x) => x.kind === 'b');
-    if (bend && bend.kind === 'b') fx.push(bend.semitones === 1 ? 'bend de meio tom' : 'bend de 1 tom');
+    if (bend && bend.kind === 'b') {
+      const kind = bend.semitones === 1 ? 'bend de meio tom' : 'bend de 1 tom';
+      const f = col.notes[0]!.fret;
+      fx.push(typeof f === 'number' ? `${kind} até a casa ${f + bend.semitones}` : kind);
+    }
     const first = col.notes[0]!;
     if (has(e, 'h') || has(e, 'sl')) {
       const next = nextNote(cols, i, first.string);

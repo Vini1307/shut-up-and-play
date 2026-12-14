@@ -9,7 +9,7 @@ import '../../components/tab/Tab.module.css';
 import { Tab } from '../../components/tab/Tab';
 import { DEFAULT_PARAMS, toSearch } from '../../audio/metronome/params';
 import { songPath } from '../../lib/songPage';
-import { searchLinks, songDisplayTitle } from '../../lib/songs';
+import { searchLinks, songDisplayTitle, songSearchLinks } from '../../lib/songs';
 import { LEVEL_NAMES, levelPath } from '../../lib/trail';
 import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
 import {
@@ -47,11 +47,16 @@ const metronomeHref = url(
 
 const examples = await Promise.all(
   t.examples.map(async (e) => {
-    const links = searchLinks(`${e.song} ${e.artist}`);
-    if (!e.songId) return { ...e, links, songHref: null, songTitle: null };
+    if (!e.songId) return { ...e, links: searchLinks(`${e.song} ${e.artist}`), songHref: null, songTitle: null };
     const song = await getEntry('songs', e.songId);
     if (!song) throw new Error(`${id}: música ${e.songId} não existe`);
-    return { ...e, links, songHref: songPath(e.songId), songTitle: songDisplayTitle(song.data) };
+    // a música do site já tem os links dela (às vezes escolhidos à mão)
+    return {
+      ...e,
+      links: songSearchLinks(song.data),
+      songHref: songPath(e.songId),
+      songTitle: songDisplayTitle(song.data),
+    };
   }),
 );
 
@@ -145,10 +150,10 @@ const levelName = LEVEL_NAMES[t.level];
                   {e.version && <span class="muted"> Versão: {e.version}.</span>}
                 </p>
                 <p class="ex-links">
-                  <a href={e.links.youtube} target="_blank" rel="noopener" aria-label={`Buscar ${e.song} no YouTube (abre em nova aba)`}>
+                  <a href={e.links.youtube} target="_blank" rel="noopener" aria-label={`Buscar no YouTube: ${e.song} (abre em nova aba)`}>
                     Buscar no YouTube
                   </a>
-                  <a href={e.links.spotify} target="_blank" rel="noopener" aria-label={`Buscar ${e.song} no Spotify (abre em nova aba)`}>
+                  <a href={e.links.spotify} target="_blank" rel="noopener" aria-label={`Buscar no Spotify: ${e.song} (abre em nova aba)`}>
                     Buscar no Spotify
                   </a>
                   {e.songHref && <a href={e.songHref}>Ver {e.songTitle} no site</a>}
@@ -156,7 +161,7 @@ const levelName = LEVEL_NAMES[t.level];
                 <p class="sources">
                   <span class="muted">Fontes:</span>
                   {e.sources.map((s, i) => (
-                    <a class="source" href={s.url} target="_blank" rel="noopener" aria-label={`Fonte: ${s.title} (abre em nova aba)`}>
+                    <a class="source" href={s.url} target="_blank" rel="noopener" aria-label={`fonte ${i + 1}: ${s.title} (abre em nova aba)`}>
                       fonte {i + 1}
                     </a>
                   ))}

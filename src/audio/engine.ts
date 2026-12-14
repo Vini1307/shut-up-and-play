@@ -219,19 +219,34 @@ export function playNotes(
   return p;
 }
 
-/** Nota curta da tab (`x` abafada e palm mute): soa só um instante. */
+/** Palm mute na tab: a nota soa só um instante. */
 const TAB_SHORT_SECONDS = 0.12;
+/** `x` na tab: quase só o ataque, mais fraco que o palm mute, para não soar como nota. */
+const TAB_MUTED_SECONDS = 0.03;
+const TAB_MUTED_VELOCITY = 0.35;
 /** Ataques do tremolo dentro de um passo. */
 const TREMOLO_HITS = 4;
 
 let stepsInFlight: Promise<PlayResult> | null = null;
 
+/** Para cada passo e corda: quantos passos até a próxima nota na mesma corda (Infinity se não há). */
+function stepsUntilNextOnString(steps: TabStep[]): Map<number, number>[] {
+  const out = steps.map(() => new Map<number, number>());
+  const nextAt = new Map<number, number>();
+  for (let i = steps.length - 1; i >= 0; i--) {
+    for (const n of steps[i]!.notes) out[i]!.set(n.string, (nextAt.get(n.string) ?? Infinity) - i);
+    for (const n of steps[i]!.notes) nextAt.set(n.string, i);
+  }
+  return out;
+}
+
 /**
  * Toca uma tab, um passo a cada `stepMs`. O passo pode ser uma nota, um acorde (notas juntas) ou
- * uma pausa (sem nota). `short` soa curto. Com `bendTo`, a nota de chegada soa no meio do passo.
- * `tremolo` ataca 4 vezes dentro do passo. `onStep(column)` roda na tela no instante de cada
- * passo. Nunca rejeita. Como em `playNotes`, um pedido enquanto o anterior ainda carrega recebe
- * a MESMA promessa.
+ * uma pausa (sem nota). Cada nota soa até a próxima nota da mesma corda (como na guitarra: a
+ * corda só toca uma nota por vez). Palm mute soa curto; `x` é só um ataque fraco. Com `bendTo`, a
+ * nota de chegada soa no meio do passo. `tremolo` ataca 4 vezes dentro do passo. `onStep(column)`
+ * roda na tela no instante de cada passo. Nunca rejeita. Como em `playNotes`, um pedido enquanto
+ * o anterior ainda carrega recebe a MESMA promessa.
  */
 export function playSteps(
   steps: TabStep[],
@@ -239,25 +254,30 @@ export function playSteps(
 ): Promise<PlayResult> {
   if (stepsInFlight) return stepsInFlight;
   const stepSec = opts.stepMs / 1000;
+  const until = stepsUntilNextOnString(steps);
   const p = withSampler((T, synth) => {
     const t0 = T.now();
     const draw = opts.onStep ? T.getDraw() : null;
-    const hit = (midi: number, seconds: number, time: number) =>
-      synth.triggerAttackRelease(midiToFreq(midi, 440), seconds, time, NOTES_VELOCITY);
+    const hit = (midi: number, seconds: number, time: number, velocity = NOTES_VELOCITY) =>
+      synth.triggerAttackRelease(midiToFreq(midi, 440), seconds, time, velocity);
     steps.forEach((step, i) => {
       const time = t0 + i * stepSec;
       const full = step.short ? TAB_SHORT_SECONDS : NOTE_SECONDS;
-      for (const midi of step.midis) {
-        if (step.tremolo) {
+      step.notes.forEach((note, k) => {
+        // a próxima nota na mesma corda corta esta
+        const ring = (until[i]!.get(note.string) ?? Infinity) * stepSec;
+        if (note.muted) {
+          hit(note.midi, Math.min(TAB_MUTED_SECONDS, ring), time, TAB_MUTED_VELOCITY);
+        } else if (step.tremolo) {
           const gap = stepSec / TREMOLO_HITS;
-          for (let k = 0; k < TREMOLO_HITS; k++) hit(midi, Math.min(full, gap), time + k * gap);
-        } else if (step.bendTo !== undefined) {
-          hit(midi, Math.min(full, stepSec / 2), time);
+          for (let h = 0; h < TREMOLO_HITS; h++) hit(note.midi, Math.min(full, gap), time + h * gap);
+        } else if (step.bendTo !== undefined && k === 0) {
+          hit(note.midi, Math.min(full, stepSec / 2), time);
+          hit(step.bendTo, Math.min(full, ring - stepSec / 2), time + stepSec / 2);
         } else {
-          hit(midi, full, time);
+          hit(note.midi, Math.min(full, ring), time);
         }
-      }
-      if (step.bendTo !== undefined) hit(step.bendTo, full, time + stepSec / 2);
+      });
       if (draw && opts.onStep) {
         const cb = opts.onStep;
         draw.schedule(() => cb(step.column), time);

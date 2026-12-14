@@ -88,12 +88,36 @@ describe('tabToText', () => {
     expect(t[0]).toContain('↑');
     expect(t[1]).toContain('P.H.');
     expect(t[2]).toContain('trem.');
-    expect(t[3]).toBe('e|---|---|');
+    expect(t[3]).toBe('e|------|---|');
     expect(t[3]!.split('|').length).toBe(4);
   });
 });
 
+describe('P.H. numa nota só', () => {
+  it('a coluna cabe o rótulo e cada P.H. começa sobre a sua nota', () => {
+    const l = lay('7.3 7.3{ph} 7.3 7.3{ph v}');
+    expect(l.widths).toEqual([2, 5, 2, 5]);
+    const lines = tabToText(l).split('\n');
+    expect(lines[0]).toBe('     P.H.   P.H.');
+    expect(lines[3]).toBe('G|-7-7----7-7~---|');
+    expect(lines[0]!.indexOf('P.H.')).toBe(lines[3]!.indexOf('7', 4));
+    expect(lines[0]!.lastIndexOf('P.H.')).toBe(lines[3]!.lastIndexOf('7'));
+  });
+  it('um trecho de P.H. não alarga; pm e tp também não', () => {
+    expect(lay('7.3{ph} 7.3{ph} 7.3').widths).toEqual([2, 2, 2]);
+    expect(lay('0.6{pm} 3.6').widths).toEqual([2, 2]);
+    expect(lay('0.6{tp} 3.6').widths).toEqual([2, 2]);
+  });
+});
+
 describe('tabSteps', () => {
+  it('cada nota leva a corda e se é abafada', () => {
+    expect(tabSteps(parseTab('(x.6 2.5)', 6), std)[0]!.notes).toEqual([
+      { midi: 40, string: 6, muted: true },
+      { midi: 47, string: 5, muted: false },
+    ]);
+    expect(tabSteps(parseTab('r', 6), std)[0]!.notes).toEqual([]);
+  });
   it('midis em afinação padrão e Open G', () => {
     expect(tabSteps(parseTab('0.6', 6), std)[0]!.midis).toEqual([40]);
     expect(tabSteps(parseTab('3.1', 6), std)[0]!.midis).toEqual([67]);
@@ -108,7 +132,7 @@ describe('tabSteps', () => {
     expect(tabSteps(parseTab('0.6{tp}', 6), std)[0]!.tremolo).toBe(true);
     const s = tabSteps(parseTab('0.6 | r 2.5', 6), std);
     expect(s.map((x) => x.column)).toEqual([0, 2, 3]);
-    expect(s[1]).toEqual({ midis: [], short: false, tremolo: false, column: 2 });
+    expect(s[1]).toEqual({ midis: [], notes: [], short: false, tremolo: false, column: 2 });
     expect('bendTo' in s[0]!).toBe(false);
   });
 });
@@ -117,8 +141,8 @@ describe('describeTab', () => {
   const d = (src: string) => describeTab(parseTab(src, 6), std);
   it('textos em pt-BR', () => {
     expect(d('0.6{pm}')).toEqual(['Corda 6 solta (Mi), palm mute']);
-    expect(d('7.3{b 2}')).toEqual(['Corda 3, casa 7 (Ré), bend de 1 tom']);
-    expect(d('7.3{b 1}')).toEqual(['Corda 3, casa 7 (Ré), bend de meio tom']);
+    expect(d('7.3{b 2}')).toEqual(['Corda 3, casa 7 (Ré), bend de 1 tom até a casa 9']);
+    expect(d('7.3{b 1}')).toEqual(['Corda 3, casa 7 (Ré), bend de meio tom até a casa 8']);
     expect(d('5.5{h} 7.5')[0]).toBe('Corda 5, casa 5 (Ré), hammer-on para a casa 7');
     expect(d('7.5{h} 5.5')[0]).toBe('Corda 5, casa 7 (Mi), pull-off para a casa 5');
     expect(d('5.5{sl} 7.5')[0]).toBe('Corda 5, casa 5 (Ré), slide até a casa 7');
