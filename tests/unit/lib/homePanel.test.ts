@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import {
+  continueTarget,
+  DAY_CHORDS,
+  dayNumber,
+  nextTrailStep,
+  pickOfDay,
+  type PanelLevel,
+} from '../../../src/lib/homePanel';
+import { TRACK_IDS, type Criterion } from '../../../src/lib/trailProgress';
+import type { Progress } from '../../../src/stores/progress';
+
+const empty: Progress = { criteria: {}, quizzes: {} };
+const crit = (id: string): Criterion => ({ id, text: `texto ${id}`, kind: 'execucao' });
+const levels: PanelLevel[] = [0, 1, 2].map((level) => ({
+  level,
+  name: `Nível ${level}`,
+  tracks: TRACK_IDS.map((track) => ({ track, criterion: crit(`n${level}-${track}`) })),
+}));
+const doneIds = (ids: string[]): Progress => ({
+  criteria: Object.fromEntries(ids.map((id) => [id, ['2026-01-01', '2026-01-02']])),
+  quizzes: {},
+});
+const allOf = (lv: number) => TRACK_IDS.map((t) => `n${lv}-${t}`);
+
+describe('dayNumber / pickOfDay', () => {
+  it('vira o dia à meia-noite local', () => {
+    expect(dayNumber(new Date(2026, 11, 14, 23, 59)) + 1).toBe(dayNumber(new Date(2026, 11, 15, 0, 1)));
+  });
+  it('mesmo dia, mesmo número', () => {
+    expect(dayNumber(new Date(2026, 5, 3, 1))).toBe(dayNumber(new Date(2026, 5, 3, 22)));
+  });
+  it('lista vazia dá undefined', () => {
+    expect(pickOfDay([], new Date())).toBeUndefined();
+  });
+  it('percorre os 8 acordes em 8 dias seguidos', () => {
+    const syms = Array.from({ length: 8 }, (_, i) => pickOfDay(DAY_CHORDS, new Date(2026, 11, 14 + i, 12))!.symbol);
+    expect(new Set(syms).size).toBe(8);
+    expect([...syms].sort()).toEqual(DAY_CHORDS.map((c) => c.symbol).sort());
+  });
+});
+
+describe('nextTrailStep', () => {
+  it('progresso vazio: nível 0, primeira trilha', () => {
+    expect(nextTrailStep(levels, empty)).toMatchObject({
+      kind: 'next',
+      level: 0,
+      track: 'acordes-ritmo',
+      done: 0,
+      total: 4,
+      path: '/trilha/0/',
+    });
+  });
+  it('nível 0 inteiro: vai ao nível 1', () => {
+    expect(nextTrailStep(levels, doneIds(allOf(0)))).toMatchObject({ kind: 'next', level: 1, done: 0 });
+  });
+  it('só acordes-ritmo do nível 0', () => {
+    expect(nextTrailStep(levels, doneIds(['n0-acordes-ritmo']))).toMatchObject({
+      level: 0,
+      track: 'riffs-solo',
+      done: 1,
+    });
+  });
+  it('tudo cumprido', () => {
+    expect(nextTrailStep(levels, doneIds([0, 1, 2].flatMap(allOf)))).toEqual({ kind: 'done' });
+  });
+});
+
+describe('continueTarget', () => {
+  const at = (path: string): Progress => ({ ...empty, lastVisited: { path, title: 'T', at: '2026-01-01T00:00:00Z' } });
+  it('null sem lastVisited', () => expect(continueTarget(empty)).toBeNull());
+  it.each(['/trilha/1/', '/musicas/lisa--gurenge/', '/conceitos/power-chord/'])('aceita %s', (path) => {
+    expect(continueTarget(at(path))).toEqual({ path, title: 'T' });
+  });
+  it.each(['https://x.com/', '//x.com/', 'trilha/1/', '/trilha/1', '/trilha/1/?a=1'])('rejeita %s', (path) => {
+    expect(continueTarget(at(path))).toBeNull();
+  });
+});

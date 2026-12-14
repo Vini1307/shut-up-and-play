@@ -4,6 +4,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Acorde from '../../components/chord/Acorde.astro';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { VisitTracker } from '../../components/home/VisitTracker';
 import { Batida } from '../../components/song/Batida';
 import EasyVersion from '../../components/song/EasyVersion.astro';
 import ReportError from '../../components/song/ReportError.astro';
@@ -66,6 +67,7 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
   fullTitle={songPageTitle(song)}
   description={songPageDescription(song)}
 >
+  <VisitTracker client:only="react" path={`/musicas/${id}/`} title={songDisplayTitle(song)} />
   <article class="song-page">
     <header class="intro">
       <div class="poster-title">

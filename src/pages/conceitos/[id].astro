@@ -2,6 +2,7 @@
 // Uma página estática por conceito: o texto MDX (O que é, Como fazer, Dica, Erro comum),
 // o botão para a ferramenta, onde ele aparece na trilha, músicas para praticar e veja também.
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import { VisitTracker } from '../../components/home/VisitTracker';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { songPath } from '../../lib/songPage';
 import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
@@ -54,6 +55,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
   fullTitle={`${c.title}: guitarra para iniciantes | Shut Up & Play`}
   description={c.summary}
 >
+  <VisitTracker client:only="react" path={`/conceitos/${concept.id}/`} title={c.title} />
   <article class="concept-page">
     <header class="intro">
       <div class="poster-title">

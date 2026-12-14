@@ -1,0 +1,94 @@
+// Lógica pura do painel da home para quem volta: acorde/música do dia, próximo passo da trilha
+// e alvo do cartão "Continuar". Sem DOM e sem base: o chamador aplica `url()`.
+import type { Progress } from '../stores/progress';
+import { LEVEL_NAMES, levelPath } from './trail';
+import {
+  isCriterionDone,
+  localDay,
+  TRACK_IDS,
+  TRACK_LABELS,
+  type Criterion,
+  type TrackId,
+} from './trailProgress';
+
+export interface PanelLevel {
+  level: number;
+  name: string;
+  tracks: { track: TrackId; criterion: Criterion }[];
+}
+
+export interface PanelSong {
+  id: string;
+  title: string;
+  artist: string;
+  /** Sem base. */
+  path: string;
+}
+
+/** Acordes abertos do nível 1, em ordem: um por dia, em rodízio. */
+export const DAY_CHORDS: readonly { root: string; quality: 'maior' | 'menor'; symbol: string }[] = [
+  { root: 'E', quality: 'menor', symbol: 'Em' },
+  { root: 'A', quality: 'menor', symbol: 'Am' },
+  { root: 'E', quality: 'maior', symbol: 'E' },
+  { root: 'A', quality: 'maior', symbol: 'A' },
+  { root: 'D', quality: 'maior', symbol: 'D' },
+  { root: 'G', quality: 'maior', symbol: 'G' },
+  { root: 'C', quality: 'maior', symbol: 'C' },
+  { root: 'D', quality: 'menor', symbol: 'Dm' },
+];
+
+/** Dias inteiros desde 1970-01-01 pelo dia local (imune a fuso e horário de verão). */
+export function dayNumber(d: Date): number {
+  const [y, m, day] = localDay(d).split('-').map(Number) as [number, number, number];
+  return Math.round(Date.UTC(y, m - 1, day) / 86_400_000);
+}
+
+export function pickOfDay<T>(items: readonly T[], d: Date): T | undefined {
+  if (items.length === 0) return undefined;
+  return items[dayNumber(d) % items.length];
+}
+
+export type NextStep =
+  | {
+      kind: 'next';
+      level: number;
+      levelName: string;
+      done: number;
+      total: number;
+      track: TrackId;
+      trackLabel: string;
+      criterionText: string;
+      path: string;
+    }
+  | { kind: 'done' };
+
+export function nextTrailStep(levels: readonly PanelLevel[], p: Progress): NextStep {
+  const ordered = [...levels].sort((a, b) => a.level - b.level);
+  for (const lv of ordered) {
+    const done = lv.tracks.filter((t) => isCriterionDone(t.criterion, p)).length;
+    const pending = TRACK_IDS.map((id) => lv.tracks.find((t) => t.track === id)).find(
+      (t) => t !== undefined && !isCriterionDone(t.criterion, p),
+    );
+    if (!pending) continue;
+    return {
+      kind: 'next',
+      level: lv.level,
+      levelName: lv.name || (LEVEL_NAMES[lv.level] ?? ''),
+      done,
+      total: lv.tracks.length,
+      track: pending.track,
+      trackLabel: TRACK_LABELS[pending.track],
+      criterionText: pending.criterion.text,
+      path: levelPath(lv.level),
+    };
+  }
+  return { kind: 'done' };
+}
+
+const SAFE_PATH = /^\/[a-z0-9\-/]*\/$/;
+
+export function continueTarget(p: Progress): { path: string; title: string } | null {
+  const v = p.lastVisited;
+  if (!v || typeof v.path !== 'string' || !SAFE_PATH.test(v.path) || v.path.includes('//')) return null;
+  return { path: v.path, title: v.title };
+}
