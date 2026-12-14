@@ -1,0 +1,38 @@
+// Dados derivados das páginas da trilha (/trilha/ e /trilha/<nível>/).
+import { songDisplayTitle, type SongData } from './songs';
+
+/** Nomes dos 8 níveis (tabela "Trilha de aprendizado" do PROMPT.md), pelo número do nível. */
+export const LEVEL_NAMES: readonly string[] = [
+  'Primeiros passos',
+  'Primeiros acordes e riffs',
+  'Power chords, palm mute e shuffle',
+  'Pentatônica, blues e primeiro solo',
+  'Pestana e campo harmônico',
+  'Tétrades e cor',
+  'Peso e escalas exóticas',
+  'Harmonia avançada e ritmo',
+];
+
+/** `/trilha/<n>/`, sem a base: o chamador aplica `url()`. */
+export function levelPath(n: number): string {
+  return `/trilha/${n}/`;
+}
+
+/**
+ * Músicas verificadas com ao menos um exemplo do nível, com só os exemplos dele,
+ * ordenadas pelo título exibido.
+ */
+export function songsForLevel(
+  songs: SongData[],
+  level: number,
+): { song: SongData; examples: { conceptId: string; section: string }[] }[] {
+  return songs
+    .filter((s) => s.verified)
+    .flatMap((song) => {
+      const examples = song.examples
+        .filter((e) => e.level === level)
+        .map(({ conceptId, section }) => ({ conceptId, section }));
+      return examples.length > 0 ? [{ song, examples }] : [];
+    })
+    .sort((a, b) => songDisplayTitle(a.song).localeCompare(songDisplayTitle(b.song), 'pt-BR'));
+}

@@ -1,0 +1,235 @@
+---
+// Uma página estática por nível publicado: as 4 trilhas em paralelo, cada uma com o que estudar,
+// os conceitos, o critério para avançar e a ilha que marca o critério; depois, as músicas do nível.
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { CriterionCheck } from '../../components/trail/CriterionCheck';
+import { LevelProgress } from '../../components/trail/LevelProgress';
+import { songPath } from '../../lib/songPage';
+import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
+import { levelPath, songsForLevel } from '../../lib/trail';
+import { PUBLISHED_LEVELS, TRACK_IDS, TRACK_LABELS, type Criterion } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const published = new Set<number>(PUBLISHED_LEVELS);
+  const levels = await getCollection('levels', (l) => published.has(l.data.level));
+  return levels.map((entry) => ({ params: { nivel: String(entry.data.level) }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'levels'>;
+}
+
+const { entry } = Astro.props;
+const { level, name } = entry.data;
+const title = `Nível ${level}: ${name}`;
+
+const tracks = await Promise.all(
+  TRACK_IDS.map(async (id) => {
+    const t = entry.data.tracks[id];
+    const concepts = (await Promise.all(t.conceptIds.map((c) => getEntry('concepts', c)))).flatMap((c) =>
+      c ? [{ id: c.id, title: c.data.title }] : [],
+    );
+    const criterion: Criterion = t.criterion;
+    return { id, label: TRACK_LABELS[id], items: t.items, concepts, criterion };
+  }),
+);
+const criteria = tracks.map((t) => t.criterion);
+
+// músicas: songsForLevel filtra as verificadas; o id sai da entrada da coleção (mesmo objeto `data`)
+const songEntries = await getCollection('songs');
+const idOf = new Map(songEntries.map((s) => [s.data, s.id]));
+const songs = songsForLevel(
+  songEntries.map((s) => s.data),
+  level,
+).map(({ song, examples }) => ({
+  id: idOf.get(song)!,
+  song,
+  sections: [...new Set(examples.map((e) => e.section))],
+}));
+
+// navegação só entre níveis publicados
+const idx = PUBLISHED_LEVELS.indexOf(level as (typeof PUBLISHED_LEVELS)[number]);
+const prev = idx > 0 ? PUBLISHED_LEVELS[idx - 1]! : null;
+const next = idx < PUBLISHED_LEVELS.length - 1 ? PUBLISHED_LEVELS[idx + 1]! : null;
+
+// `紅蓮華 - Gurenge`: só a parte em japonês ganha lang="ja"
+const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
+---
+
+<BaseLayout
+  title={title}
+  fullTitle={`${title}: trilha de guitarra para iniciantes | Shut Up & Play`}
+  description={`Nível ${level} da trilha de estudo de guitarra: ${name}. Acordes & Ritmo, Riffs & Solo, Teoria e Ouvido, com o critério para avançar em cada uma.`}
+>
+  <article class="level-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Nível {level}</p>
+        <h1>{name}</h1>
+      </div>
+      <LevelProgress client:load criteria={criteria} visitPath={levelPath(level)} visitTitle={title} />
+    </header>
+
+    <section class="how-to" aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ul>
+        <li>As 4 trilhas correm em paralelo. Faça um pouco de cada por dia.</li>
+        <li>Tocar não é treinar: treinar é trabalhar no que ainda não sai.</li>
+        <li>Os critérios de execução valem em 2 dias diferentes. Os de quiz, em 2 rodadas seguidas.</li>
+        <li>O progresso fica só neste navegador.</li>
+      </ul>
+    </section>
+
+    <div class="tracks">
+      {
+        tracks.map((t) => (
+          <section class="track" data-track={t.id} aria-labelledby={`trilha-${t.id}`}>
+            <h2 id={`trilha-${t.id}`}>{t.label}</h2>
+            <ul class="items">
+              {t.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            {t.concepts.length > 0 && (
+              <ul class="links">
+                {t.concepts.map((c) => (
+                  <li data-concept={c.id}>
+                    <a href={url(`/conceitos/${c.id}/`)}>Estude: {c.title}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div class="criterion" data-criterion={t.criterion.id}>
+              <h3>Para avançar</h3>
+              <p>{t.criterion.text}</p>
+              <CriterionCheck client:visible criterion={t.criterion} />
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <section aria-labelledby="musicas">
+      <h2 id="musicas">Músicas deste nível</h2>
+      {
+        songs.length > 0 ? (
+          <ul class="songs">
+            {songs.map(({ id, song, sections }) => (
+              <li data-song={id}>
+                <a class="song-title" href={songPath(id)}>
+                  {titleParts(song).ja !== null && <span lang="ja">{titleParts(song).ja}</span>}
+                  {titleParts(song).rest}
+                </a>
+                <span class="muted">
+                  {song.artist} · {sections.join(', ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Ainda não temos músicas verificadas deste nível.</p>
+        )
+      }
+    </section>
+
+    <nav class="level-nav" aria-label="Níveis da trilha">
+      {prev !== null && <a href={url(levelPath(prev))}>← Nível anterior</a>}
+      <a href={url('/trilha/')}>Todos os níveis</a>
+      {
+        next !== null ? (
+          <a href={url(levelPath(next))}>Próximo nível →</a>
+        ) : (
+          <p class="muted">Próximos níveis em breve</p>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .level-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .how-to ul,
+  .items {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.4em;
+    max-width: 44rem;
+  }
+
+  /* 4 cartões: um por trilha, lado a lado quando cabe */
+  .tracks {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+  .track {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .criterion {
+    display: grid;
+    gap: var(--space-3);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+  .criterion h3 {
+    font-size: var(--step-1);
+  }
+  .criterion p {
+    margin: 0;
+  }
+
+  .songs,
+  .links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .songs li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .song-title {
+    font-weight: 600;
+  }
+  .song-title,
+  .links a,
+  .level-nav a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+
+  .level-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+  .level-nav p {
+    margin: 0;
+  }
+</style>

@@ -5,7 +5,7 @@ import type { Progress } from '../stores/progress';
  * porque este arquivo vai para o bundle do cliente.
  */
 export type Criterion =
-  | { id: string; text: string; kind: 'execucao'; bpm?: number }
+  | { id: string; text: string; kind: 'execucao'; bpm?: number | undefined }
   | { id: string; text: string; kind: 'quiz'; minScore: number; rounds: number; questions: number };
 
 /** Dias distintos de prática exigidos para um critério de execução. */

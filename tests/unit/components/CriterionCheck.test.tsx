@@ -111,6 +111,20 @@ describe('LevelProgress', () => {
     expect(bar.getAttribute('aria-valuenow')).toBe('2');
     expect(bar.getAttribute('aria-valuemax')).toBe('4');
   });
+  it('com visitPath, grava a última visita ao montar', () => {
+    $progress.set({ criteria: {}, quizzes: {} });
+    render(<LevelProgress criteria={[exec]} visitPath="/trilha/1/" visitTitle="Nível 1: Primeiros acordes e riffs" />);
+    expect($progress.get().lastVisited).toMatchObject({
+      path: '/trilha/1/',
+      title: 'Nível 1: Primeiros acordes e riffs',
+    });
+  });
+
+  it('sem visitPath, não grava visita', () => {
+    $progress.set({ criteria: {}, quizzes: {} });
+    render(<LevelProgress criteria={[exec]} />);
+    expect($progress.get().lastVisited).toBeUndefined();
+  });
 });
 
 describe('TabSnippet', () => {

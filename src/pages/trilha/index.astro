@@ -1,0 +1,134 @@
+---
+// Visão geral da trilha: um cartão por nível publicado (nome, link e progresso) e os
+// níveis seguintes como "Em breve", sem link.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { LevelProgress } from '../../components/trail/LevelProgress';
+import { LEVEL_NAMES, levelPath } from '../../lib/trail';
+import { PUBLISHED_LEVELS, TRACK_IDS, type Criterion } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
+
+const published = new Set<number>(PUBLISHED_LEVELS);
+const levels = (await getCollection('levels', (l) => published.has(l.data.level)))
+  .map((l) => ({
+    level: l.data.level,
+    name: l.data.name,
+    criteria: TRACK_IDS.map((id): Criterion => l.data.tracks[id].criterion),
+  }))
+  .sort((a, b) => a.level - b.level);
+
+const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !published.has(l.level));
+---
+
+<BaseLayout
+  title="Trilha de estudo"
+  fullTitle="Trilha de estudo de guitarra para iniciantes | Shut Up & Play"
+  description="Trilha de estudo de guitarra em níveis, com 4 trilhas em paralelo: Acordes & Ritmo, Riffs & Solo, Teoria e Ouvido. Cada nível tem um critério claro para avançar."
+>
+  <article class="trail-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Trilha</p>
+        <h1>Trilha de estudo</h1>
+      </div>
+      <p class="lead">
+        Cada nível tem 4 trilhas em paralelo: Acordes & Ritmo, Riffs & Solo, Teoria e Ouvido. Cada trilha tem um
+        critério para avançar. Quando cumprir os 4, siga para o próximo nível. Comece pelo nível 0, mesmo que já
+        toque um pouco: ele é rápido.
+      </p>
+    </header>
+
+    <section aria-labelledby="niveis">
+      <h2 id="niveis">Níveis</h2>
+      <ol class="cards">
+        {
+          levels.map((l) => (
+            <li class="card" data-level-card={l.level}>
+              <p class="eyebrow-small">Nível {l.level}</p>
+              <a class="name" href={url(levelPath(l.level))}>
+                {l.name}
+              </a>
+              <LevelProgress client:visible criteria={l.criteria} />
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="em-breve">
+      <h2 id="em-breve">Em breve</h2>
+      <ol class="soon">
+        {
+          soon.map((l) => (
+            <li data-level-soon={l.level}>
+              <span class="muted">Nível {l.level}:</span> {l.name}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .trail-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .lead {
+    max-width: 44rem;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+  }
+  .eyebrow-small {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+
+  .soon {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+</style>
