@@ -1,0 +1,35 @@
+/* Progresso do nível: texto em --text sobre --bg/--surface; a barra usa --primary só como fundo. */
+.progress {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 24rem;
+}
+
+.text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bar {
+  height: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width var(--dur) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
+:global([data-reduced-motion='true']) .fill {
+  transition: none;
+}

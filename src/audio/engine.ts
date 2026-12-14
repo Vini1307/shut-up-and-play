@@ -120,10 +120,11 @@ function settlesInTime(p: Promise<unknown>, ms: number): Promise<boolean> {
   });
 }
 
-async function strum(
-  events: StrumEvent[],
-  opts: { onNote?: (stringIndex: number) => void; a4?: A4 },
-): Promise<PlayResult> {
+/**
+ * Liga o áudio, espera as amostras e chama `play` com o Sampler. Qualquer falha (módulo,
+ * `start()`, amostras, prazo estourado) vira `load-failed`; nunca rejeita.
+ */
+async function withSampler(play: (T: ToneModule, synth: Sampler) => void): Promise<PlayResult> {
   try {
     // Com o módulo já carregado, `start()` roda de forma síncrona, ainda dentro do gesto:
     // no WebKit a ativação do usuário expira e um resume() fora dela fica pendente para sempre.
@@ -132,7 +133,18 @@ async function strum(
     const sampler = loadSampler(T);
     const samplerOk = settlesInTime(sampler, SAMPLES_TIMEOUT_MS);
     if (!(await started) || !(await samplerOk)) return { ok: false, reason: 'load-failed' };
-    const synth = await sampler;
+    play(T, await sampler);
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: 'load-failed' };
+  }
+}
+
+function strum(
+  events: StrumEvent[],
+  opts: { onNote?: (stringIndex: number) => void; a4?: A4 },
+): Promise<PlayResult> {
+  return withSampler((T, synth) => {
     const t0 = T.now();
     const draw = T.getDraw();
     events.forEach((e, i) => {
@@ -148,10 +160,7 @@ async function strum(
         draw.schedule(() => cb(e.stringIndex), time);
       }
     });
-    return { ok: true };
-  } catch {
-    return { ok: false, reason: 'load-failed' };
-  }
+  });
 }
 
 /**
@@ -168,6 +177,38 @@ export function playStrum(
     if (inFlight === p) inFlight = null;
   });
   inFlight = p;
+  return p;
+}
+
+/** Espaço padrão (ms) entre as notas de `playNotes` em sequência. */
+const NOTES_GAP_MS = 700;
+/** Velocidade fixa: no quiz de ouvido, nenhuma nota soa mais forte que a outra. */
+const NOTES_VELOCITY = 0.85;
+
+let notesInFlight: Promise<PlayResult> | null = null;
+
+/**
+ * Toca notas soltas (quiz de ouvido) no mesmo Sampler da batida: em `sequence`, uma a cada
+ * `gapMs` (700 ms por padrão); em `together`, todas no mesmo instante. Nunca rejeita. Como em
+ * `playStrum`, um pedido enquanto o anterior ainda carrega recebe a MESMA promessa.
+ */
+export function playNotes(
+  midis: number[],
+  mode: 'sequence' | 'together',
+  opts: { gapMs?: number } = {},
+): Promise<PlayResult> {
+  if (notesInFlight) return notesInFlight;
+  const gapSec = (opts.gapMs ?? NOTES_GAP_MS) / 1000;
+  const p = withSampler((T, synth) => {
+    const t0 = T.now();
+    midis.forEach((m, i) => {
+      const time = mode === 'sequence' ? t0 + i * gapSec : t0;
+      synth.triggerAttackRelease(midiToFreq(m, 440), NOTE_SECONDS, time, NOTES_VELOCITY);
+    });
+  }).finally(() => {
+    if (notesInFlight === p) notesInFlight = null;
+  });
+  notesInFlight = p;
   return p;
 }
 

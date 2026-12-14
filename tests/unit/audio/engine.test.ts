@@ -504,3 +504,67 @@ describe('batida com clique', () => {
     expect(clicks).toHaveLength(2);
   });
 });
+
+describe('playNotes', () => {
+  it("'sequence' agenda uma nota a cada 0,7 s, no mesmo Sampler", async () => {
+    vi.resetModules();
+    const { attacks, created } = mockTone(async () => {}, { now: 10 });
+    const { playNotes, playStrum } = await import('../../../src/audio/engine');
+    expect(await playNotes([60, 64], 'sequence')).toEqual({ ok: true });
+    expect(attacks.map((a) => a.time)).toEqual([10, 10.7]);
+    expect(attacks.map((a) => a.freq)).toEqual([60, 64].map((m) => midiToFreq(m, 440)));
+    await playStrum(events);
+    expect(created).toHaveLength(1);
+  });
+
+  it('gapMs muda o espaço entre as notas', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 1 });
+    const { playNotes } = await import('../../../src/audio/engine');
+    await playNotes([60, 64, 67], 'sequence', { gapMs: 500 });
+    expect(attacks.map((a) => a.time)).toEqual([1, 1.5, 2]);
+  });
+
+  it("'together' agenda as notas no mesmo instante", async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { now: 3 });
+    const { playNotes } = await import('../../../src/audio/engine');
+    expect(await playNotes([48, 52, 55], 'together')).toEqual({ ok: true });
+    expect(attacks.map((a) => a.time)).toEqual([3, 3, 3]);
+  });
+
+  it('falha ao carregar o Tone resolve load-failed, sem rejeitar', async () => {
+    vi.resetModules();
+    vi.doMock('tone', () => {
+      throw new Error('boom');
+    });
+    const { playNotes } = await import('../../../src/audio/engine');
+    await expect(playNotes([60, 64], 'sequence')).resolves.toEqual(FAILED);
+  });
+
+  it('amostras que não carregam viram load-failed', async () => {
+    vi.resetModules();
+    const { attacks } = mockTone(async () => {}, { loadError: true });
+    const { playNotes } = await import('../../../src/audio/engine');
+    await expect(playNotes([60], 'together')).resolves.toEqual(FAILED);
+    expect(attacks).toEqual([]);
+  });
+
+  it('um segundo pedido durante o carregamento recebe a mesma promessa', async () => {
+    vi.resetModules();
+    let release!: () => void;
+    const start = vi.fn(() => new Promise<void>((r) => (release = r)));
+    const { attacks } = mockTone(start);
+    const { playNotes, preloadAudio } = await import('../../../src/audio/engine');
+    await preloadAudio();
+    const a = playNotes([60, 64], 'sequence');
+    const b = playNotes([60, 64], 'sequence');
+    expect(b).toBe(a);
+    release();
+    await expect(a).resolves.toEqual({ ok: true });
+    expect(attacks).toHaveLength(2);
+    start.mockImplementation(async () => {});
+    await expect(playNotes([60], 'together')).resolves.toEqual({ ok: true });
+    expect(attacks).toHaveLength(3);
+  });
+});
