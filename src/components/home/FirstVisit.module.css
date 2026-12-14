@@ -86,6 +86,13 @@
   align-items: start;
 }
 
+/* no máximo 2 colunas: continuar e trilha lado a lado; os outros ocupam a linha toda */
+@media (min-width: 40rem) {
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .card {
   display: grid;
   align-content: start;
@@ -97,17 +104,23 @@
   background: var(--surface);
 }
 
-/* desktop: continuar e trilha à esquerda, acorde do dia ocupando 2 linhas à direita,
+/* o ChordCard troca de layout pela largura da TELA (40rem/64rem) e aí precisa de ~36rem:
+   o acorde do dia ocupa a linha inteira até haver espaço para ele numa coluna (80rem) */
+.dayCard,
+.tools,
+.prefsCard {
+  grid-column: 1 / -1;
+}
+
+/* telas largas: continuar e trilha à esquerda, acorde do dia ocupando 2 linhas à direita,
    ferramentas e preferências na largura toda */
-@media (min-width: 60rem) {
+@media (min-width: 80rem) {
   .panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       'cont day'
       'next day'
       'tools tools'
       'prefs prefs';
-    align-items: stretch;
   }
   .cont {
     grid-area: cont;

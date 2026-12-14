@@ -147,3 +147,31 @@ test('desktop usa a largura da tela e não há faixa vazia', async ({ page }, in
   expect(box?.width).toBeGreaterThanOrEqual(1200);
   await expect(page.locator('.finish-band')).toHaveCount(0);
 });
+
+test.describe('painel de quem volta não rola para o lado', () => {
+  for (const width of [320, 700, 800, 960, 1024, 1280, 1440]) {
+    test(`${width} px`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'chromium', 'larguras explícitas: só no desktop');
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          'sup:progress:v1',
+          JSON.stringify({
+            criteria: {},
+            quizzes: {},
+            lastVisited: { path: '/trilha/1/', title: 'Nível 1: Primeiros acordes', at: '2026-12-12T10:00:00Z' },
+          }),
+        );
+      });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('./');
+      await expect(page.getByRole('region', { name: 'Continuar de onde parei' })).toBeVisible();
+      await expect(page.getByRole('img', { name: /^Diagrama de Em/ })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => ({
+        vw: document.documentElement.clientWidth,
+        pageWidth: document.documentElement.scrollWidth,
+      }));
+      expect(m.pageWidth).toBeLessThanOrEqual(m.vw);
+    });
+  }
+});
