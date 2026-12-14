@@ -182,3 +182,47 @@ test.describe('painel de quem volta não rola para o lado', () => {
     });
   }
 });
+
+test('visitar uma música faz a home mostrar "Continuar de onde parei" com ela', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('musicas/ac-dc--back-in-black/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Back In Black');
+  // a trilha de visita grava em localStorage depois da hidratação
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('sup:progress:v1')))
+    .toContain('lastVisited');
+  await page.goto('./');
+  const card = page.getByRole('region', { name: 'Continuar de onde parei' });
+  await expect(card).toBeVisible();
+  const link = card.getByRole('link', { name: /Back In Black/ });
+  await expect(link).toHaveAttribute('href', '/shut-up-and-play/musicas/ac-dc--back-in-black/');
+  await link.click();
+  await expect(page).toHaveURL(/\/musicas\/ac-dc--back-in-black\/$/);
+  expect(errors).toEqual([]);
+});
+
+test('com o nível 0 cumprido, o cartão da trilha mostra o nível 1 com "0 de 4"', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'sup:progress:v1',
+      JSON.stringify({
+        criteria: {
+          'n0-acordes-ritmo': ['2026-12-10', '2026-12-11'],
+          'n0-riffs-solo': ['2026-12-10', '2026-12-11'],
+        },
+        quizzes: { 'n0-teoria': [1, 1], 'n0-ouvido': [1, 1] },
+      }),
+    );
+  });
+  await page.goto('./');
+  const card = page.getByRole('region', { name: 'Próximo passo da trilha' });
+  await expect(card).toBeVisible();
+  await expect(card.getByText(/Nível 1/)).toBeVisible();
+  await expect(card.getByText('0 de 4')).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Abrir o nível 1' })).toHaveAttribute(
+    'href',
+    '/shut-up-and-play/trilha/1/',
+  );
+  expect(errors).toEqual([]);
+});

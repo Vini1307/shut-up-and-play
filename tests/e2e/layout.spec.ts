@@ -46,3 +46,36 @@ test.describe('título pôster em tela de 320 px', () => {
     });
   }
 });
+
+test.describe('home de quem volta, com progresso salvo, a 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('sem rolagem horizontal', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'sup:progress:v1',
+        JSON.stringify({
+          criteria: {
+            'n0-acordes-ritmo': ['2026-12-10', '2026-12-11'],
+            'n0-riffs-solo': ['2026-12-10', '2026-12-11'],
+          },
+          quizzes: { 'n0-teoria': [1, 1], 'n0-ouvido': [1, 1] },
+          lastVisited: {
+            path: '/musicas/ac-dc--back-in-black/',
+            title: 'Back In Black',
+            at: '2026-12-12T10:00:00Z',
+          },
+        }),
+      );
+    });
+    await page.goto('');
+    await expect(page.getByRole('region', { name: 'Continuar de onde parei' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Próximo passo da trilha' })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => ({
+      vw: document.documentElement.clientWidth,
+      pageWidth: document.documentElement.scrollWidth,
+    }));
+    expect(m.pageWidth).toBeLessThanOrEqual(m.vw);
+  });
+});
