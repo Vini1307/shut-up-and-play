@@ -1,0 +1,132 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const BASE = '/shut-up-and-play/';
+const LA_PENTA = 'escalas/la/pentatonica-menor/';
+
+/** Erros de console e exceções não tratadas da página. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+/** A ilha é client:load (vem renderizada do servidor): espera o Astro tirar o `ssr` ao hidratar. */
+async function waitForExplorer(page: Page) {
+  await expect(page.locator('astro-island[component-export="ScaleExplorer"]:not([ssr])')).toBeAttached();
+}
+
+/** O braço da ilha (o SVG do Fretboard). */
+const board = (page: Page) => page.getByRole('img', { name: /braço inteiro|desenho \d/ });
+
+test.describe('página de escala sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('Lá pentatônica menor: título, notas e graus em texto estático', async ({ page }) => {
+    await page.goto(LA_PENTA);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lá pentatônica menor');
+    await expect(page.getByTestId('notas')).toHaveText('A C D E G');
+    await expect(page.getByTestId('graus')).toHaveText('1 ♭3 4 5 ♭7');
+    // relativa e acordes também ficam legíveis sem JS
+    await expect(page.getByRole('link', { name: 'Dó pentatônica maior' }).first()).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Acordes da escala' }).getByRole('link', { name: 'Am', exact: true })).toBeVisible();
+  });
+});
+
+test.describe('página de escala', () => {
+  test('mostra o h1, as notas e o braço depois da hidratação, sem erros', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto(LA_PENTA);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lá pentatônica menor');
+    await expect(page.getByText('Escala', { exact: true }).first()).toBeVisible();
+    await expect(page.getByTestId('notas')).toHaveText('A C D E G');
+    await waitForExplorer(page);
+    await expect(board(page)).toBeVisible();
+    await expect(board(page)).toHaveAccessibleName(/braço inteiro/);
+    expect(errors).toEqual([]);
+  });
+
+  test('"Desenho 2" grava ?desenho=2 e recarregar mantém a vista', async ({ page }) => {
+    await page.goto(LA_PENTA);
+    await waitForExplorer(page);
+    await page.getByRole('button', { name: 'Desenho 2' }).click();
+    await expect(page).toHaveURL(/\?desenho=2$/);
+    await expect(board(page)).toHaveAccessibleName(/desenho 2/);
+
+    await page.reload();
+    await waitForExplorer(page);
+    await expect(page).toHaveURL(/\?desenho=2$/);
+    await expect(page.getByRole('button', { name: 'Desenho 2' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(board(page)).toHaveAccessibleName(/desenho 2/);
+  });
+
+  test('o link da relativa abre Dó pentatônica maior', async ({ page }) => {
+    await page.goto(LA_PENTA);
+    const rel = page.getByRole('region', { name: 'Mesmas notas, outra tônica' }).getByRole('link', {
+      name: 'Dó pentatônica maior',
+    });
+    await expect(rel).toHaveAttribute('href', `${BASE}escalas/do/pentatonica-maior/`);
+    await rel.click();
+    await expect(page).toHaveURL(new RegExp(`${BASE}escalas/do/pentatonica-maior/$`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dó pentatônica maior');
+  });
+
+  test('um chip de acorde abre o popover', async ({ page }, info) => {
+    const chords = page.getByRole('region', { name: 'Acordes da escala' });
+    await page.goto(LA_PENTA);
+    await expect(chords.locator('[popover]').first()).toBeAttached();
+    const chip = chords.getByRole('link', { name: 'Am', exact: true });
+    if (info.project.name === 'chromium') await chip.hover();
+    else await chip.tap();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip.getByRole('img', { name: /^Diagrama de Am\b/ })).toBeVisible();
+  });
+
+  test('o item "Ferramentas" da navegação principal fica marcado', async ({ page }) => {
+    for (const route of ['escalas/', LA_PENTA]) {
+      await page.goto(route);
+      await expect(page.getByRole('navigation', { name: 'Principal' }).locator('[aria-current="page"]')).toHaveText(
+        /Ferramentas/,
+      );
+    }
+  });
+});
+
+test.describe('escalas a 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  for (const route of ['escalas/', LA_PENTA]) {
+    test(`/${route}: sem rolagem horizontal e o braço inteiro fica vertical`, async ({ page }) => {
+      await page.goto(route);
+      await waitForExplorer(page);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(board(page)).toHaveAttribute('data-orientation', 'vertical');
+      const m = await page.evaluate(() => ({
+        vw: document.documentElement.clientWidth,
+        pageWidth: document.documentElement.scrollWidth,
+      }));
+      expect(m.pageWidth).toBeLessThanOrEqual(m.vw);
+    });
+  }
+});
+
+test.describe('índice /escalas/', () => {
+  test('explicação, explorador aberto em Lá pentatônica menor e os 60 links', async ({ page }) => {
+    await page.goto('escalas/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await waitForExplorer(page);
+    await expect(board(page)).toHaveAccessibleName(/Pentatônica menor de Lá, braço inteiro/);
+    const hrefs = await page
+      .locator('[data-scale-grid] a[href]')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    expect(new Set(hrefs).size).toBe(60);
+    for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}escalas/[a-z-]+/[a-z-]+/$`));
+    await expect(page.getByRole('link', { name: 'Fá♯ menor natural' })).toHaveAttribute(
+      'href',
+      `${BASE}escalas/fa-sustenido/menor/`,
+    );
+  });
+});

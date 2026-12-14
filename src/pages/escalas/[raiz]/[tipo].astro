@@ -1,0 +1,291 @@
+---
+// Uma página estática por escala (12 tônicas × 5 tipos). Notas, graus, relativa e acordes
+// ficam em texto estático (legíveis sem JS); a ilha ScaleExplorer desenha o braço e toca.
+import { getEntry } from 'astro:content';
+import Acorde from '../../../components/chord/Acorde.astro';
+import BaseLayout from '../../../components/layout/BaseLayout.astro';
+import { ScaleExplorer } from '../../../components/scale/ScaleExplorer';
+import { scalePath, scaleStaticPaths, scaleTitle } from '../../../lib/scaleRoutes';
+import { url } from '../../../lib/url';
+import {
+  ROOTS,
+  getScaleType,
+  noteSymbol,
+  relativeScale,
+  scaleChords,
+  scaleNotes,
+  toPitchClass,
+  type ScaleTypeId,
+} from '../../../theory';
+
+export function getStaticPaths() {
+  return scaleStaticPaths();
+}
+
+interface Props {
+  rootSlug: string;
+  type: ScaleTypeId;
+}
+
+const { rootSlug, type } = Astro.props;
+const tonic = ROOTS.find((r) => r.slug === rootSlug)!.note;
+
+const text = await getEntry('scaleTypes', type);
+if (!text) throw new Error(`Sem texto para o tipo de escala ${type}`);
+const t = text.data;
+
+const name = scaleTitle(tonic, type);
+const notes = scaleNotes(tonic, type).map(noteSymbol);
+const degrees = getScaleType(type).degrees;
+const chords = scaleChords(tonic, type);
+
+const fullTitle = `Escala ${name} na guitarra: notas, desenhos e som | Shut Up & Play`;
+const description = `${name} na guitarra: as notas (${notes.join(' ')}), os desenhos no braço e o som. ${t.personality}`;
+
+// relativa: link estático para a página canônica (a tônica já vem na grafia de ROOTS)
+const rel = relativeScale(tonic, type);
+const relative = rel
+  ? {
+      name: scaleTitle(rel.tonic, rel.type),
+      href: scalePath(ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(rel.tonic))!.slug, rel.type),
+    }
+  : null;
+
+// veja também: os tipos relacionados na mesma tônica e os conceitos
+const related = t.related.map((id) => ({ name: scaleTitle(tonic, id), href: scalePath(rootSlug, id) }));
+const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('concepts', id)))).flatMap((c) =>
+  c ? [{ id: c.id, title: c.data.title, summary: c.data.summary }] : [],
+);
+---
+
+<BaseLayout title={`Escala ${name}`} fullTitle={fullTitle} description={description}>
+  <article class="scale-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Escala</p>
+        <h1>{name}</h1>
+      </div>
+      <p class="lead">{t.personality}</p>
+      <dl class="facts">
+        <div>
+          <dt>Notas</dt>
+          <dd class="mono" data-testid="notas">{notes.join(' ')}</dd>
+        </div>
+        <div>
+          <dt>Graus</dt>
+          <dd class="mono" data-testid="graus">{degrees.join(' ')}</dd>
+        </div>
+      </dl>
+      <p>{t.sound}</p>
+      <p>{t.whenToUse}</p>
+    </header>
+
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <p>{t.howTo}</p>
+    </section>
+
+    <section class="tool" aria-labelledby="ferramenta">
+      <h2 id="ferramenta" class="visually-hidden">Braço da guitarra: {name}</h2>
+      <ScaleExplorer client:load rootSlug={rootSlug} type={type} showLinks={false} />
+    </section>
+
+    <div class="guide">
+      <section aria-labelledby="dica">
+        <h2 id="dica">Dica</h2>
+        <p>{t.tip}</p>
+      </section>
+      <section aria-labelledby="teoria">
+        <h2 id="teoria">Teoria para iniciante</h2>
+        <p>{t.theory}</p>
+      </section>
+    </div>
+
+    <section aria-labelledby="relativa">
+      <h2 id="relativa">Mesmas notas, outra tônica</h2>
+      <p>{t.relativeText}</p>
+      {
+        relative && (
+          <p>
+            <a class="relative" href={relative.href} data-relative>
+              {relative.name}
+            </a>
+          </p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="acordes">
+      <h2 id="acordes">Acordes da escala</h2>
+      <p class="muted">Passe o mouse ou toque num acorde para ver o desenho.</p>
+      <ul class="chord-links">
+        {
+          chords.map((c) => (
+            <li>
+              <Acorde s={c.symbol} />
+              <span class="link-name">{c.note ? `${c.degree} (${c.note})` : c.degree}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>{t.commonMistake}</p>
+    </section>
+
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <div class="see-also-grid">
+        <div>
+          <h3>Na mesma tônica</h3>
+          <ul class="links">
+            {
+              related.map((r) => (
+                <li>
+                  <a href={r.href}>{r.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          concepts.length > 0 && (
+            <div>
+              <h3>Conceitos</h3>
+              <ul class="concepts">
+                {concepts.map((c) => (
+                  <li data-concept={c.id}>
+                    <a href={url(`/conceitos/${c.id}/`)}>
+                      <strong>{c.title}</strong>
+                    </a>
+                    <span class="muted">{c.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <div>
+          <h3>Todas as escalas</h3>
+          <ul class="links">
+            <li>
+              <a href={url('/escalas/')}>Escalas</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .scale-page {
+    display: grid;
+    /* sem isto a trilha cresce até o maior conteúdo e a página ganha rolagem lateral no celular */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+  }
+  .facts dt {
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .facts dd {
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  /* Dica e Teoria: lado a lado em telas largas */
+  .guide {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 64rem) {
+    .guide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-7);
+    }
+  }
+
+  .relative,
+  .links a,
+  .concepts a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+  .relative {
+    font-weight: 600;
+    font-size: var(--step-1);
+  }
+
+  .mistake {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+
+  .chord-links,
+  .links,
+  .concepts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .concepts li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* o chip do <Acorde> herda o tamanho da linha */
+  .chord-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+  }
+  .chord-links li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: var(--step-2);
+  }
+  .link-name {
+    font-size: var(--step-0);
+    color: var(--muted);
+  }
+
+  .see-also-grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .see-also h3 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-2);
+  }
+</style>

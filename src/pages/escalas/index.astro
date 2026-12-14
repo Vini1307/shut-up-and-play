@@ -1,0 +1,118 @@
+---
+// Índice das escalas: explicação curta, uma grade de links (5 tipos × 12 tônicas) e o
+// explorador já aberto em Lá pentatônica menor.
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { ScaleExplorer } from '../../components/scale/ScaleExplorer';
+import { scalePath, scaleTitle } from '../../lib/scaleRoutes';
+import { ROOTS, SCALE_TYPES, notePt } from '../../theory';
+
+const rows = SCALE_TYPES.map((t) => ({
+  id: t.id,
+  name: t.name,
+  links: ROOTS.map((r) => ({
+    pt: notePt(r.note),
+    rest: scaleTitle(r.note, t.id).slice(notePt(r.note).length),
+    href: scalePath(r.slug, t.id),
+  })),
+}));
+---
+
+<BaseLayout
+  title="Escalas"
+  fullTitle="Escalas na guitarra: pentatônica, blues, maior e menor | Shut Up & Play"
+  description="Pentatônica menor e maior, escala blues, maior e menor natural em todas as 12 tônicas, com as notas, os desenhos no braço inteiro e o som."
+>
+  <article class="scales-index">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Escalas</p>
+        <h1>Escalas no braço</h1>
+      </div>
+      <p class="lead">
+        Escala é o conjunto de notas que você usa para solar e criar riffs num tom. Comece pela pentatônica menor:
+        é a mais usada no rock, no blues e no metal.
+      </p>
+      <p>
+        Escolha a tônica e o tipo. Veja as notas no braço inteiro ou num desenho de cada vez, e toque “Ouvir a
+        escala” para ouvir do grave ao agudo.
+      </p>
+    </header>
+
+    <section class="tool" aria-labelledby="explorador">
+      <h2 id="explorador" class="visually-hidden">Explorador de escalas</h2>
+      <ScaleExplorer client:load rootSlug="la" type="pentatonica-menor" />
+    </section>
+
+    <section class="all" aria-labelledby="todas">
+      <h2 id="todas">Todas as escalas</h2>
+      <div class="grid" data-scale-grid>
+        {
+          rows.map((row) => (
+            <div class="row">
+              <h3 id={`tipo-${row.id}`}>{row.name}</h3>
+              <ul aria-labelledby={`tipo-${row.id}`}>
+                {row.links.map((l) => (
+                  <li>
+                    <a href={l.href}>
+                      {l.pt}
+                      <span class="visually-hidden">{l.rest}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .scales-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+
+  .all {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .all h2 {
+    font-size: var(--step-3);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .row {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .row h3 {
+    font-size: var(--step-1);
+  }
+  .row ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
+  .row a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    font-weight: 600;
+  }
+</style>

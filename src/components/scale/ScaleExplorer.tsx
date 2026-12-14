@@ -32,6 +32,11 @@ import styles from './ScaleExplorer.module.css';
 export interface ScaleExplorerProps {
   rootSlug: string;
   type: ScaleTypeId;
+  /**
+   * Relativa e acordes abaixo do braço. A página da escala passa `false`: ela já mostra os dois
+   * em texto estático, legível sem JS.
+   */
+  showLinks?: boolean;
 }
 
 /** Espaço entre as notas de "Ouvir a escala". */
@@ -116,7 +121,7 @@ function useWideContainer(ref: RefObject<HTMLElement | null>): boolean {
 }
 
 /** Ferramenta da página de escala: seletor, afinação, rótulos, braço/desenhos e "Ouvir". */
-export function ScaleExplorer({ rootSlug, type }: ScaleExplorerProps) {
+export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplorerProps) {
   const { labelMode, leftHanded } = useStore($settings);
   const root = ROOTS.find((r) => r.slug === rootSlug);
   const tonic = root?.note ?? ROOTS[0]!.note;
@@ -315,29 +320,31 @@ export function ScaleExplorer({ rootSlug, type }: ScaleExplorerProps) {
         </div>
       </div>
 
-      <div className={styles.below}>
-        {relative && relativeSlug && (
+      {showLinks && (
+        <div className={styles.below}>
+          {relative && relativeSlug && (
+            <section>
+              <h2 className={styles.sectionTitle}>Mesmas notas, outra tônica</h2>
+              <a className={styles.relative} href={scalePath(relativeSlug, relative.type, { tuning: tuningId })}>
+                {`${getScaleType(relative.type).name} de ${notePt(relative.tonic)}`}
+              </a>
+            </section>
+          )}
           <section>
-            <h2 className={styles.sectionTitle}>Mesmas notas, outra tônica</h2>
-            <a className={styles.relative} href={scalePath(relativeSlug, relative.type, { tuning: tuningId })}>
-              {`${getScaleType(relative.type).name} de ${notePt(relative.tonic)}`}
-            </a>
+            <h2 className={styles.sectionTitle}>Acordes da escala</h2>
+            <ul className={styles.chords}>
+              {chords.map((c) => (
+                <li key={`${c.degree}-${c.symbol}`}>
+                  <ChordPopover symbol={c.symbol} tuning={tuningId} />
+                  <span className={styles.degree}>
+                    {c.note ? `${c.degree} (${c.note})` : c.degree}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
-        )}
-        <section>
-          <h2 className={styles.sectionTitle}>Acordes da escala</h2>
-          <ul className={styles.chords}>
-            {chords.map((c) => (
-              <li key={`${c.degree}-${c.symbol}`}>
-                <ChordPopover symbol={c.symbol} tuning={tuningId} />
-                <span className={styles.degree}>
-                  {c.note ? `${c.degree} (${c.note})` : c.degree}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

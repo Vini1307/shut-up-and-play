@@ -6,8 +6,9 @@ import {
   scaleFromSlugs,
   scalePath,
   scaleStaticPaths,
+  scaleTitle,
 } from '../../../src/lib/scaleRoutes';
-import { noteSymbol } from '../../../src/theory';
+import { ROOTS, noteSymbol } from '../../../src/theory';
 
 describe('scalePath', () => {
   it('usa o prefixo base e o formato /escalas/<raiz>/<tipo>/', () => {
@@ -74,5 +75,16 @@ describe('resolveShapeParam', () => {
   });
   it('reexporta resolveTuningParam', () => {
     expect(resolveTuningParam('?afinacao=drop-d', 'padrao').tuning).toBe('drop-d');
+  });
+});
+
+describe('scaleTitle', () => {
+  const note = (slug: string) => ROOTS.find((r) => r.slug === slug)!.note;
+  it('nome com a tônica em português e ♯/♭ unicode', () => {
+    expect(scaleTitle(note('la'), 'pentatonica-menor')).toBe('Lá pentatônica menor');
+    expect(scaleTitle(note('do'), 'pentatonica-maior')).toBe('Dó pentatônica maior');
+    expect(scaleTitle(note('do'), 'maior')).toBe('Dó maior');
+    expect(scaleTitle(note('fa-sustenido'), 'menor')).toBe('Fá♯ menor natural');
+    expect(scaleTitle(note('mi-bemol'), 'blues')).toBe('Mi♭ blues');
   });
 });

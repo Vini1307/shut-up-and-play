@@ -1,4 +1,4 @@
-import { ROOTS, SCALE_TYPES, type ScaleTypeId, type SpelledNote, type TuningId } from '../theory';
+import { ROOTS, SCALE_TYPES, notePt, type ScaleTypeId, type SpelledNote, type TuningId } from '../theory';
 import { url } from './url';
 
 export { resolveTuningParam } from './chordRoutes';
@@ -16,6 +16,19 @@ export function scalePath(
   if (opts.shape) params.set('desenho', String(opts.shape));
   const query = params.toString();
   return url(`/escalas/${rootSlug}/${type}/${query ? `?${query}` : ''}`);
+}
+
+const TITLE_SUFFIX: Record<ScaleTypeId, string> = {
+  maior: 'maior',
+  menor: 'menor natural',
+  'pentatonica-menor': 'pentatônica menor',
+  'pentatonica-maior': 'pentatônica maior',
+  blues: 'blues',
+};
+
+/** Nome da escala com a tônica, como no título da página: "Lá pentatônica menor", "Fá♯ menor natural". */
+export function scaleTitle(tonic: SpelledNote, type: ScaleTypeId): string {
+  return `${notePt(tonic)} ${TITLE_SUFFIX[type]}`;
 }
 
 export function scaleStaticPaths(): {

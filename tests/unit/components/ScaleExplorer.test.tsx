@@ -195,6 +195,13 @@ describe('ScaleExplorer', () => {
     expect(am.closest('li')!.textContent).toContain('i');
   });
 
+  it('showLinks={false} esconde a relativa e os acordes (a página já os mostra em texto estático)', () => {
+    render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" showLinks={false} />);
+    expect(screen.queryByText(/Mesmas notas, outra tônica/)).toBeNull();
+    expect(screen.queryByText(/Acordes da escala/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ouvir a escala' })).toBeTruthy();
+  });
+
   it('o seletor de tônica e tipo navega para a página da escala, mantendo a afinação', () => {
     const assign = vi.fn();
     const original = window.location.assign;
