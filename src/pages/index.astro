@@ -1,7 +1,30 @@
 ---
+import { getCollection } from 'astro:content';
 import { FirstVisit } from '../components/home/FirstVisit';
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import type { PanelLevel, PanelSong } from '../lib/homePanel';
+import { songDisplayTitle } from '../lib/songs';
+import { PUBLISHED_LEVELS, TRACK_IDS } from '../lib/trailProgress';
 import { url } from '../lib/url';
+
+// dados do painel de quem volta: níveis publicados e músicas verificadas (caminhos sem base)
+const published = new Set<number>(PUBLISHED_LEVELS);
+const levels: PanelLevel[] = (await getCollection('levels', (l) => published.has(l.data.level)))
+  .map((l) => ({
+    level: l.data.level,
+    name: l.data.name,
+    tracks: TRACK_IDS.map((track) => ({ track, criterion: l.data.tracks[track].criterion })),
+  }))
+  .sort((a, b) => a.level - b.level);
+
+const songs: PanelSong[] = (await getCollection('songs', (s) => s.data.verified))
+  .map((s) => ({
+    id: s.id,
+    title: songDisplayTitle(s.data),
+    artist: s.data.artist,
+    path: `/musicas/${s.id}/`,
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
 ---
 
 <BaseLayout
@@ -17,7 +40,7 @@ import { url } from '../lib/url';
 
   {/* client:only: a ilha lê preferências salvas no localStorage ao importar */}
   <div class="island">
-    <FirstVisit client:only="react" />
+    <FirstVisit client:only="react" levels={levels} songs={songs} />
   </div>
 
   <p class="credits muted">

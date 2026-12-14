@@ -63,24 +63,132 @@
   font-weight: 600;
 }
 
-/* ---------- visitas seguintes ---------- */
-.dayRow {
-  display: grid;
-  gap: var(--space-7);
-}
-
+/* ---------- acorde do dia (nas duas visitas) ---------- */
 .day {
   display: grid;
   gap: var(--space-3);
 }
 
-.dayTitle {
+.cardTitle {
   font-family: var(--font-sans);
   font-size: var(--step-0);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
+}
+
+/* ---------- visitas seguintes: painel em grade (uma coluna no celular) ---------- */
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+/* desktop: continuar e trilha à esquerda, acorde do dia ocupando 2 linhas à direita,
+   ferramentas e preferências na largura toda */
+@media (min-width: 60rem) {
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'cont day'
+      'next day'
+      'tools tools'
+      'prefs prefs';
+    align-items: stretch;
+  }
+  .cont {
+    grid-area: cont;
+  }
+  .next {
+    grid-area: next;
+  }
+  .dayCard {
+    grid-area: day;
+  }
+  .tools {
+    grid-area: tools;
+  }
+  .prefsCard {
+    grid-area: prefs;
+  }
+}
+
+.big {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.levelName {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.criterion {
+  margin: 0;
+}
+
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+
+.song {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.songTitle {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.songLink {
+  display: grid;
+  min-height: var(--tap);
+  align-content: center;
+  text-decoration: none;
+}
+.songLink:hover .songName {
+  text-decoration: underline;
+}
+
+.songName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.songArtist {
+  color: var(--muted);
+  font-size: var(--step--1);
 }
 
 .shortcuts ul {
@@ -107,18 +215,15 @@
   }
 }
 
-/* telas largas: cartão à esquerda (~60%), atalhos à direita */
 @media (min-width: 64rem) {
-  .dayRow {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-    gap: var(--space-7) var(--space-8);
-  }
   .shortcuts ul {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .shortcuts li:nth-child(even) {
     border-left: 0;
+  }
+  .shortcuts li:not(:nth-child(4n + 1)) {
+    border-left: 1px solid var(--border);
   }
 }
 
@@ -164,4 +269,9 @@
 
 .lefty {
   max-width: 28rem;
+}
+
+/* no painel, preferências viram um cartão como os outros */
+.prefsCard {
+  gap: var(--space-5);
 }

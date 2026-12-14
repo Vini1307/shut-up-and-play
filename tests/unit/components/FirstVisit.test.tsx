@@ -1,0 +1,168 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FirstVisit } from '../../../src/components/home/FirstVisit';
+import type { PanelLevel, PanelSong } from '../../../src/lib/homePanel';
+import { localDay, type Criterion } from '../../../src/lib/trailProgress';
+import { $progress, type Progress } from '../../../src/stores/progress';
+
+vi.mock('../../../src/audio/engine', () => ({
+  playStrum: vi.fn(async () => ({ ok: true })),
+  playNotes: vi.fn(async () => ({ ok: true })),
+  preloadAudio: vi.fn(async () => {}),
+  preloadSamples: vi.fn(async () => {}),
+}));
+
+const exec = (id: string, text: string): Criterion => ({
+  id,
+  text,
+  kind: 'execucao',
+  bpm: 60,
+});
+
+function level(n: number, name: string): PanelLevel {
+  return {
+    level: n,
+    name,
+    tracks: [
+      {
+        track: 'acordes-ritmo',
+        criterion: exec(`n${n}-acordes-ritmo`, `Batida do nível ${n}`),
+      },
+      {
+        track: 'riffs-solo',
+        criterion: exec(`n${n}-riffs-solo`, `Riff do nível ${n}`),
+      },
+      {
+        track: 'teoria',
+        criterion: exec(`n${n}-teoria`, `Teoria do nível ${n}`),
+      },
+      {
+        track: 'ouvido',
+        criterion: exec(`n${n}-ouvido`, `Ouvido do nível ${n}`),
+      },
+    ],
+  };
+}
+
+const LEVELS = [level(0, 'Primeiros passos'), level(1, 'Primeiros acordes'), level(2, 'Trocas e riffs')];
+const SONGS: PanelSong[] = [
+  { id: 'a', title: 'Canção A', artist: 'Banda A', path: '/musicas/a/' },
+  { id: 'b', title: 'Canção B', artist: 'Banda B', path: '/musicas/b/' },
+];
+
+/** Semeia o progresso no armazenamento e no store: a home passa a ser "visita seguinte". */
+function seed(p: Progress) {
+  localStorage.setItem('sup:progress:v1', JSON.stringify(p));
+  $progress.set(p);
+}
+
+const panel = (name: string) => screen.getByRole('region', { name });
+
+beforeEach(() => {
+  // o store grava ao mudar: zera primeiro, limpa depois, para a home ver "primeira visita"
+  $progress.set({ criteria: {}, quizzes: {} });
+  localStorage.clear();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('FirstVisit', () => {
+  it('primeira visita: "Comece aqui" e o acorde do dia, sem o painel', () => {
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const start = screen.getByRole('link', { name: 'Comece aqui' });
+    expect(start.getAttribute('href')).toMatch(/\/trilha\/0\/$/);
+    expect(panel('Acorde do dia')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Continuar de onde parei' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Próximo passo da trilha' })).toBeNull();
+  });
+
+  it('visita seguinte: continuar, próximo passo, acorde e música do dia', () => {
+    seed({
+      criteria: {},
+      quizzes: {},
+      lastVisited: {
+        path: '/trilha/1/',
+        title: 'Nível 1',
+        at: new Date().toISOString(),
+      },
+    });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    expect(screen.queryByRole('link', { name: 'Comece aqui' })).toBeNull();
+
+    const cont = within(panel('Continuar de onde parei')).getByRole('link', {
+      name: /Nível 1/,
+    });
+    expect(cont.getAttribute('href')).toMatch(/\/trilha\/1\/$/);
+
+    const next = panel('Próximo passo da trilha');
+    expect(within(next).getByText('Nível 0: Primeiros passos')).toBeTruthy();
+    expect(within(next).getByText(/0 de 4/)).toBeTruthy();
+    expect(within(next).getByText(/Acordes & Ritmo: Batida do nível 0/)).toBeTruthy();
+    const open = within(next).getByRole('link', { name: 'Abrir o nível 0' });
+    expect(open.getAttribute('href')).toMatch(/\/trilha\/0\/$/);
+
+    const day = panel('Acorde do dia');
+    expect(within(day).getByRole('img', { name: /^Diagrama de / })).toBeTruthy();
+    expect(within(day).getByText('Música do dia')).toBeTruthy();
+    const song = within(day).getByRole('link', { name: /Canção [AB]/ });
+    expect(song.getAttribute('href')).toMatch(/\/musicas\/[ab]\/$/);
+
+    expect(panel('Ferramentas')).toBeTruthy();
+    expect(panel('Do seu jeito')).toBeTruthy();
+  });
+
+  it('sem músicas, a linha da música do dia some', () => {
+    seed({ criteria: {}, quizzes: {} });
+    render(<FirstVisit levels={LEVELS} songs={[]} />);
+    expect(within(panel('Acorde do dia')).queryByText('Música do dia')).toBeNull();
+  });
+
+  it('lastVisited externo: fallback "Comece pela trilha"', () => {
+    seed({
+      criteria: {},
+      quizzes: {},
+      lastVisited: {
+        path: 'https://x.com/',
+        title: 'Fora',
+        at: new Date().toISOString(),
+      },
+    });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const cont = panel('Continuar de onde parei');
+    const link = within(cont).getByRole('link', { name: /Comece pela trilha/ });
+    expect(link.getAttribute('href')).toMatch(/\/trilha\/0\/$/);
+    expect(within(cont).queryByText('Fora')).toBeNull();
+  });
+
+  it('todos os critérios cumpridos: texto de concluído', () => {
+    const days = ['2026-01-01', '2026-01-02'];
+    const criteria: Record<string, string[]> = {};
+    for (const lv of LEVELS) for (const t of lv.tracks) criteria[t.criterion.id] = days;
+    seed({ criteria, quizzes: {} });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const next = panel('Próximo passo da trilha');
+    expect(within(next).getByText('Você concluiu os níveis 0–2. Os próximos chegam em breve.')).toBeTruthy();
+    expect(within(next).getByRole('link').getAttribute('href')).toMatch(/\/trilha\/$/);
+  });
+
+  it('o acorde do dia muda de um dia para o outro', () => {
+    seed({ criteria: {}, quizzes: {} });
+    const chordName = () =>
+      within(panel('Acorde do dia'))
+        .getByRole('img', { name: /^Diagrama de / })
+        .getAttribute('aria-label');
+
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const first = chordName();
+    cleanup();
+
+    vi.setSystemTime(new Date(2026, 11, 14, 12));
+    expect(localDay(new Date())).toBe('2026-12-14');
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    expect(chordName()).not.toBe(first);
+  });
+});

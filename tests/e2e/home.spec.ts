@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// o acorde do dia roda por dia (DAY_CHORDS); 13/12/2026 cai em Em, que estes testes esperam
+const EM_DAY = new Date('2026-12-13T12:00:00');
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(EM_DAY);
+});
+
 /** Erros de console e exceções não tratadas da página. */
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
