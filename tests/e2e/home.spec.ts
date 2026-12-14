@@ -149,7 +149,7 @@ test('desktop usa a largura da tela e não há faixa vazia', async ({ page }, in
 });
 
 test.describe('painel de quem volta não rola para o lado', () => {
-  for (const width of [320, 700, 800, 960, 1024, 1280, 1440]) {
+  for (const width of [320, 700, 800, 960, 1024, 1280, 1320, 1360, 1440]) {
     test(`${width} px`, async ({ page }, info) => {
       test.skip(info.project.name !== 'chromium', 'larguras explícitas: só no desktop');
       await page.addInitScript(() => {
@@ -172,6 +172,13 @@ test.describe('painel de quem volta não rola para o lado', () => {
         pageWidth: document.documentElement.scrollWidth,
       }));
       expect(m.pageWidth).toBeLessThanOrEqual(m.vw);
+      // nada do ChordCard passa da borda dele (o cartão do acorde pode ficar estreito sem rolar a página)
+      const spill = await page.evaluate(() => {
+        const card = document.querySelector('section[aria-labelledby="dia-titulo"] > h2 + *')!;
+        const right = card.getBoundingClientRect().right;
+        return Math.max(0, ...[...card.querySelectorAll('*')].map((el) => el.getBoundingClientRect().right - right));
+      });
+      expect(spill).toBeLessThanOrEqual(0.5);
     });
   }
 });

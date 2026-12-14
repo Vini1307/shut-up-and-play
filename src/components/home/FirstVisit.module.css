@@ -104,8 +104,8 @@
   background: var(--surface);
 }
 
-/* o ChordCard troca de layout pela largura da TELA (40rem/64rem) e aí precisa de ~36rem:
-   o acorde do dia ocupa a linha inteira até haver espaço para ele numa coluna (80rem) */
+/* o ChordCard troca de layout pela largura da TELA (40rem/64rem) e a partir de 64rem precisa de
+   ~547 px: o acorde do dia ocupa a linha inteira até haver espaço para ele numa coluna (85rem) */
 .dayCard,
 .tools,
 .prefsCard {
@@ -114,8 +114,10 @@
 
 /* telas largas: continuar e trilha à esquerda, acorde do dia ocupando 2 linhas à direita,
    ferramentas e preferências na largura toda */
-@media (min-width: 80rem) {
+@media (min-width: 85rem) {
   .panel {
+    /* a 2ª linha absorve a altura do acorde: continuar e trilha ficam juntos no topo */
+    grid-template-rows: auto 1fr auto auto;
     grid-template-areas:
       'cont day'
       'next day'
