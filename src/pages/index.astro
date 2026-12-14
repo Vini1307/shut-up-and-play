@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import { FirstVisit } from '../components/home/FirstVisit';
+// O Astro não inclui o CSS do braço aninhado em FirstVisit (client:only) no build.
+import '../components/fretboard/Fretboard.module.css';
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import type { PanelLevel, PanelSong } from '../lib/homePanel';
 import { songDisplayTitle } from '../lib/songs';
