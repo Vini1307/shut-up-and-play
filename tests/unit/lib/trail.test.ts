@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { songSchema } from '../../../src/content/schemas';
-import { LEVEL_NAMES, levelPath, songsForLevel } from '../../../src/lib/trail';
+import { LEVEL_NAMES, levelPath, songsForLevel, toolPath } from '../../../src/lib/trail';
 import type { SongData } from '../../../src/lib/songs';
 
 const twoSources = [
@@ -78,5 +78,21 @@ describe('LEVEL_NAMES', () => {
     expect(LEVEL_NAMES[0]).toBe('Primeiros passos');
     expect(LEVEL_NAMES[2]).toBe('Power chords, palm mute e shuffle');
     expect(LEVEL_NAMES[7]).toBe('Harmonia avançada e ritmo');
+  });
+});
+
+describe('toolPath', () => {
+  it('põe a barra final antes da query (trailingSlash: always)', () => {
+    expect(toolPath('afinador')).toBe('/afinador/');
+    expect(toolPath('acordes/mi/menor')).toBe('/acordes/mi/menor/');
+    expect(toolPath('metronomo?bpm=60')).toBe('/metronomo/?bpm=60');
+    expect(toolPath('campo-harmonico?tom=la&modo=maior&p=I-IV-V-IV&bpm=80')).toBe(
+      '/campo-harmonico/?tom=la&modo=maior&p=I-IV-V-IV&bpm=80',
+    );
+  });
+
+  it('não duplica barras', () => {
+    expect(toolPath('/afinador/')).toBe('/afinador/');
+    expect(toolPath('metronomo/?bpm=60')).toBe('/metronomo/?bpm=60');
   });
 });

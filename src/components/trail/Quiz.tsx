@@ -192,14 +192,22 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
     </p>
   );
 
+  // região viva sempre montada (primeiro filho nas duas telas, o React a preserva): só o texto muda,
+  // então o leitor de tela anuncia a nota final. Vazia, fica fora do fluxo para não abrir espaço.
+  const scoreRegion = (
+    <div role="status" className={result ? undefined : 'visually-hidden'}>
+      {result && (
+        <p className={styles.score}>
+          Você acertou {result.correct} de {result.total}
+        </p>
+      )}
+    </div>
+  );
+
   if (!qs || !q) {
     return (
       <div className={styles.quiz}>
-        {result && (
-          <p className={styles.score} role="status">
-            Você acertou {result.correct} de {result.total}
-          </p>
-        )}
+        {scoreRegion}
         {statusLine}
         <button
           ref={startRef}
@@ -220,6 +228,7 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
 
   return (
     <div className={styles.quiz} onKeyDown={onKeyDown}>
+      {scoreRegion}
       <p className={styles.counter}>
         Pergunta {index + 1} de {qs.length}
       </p>
@@ -286,7 +295,7 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
       <div className={styles.actions}>
         {answered && (
           <button ref={nextRef} type="button" className={styles.primary} onClick={next}>
-            Próxima
+            {index + 1 < qs.length ? 'Próxima' : 'Ver resultado'}
           </button>
         )}
         <button type="button" className={styles.secondary} onClick={startRound}>

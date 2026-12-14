@@ -19,6 +19,17 @@ export function levelPath(n: number): string {
 }
 
 /**
+ * Caminho da ferramenta de um conceito (`metronomo?bpm=60` → `/metronomo/?bpm=60`), sem a base:
+ * o site usa `trailingSlash: 'always'`, então a barra vai antes da query.
+ */
+export function toolPath(tool: string): string {
+  const q = tool.indexOf('?');
+  const path = (q === -1 ? tool : tool.slice(0, q)).replace(/^\/+|\/+$/g, '');
+  const query = q === -1 ? '' : tool.slice(q + 1);
+  return `/${path}/${query ? `?${query}` : ''}`;
+}
+
+/**
  * Músicas verificadas com ao menos um exemplo do nível, com só os exemplos dele,
  * ordenadas pelo título exibido.
  */

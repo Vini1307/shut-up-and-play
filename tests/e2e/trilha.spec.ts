@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const BASE = '/shut-up-and-play/';
 
-/** Rola até a trilha para a ilha `client:visible` montar e devolve o bloco dela. */
+/** Rola até a trilha, espera a ilha (`client:only`) montar e devolve o bloco dela. */
 async function track(page: Page, name: string, ready = 'Consegui hoje') {
   const section = page.locator('section.track', { has: page.getByRole('heading', { level: 2, name, exact: true }) });
   await section.scrollIntoViewIfNeeded();
@@ -47,7 +47,7 @@ test.describe('trilha', () => {
     for (let i = 1; i <= 10; i++) {
       await expect(section.getByText(`Pergunta ${i} de 10`)).toBeVisible();
       await section.locator('ul li button').first().click();
-      await section.getByRole('button', { name: 'Próxima' }).click();
+      await section.getByRole('button', { name: i < 10 ? 'Próxima' : 'Ver resultado' }).click();
     }
     await expect(section.getByText(/Você acertou \d+ de 10/)).toBeVisible();
 
@@ -72,6 +72,45 @@ test.describe('trilha', () => {
     const section = await track(page, 'Teoria', 'Começar rodada');
     await expect(section.getByText('Cumprido ✓')).toBeVisible();
     await expect(section.getByText(/Rodadas seguidas/)).toHaveCount(0);
+  });
+
+  test('progresso salvo não causa erro de hidratação nem outro erro em /trilha/0/', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    await page.addInitScript(() => {
+      const today = new Date().toISOString();
+      localStorage.setItem(
+        'sup:progress:v1',
+        JSON.stringify({ criteria: { 'n0-acordes-ritmo': [today] }, quizzes: { 'n0-teoria': [1, 0.9] } }),
+      );
+    });
+    await page.goto('trilha/0/');
+    await expect(page.getByText('1 de 4 critérios cumpridos')).toBeVisible();
+    const chords = await track(page, 'Acordes & Ritmo');
+    await expect(chords.getByText('Dias cumpridos: 1 de 2')).toBeVisible();
+    await track(page, 'Teoria', 'Começar rodada');
+    await page.goto('trilha/');
+    await expect(page.locator('[data-level-card="0"]').getByText('1 de 4 critérios cumpridos')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('conceito: "Abrir na ferramenta" usa a barra final antes da query', async ({ page }) => {
+    await page.goto('conceitos/exercicio-cromatico/');
+    const tool = page.getByRole('link', { name: 'Abrir na ferramenta' });
+    await expect(tool).toHaveAttribute('href', '/shut-up-and-play/metronomo/?bpm=60');
+    const res = await page.request.get((await tool.getAttribute('href')) ?? '');
+    expect(res.status()).toBe(200);
+  });
+
+  test('a página da música linka o nível dela em /trilha/<n>/', async ({ page }) => {
+    await page.goto('musicas/nirvana--smells-like-teen-spirit/');
+    const link = page.locator(`a[href="${BASE}trilha/2/"]`).first();
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${BASE}trilha/2/$`));
   });
 
   test('conceito linkado abre com as 4 seções', async ({ page }) => {

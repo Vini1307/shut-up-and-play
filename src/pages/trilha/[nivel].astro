@@ -69,7 +69,10 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
         <p class="eyebrow">Nível {level}</p>
         <h1>{name}</h1>
       </div>
-      <LevelProgress client:load criteria={criteria} visitPath={levelPath(level)} visitTitle={title} />
+      {/* client:only: o progresso vem do localStorage; renderizar no servidor daria hydration mismatch */}
+      <LevelProgress client:only="react" criteria={criteria} visitPath={levelPath(level)} visitTitle={title}>
+        <div slot="fallback" class="progress-fallback" aria-hidden="true" />
+      </LevelProgress>
     </header>
 
     <section class="how-to" aria-labelledby="como-usar">
@@ -104,7 +107,9 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
             <div class="criterion" data-criterion={t.criterion.id}>
               <h3>Para avançar</h3>
               <p>{t.criterion.text}</p>
-              <CriterionCheck client:visible criterion={t.criterion} />
+              <CriterionCheck client:only="react" criterion={t.criterion}>
+                <div slot="fallback" class="check-fallback" aria-hidden="true" />
+              </CriterionCheck>
             </div>
           </section>
         ))
@@ -198,6 +203,13 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
   }
   .criterion p {
     margin: 0;
+  }
+  /* espaço das ilhas client:only enquanto carregam, para a página não pular */
+  .progress-fallback {
+    min-height: 2.75rem;
+  }
+  .check-fallback {
+    min-height: calc(var(--tap) + 3rem);
   }
 
   .songs,

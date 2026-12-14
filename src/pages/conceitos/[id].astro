@@ -5,6 +5,7 @@ import { getCollection, getEntry, render, type CollectionEntry } from 'astro:con
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { songPath } from '../../lib/songPage';
 import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
+import { toolPath } from '../../lib/trail';
 import { PUBLISHED_LEVELS, TRACK_IDS, TRACK_LABELS } from '../../lib/trailProgress';
 import { url } from '../../lib/url';
 
@@ -62,7 +63,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
       <p class="lead">{c.summary}</p>
       {
         c.tool && (
-          <a class="tool-button" href={url(`/${c.tool}`)} data-tool={c.tool}>
+          <a class="tool-button" href={url(toolPath(c.tool))} data-tool={c.tool}>
             Abrir na ferramenta
           </a>
         )

@@ -48,7 +48,9 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
               <a class="name" href={url(levelPath(l.level))}>
                 {l.name}
               </a>
-              <LevelProgress client:visible criteria={l.criteria} />
+              <LevelProgress client:only="react" criteria={l.criteria}>
+                <div slot="fallback" class="progress-fallback" aria-hidden="true" />
+              </LevelProgress>
             </li>
           ))
         }
@@ -123,6 +125,11 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
     min-height: var(--tap);
     font-size: var(--step-1);
     font-weight: 700;
+  }
+
+  /* espaço da ilha client:only (progresso do localStorage) enquanto carrega */
+  .progress-fallback {
+    min-height: 2.75rem;
   }
 
   .soon {

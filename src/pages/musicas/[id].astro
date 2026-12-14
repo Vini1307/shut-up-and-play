@@ -21,6 +21,7 @@ import {
   strumSound,
 } from '../../lib/songPage';
 import { songDisplayTitle, songSearchLinks, splitJapaneseTitle, type SongData } from '../../lib/songs';
+import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
 import { tuningPath } from '../../lib/tuningRoutes';
 import { url } from '../../lib/url';
 import { getTuning, type TuningId } from '../../theory';
@@ -47,9 +48,7 @@ const listen = songSearchLinks(song);
 const artistHref = artistPath(song.artist);
 
 // níveis com página própria em /trilha/
-const levelPages = new Set(
-  Object.keys(import.meta.glob('../trilha/*.astro')).map((p) => Number(/(\d+)\.astro$/.exec(p)?.[1] ?? -1)),
-);
+const levelPages = new Set<number>(PUBLISHED_LEVELS);
 const examples = await Promise.all(
   song.examples.map(async (e) => {
     const concept = await getEntry('concepts', e.conceptId);

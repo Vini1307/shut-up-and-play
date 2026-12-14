@@ -34,15 +34,15 @@ const expected = (id: string) => buildQuiz(id, 10, makeRng(SEED));
 const labelOf = (q: QuizQuestion, value: string) => q.options.find((o) => o.value === value)!.label;
 const wrongLabel = (q: QuizQuestion) => q.options.find((o) => o.value !== q.answer)!.label;
 
-async function click(name: string) {
+async function click(name: string | RegExp) {
   await act(async () => fireEvent.click(screen.getByRole('button', { name })));
 }
 
-/** Responde cada pergunta (certo ou errado) e avança. */
+/** Responde cada pergunta (certo ou errado) e avança ("Ver resultado" na última). */
 async function answer(qs: QuizQuestion[], correct: (i: number) => boolean) {
   for (const [i, q] of qs.entries()) {
     await click(correct(i) ? labelOf(q, q.answer) : wrongLabel(q));
-    await click('Próxima');
+    await click(/^(Próxima|Ver resultado)$/);
   }
 }
 
@@ -61,6 +61,21 @@ describe('Quiz', () => {
     expect(screen.getByText('Você acertou 9 de 10')).toBeTruthy();
     expect($progress.get().quizzes['n0-teoria']).toEqual([0.9]);
     expect(screen.getByText('Rodadas seguidas com ≥ 90%: 1 de 2')).toBeTruthy();
+  });
+
+  it('a última pergunta avança com "Ver resultado" e a nota sai na região viva montada desde o início', async () => {
+    const qs = expected('n0-teoria');
+    render(<Quiz {...props('n0-teoria')} />);
+    const live = screen.getByRole('status');
+    expect(live.textContent).toBe('');
+    await click('Começar rodada');
+    await answer(qs.slice(0, 9), () => true);
+    await click(labelOf(qs[9]!, qs[9]!.answer));
+    expect(screen.queryByRole('button', { name: 'Próxima' })).toBeNull();
+    await click('Ver resultado');
+    // o mesmo nó de antes da rodada: só o texto mudou, e o leitor de tela anuncia
+    expect(screen.getByRole('status')).toBe(live);
+    expect(live.textContent).toBe('Você acertou 10 de 10');
   });
 
   it('resposta errada mostra a certa', async () => {
