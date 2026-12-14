@@ -1,0 +1,108 @@
+/*
+ * Forma do blues de 12 compassos. Botões vêm do ScaleExplorer (contraste AA, ≥ 44×44 px).
+ * Texto só em --text/--muted sobre --bg/--surface.
+ */
+.form {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pickButton {
+  composes: pickButton from '../scale/ScaleExplorer.module.css';
+}
+
+.roots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: var(--space-2);
+}
+.roots .pickButton {
+  padding: 0 var(--space-1);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* 4 compassos por linha; 2 nas telas estreitas */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.cell {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-2);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  text-align: center;
+}
+.bar {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.degree {
+  font-weight: 700;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+.caption {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.sentence {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
