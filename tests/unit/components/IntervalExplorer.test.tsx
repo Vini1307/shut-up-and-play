@@ -134,6 +134,31 @@ describe('IntervalExplorer', () => {
     expect(at(first, 1, 7)!.textContent).toBe('5J');
   });
 
+  it('em graus, o alvo do trítono mostra "♭5" (o texto segue "4aum/5dim")', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, labelMode: 'graus' });
+    const { container } = render(<IntervalExplorer intervalId="tritono" />);
+    const first = diagrams(container)[0]!;
+    const targets = markers(first).filter((g) => !isRoot(g));
+    expect(targets.length).toBeGreaterThan(0);
+    for (const g of targets) expect(g.textContent).toBe('♭5');
+    expect(first.getAttribute('aria-label')).toMatch(/Trítono \(4aum\/5dim\)/);
+  });
+
+  it('em dedos, o trítono também mostra "♭5"', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, labelMode: 'dedos' });
+    const { container } = render(<IntervalExplorer intervalId="tritono" />);
+    const targets = markers(diagrams(container)[0]!).filter((g) => !isRoot(g));
+    expect(targets.map((g) => g.textContent)).toEqual(targets.map(() => '♭5'));
+  });
+
+  it('na página do intervalo, um ?intervalo= perdido sai da URL (os outros ficam)', () => {
+    visit(PAGE, '?intervalo=terca-menor&tonica=mi');
+    render(<IntervalExplorer intervalId="quinta-justa" />);
+    expect(window.location.search).toBe('?tonica=mi');
+    expect(window.location.pathname).toBe(PAGE);
+    expect(screen.getByRole('heading', { name: 'Mi → Si: 7 semitons' })).toBeTruthy();
+  });
+
   it('"Subindo" toca tônica e alvo em sequência (600 ms) e acende o primeiro diagrama', async () => {
     const { container } = render(<IntervalExplorer intervalId="quinta-justa" />);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Subindo' })));

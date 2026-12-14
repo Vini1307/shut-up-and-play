@@ -103,6 +103,9 @@ export function IntervalExplorer({ intervalId }: IntervalExplorerProps) {
       const i = resolveIntervalParam(window.location.search);
       setPickedId(i.id);
       if (i.canonicalSearch !== null) replaceSearch(i.canonicalSearch);
+    } else if (new URLSearchParams(window.location.search).has('intervalo')) {
+      // na página do intervalo, `?intervalo=` não manda em nada: sai da URL
+      writeParam('intervalo', null);
     }
     // só na montagem: depois, quem escreve na URL são os controles
   }, []);
@@ -173,7 +176,8 @@ export function IntervalExplorer({ intervalId }: IntervalExplorerProps) {
 
   const notesMode = labelMode === 'notas';
   const rootLabel = notesMode ? noteSymbol(root) : '1';
-  const targetLabel = notesMode ? noteSymbol(target) : info.short;
+  // "4aum/5dim" não cabe na bolinha: no braço, o trítono aparece como ♭5
+  const targetLabel = notesMode ? noteSymbol(target) : id === 'tritono' ? '♭5' : info.short;
   const rootLit = lit === 'root' || lit === 'both';
   const targetsLit = lit === 'targets' || lit === 'both';
   const n = info.semitones;
