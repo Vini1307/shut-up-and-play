@@ -90,7 +90,7 @@ function ContinueCard({ target }: { target: { path: string; title: string } | nu
 function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progress }) {
   const step = nextTrailStep(levels, progress);
   const nums = levels.map((l) => l.level);
-  const range = `${Math.min(...nums)}–${Math.max(...nums)}`;
+  const range = nums.length ? `${Math.min(...nums)}–${Math.max(...nums)}` : '';
   const criteria =
     step.kind === 'next'
       ? (levels.find((l) => l.level === step.level)?.tracks ?? []).map((t) => t.criterion)
@@ -116,7 +116,7 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
       ) : (
         <>
           <p className={styles.criterion}>
-            Você concluiu os níveis {range}. Os próximos chegam em breve.
+            {range ? `Você concluiu os níveis ${range}. ` : 'Você concluiu a trilha. '}Os próximos chegam em breve.
           </p>
           <a className={styles.cardLink} href={url('/trilha/')}>
             Ver a trilha

@@ -94,8 +94,10 @@ describe('songOfDay', () => {
       expect(after.id === before.id || after.id === 'novo').toBe(true);
     }
   });
-  it('varia ao longo dos dias', () => {
-    const picks = new Set(Array.from({ length: 30 }, (_, i) => songOfDay(ids, new Date(2026, 0, 1 + i, 12))!.id));
-    expect(picks.size).toBeGreaterThan(1);
+  it('espalha bem ao longo de 60 dias', () => {
+    const picks = Array.from({ length: 60 }, (_, i) => songOfDay(ids, new Date(2026, 0, 1 + i, 12))!.id);
+    const repeats = picks.filter((id, i) => i > 0 && id === picks[i - 1]).length;
+    expect(repeats).toBeLessThan(20);
+    expect(new Set(picks).size).toBe(ids.length);
   });
 });

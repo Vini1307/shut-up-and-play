@@ -54,7 +54,13 @@ function fnv1a(str: string): number {
     h ^= str.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return h;
+  // finalizador do murmur3: espalha os bits para dias consecutivos não escolherem sempre a mesma
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
 }
 
 /** Música do dia estável: vence a de menor hash de (id, dia), então incluir outra música não embaralha as demais. */
