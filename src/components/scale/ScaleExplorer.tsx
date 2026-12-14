@@ -1,17 +1,16 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { playNotes, preloadSamples } from '../../audio/engine';
+import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { SCALE_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
-import { resolveShapeParam, resolveTuningParam, scalePath } from '../../lib/scaleRoutes';
+import { resolveShapeParam, resolveTuningParam, scalePath, scaleTitle } from '../../lib/scaleRoutes';
 import { isMotionReduced, updateSettings } from '../settings/actions';
 import { $settings } from '../../stores/settings';
 import {
   ROOTS,
-  getScaleType,
   getTuning,
   neckPositions,
-  notePt,
   noteSymbol,
   relativeScale,
   scaleChords,
@@ -96,9 +95,13 @@ function shapeSequence(positions: ScalePosition[]): ScalePosition[] {
   return upAndDown([...positions].sort((a, b) => a.midi - b.midi || a.string - b.string));
 }
 
-/** Largura do contêiner ≥ 40rem → horizontal; abaixo, vertical. */
-function useWideContainer(ref: RefObject<HTMLElement | null>): boolean {
-  const [wide, setWide] = useState(false);
+/**
+ * Largura do contêiner ≥ 40rem → horizontal; abaixo, vertical. `null` até medir (servidor e
+ * hidratação): aí o braço inteiro sai nas duas orientações e o CSS (container query) mostra
+ * a certa já na 1ª pintura, sem pular de vertical para horizontal no desktop.
+ */
+function useWideContainer(ref: RefObject<HTMLElement | null>): boolean | null {
+  const [wide, setWide] = useState<boolean | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -110,7 +113,10 @@ function useWideContainer(ref: RefObject<HTMLElement | null>): boolean {
       ro.observe(el);
       return () => ro.disconnect();
     }
-    if (typeof window.matchMedia !== 'function') return;
+    if (typeof window.matchMedia !== 'function') {
+      setWide(false);
+      return;
+    }
     const mq = window.matchMedia(`(min-width: ${HORIZONTAL_MIN_REM}rem)`);
     const onChange = () => setWide(mq.matches);
     onChange();
@@ -122,10 +128,9 @@ function useWideContainer(ref: RefObject<HTMLElement | null>): boolean {
 
 /** Ferramenta da página de escala: seletor, afinação, rótulos, braço/desenhos e "Ouvir". */
 export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplorerProps) {
-  const { labelMode, leftHanded } = useStore($settings);
+  const { labelMode, leftHanded, tuning: savedTuning } = useStore($settings);
   const root = ROOTS.find((r) => r.slug === rootSlug);
   const tonic = root?.note ?? ROOTS[0]!.note;
-  const scaleType = getScaleType(type);
 
   // a afinação da página vive em estado local: a do link não mexe na salva em `$settings`
   const [tuningId, setTuningId] = useState<TuningId>(() => $settings.get().tuning);
@@ -133,6 +138,7 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
   const [shape, setShape] = useState<number | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [audioFailed, setAudioFailed] = useState(false);
+  const [iosNotice, setIosNotice] = useState(false);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const wide = useWideContainer(boardRef);
@@ -143,6 +149,8 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
   /** "Ouvir" esperando o áudio carregar: o motor devolveria a mesma promessa, com o 1º `onNote`. */
   const loading = useRef(false);
 
+  // só no cliente: o servidor não sabe se é iPhone
+  useEffect(() => setIosNotice(shouldShowIosNotice()), []);
   useIdleAudioPreload();
   useEffect(() => {
     mounted.current = true;
@@ -199,8 +207,11 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
     writeParam('desenho', n === null ? null : String(n));
   }
 
+  // ?afinacao=padrao explícito (com outra afinação salva) sobrevive à navegação
+  const keepPadrao = tuningId === 'padrao' && savedTuning !== 'padrao';
+
   function navigate(slug: string, t: ScaleTypeId) {
-    const target = scalePath(slug, t, { tuning: tuningId });
+    const target = scalePath(slug, t, { tuning: tuningId, keepPadrao });
     if (new URL(target, window.location.href).pathname === window.location.pathname) return;
     window.location.assign(target);
   }
@@ -249,12 +260,14 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
     active: activeKey === posKey(p),
   }));
 
-  const orientation = current || !wide ? 'vertical' : 'horizontal';
+  /** Antes de medir, o braço inteiro vai nas duas orientações (o CSS escolhe). */
+  const pending = !current && wide === null;
+  const orientation: 'vertical' | 'horizontal' = current || !wide ? 'vertical' : 'horizontal';
   // A casa 0 aparece sempre fora do braço (acima/antes da pestana): o braço começa na casa 1.
   const frets = current
     ? { from: Math.max(1, current.frets.from - 1), to: Math.min(MAX_FRET, current.frets.to + 1) }
     : { from: 1, to: NECK_TO };
-  const title = `${scaleType.name} de ${notePt(tonic)}`;
+  const title = scaleTitle(tonic, type);
   const viewName = current ? `desenho ${current.index}` : 'braço inteiro';
 
   const relative = relativeScale(tonic, type);
@@ -294,17 +307,29 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
         ))}
       </div>
 
-      <div ref={boardRef}>
-        <div className={styles.board} data-orientation={orientation}>
-          <Fretboard
-            tuning={tuning}
-            orientation={orientation}
-            frets={frets}
-            markers={markers}
-            leftHanded={leftHanded}
-            ariaLabel={`${title}, ${viewName}, afinação ${tuning.name}`}
-          />
-        </div>
+      {labelMode === 'dedos' && (
+        <p className={styles.hint}>Nas escalas, mostramos os graus no lugar dos dedos.</p>
+      )}
+
+      <div ref={boardRef} className={styles.boardBox}>
+        {(pending ? (['vertical', 'horizontal'] as const) : ([orientation] as const)).map((o) => (
+          <div
+            key={o}
+            className={styles.board}
+            data-orientation={o}
+            data-pending={pending ? '' : undefined}
+          >
+            <Fretboard
+              tuning={tuning}
+              orientation={o}
+              frets={frets}
+              markers={markers}
+              leftHanded={leftHanded}
+              fretMarkers
+              ariaLabel={`${title}, ${viewName}, afinação ${tuning.name}`}
+            />
+          </div>
+        ))}
       </div>
 
       <div
@@ -320,18 +345,34 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
         </div>
       </div>
 
+      {iosNotice && (
+        <div className={styles.notice}>
+          <p>No iPhone, desligue o modo silencioso para ouvir.</p>
+          <button
+            type="button"
+            className={styles.textButton}
+            onClick={() => {
+              dismissIosNotice();
+              setIosNotice(false);
+            }}
+          >
+            Entendi
+          </button>
+        </div>
+      )}
+
       {showLinks && (
         <div className={styles.below}>
           {relative && relativeSlug && (
             <section>
-              <h2 className={styles.sectionTitle}>Mesmas notas, outra tônica</h2>
-              <a className={styles.relative} href={scalePath(relativeSlug, relative.type, { tuning: tuningId })}>
-                {`${getScaleType(relative.type).name} de ${notePt(relative.tonic)}`}
+              <h3 className={styles.sectionTitle}>Mesmas notas, outra tônica</h3>
+              <a className={styles.relative} href={scalePath(relativeSlug, relative.type, { tuning: tuningId, keepPadrao })}>
+                {scaleTitle(relative.tonic, relative.type)}
               </a>
             </section>
           )}
           <section>
-            <h2 className={styles.sectionTitle}>Acordes da escala</h2>
+            <h3 className={styles.sectionTitle}>Acordes da escala</h3>
             <ul className={styles.chords}>
               {chords.map((c) => (
                 <li key={`${c.degree}-${c.symbol}`}>

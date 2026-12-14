@@ -27,6 +27,15 @@ describe('scalePath', () => {
       '/shut-up-and-play/escalas/do/maior/?desenho=3',
     );
   });
+  it('keepPadrao mantém ?afinacao=padrao explícito (e não muda as outras afinações)', () => {
+    expect(scalePath('do', 'maior', { tuning: 'padrao', keepPadrao: true })).toBe(
+      '/shut-up-and-play/escalas/do/maior/?afinacao=padrao',
+    );
+    expect(scalePath('do', 'maior', { tuning: 'drop-d', keepPadrao: true })).toBe(
+      '/shut-up-and-play/escalas/do/maior/?afinacao=drop-d',
+    );
+    expect(scalePath('do', 'maior', { keepPadrao: true })).toBe('/shut-up-and-play/escalas/do/maior/');
+  });
 });
 
 describe('scaleStaticPaths', () => {

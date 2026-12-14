@@ -42,14 +42,18 @@ const chords = scaleChords(tonic, type);
 const fullTitle = `Escala ${name} na guitarra: notas, desenhos e som | Shut Up & Play`;
 const description = `${name} na guitarra: as notas (${notes.join(' ')}), os desenhos no braço e o som. ${t.personality}`;
 
-// relativa: link estático para a página canônica (a tônica já vem na grafia de ROOTS)
+// relativa: link estático para a página canônica (a tônica já vem na grafia de ROOTS).
+// A blues não tem relativa: a seção conta de onde ela vem (pentatônica menor da mesma tônica).
+const isBlues = type === 'blues';
 const rel = relativeScale(tonic, type);
-const relative = rel
-  ? {
-      name: scaleTitle(rel.tonic, rel.type),
-      href: scalePath(ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(rel.tonic))!.slug, rel.type),
-    }
-  : null;
+const relative = isBlues
+  ? { name: scaleTitle(tonic, 'pentatonica-menor'), href: scalePath(rootSlug, 'pentatonica-menor') }
+  : rel
+    ? {
+        name: scaleTitle(rel.tonic, rel.type),
+        href: scalePath(ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(rel.tonic))!.slug, rel.type),
+      }
+    : null;
 
 // veja também: os tipos relacionados na mesma tônica e os conceitos
 const related = t.related.map((id) => ({ name: scaleTitle(tonic, id), href: scalePath(rootSlug, id) }));
@@ -102,7 +106,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
     </div>
 
     <section aria-labelledby="relativa">
-      <h2 id="relativa">Mesmas notas, outra tônica</h2>
+      <h2 id="relativa">{isBlues ? 'De onde vem' : 'Mesmas notas, outra tônica'}</h2>
       <p>{t.relativeText}</p>
       {
         relative && (

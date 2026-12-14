@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playNotes } from '../../../src/audio/engine';
 import { ScaleExplorer } from '../../../src/components/scale/ScaleExplorer';
@@ -42,7 +43,10 @@ beforeEach(() => {
   vi.mocked(playNotes).mockClear();
   visit('');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('ScaleExplorer', () => {
   it('Lá pentatônica menor no braço inteiro: nomes das notas e tônica marcada', () => {
@@ -57,7 +61,98 @@ describe('ScaleExplorer', () => {
     expect(screen.getByRole('button', { name: 'Braço inteiro' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('em graus (e em dedos) mostra o grau', () => {
+  it('no servidor (antes de medir) o braço inteiro sai nas duas orientações, para o CSS escolher', () => {
+    const html = renderToString(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(html.match(/<svg/g)).toHaveLength(2);
+    expect(html).toMatch(/data-orientation="vertical" data-pending=""/);
+    expect(html).toMatch(/data-orientation="horizontal" data-pending=""/);
+  });
+
+  it('em dedos mostra o grau e avisa numa linha', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, labelMode: 'dedos' });
+    const { container } = render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(at(container, 0, 5)!.textContent).toBe('1');
+    expect(screen.getByText('Nas escalas, mostramos os graus no lugar dos dedos.')).toBeTruthy();
+  });
+
+  it('em notas e graus não mostra o aviso dos dedos', () => {
+    render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(screen.queryByText(/no lugar dos dedos/)).toBeNull();
+  });
+
+  it('o braço traz inlays e números de casa e o nome da escala no rótulo', () => {
+    const { container } = render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-inlay]').length).toBeGreaterThan(0);
+    expect(container.querySelector('[data-fret-number="12"]')).not.toBeNull();
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
+      'Lá pentatônica menor, braço inteiro, afinação Padrão',
+    );
+  });
+
+  it('trocar a vista ou a afinação durante o "Ouvir" apaga o destaque', async () => {
+    const { container } = render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' })));
+    const opts = vi.mocked(playNotes).mock.calls[0]![2]!;
+    act(() => opts.onNote!(0));
+    expect(active(container)).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Desenho 1' }));
+    expect(active(container)).toHaveLength(0);
+    act(() => opts.onNote!(1)); // nota velha não acende nada no desenho
+    expect(active(container)).toHaveLength(0);
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Ouvir a escala' })));
+    const second = vi.mocked(playNotes).mock.calls[1]![2]!;
+    act(() => second.onNote!(0));
+    expect(active(container)).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText('Afinação'), { target: { value: 'drop-d' } });
+    expect(active(container)).toHaveLength(0);
+    act(() => second.onNote!(1));
+    expect(active(container)).toHaveLength(0);
+  });
+
+  it('no iPhone, avisa do modo silencioso até "Entendi"', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)', platform: 'iPhone', maxTouchPoints: 5 });
+    render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(screen.getByText(/desligue o modo silencioso/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Entendi' }));
+    expect(screen.queryByText(/desligue o modo silencioso/)).toBeNull();
+    expect($settings.get().iosNoticeDismissed).toBe(true);
+    cleanup();
+    render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(screen.queryByText(/desligue o modo silencioso/)).toBeNull();
+  });
+
+  it('fora do iPhone não há aviso do modo silencioso', () => {
+    render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(screen.queryByText(/desligue o modo silencioso/)).toBeNull();
+  });
+
+  it('?afinacao=padrao explícito (com outra salva) sobrevive ao seletor e ao link da relativa', () => {
+    $settings.set({ ...DEFAULT_SETTINGS, labelMode: 'notas', tuning: 'drop-d' });
+    const assign = vi.fn();
+    const original = window.location.assign;
+    Object.defineProperty(window.location, 'assign', { value: assign, configurable: true });
+    try {
+      visit('?afinacao=padrao');
+      render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+      expect(screen.getByRole('link', { name: 'Dó pentatônica maior' }).getAttribute('href')).toBe(
+        '/shut-up-and-play/escalas/do/pentatonica-maior/?afinacao=padrao',
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Tônica E (Mi)' }));
+      expect(assign).toHaveBeenLastCalledWith('/shut-up-and-play/escalas/mi/pentatonica-menor/?afinacao=padrao');
+    } finally {
+      Object.defineProperty(window.location, 'assign', { value: original, configurable: true });
+    }
+  });
+
+  it('relativa e acordes da ilha são h3 (a ilha fica sob o h2 da página)', () => {
+    render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Mesmas notas, outra tônica' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Acordes da escala' })).toBeTruthy();
+  });
+
+  it('em graus mostra o grau', () => {
     $settings.set({ ...DEFAULT_SETTINGS, labelMode: 'graus' });
     const { container } = render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
     expect(at(container, 0, 5)!.textContent).toBe('1');
@@ -179,7 +274,7 @@ describe('ScaleExplorer', () => {
 
   it('link da relativa aponta para Dó pentatônica maior', () => {
     render(<ScaleExplorer rootSlug="la" type="pentatonica-menor" />);
-    const link = screen.getByRole('link', { name: /Pentatônica maior de Dó/ });
+    const link = screen.getByRole('link', { name: 'Dó pentatônica maior' });
     expect(link.getAttribute('href')).toBe('/shut-up-and-play/escalas/do/pentatonica-maior/');
   });
 

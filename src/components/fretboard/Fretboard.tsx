@@ -20,6 +20,11 @@ export interface FretboardProps {
   leftHanded: boolean;
   vibrating?: number[];
   ariaLabel: string;
+  /**
+   * Inlays e números de casa também na vertical (braço inteiro/desenhos de escala no celular).
+   * Na horizontal eles já aparecem sempre; os diagramas de acorde deixam desligado.
+   */
+  fretMarkers?: boolean;
 }
 
 /* Unidades do viewBox. O SVG escala com o contêiner (width: 100%). */
@@ -148,6 +153,7 @@ export function Fretboard({
   leftHanded,
   vibrating = [],
   ariaLabel,
+  fretMarkers = false,
 }: FretboardProps) {
   const n = tuning.strings.length;
   const { from, to } = frets;
@@ -156,6 +162,9 @@ export function Fretboard({
   const showNut = from <= 1;
   const strings = Array.from({ length: n }, (_, s) => s);
   const fretNums = Array.from({ length: to - from + 1 }, (_, k) => from + k);
+  const markFrets = !vertical || fretMarkers;
+  // número da casa ao lado do braço (vertical): do lado do "5ª", espelhado no canhoto
+  const sideX = leftHanded ? L.width - SIDE / 2 - 2 : SIDE / 2 + 2;
 
   let barreEl = null;
   if (barre) {
@@ -194,20 +203,32 @@ export function Fretboard({
     >
       <rect className={styles.neck} {...L.neck} rx={2} />
 
-      {/* inlays (só no braço inteiro, para se localizar) */}
-      {!vertical &&
+      {/* inlays (braço inteiro e, com `fretMarkers`, na vertical), para se localizar */}
+      {markFrets &&
         fretNums
           .filter((f) => INLAYS.has(f))
           .map((f) => {
             const c = L.point(0, f);
+            const double = f % 12 === 0;
+            if (vertical) {
+              const mid = L.neck.x + L.neck.width / 2;
+              return double ? (
+                <g key={`i${f}`} data-inlay={f}>
+                  <circle className={styles.inlay} cx={mid - STRING_GAP} cy={c.y} r={3} />
+                  <circle className={styles.inlay} cx={mid + STRING_GAP} cy={c.y} r={3} />
+                </g>
+              ) : (
+                <circle key={`i${f}`} data-inlay={f} className={styles.inlay} cx={mid} cy={c.y} r={3} />
+              );
+            }
             const mid = L.neck.y + L.neck.height / 2;
-            return f % 12 === 0 ? (
-              <g key={`i${f}`}>
+            return double ? (
+              <g key={`i${f}`} data-inlay={f}>
                 <circle className={styles.inlay} cx={c.x} cy={mid - STRING_GAP} r={3} />
                 <circle className={styles.inlay} cx={c.x} cy={mid + STRING_GAP} r={3} />
               </g>
             ) : (
-              <circle key={`i${f}`} className={styles.inlay} cx={c.x} cy={mid} r={3} />
+              <circle key={`i${f}`} data-inlay={f} className={styles.inlay} cx={c.x} cy={mid} r={3} />
             );
           })}
 
@@ -233,10 +254,10 @@ export function Fretboard({
       ))}
 
       {/* número da casa quando o diagrama não começa na pestana (ex.: "5ª") */}
-      {!showNut && vertical && (
+      {!showNut && vertical && !fretMarkers && (
         <text
           className={styles.fretNumber}
-          x={leftHanded ? L.width - SIDE / 2 - 2 : SIDE / 2 + 2}
+          x={sideX}
           y={L.point(0, from).y}
           textAnchor="middle"
           dominantBaseline="central"
@@ -244,20 +265,35 @@ export function Fretboard({
           {from}ª
         </text>
       )}
-      {!vertical &&
+      {markFrets &&
         fretNums
           .filter((f) => INLAYS.has(f) || f === from)
-          .map((f) => (
-            <text
-              key={`n${f}`}
-              className={styles.fretNumber}
-              x={L.point(0, f).x}
-              y={L.height - FOOT / 2}
-              textAnchor="middle"
-            >
-              {f}
-            </text>
-          ))}
+          .map((f) =>
+            vertical ? (
+              <text
+                key={`n${f}`}
+                data-fret-number={f}
+                className={styles.fretNumber}
+                x={sideX}
+                y={L.point(0, f).y}
+                textAnchor="middle"
+                dominantBaseline="central"
+              >
+                {f === from && !showNut ? `${f}ª` : f}
+              </text>
+            ) : (
+              <text
+                key={`n${f}`}
+                data-fret-number={f}
+                className={styles.fretNumber}
+                x={L.point(0, f).x}
+                y={L.height - FOOT / 2}
+                textAnchor="middle"
+              >
+                {f}
+              </text>
+            ),
+          )}
 
       {muted.map((s) => {
         const { x, y } = L.point(s, 0);

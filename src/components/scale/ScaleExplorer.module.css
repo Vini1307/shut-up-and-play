@@ -78,8 +78,30 @@
 }
 
 /* ---------- braço ---------- */
+.hint {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+/* a largura do contêiner decide a orientação (mesma regra de useWideContainer: 40rem) */
+.boardBox {
+  container-type: inline-size;
+}
 .board {
   min-width: 0;
+}
+/* antes de medir (servidor/hidratação) as duas orientações vêm no HTML: o CSS mostra uma só */
+.board[data-pending][data-orientation='horizontal'] {
+  display: none;
+}
+@container (min-width: 40rem) {
+  .board[data-pending][data-orientation='vertical'] {
+    display: none;
+  }
+  .board[data-pending][data-orientation='horizontal'] {
+    display: block;
+  }
 }
 .board[data-orientation='vertical'] {
   /* vertical: do tamanho de um diagrama de acorde (6 cordas não esticam na largura toda) */
@@ -102,7 +124,45 @@
   border-radius: var(--radius-m);
   background: var(--primary);
   color: var(--on-primary);
+  font: inherit;
   font-weight: 700;
+  cursor: pointer;
+}
+.playButton:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+.playButton:active {
+  transform: translateY(1px);
+}
+
+/* iPhone no modo silencioso não toca Web Audio */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--step--1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.notice p {
+  margin: 0;
+}
+
+.textButton {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: transparent;
+  cursor: pointer;
 }
 
 .status:empty {

@@ -121,4 +121,40 @@ describe('Fretboard', () => {
     expect(strings[2]!.getAttribute('class')).toMatch(/vibrating/);
     expect(strings[1]!.getAttribute('class') ?? '').not.toMatch(/vibrating/);
   });
+
+  it('vertical sem fretMarkers (diagrama de acorde): sem inlays nem números; só o "5ª" fora da pestana', () => {
+    const { container } = render(<Fretboard {...base({ frets: { from: 1, to: 15 } })} />);
+    expect(container.querySelectorAll('[data-inlay]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-fret-number]')).toHaveLength(0);
+    const shifted = render(<Fretboard {...base({ frets: { from: 5, to: 8 } })} />).container;
+    expect(shifted.querySelectorAll('[data-fret-number]')).toHaveLength(0);
+    expect(shifted.textContent).toContain('5ª');
+  });
+
+  it('vertical com fretMarkers: inlays (12 duplo) e números das casas ao lado', () => {
+    const { container } = render(<Fretboard {...base({ frets: { from: 1, to: 15 }, fretMarkers: true })} />);
+    const inlays = Array.from(container.querySelectorAll('[data-inlay]')).map((e) => e.getAttribute('data-inlay'));
+    expect(inlays).toEqual(['3', '5', '7', '9', '12', '15']);
+    expect(container.querySelectorAll('[data-inlay="12"] circle')).toHaveLength(2);
+    const nums = Array.from(container.querySelectorAll('[data-fret-number]')).map((e) => e.textContent);
+    expect(nums).toEqual(['1', '3', '5', '7', '9', '12', '15']);
+  });
+
+  it('fretMarkers no canhoto: números do outro lado do braço', () => {
+    const props = { frets: { from: 1, to: 15 }, fretMarkers: true } as const;
+    const right = render(<Fretboard {...base(props)} />).container;
+    const left = render(<Fretboard {...base({ ...props, leftHanded: true })} />).container;
+    const x = (c: HTMLElement) => Number(c.querySelector('[data-fret-number="5"]')!.getAttribute('x'));
+    const lowString = (c: HTMLElement) => markerX(marker(c, 0));
+    // destro: números à esquerda, junto da corda grave; canhoto: à direita, junto da grave também
+    expect(x(right)).toBeLessThan(lowString(right));
+    expect(x(left)).toBeGreaterThan(lowString(left));
+  });
+
+  it('fretMarkers fora da pestana: a 1ª casa vira "5ª" uma vez só', () => {
+    const { container } = render(<Fretboard {...base({ frets: { from: 5, to: 9 }, fretMarkers: true })} />);
+    const nums = Array.from(container.querySelectorAll('[data-fret-number]')).map((e) => e.textContent);
+    expect(nums).toEqual(['5ª', '7', '9']);
+    expect(container.textContent!.match(/5ª/g)).toHaveLength(1);
+  });
 });

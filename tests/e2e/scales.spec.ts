@@ -24,6 +24,24 @@ const board = (page: Page) => page.getByRole('img', { name: /braço inteiro|dese
 test.describe('página de escala sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
+  test('antes da hidratação o braço já vem na orientação da largura (sem pular)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(LA_PENTA);
+    await expect(board(page)).toHaveAttribute('data-orientation', 'horizontal');
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(board(page)).toHaveAttribute('data-orientation', 'vertical');
+  });
+
+  test('blues: a seção conta de onde vem e aponta para a pentatônica menor', async ({ page }) => {
+    await page.goto('escalas/la/blues/');
+    const section = page.getByRole('region', { name: 'De onde vem' });
+    await expect(section.getByRole('link', { name: 'Lá pentatônica menor' })).toHaveAttribute(
+      'href',
+      `${BASE}escalas/la/pentatonica-menor/`,
+    );
+    await expect(page.getByRole('heading', { name: 'Mesmas notas, outra tônica' })).toHaveCount(0);
+  });
+
   test('Lá pentatônica menor: título, notas e graus em texto estático', async ({ page }) => {
     await page.goto(LA_PENTA);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lá pentatônica menor');
@@ -104,6 +122,11 @@ test.describe('escalas a 320 px', () => {
       await waitForExplorer(page);
       await page.evaluate(() => document.fonts.ready);
       await expect(board(page)).toHaveAttribute('data-orientation', 'vertical');
+      // braço vertical com casas 1–15: números e inlays para se localizar
+      for (const f of ['3', '5', '7', '9', '12', '15']) {
+        await expect(board(page).locator(`[data-fret-number="${f}"]`)).toBeVisible();
+        await expect(board(page).locator(`[data-inlay="${f}"]`)).toBeAttached();
+      }
       const m = await page.evaluate(() => ({
         vw: document.documentElement.clientWidth,
         pageWidth: document.documentElement.scrollWidth,
@@ -118,7 +141,7 @@ test.describe('índice /escalas/', () => {
     await page.goto('escalas/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await waitForExplorer(page);
-    await expect(board(page)).toHaveAccessibleName(/Pentatônica menor de Lá, braço inteiro/);
+    await expect(board(page)).toHaveAccessibleName(/Lá pentatônica menor, braço inteiro/);
     const hrefs = await page
       .locator('[data-scale-grid] a[href]')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));

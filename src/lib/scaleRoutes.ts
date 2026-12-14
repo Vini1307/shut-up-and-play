@@ -5,14 +5,17 @@ export { resolveTuningParam } from './chordRoutes';
 
 export const SCALE_TYPE_IDS: readonly ScaleTypeId[] = SCALE_TYPES.map((t) => t.id);
 
-/** Caminho da página de escala; omite `afinacao=padrao` e `desenho` vazio. */
+/**
+ * Caminho da página de escala; omite `afinacao=padrao` (salvo com `keepPadrao`, como em
+ * `chordPath`: senão a página cairia na afinação salva do visitante) e `desenho` vazio.
+ */
 export function scalePath(
   rootSlug: string,
   type: ScaleTypeId,
-  opts: { tuning?: TuningId; shape?: number } = {},
+  opts: { tuning?: TuningId; shape?: number; keepPadrao?: boolean } = {},
 ): string {
   const params = new URLSearchParams();
-  if (opts.tuning && opts.tuning !== 'padrao') params.set('afinacao', opts.tuning);
+  if (opts.tuning && (opts.keepPadrao || opts.tuning !== 'padrao')) params.set('afinacao', opts.tuning);
   if (opts.shape) params.set('desenho', String(opts.shape));
   const query = params.toString();
   return url(`/escalas/${rootSlug}/${type}/${query ? `?${query}` : ''}`);
