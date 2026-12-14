@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { SCALE_TYPES, TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
+import { INTERVAL_IDS } from '../../../src/lib/intervalRoutes';
 import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
@@ -12,6 +13,7 @@ import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
 import {
   chordTypeSchema,
   conceptSchema,
+  intervalSchema,
   levelSchema,
   progressionSchema,
   scaleTypeSchema,
@@ -102,6 +104,11 @@ const scaleTypes = files('scaleTypes', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
   data: readYaml('scaleTypes', f) as Record<string, any>,
+}));
+const intervals = files('intervals', '.yaml').map((f) => ({
+  file: f,
+  id: f.replace(/\.yaml$/, ''),
+  data: readYaml('intervals', f) as Record<string, any>,
 }));
 const progressions = files('progressions', '.yaml').map((f) => ({
   file: f,
@@ -276,6 +283,31 @@ describe('integridade do conteúdo', () => {
       ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
       ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
       ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it('há exatamente 1 texto para cada intervalo, e nenhum outro', () => {
+    expect(intervals.map((i) => i.id).sort()).toEqual([...INTERVAL_IDS].sort());
+  });
+
+  it.each(intervals)('intervalo $file passa no intervalSchema', ({ data }) => {
+    expect(intervalSchema.safeParse(data).error?.issues).toBeUndefined();
+  });
+
+  it('conceptIds, related e songId dos intervalos resolvem, e related não aponta para si', () => {
+    const ids = new Set<string>(INTERVAL_IDS);
+    const songIds = new Set(songs.map((s) => s.file.replace(/\.yaml$/, '')));
+    const missing = intervals.flatMap(({ id, data }) => [
+      ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
+      ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),
+      ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
+      ...(data.references ?? [])
+        .filter((r: any) => r.songId !== undefined && !songIds.has(r.songId))
+        .map((r: any) => `${id}: songId ${r.songId}`),
+      ...(data.references ?? [])
+        .filter((r: any) => typeof r.source !== 'string' || !r.source.startsWith('https://'))
+        .map((r: any) => `${id}: source ${r.song}`),
     ]);
     expect(missing).toEqual([]);
   });

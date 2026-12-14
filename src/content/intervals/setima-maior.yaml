@@ -1,0 +1,27 @@
+title: "Sétima maior"
+sound: "Soa tensa e brilhante, quase pedindo para subir até a oitava. Tem 11 semitons, 1 a menos que a oitava."
+whereOnNeck: "Da corda 6 para a 4, a nota fica 1 casa à frente da tônica. Na corda 5, ela estaria 6 casas à frente, longe demais. Na mesma corda, é 1 casa antes da oitava."
+tip: "A sétima maior é a inversão da segunda menor: 11 + 1 = 12. Por ficar a 1 casa da oitava, ela soa muito perto de resolver."
+commonMistake: "Tocar a oitava achando que é a sétima. A sétima maior vem 1 casa antes da oitava. A sétima menor vem 2 casas antes."
+references:
+  - song: "Tema de Ilha da Fantasia"
+    where: "o começo do tema"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Tema de Superman"
+    where: "o começo do tema"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Don't Know Why"
+    artist: "Norah Jones"
+    where: "o começo da melodia"
+    direction: sobe
+    source: "https://www.musicca.com/interval-song-chart"
+  - song: "I Love You"
+    artist: "Cole Porter"
+    where: "o começo da melodia"
+    direction: desce
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+related:
+  - setima-menor
+  - segunda-menor

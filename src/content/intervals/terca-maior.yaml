@@ -1,0 +1,24 @@
+title: "Terça maior"
+sound: "Soa aberta e alegre. É o intervalo que faz um acorde maior soar maior: 4 semitons."
+whereOnNeck: "Na mesma corda, é 4 casas à frente. Da corda 6 para a 5, a nota fica 1 casa atrás da tônica. Da corda 3 para a 2 (sol e si), os 4 semitons são a distância entre as cordas: a nota fica na mesma casa."
+tip: "A terça maior fica 1 casa depois da menor. Subir essa casa muda o acorde de triste para alegre. Veja em Acorde maior e menor."
+commonMistake: "Repetir o desenho das cordas graves na corda 2. Entre as cordas 3 e 2 há 4 semitons, e não 5. Por isso o desenho muda ao chegar na corda si."
+references:
+  - song: "When the Saints Go Marching In"
+    where: "o começo da melodia"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Quinta Sinfonia"
+    artist: "Beethoven"
+    where: "o começo do tema"
+    direction: desce
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Summertime"
+    where: "o começo da melodia"
+    direction: desce
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+conceptIds:
+  - acorde-maior-e-menor
+related:
+  - terca-menor
+  - sexta-menor

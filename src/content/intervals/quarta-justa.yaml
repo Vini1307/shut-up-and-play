@@ -1,0 +1,29 @@
+title: "Quarta justa"
+sound: "Soa firme e estável, mas aberta, como um começo de frase. Tem 5 semitons."
+whereOnNeck: "Da corda 6 para a 5, a nota fica na mesma casa da tônica. É só passar para a corda ao lado, na mesma casa. Da corda 3 para a 2 (sol e si), ela fica 1 casa à frente, porque essas cordas estão a 4 semitons."
+tip: "A quarta justa é a inversão da quinta justa: 5 + 7 = 12. De Lá, a quarta acima é Ré. A quinta abaixo de Lá também é Ré."
+commonMistake: "Contar quatro casas. O 4 vem da posição na escala, e não do número de casas. São 5 semitons, ou a mesma casa na corda ao lado."
+references:
+  - song: "Marcha nupcial"
+    artist: "Wagner"
+    where: "o começo da melodia"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Amazing Grace"
+    where: "o começo da melodia"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Smells Like Teen Spirit"
+    artist: "Nirvana"
+    where: "os acordes do riff, de F5 para B♭5. É uma quarta entre as notas graves, e não entre duas notas de melodia"
+    direction: sobe
+    source: "https://www.ethanhein.com/wp/2016/musical-simples-smells-like-teen-spirit/"
+    songId: "nirvana--smells-like-teen-spirit"
+  - song: "Eine kleine Nachtmusik"
+    artist: "Mozart"
+    where: "o começo da melodia"
+    direction: desce
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+related:
+  - quinta-justa
+  - tritono

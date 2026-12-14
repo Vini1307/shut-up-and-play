@@ -1,0 +1,29 @@
+title: "Quinta justa"
+sound: "Soa forte, vazia e estável. Tem 7 semitons e é a base do power chord."
+whereOnNeck: "Da corda 6 para a 5, a nota fica 2 casas à frente da tônica: é o desenho do power chord. Da corda 3 para a 2 (sol e si), fica 3 casas à frente, porque essas cordas estão a 4 semitons."
+tip: "A quinta justa é a inversão da quarta justa: 7 + 5 = 12. Sem a terça, ela não diz se o acorde é maior ou menor. Por isso o power chord serve para os dois."
+commonMistake: "Repetir o desenho das cordas graves na corda 2. Entre as cordas 3 e 2 há 4 semitons, e não 5. A nota fica 1 casa mais à frente do que o esperado."
+references:
+  - song: "Brilha, brilha, estrelinha"
+    where: "da 1ª para a 3ª nota. As duas primeiras são iguais"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Star Wars"
+    where: "o começo do tema"
+    direction: sobe
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "Os Flintstones"
+    where: "o começo do tema"
+    direction: desce
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+  - song: "The Final Countdown"
+    artist: "Europe"
+    where: "a introdução"
+    direction: desce
+    source: "https://en.wikipedia.org/wiki/Interval_recognition"
+conceptIds:
+  - intervalos-quinta-oitava
+  - power-chord
+related:
+  - quarta-justa
+  - oitava

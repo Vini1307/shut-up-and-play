@@ -4,10 +4,12 @@ import {
   MVP_QUALITY_IDS,
   parseChordSymbol,
   parseDegree,
+  INTERVALS,
   parseNote,
   SCALE_TYPES,
   TUNING_IDS,
   type ChordQualityId,
+  type IntervalId,
   type ScaleTypeId,
   type TuningId,
 } from '../theory';
@@ -194,6 +196,28 @@ export const scaleTypeSchema = z.object({
   relativeText: scaleText,
   conceptIds: z.array(z.string().min(1)).optional(),
   related: z.array(z.enum(SCALE_TYPE_IDS)).min(1).max(4),
+});
+
+const INTERVAL_IDS = INTERVALS.map((i) => i.id) as [IntervalId, ...IntervalId[]];
+
+const intervalReference = z.object({
+  song: z.string().min(1).max(80),
+  artist: z.string().min(1).max(80).optional(),
+  where: scaleText,
+  direction: z.enum(['sobe', 'desce']),
+  source: z.string().url().startsWith('https://'),
+  songId: z.string().min(1).optional(),
+});
+
+export const intervalSchema = z.object({
+  title: scaleText,
+  sound: scaleText,
+  whereOnNeck: scaleText,
+  tip: scaleText,
+  commonMistake: scaleText,
+  references: z.array(intervalReference).min(1).max(4),
+  conceptIds: z.array(z.string().min(1)).optional(),
+  related: z.array(z.enum(INTERVAL_IDS)).min(1).max(3),
 });
 
 /** Um compasso: `"tok"` ou `"tok_tok"` (dois graus dividem o compasso ao meio). */

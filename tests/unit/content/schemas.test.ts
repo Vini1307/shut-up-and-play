@@ -1,9 +1,10 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'astro/zod';
-import type { ChordQualityId, ScaleTypeId, TuningId } from '../../../src/theory';
+import type { ChordQualityId, IntervalId, ScaleTypeId, TuningId } from '../../../src/theory';
 import {
   chordTypeSchema,
   conceptSchema,
+  intervalSchema,
   levelSchema,
   progressionSchema,
   songSchema,
@@ -308,5 +309,69 @@ describe('progressionSchema', () => {
   it('13 compassos é erro, 0 também', () => {
     expect(progressionSchema.safeParse({ ...base, bars: Array(13).fill('I') }).success).toBe(false);
     expect(progressionSchema.safeParse({ ...base, bars: [] }).success).toBe(false);
+  });
+});
+
+describe('intervalSchema', () => {
+  const ref = {
+    song: 'Parabéns pra você',
+    where: 'da 2ª para a 3ª nota',
+    direction: 'sobe',
+    source: 'https://example.com/a',
+  };
+  const base = {
+    title: 'Segunda maior',
+    sound: 'Soa como um passo.',
+    whereOnNeck: 'Na mesma corda, 2 casas à frente.',
+    tip: 'Dois tons fazem uma terça.',
+    commonMistake: 'Confundir com a menor.',
+    references: [ref],
+    conceptIds: ['acorde-maior-e-menor'],
+    related: ['segunda-menor', 'setima-menor'],
+  };
+  const fields = ['title', 'sound', 'whereOnNeck', 'tip', 'commonMistake'];
+
+  it('aceita um intervalo válido, com artist e songId opcionais', () => {
+    expect(intervalSchema.safeParse(base).error?.issues).toBeUndefined();
+    const full = { ...base, references: [{ ...ref, artist: 'X', songId: 'nirvana--smells-like-teen-spirit' }] };
+    expect(intervalSchema.safeParse(full).success).toBe(true);
+  });
+
+  it('conceptIds é opcional', () => {
+    const { conceptIds: _omit, ...rest } = base;
+    expect(intervalSchema.safeParse(rest).success).toBe(true);
+  });
+
+  it('campo de texto vazio ou acima de 400 caracteres é erro', () => {
+    for (const field of fields) {
+      expect(intervalSchema.safeParse({ ...base, [field]: '' }).success, field).toBe(false);
+      expect(intervalSchema.safeParse({ ...base, [field]: 'a'.repeat(400) }).success, field).toBe(true);
+      expect(intervalSchema.safeParse({ ...base, [field]: 'a'.repeat(401) }).success, field).toBe(false);
+    }
+    expect(intervalSchema.safeParse({ ...base, references: [{ ...ref, where: '' }] }).success).toBe(false);
+  });
+
+  it('references: de 1 a 4 itens', () => {
+    expect(intervalSchema.safeParse({ ...base, references: [] }).success).toBe(false);
+    expect(intervalSchema.safeParse({ ...base, references: Array(4).fill(ref) }).success).toBe(true);
+    expect(intervalSchema.safeParse({ ...base, references: Array(5).fill(ref) }).success).toBe(false);
+  });
+
+  it('direction desconhecida é erro', () => {
+    expect(intervalSchema.safeParse({ ...base, references: [{ ...ref, direction: 'harmonico' }] }).success).toBe(false);
+  });
+
+  it('source precisa ser uma URL https', () => {
+    expect(intervalSchema.safeParse({ ...base, references: [{ ...ref, source: 'http://example.com' }] }).success).toBe(false);
+    expect(intervalSchema.safeParse({ ...base, references: [{ ...ref, source: 'texto' }] }).success).toBe(false);
+  });
+
+  it('related: tipado, de 1 a 3, e id desconhecido é erro', () => {
+    expectTypeOf<z.infer<typeof intervalSchema>['related']>().toEqualTypeOf<IntervalId[]>();
+    expect(intervalSchema.safeParse({ ...base, related: ['xyz'] }).success).toBe(false);
+    expect(intervalSchema.safeParse({ ...base, related: [] }).success).toBe(false);
+    expect(
+      intervalSchema.safeParse({ ...base, related: ['oitava', 'tritono', 'quinta-justa', 'segunda-menor'] }).success,
+    ).toBe(false);
   });
 });

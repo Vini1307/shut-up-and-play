@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import {
   chordTypeSchema,
   conceptSchema,
+  intervalSchema,
   levelSchema,
   progressionSchema,
   scaleTypeSchema,
@@ -45,4 +46,9 @@ const scaleTypes = defineCollection({
   schema: scaleTypeSchema,
 });
 
-export const collections = { songs, concepts, levels, chordTypes, tuningTexts, progressions, scaleTypes };
+const intervals = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/intervals' }),
+  schema: intervalSchema,
+});
+
+export const collections = { songs, concepts, levels, chordTypes, tuningTexts, progressions, scaleTypes, intervals };
