@@ -37,7 +37,12 @@ describe('constantes', () => {
     expect(EXEC_DAYS_REQUIRED).toBe(2);
     expect(PUBLISHED_LEVELS).toEqual([0, 1, 2]);
     expect(TRACK_IDS).toEqual(['acordes-ritmo', 'riffs-solo', 'teoria', 'ouvido']);
-    for (const t of TRACK_IDS) expect(TRACK_LABELS[t].length).toBeGreaterThan(0);
+    expect(TRACK_LABELS).toEqual({
+      'acordes-ritmo': 'Acordes & Ritmo',
+      'riffs-solo': 'Riffs & Solo',
+      teoria: 'Teoria',
+      ouvido: 'Ouvido',
+    });
   });
 });
 
@@ -70,7 +75,9 @@ describe('markToday / unmarkToday', () => {
     const p = markToday(markToday(empty(), 'e1', d1), 'e1', d2);
     const u = unmarkToday(p, 'e1', d2);
     expect(u.criteria['e1']).toEqual(['2026-12-14']);
-    expect(unmarkToday(empty(), 'zz', d1).criteria['zz'] ?? []).toEqual([]);
+    expect(unmarkToday(empty(), 'zz', d1).criteria['zz']).toBeUndefined();
+    const only = markToday(empty(), 'e1', d1);
+    expect('e1' in unmarkToday(only, 'e1', d1).criteria).toBe(false);
   });
   it('é imutável', () => {
     const base = markToday(empty(), 'e1', d1);

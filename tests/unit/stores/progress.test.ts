@@ -16,7 +16,7 @@ describe('ações de progresso', () => {
     m.markCriterionToday('n0-x');
     expect(JSON.parse(localStorage.getItem('sup:progress:v1')!).criteria['n0-x']).toHaveLength(1);
     m.unmarkCriterionToday('n0-x');
-    expect(m.$progress.get().criteria['n0-x']).toEqual([]);
+    expect('n0-x' in m.$progress.get().criteria).toBe(false);
   });
 
   it('saveQuizRound e visit gravam', async () => {

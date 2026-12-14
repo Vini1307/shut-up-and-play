@@ -17,8 +17,8 @@ export const TRACK_IDS = ['acordes-ritmo', 'riffs-solo', 'teoria', 'ouvido'] as 
 export type TrackId = (typeof TRACK_IDS)[number];
 
 export const TRACK_LABELS: Record<TrackId, string> = {
-  'acordes-ritmo': 'Acordes e ritmo',
-  'riffs-solo': 'Riffs e solo',
+  'acordes-ritmo': 'Acordes & Ritmo',
+  'riffs-solo': 'Riffs & Solo',
   teoria: 'Teoria',
   ouvido: 'Ouvido',
 };
@@ -49,10 +49,9 @@ export function unmarkToday(p: Progress, id: string, now: Date): Progress {
   const today = localDay(now);
   const list = p.criteria[id];
   if (!list) return p;
-  return {
-    ...p,
-    criteria: { ...p.criteria, [id]: list.filter((s) => s.slice(0, 10) !== today) },
-  };
+  const { [id]: _removed, ...rest } = p.criteria;
+  const kept = list.filter((s) => s.slice(0, 10) !== today);
+  return { ...p, criteria: kept.length ? { ...rest, [id]: kept } : rest };
 }
 
 export function recordQuizRound(p: Progress, id: string, score: number): Progress {
