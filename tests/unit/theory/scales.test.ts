@@ -55,6 +55,17 @@ describe('scaleNotes', () => {
     expect(syms(scaleNotes(n('Eb'), 'maior'))).toBe('E♭ F G A♭ B♭ C D');
     expect(syms(scaleNotes(n('A'), 'blues'))).toBe('A C D E♭ E G');
   });
+  it('blues: a ♭5 é simplificada (sem 𝄫 nem C♭/F♭ na ♭5)', () => {
+    expect(syms(scaleNotes(n('Eb'), 'blues'))).toBe('E♭ G♭ A♭ A B♭ D♭');
+    expect(syms(scaleNotes(n('Ab'), 'blues'))).toBe('A♭ C♭ D♭ D E♭ G♭');
+    expect(syms(scaleNotes(n('F'), 'blues'))).toBe('F A♭ B♭ B C E♭');
+    expect(syms(scaleNotes(n('Bb'), 'blues'))).toBe('B♭ D♭ E♭ E F A♭');
+    for (const r of ROOTS) expect(syms(scaleNotes(r.note, 'blues'))).not.toMatch(/[𝄫𝄪]/u);
+  });
+  it('não simplifica C♭/F♭ nas escalas de 7 notas', () => {
+    expect(syms(scaleNotes(n('Ab'), 'menor'))).toBe('A♭ B♭ C♭ D♭ E♭ F♭ G♭');
+    expect(syms(scaleNotes(n('Eb'), 'menor'))).toBe('E♭ F G♭ A♭ B♭ C♭ D♭');
+  });
   it('escalas de 7 notas têm letras distintas e consecutivas (12 raízes × maior/menor)', () => {
     const LETTERS = 'CDEFGAB';
     for (const r of ROOTS) {
@@ -183,6 +194,18 @@ describe('relativeScale', () => {
     expect(rel('A', 'pentatonica-menor')).toBe('C pentatonica-maior');
     expect(rel('C', 'pentatonica-maior')).toBe('A pentatonica-menor');
     expect(rel('F#', 'menor')).toBe('A maior');
+  });
+  it('a tônica relativa usa a grafia canônica de ROOTS (página existente)', () => {
+    expect(rel('C#', 'maior')).toBe('B♭ menor');
+    expect(rel('Ab', 'menor')).toBe('B maior');
+    expect(rel('Eb', 'menor')).toBe('F♯ maior');
+    expect(rel('C#', 'pentatonica-maior')).toBe('B♭ pentatonica-menor');
+    for (const r of ROOTS) {
+      for (const type of ['maior', 'menor', 'pentatonica-maior', 'pentatonica-menor'] as const) {
+        const t = relativeScale(r.note, type)!.tonic;
+        expect(ROOTS.some((x) => x.note.letter === t.letter && x.note.alt === t.alt)).toBe(true);
+      }
+    }
   });
   it('blues → null', () => {
     expect(relativeScale(n('A'), 'blues')).toBeNull();

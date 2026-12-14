@@ -1,5 +1,5 @@
-import { Key, Scale } from 'tonal';
-import { chordSymbol, type ChordQualityId } from './chords';
+import { Key, Note, Scale } from 'tonal';
+import { ROOTS, chordSymbol, type ChordQualityId } from './chords';
 import { diatonicChords, formatDegree } from './keys';
 import { parseNote, toPitchClass, tonalName, type SpelledNote } from './notes';
 import type { Tuning } from './tunings';
@@ -30,8 +30,10 @@ const BLUE_NOTE = '♭5';
 const MAX_FRET = 24;
 
 export function scaleNotes(tonic: SpelledNote, type: ScaleTypeId): SpelledNote[] {
-  return Scale.get(`${tonalName(tonic)} ${getScaleType(type).tonal}`).notes.map((s) => {
-    const p = parseNote(s);
+  const { tonal, degrees } = getScaleType(type);
+  return Scale.get(`${tonalName(tonic)} ${tonal}`).notes.map((s, i) => {
+    // A ♭5 da blues vem do tonal como B𝄫, E𝄫, C♭, F♭…: grafia simples (A, D, B, E) é a que se lê.
+    const p = parseNote(degrees[i] === BLUE_NOTE ? Note.simplify(s) : s);
     if (!p) throw new Error(`Nota inesperada do tonal: ${s}`);
     return p;
   });
@@ -152,7 +154,9 @@ export function relativeScale(
   const name = isMajor ? Key.majorKey(t).minorRelative : Key.minorKey(t).relativeMajor;
   const relTonic = parseNote(name);
   if (!relTonic) throw new Error(`Relativa inesperada do tonal: ${name}`);
-  return { tonic: relTonic, type: relType };
+  // Só existem páginas para a grafia de ROOTS (A♯ → B♭, C♭ → B): rótulo e destino batem.
+  const pc = toPitchClass(relTonic);
+  return { tonic: ROOTS.find((r) => toPitchClass(r.note) === pc)!.note, type: relType };
 }
 
 export interface ScaleChord {
