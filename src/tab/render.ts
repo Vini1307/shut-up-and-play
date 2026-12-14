@@ -1,0 +1,195 @@
+import { midiToNote, noteSymbol, notePt, type Midi, type Tuning } from '../theory';
+import { nextNote, type TabColumn, type TabEffect, type TabNote } from './parse';
+
+export interface TabLayout {
+  labels: string[];
+  rows: string[][];
+  annotations: { pm: string[]; ph: string[]; tp: string[]; pick: string[] };
+  widths: number[];
+}
+
+const has = (effects: readonly TabEffect[], kind: TabEffect['kind']) =>
+  effects.some((e) => e.kind === kind);
+
+function cellText(cols: readonly TabColumn[], i: number, note: TabNote, effects: readonly TabEffect[]): string {
+  let s = String(note.fret);
+  const legato = has(effects, 'h');
+  const slide = has(effects, 'sl');
+  if (legato || slide) {
+    const next = nextNote(cols, i, note.string);
+    const up = typeof note.fret === 'number' && typeof next?.fret === 'number' && next.fret > note.fret;
+    s += legato ? (up ? 'h' : 'p') : up ? '/' : '\\';
+  }
+  const bend = effects.find((e) => e.kind === 'b');
+  if (bend && bend.kind === 'b' && typeof note.fret === 'number') s += `b${note.fret + bend.semitones}`;
+  if (has(effects, 'v')) s += '~';
+  return s;
+}
+
+function stringLabels(tuning: Tuning): string[] {
+  const labels = [...tuning.strings]
+    .reverse()
+    .map((m) => noteSymbol(midiToNote(m, tuning.spelling).note));
+  if (labels.length > 1 && labels[0] === labels[labels.length - 1]) {
+    labels[0] = labels[0]!.toLowerCase();
+  }
+  const w = Math.max(...labels.map((l) => l.length));
+  return labels.map((l) => l.padEnd(w, ' '));
+}
+
+export function layoutTab(cols: TabColumn[], tuning: Tuning): TabLayout {
+  const n = tuning.strings.length;
+  const rows: string[][] = Array.from({ length: n }, () => cols.map(() => ''));
+  const ann = {
+    pm: cols.map(() => ''),
+    ph: cols.map(() => ''),
+    tp: cols.map(() => ''),
+    pick: cols.map(() => ''),
+  };
+  cols.forEach((col, c) => {
+    if (col.kind === 'bar') {
+      for (const row of rows) row[c] = '|';
+      return;
+    }
+    if (col.kind !== 'beat') return;
+    for (const note of col.notes) {
+      rows[note.string - 1]![c] = cellText(cols, c, note, col.effects);
+    }
+    if (has(col.effects, 'pm')) {
+      const prev = cols[c - 1];
+      const continues = prev?.kind === 'beat' && has(prev.effects, 'pm');
+      ann.pm[c] = continues ? '-' : 'P.M.';
+    }
+    if (has(col.effects, 'ph')) ann.ph[c] = 'P.H.';
+    if (has(col.effects, 'tp')) ann.tp[c] = 'trem.';
+    if (has(col.effects, 'sd')) ann.pick[c] = '↓';
+    else if (has(col.effects, 'su')) ann.pick[c] = '↑';
+  });
+
+  const widths = cols.map((col, c) => {
+    if (col.kind === 'bar') return c === cols.length - 1 ? 1 : 2;
+    let w = 1;
+    for (const row of rows) w = Math.max(w, row[c]!.length);
+    for (const k of ['pm', 'ph', 'tp', 'pick'] as const) {
+      const t = ann[k][c]!;
+      if (t !== '-') w = Math.max(w, t.length);
+    }
+    return w + 1;
+  });
+
+  return { labels: stringLabels(tuning), rows, annotations: ann, widths };
+}
+
+export function tabToText(layout: TabLayout): string {
+  const { labels, rows, annotations, widths } = layout;
+  const lw = labels[0]?.length ?? 0;
+  const isBar = (c: number) => rows[0]?.[c] === '|';
+  const lines: string[] = [];
+  const prefix = ' '.repeat(lw + 2);
+
+  const annRow = (cells: string[], fill: string) => {
+    if (!cells.some((t) => t !== '')) return;
+    let s = prefix;
+    cells.forEach((t, c) => {
+      if (isBar(c) || t === '') s += ' '.repeat(widths[c]!);
+      else s += t.padEnd(widths[c]!, fill);
+    });
+    lines.push(s.trimEnd());
+  };
+  annRow(annotations.pick, ' ');
+  annRow(annotations.pm, '-');
+  annRow(annotations.ph, ' ');
+  annRow(annotations.tp, ' ');
+
+  labels.forEach((label, i) => {
+    let s = `${label}|-`;
+    rows[i]!.forEach((cell, c) => {
+      s += cell.padEnd(widths[c]!, '-');
+    });
+    // Se a tab não termina em barra, fecha a linha.
+    if (!isBar(widths.length - 1)) s += '|';
+    lines.push(s);
+  });
+  return lines.join('\n');
+}
+
+export interface TabStep {
+  midis: number[];
+  short: boolean;
+  bendTo?: number;
+  tremolo: boolean;
+  column: number;
+}
+
+function noteMidi(tuning: Tuning, note: TabNote): Midi {
+  const base = tuning.strings[tuning.strings.length - note.string]!;
+  return base + (note.fret === 'x' ? 0 : note.fret);
+}
+
+export function tabSteps(cols: TabColumn[], tuning: Tuning): TabStep[] {
+  const steps: TabStep[] = [];
+  cols.forEach((col, column) => {
+    if (col.kind === 'bar') return;
+    if (col.kind === 'rest') {
+      steps.push({ midis: [], short: false, tremolo: false, column });
+      return;
+    }
+    const midis = col.notes.map((n) => noteMidi(tuning, n));
+    const bend = col.effects.find((e) => e.kind === 'b');
+    const step: TabStep = {
+      midis,
+      short: col.notes.some((n) => n.fret === 'x') || has(col.effects, 'pm'),
+      tremolo: has(col.effects, 'tp'),
+      column,
+    };
+    if (bend && bend.kind === 'b') step.bendTo = midis[0]! + bend.semitones;
+    steps.push(step);
+  });
+  return steps;
+}
+
+export function describeTab(cols: TabColumn[], tuning: Tuning): string[] {
+  const lines: string[] = [];
+  cols.forEach((col, i) => {
+    if (col.kind !== 'beat') return;
+    const nameOf = (n: TabNote) => notePt(midiToNote(noteMidi(tuning, n), tuning.spelling).note);
+    let text: string;
+    if (col.notes.length === 1) {
+      const n = col.notes[0]!;
+      if (n.fret === 'x') text = `Corda ${n.string} abafada (x)`;
+      else if (n.fret === 0) text = `Corda ${n.string} solta (${nameOf(n)})`;
+      else text = `Corda ${n.string}, casa ${n.fret} (${nameOf(n)})`;
+    } else {
+      const parts = col.notes.map((n) =>
+        n.fret === 'x'
+          ? `corda ${n.string} abafada`
+          : n.fret === 0
+            ? `corda ${n.string} solta`
+            : `corda ${n.string} casa ${n.fret}`,
+      );
+      text = `Acorde: ${parts.join(', ')}`;
+    }
+    const fx: string[] = [];
+    const e = col.effects;
+    if (has(e, 'pm')) fx.push('palm mute');
+    if (has(e, 'ph')) fx.push('pinch harmonic');
+    if (has(e, 'tp')) fx.push('tremolo');
+    if (has(e, 'sd')) fx.push('palhetada para baixo');
+    if (has(e, 'su')) fx.push('palhetada para cima');
+    if (has(e, 'v')) fx.push('vibrato');
+    const bend = e.find((x) => x.kind === 'b');
+    if (bend && bend.kind === 'b') fx.push(bend.semitones === 1 ? 'bend de meio tom' : 'bend de 1 tom');
+    const first = col.notes[0]!;
+    if (has(e, 'h') || has(e, 'sl')) {
+      const next = nextNote(cols, i, first.string);
+      if (next && typeof first.fret === 'number' && typeof next.fret === 'number') {
+        if (has(e, 'h')) {
+          fx.push(`${next.fret > first.fret ? 'hammer-on' : 'pull-off'} para a casa ${next.fret}`);
+        }
+        if (has(e, 'sl')) fx.push(`slide até a casa ${next.fret}`);
+      }
+    }
+    lines.push([text, ...fx].join(', '));
+  });
+  return lines;
+}
