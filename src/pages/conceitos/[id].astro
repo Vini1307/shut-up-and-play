@@ -1,0 +1,229 @@
+---
+// Uma página estática por conceito: o texto MDX (O que é, Como fazer, Dica, Erro comum),
+// o botão para a ferramenta, onde ele aparece na trilha, músicas para praticar e veja também.
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { songPath } from '../../lib/songPage';
+import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
+import { PUBLISHED_LEVELS, TRACK_IDS, TRACK_LABELS } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const concepts = await getCollection('concepts');
+  return concepts.map((concept) => ({ params: { id: concept.id }, props: { concept } }));
+}
+
+interface Props {
+  concept: CollectionEntry<'concepts'>;
+}
+
+const { concept } = Astro.props;
+const c = concept.data;
+const { Content } = await render(concept);
+
+// trilha: só níveis publicados cujas trilhas listam o conceito
+const published = new Set<number>(PUBLISHED_LEVELS);
+const levels = (await getCollection('levels', (l) => published.has(l.data.level)))
+  .map((l) => ({
+    level: l.data.level,
+    name: l.data.name,
+    tracks: TRACK_IDS.filter((t) => l.data.tracks[t].conceptIds.includes(concept.id)).map((t) => TRACK_LABELS[t]),
+  }))
+  .filter((l) => l.tracks.length > 0)
+  .sort((a, b) => a.level - b.level);
+
+// músicas: só verificadas, com um exemplo deste conceito
+const songs = (await getCollection('songs', (s) => s.data.verified))
+  .flatMap((s) => {
+    const ex = s.data.examples.find((e) => e.conceptId === concept.id);
+    return ex ? [{ id: s.id, song: s.data, section: ex.section }] : [];
+  })
+  .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'));
+
+const related = (await Promise.all(c.related.map((id) => getEntry('concepts', id)))).flatMap((r) =>
+  r ? [{ id: r.id, title: r.data.title }] : [],
+);
+
+// `紅蓮華 - Gurenge`: só a parte em japonês ganha lang="ja"
+const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
+---
+
+<BaseLayout
+  title={c.title}
+  fullTitle={`${c.title}: guitarra para iniciantes | Shut Up & Play`}
+  description={c.summary}
+>
+  <article class="concept-page">
+    <header class="intro">
+      <div class="poster-title">
+        <p class="eyebrow">Conceito · nível {c.level}</p>
+        <h1>{c.title}</h1>
+      </div>
+      <p class="lead">{c.summary}</p>
+      {
+        c.tool && (
+          <a class="tool-button" href={url(`/${c.tool}`)} data-tool={c.tool}>
+            Abrir na ferramenta
+          </a>
+        )
+      }
+    </header>
+
+    <div class="body">
+      <Content />
+    </div>
+
+    {
+      levels.length > 0 && (
+        <section aria-labelledby="na-trilha">
+          <h2 id="na-trilha">Aparece na trilha</h2>
+          <ul class="links">
+            {levels.map((l) => (
+              <li data-level={l.level}>
+                <a href={url(`/trilha/${l.level}/`)}>
+                  Nível {l.level}: {l.name}
+                </a>
+                <span class="muted"> · {l.tracks.join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      songs.length > 0 && (
+        <section aria-labelledby="musicas">
+          <h2 id="musicas">Músicas para praticar</h2>
+          <ul class="songs">
+            {songs.map(({ id, song, section }) => (
+              <li data-song={id}>
+                <a class="song-title" href={songPath(id)}>
+                  {titleParts(song).ja !== null && <span lang="ja">{titleParts(song).ja}</span>}
+                  {titleParts(song).rest}
+                </a>
+                <span class="muted">
+                  {song.artist} · {section}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section class="see-also" aria-labelledby="veja-tambem">
+          <h2 id="veja-tambem">Veja também</h2>
+          <ul class="links">
+            {related.map((r) => (
+              <li data-concept={r.id}>
+                <a href={url(`/conceitos/${r.id}/`)}>{r.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .concept-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .tool-button {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-5);
+    border: 1.5px solid var(--primary);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tool-button:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
+
+  /* corpo MDX: os elementos vêm do Content, fora do escopo deste componente */
+  .body {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 44rem;
+  }
+  .body :global(h2) {
+    font-size: var(--step-3);
+    margin-top: var(--space-5);
+  }
+  .body :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .body :global(h2#erro-comum),
+  .body :global(h2#erro-comum ~ *) {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+  }
+  .body :global(ul),
+  .body :global(ol) {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.4em;
+  }
+  .body :global(table) {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    display: block;
+    overflow-x: auto;
+  }
+  .body :global(th),
+  .body :global(td) {
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .body :global(th:first-child),
+  .body :global(td:first-child) {
+    text-align: left;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .songs,
+  .links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .songs li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .song-title {
+    font-weight: 600;
+  }
+  .song-title,
+  .links a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
+  }
+</style>

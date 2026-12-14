@@ -10,6 +10,7 @@ import { UseTuningButton } from '../../components/tuning/UseTuningButton';
 import { songPath } from '../../lib/songPage';
 import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
 import { tuningPath, tuningStaticPaths } from '../../lib/tuningRoutes';
+import { url } from '../../lib/url';
 import {
   getTuning,
   midiToNote,
@@ -235,7 +236,9 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
               <h3>Conceitos</h3>
               <ul class="links">
                 {concepts.map((c) => (
-                  <li data-concept={c.id}>{c.title}</li>
+                  <li data-concept={c.id}>
+                    <a href={url(`/conceitos/${c.id}/`)}>{c.title}</a>
+                  </li>
                 ))}
               </ul>
             </div>

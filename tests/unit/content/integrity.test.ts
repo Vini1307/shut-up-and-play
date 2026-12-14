@@ -1,9 +1,13 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { TUNING_IDS, keyTonics, keySlug } from '../../../src/theory';
+import { TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
 import { artistSlug } from '../../../src/lib/songs';
+import { chordStaticPaths } from '../../../src/lib/chordRoutes';
+import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
+import { readProgressionState } from '../../../src/lib/progressionState';
+import { parseParams } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
 import {
   chordTypeSchema,
@@ -35,6 +39,54 @@ const songs = files('songs', '.yaml').map((f) => ({ file: f, data: readYaml('son
 const levels = files('levels', '.yaml').map((f) => ({ file: f, data: readYaml('levels', f) as Record<string, any> }));
 const concepts = files('concepts', '.mdx').map((f) => ({ file: f, id: f.replace(/\.mdx$/, ''), data: frontmatter(f) }));
 const conceptIds = new Set(concepts.map((c) => c.id));
+const conceptBodies = concepts.map((c) => ({
+  ...c,
+  body: readFileSync(join(root, 'concepts', c.file), 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, ''),
+}));
+
+/** Palavras do corpo MDX: sem imports, `<Acorde s="X"/>` vira X, demais tags somem. */
+function wordCount(body: string): number {
+  const text = body
+    .replace(/^import .*$/gm, '')
+    .replace(/<Acorde\s+s="([^"]*)"[^>]*\/>/g, ' $1 ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^#+ .*$/gm, '');
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+const pagesDir = join(process.cwd(), 'src/pages');
+const dynamicRoutes = new Set([
+  ...chordStaticPaths().map((p) => `acordes/${p.params.raiz}/${p.params.tipo}`),
+  ...tuningStaticPaths().map((p) => `afinacoes/${p.params.id}`),
+]);
+
+const progressionFallback = { tonic: parseKeySlug('do')!, mode: 'maior' as const, bars: [['I']] as [string][], bpm: 80 };
+
+/** Só bpm, sub e swing, e cada valor é lido sem ajuste (80 BPM pode vir explícito, mesmo sendo o padrão). */
+function metronomeQueryOk(search: string): boolean {
+  const q = new URLSearchParams(search);
+  const { params } = parseParams(search);
+  const read: Record<string, number> = { bpm: params.bpm, sub: params.subdivision, swing: params.swing };
+  return [...q.keys()].every((k) => k in read && Number(q.get(k)) === read[k]);
+}
+
+/** `tool` aponta para uma rota gerada; nas ferramentas que leem a query, ela já é canônica. */
+function toolProblem(tool: string): string | null {
+  if (tool.startsWith('/')) return 'começa com barra';
+  const [path = '', query] = tool.split('?');
+  const p = path.replace(/\/+$/, '');
+  const exists =
+    existsSync(join(pagesDir, p, 'index.astro')) || existsSync(join(pagesDir, `${p}.astro`)) || dynamicRoutes.has(p);
+  if (!exists) return `rota ${p} não existe`;
+  if (query !== undefined) {
+    const search = `?${query}`;
+    if (p === 'metronomo' && !metronomeQueryOk(search)) return `query inválida: ${search}`;
+    if (p === 'campo-harmonico' && readProgressionState(search, progressionFallback).canonicalSearch !== null)
+      return `query inválida: ${search}`;
+    if (p !== 'metronomo' && p !== 'campo-harmonico') return `${p} não lê query`;
+  }
+  return null;
+}
 const chordTypes = files('chordTypes', '.yaml').map((f) => ({
   file: f,
   id: f.replace(/\.yaml$/, ''),
@@ -93,6 +145,38 @@ describe('integridade do conteúdo', () => {
       ((data as any).related ?? []).filter((r: string) => !conceptIds.has(r)).map((r: string) => `${id}: ${r}`),
     );
     expect(missing).toEqual([]);
+  });
+
+  it.each(conceptBodies)('conceito $id tem o texto final', ({ body }) => {
+    expect(body).not.toContain('O texto completo vem');
+    const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1]!.trim());
+    expect(headings).toEqual(['O que é', 'Como fazer', 'Dica', 'Erro comum']);
+    const n = wordCount(body);
+    expect(n).toBeGreaterThanOrEqual(120);
+    expect(n).toBeLessThanOrEqual(300);
+    expect(body).not.toMatch(/confira de ouvido/i);
+  });
+
+  it('tool de conceito aponta para uma rota existente', () => {
+    const bad = concepts.flatMap(({ id, data }) => {
+      const tool = (data as any).tool as string | undefined;
+      const problem = tool === undefined ? null : toolProblem(tool);
+      return problem ? [`${id}: ${problem}`] : [];
+    });
+    expect(bad).toEqual([]);
+  });
+
+  it('o verificador de tool recusa rotas inexistentes', () => {
+    expect(toolProblem('acordes?tipo=5')).toBe('acordes não lê query');
+    expect(toolProblem('acordes/mi/9')).toMatch(/não existe/);
+    expect(toolProblem('nada')).toMatch(/não existe/);
+    expect(toolProblem('metronomo?bpm=999')).toMatch(/query inválida/);
+    expect(toolProblem('acordes/mi/5')).toBeNull();
+    expect(toolProblem('afinacoes/drop-d')).toBeNull();
+    expect(toolProblem('metronomo?bpm=60')).toBeNull();
+    expect(toolProblem('metronomo?bpm=80&sub=2&swing=67')).toBeNull();
+    expect(toolProblem('metronomo?tempo=80')).toMatch(/query inválida/);
+    expect(toolProblem('campo-harmonico?tom=xx')).toMatch(/query inválida/);
   });
 
   it('toda afinação de música existe', () => {

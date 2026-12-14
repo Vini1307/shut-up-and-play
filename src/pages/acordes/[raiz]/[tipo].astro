@@ -6,6 +6,7 @@ import Acorde from '../../../components/chord/Acorde.astro';
 import { ChordExplorer } from '../../../components/chord/ChordExplorer';
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import { chordStaticPaths } from '../../../lib/chordRoutes';
+import { url } from '../../../lib/url';
 import { songPath } from '../../../lib/songPage';
 import { reportIssueUrl, songDisplayTitle, splitJapaneseTitle, type SongData } from '../../../lib/songs';
 import ReportError from '../../../components/song/ReportError.astro';
@@ -210,7 +211,9 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
               <ul class="concepts">
                 {concepts.map((c) => (
                   <li data-concept={c.id}>
-                    <strong>{c.title}</strong>
+                    <a href={url(`/conceitos/${c.id}/`)}>
+                      <strong>{c.title}</strong>
+                    </a>
                     <span class="muted">{c.summary}</span>
                   </li>
                 ))}
@@ -300,6 +303,11 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
   .concepts li {
     display: grid;
     gap: var(--space-1);
+  }
+  .concepts a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
   }
   .song-title {
     display: inline-block;

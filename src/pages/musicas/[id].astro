@@ -90,7 +90,9 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
         {
           examples.map((e) => (
             <li data-concept={e.conceptId}>
-              <strong>{e.title}</strong>
+              <a href={url(`/conceitos/${e.conceptId}/`)}>
+                <strong>{e.title}</strong>
+              </a>
               <span>{e.section}</span>
               <span class="muted">{e.href ? <a href={e.href}>nível {e.level}</a> : `nível ${e.level}`}</span>
             </li>
