@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { playNotes, preloadAudio } from '../../audio/engine';
+import { playNotes, preloadSamples, type PlayResult } from '../../audio/engine';
+import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { isQuizPassed } from '../../lib/trailProgress';
 import { buildQuiz } from '../../quiz/generators';
 import { makeRng } from '../../quiz/rng';
@@ -27,6 +28,9 @@ type Answer = string | null;
 
 const TIMER_TICK_MS = 100;
 
+/** Quizzes de Ouvido (`n0-ouvido`, …) tocam notas: só eles baixam as amostras de antemão. */
+const isEarQuiz = (id: string) => id.endsWith('-ouvido');
+
 /** Rodadas seguidas no fim do histórico com nota >= minScore. */
 function trailingStreak(scores: readonly number[], minScore: number): number {
   let n = 0;
@@ -47,6 +51,13 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
   const promptRef = useRef<HTMLParagraphElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
+  /** Última promessa devolvida por `playNotes`, para reconhecer um pedido agrupado com o anterior. */
+  const lastPlayRef = useRef<Promise<PlayResult> | null>(null);
+  /** Prazo (Date.now) da pergunta com tempo, fixado quando ela aparece. */
+  const deadlineRef = useRef(0);
+  const earQuiz = isEarQuiz(criterionId);
+
+  useIdleAudioPreload();
 
   const q = qs?.[index];
   const answered = answers.length > index;
@@ -67,14 +78,29 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
       return;
     }
     setAudio('loading');
-    // chamado direto do clique: o `start()` do áudio roda dentro do gesto
-    void playNotes(question.audio.midis, question.audio.mode).then((r) => {
-      if (token === tokenRef.current) setAudio(r.ok ? 'ok' : 'failed');
+    request(question.audio, token);
+  }
+
+  /**
+   * Chamado direto do clique: o `start()` do áudio roda dentro do gesto. O motor agrupa um pedido
+   * feito enquanto o anterior ainda carrega (devolve a MESMA promessa); nesse caso o que soou foi
+   * a pergunta anterior, então pede de novo as notas desta antes de liberar as opções.
+   */
+  function request(audioSpec: NonNullable<QuizQuestion['audio']>, token: number) {
+    const p = playNotes(audioSpec.midis, audioSpec.mode);
+    const coalesced = p === lastPlayRef.current;
+    lastPlayRef.current = p;
+    void p.then((r) => {
+      if (token !== tokenRef.current) return;
+      if (coalesced) request(audioSpec, token);
+      else setAudio(r.ok ? 'ok' : 'failed');
     });
   }
 
   function present(question: QuizQuestion) {
     setRemainingMs(question.timeLimitMs ?? null);
+    // o prazo conta de quando a pergunta aparece: "Ouvir de novo" não reinicia o relógio
+    deadlineRef.current = Date.now() + (question.timeLimitMs ?? 0);
     play(question);
   }
 
@@ -111,9 +137,8 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
   const timerRunning = timeLimitMs !== undefined && !answered && audio === 'ok';
   useEffect(() => {
     if (!timerRunning || timeLimitMs === undefined) return;
-    const end = Date.now() + timeLimitMs;
     const id = setInterval(() => {
-      const left = Math.max(0, end - Date.now());
+      const left = Math.max(0, deadlineRef.current - Date.now());
       setRemainingMs(left);
       if (left === 0) {
         clearInterval(id);
@@ -181,7 +206,8 @@ export function Quiz({ criterionId, minScore, rounds, questions }: QuizProps) {
           type="button"
           className={styles.primary}
           onClick={startRound}
-          onPointerDown={() => void preloadAudio()}
+          onPointerDown={earQuiz ? () => void preloadSamples() : undefined}
+          onFocus={earQuiz ? () => void preloadSamples() : undefined}
         >
           {result ? 'Nova rodada' : 'Começar rodada'}
         </button>

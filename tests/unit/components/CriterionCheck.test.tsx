@@ -9,6 +9,7 @@ import { $progress } from '../../../src/stores/progress';
 vi.mock('../../../src/audio/engine', () => ({
   playNotes: vi.fn(async () => ({ ok: true })),
   preloadAudio: vi.fn(async () => {}),
+  preloadSamples: vi.fn(async () => {}),
 }));
 
 const exec: Criterion = { id: 'n0-acordes', text: 'Troque Em ↔ G', kind: 'execucao', bpm: 60 };

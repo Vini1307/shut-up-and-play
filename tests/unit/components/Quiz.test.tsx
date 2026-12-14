@@ -11,6 +11,7 @@ import { $progress } from '../../../src/stores/progress';
 vi.mock('../../../src/audio/engine', () => ({
   playNotes: vi.fn(async () => ({ ok: true })),
   preloadAudio: vi.fn(async () => {}),
+  preloadSamples: vi.fn(async () => {}),
 }));
 
 const SEED = 1_700_000_000_000;
@@ -98,6 +99,32 @@ describe('Quiz', () => {
     expect(option().disabled).toBe(false);
     await click('Ouvir de novo');
     expect(playNotes).toHaveBeenCalledTimes(2);
+  });
+
+  it('Recomeçar com o som ainda carregando pede as notas da pergunta nova antes de liberar', async () => {
+    const [oldQ] = expected('n0-ouvido');
+    // o motor agrupa: enquanto o 1º pedido carrega, o 2º recebe a MESMA promessa
+    let releaseOld!: (r: { ok: true }) => void;
+    const pendingOld = new Promise<{ ok: true }>((r) => (releaseOld = r));
+    let releaseNew!: (r: { ok: true }) => void;
+    vi.mocked(playNotes)
+      .mockReturnValueOnce(pendingOld)
+      .mockReturnValueOnce(pendingOld)
+      .mockImplementationOnce(() => new Promise((r) => (releaseNew = r)));
+    render(<Quiz {...props('n0-ouvido')} />);
+    await click('Começar rodada');
+    vi.mocked(Date.now).mockReturnValue(SEED + 1);
+    const [newQ] = buildQuiz('n0-ouvido', 10, makeRng(SEED + 1));
+    expect(newQ!.audio!.midis).not.toEqual(oldQ!.audio!.midis);
+    await click('Recomeçar');
+    const option = () => screen.getByRole('button', { name: newQ!.options[0]!.label }) as HTMLButtonElement;
+    await act(async () => releaseOld({ ok: true }));
+    // o que soou foi a pergunta velha: pede de novo, e as opções seguem travadas
+    expect(playNotes).toHaveBeenCalledTimes(3);
+    expect(vi.mocked(playNotes).mock.calls[2]).toEqual([newQ!.audio!.midis, newQ!.audio!.mode]);
+    expect(option().disabled).toBe(true);
+    await act(async () => releaseNew({ ok: true }));
+    expect(option().disabled).toBe(false);
   });
 
   it('som que falha mostra o aviso e as opções ficam desabilitadas', async () => {
