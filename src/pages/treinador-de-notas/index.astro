@@ -1,0 +1,78 @@
+---
+// Treinador de notas: a nota aparece, a pessoa toca e o microfone confere (ilha NoteTrainer).
+import { NoteTrainer } from '../../components/ear/NoteTrainer';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { url } from '../../lib/url';
+---
+
+<ToolPage
+  title="Treinador de notas"
+  fullTitle="Treinador de notas da guitarra pelo microfone | Shut Up & Play"
+  description="Aprenda as notas do braço da guitarra: a nota aparece, você toca e o microfone confere. Com ou sem tempo. O som não sai do seu aparelho."
+  heading="Treinador de notas"
+  lead="A nota aparece na tela, você toca na guitarra e o microfone confere. Cada rodada tem 10 notas."
+  current="treinador-de-notas"
+>
+  <NoteTrainer client:load />
+  <noscript>
+    <p>O treinador de notas precisa de JavaScript para usar o microfone e conferir o que você toca.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>Afine a guitarra antes. Corda desafinada pode contar como outra nota.</li>
+        <li>Escolha as notas e o tempo. Comece com as naturais, sem tempo.</li>
+        <li>Ative o microfone perto da guitarra, em um lugar sem barulho.</li>
+        <li>Toque a nota pedida, uma de cada vez, e deixe soar. Qualquer oitava vale.</li>
+        <li>Travou? "Mostrar no braço" mostra onde a nota está, e "Pular" passa para a próxima.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Escolha uma corda só e ache todas as notas nela. Depois, faça outra rodada em outra corda. O microfone reconhece
+        a nota, mas não sabe em qual corda você tocou: essa parte é com você.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <p>
+        As sete notas naturais são Dó, Ré, Mi, Fá, Sol, Lá e Si. Entre elas quase sempre há 2 casas. As exceções são
+        Mi–Fá e Si–Dó, que ficam a 1 casa.
+      </p>
+      <p>
+        As casas do meio são os sustenidos (♯) e bemóis (♭). Cada uma tem dois nomes: Fá♯ e Sol♭ são a mesma casa. Na
+        casa 12, a nota da corda solta se repete uma oitava acima, com o mesmo nome.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Tocar um acorde, usar distorção ou deixar outras cordas soando. O microfone pode perder a nota ou entender
+        outra. Use o som limpo, abafe as outras cordas e toque uma nota de cada vez.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a class="tap" href={url('/afinador/')}>Afinador</a></li>
+        <li><a class="tap" href={url('/conceitos/notas-naturais-e-semitons/')}>Notas naturais, tom e semitom</a></li>
+        <li><a class="tap" href={url('/conceitos/notas-nas-cordas-6-e-5/')}>Notas nas cordas 6 e 5</a></li>
+        <li><a class="tap" href={url('/ouvido/')}>Treino de ouvido</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

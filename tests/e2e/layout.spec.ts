@@ -22,6 +22,8 @@ const ROUTES = [
   'metronomo/',
   'campo-harmonico/',
   'transpositor/',
+  'ouvido/',
+  'treinador-de-notas/',
   'creditos/',
   'trilha/',
   'trilha/0/',

@@ -1,0 +1,102 @@
+---
+// Treino de ouvido livre: a ilha EarTrainer e os textos. Não conta para a trilha; os níveis
+// publicados entram como links para a seção Ouvido de cada um.
+import { EarTrainer } from '../../components/ear/EarTrainer';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { intervalPath } from '../../lib/intervalRoutes';
+import { LEVEL_NAMES, levelPath } from '../../lib/trail';
+import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
+---
+
+<ToolPage
+  title="Treino de ouvido"
+  fullTitle="Treino de ouvido para guitarra: intervalos e acordes | Shut Up & Play"
+  description="Treine o ouvido de graça: ouça um intervalo ou um acorde e diga qual é. Você escolhe o que treinar, em rodadas de 10 perguntas."
+  heading="Treino de ouvido"
+  lead="Ouça duas notas ou um acorde e diga o que é. Você escolhe o que treinar, e cada rodada tem 10 perguntas."
+  current="ouvido"
+>
+  <EarTrainer client:load />
+  <noscript>
+    <p>O treino de ouvido precisa de JavaScript para tocar os sons e corrigir as respostas.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>Escolha Intervalos ou Acordes e um dos conjuntos. Comece pelo primeiro.</li>
+        <li>Comece a rodada, ouça e escolha a resposta. "Ouvir de novo" repete o som.</li>
+        <li>No teclado, os números escolhem a resposta e Enter passa para a próxima.</li>
+        <li>Errou? Ouça a sua resposta e a certa, uma depois da outra.</li>
+        <li>No fim, veja o que treinar mais.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Ligue cada intervalo a uma música que você já
+        conhece. A <a href={intervalPath('quinta-justa')}>quinta justa</a> sobe da 1ª para a 3ª nota de "Brilha, brilha,
+        estrelinha". A <a href={intervalPath('oitava')}>oitava</a> é o salto entre "Some" e "where" em "Over the
+        Rainbow". A página de cada um dos <a href={url('/intervalos/')}>12 intervalos</a> tem as músicas de referência
+        dele.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <p>
+        Intervalo é a distância entre duas notas, contada em semitons. Cada semitom é uma casa da guitarra. A quinta
+        justa tem 7 semitons, e a oitava tem 12.
+      </p>
+      <p>
+        O acorde maior e o menor têm a mesma tônica e a mesma quinta. Só a terça muda: ela fica a 4 semitons da tônica
+        no maior e a 3 no menor. É essa nota que você aprende a reconhecer.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Começar com os 12 intervalos de uma vez. Com tantas opções, você acaba chutando. Fique em dois até acertar quase
+        tudo e só então acrescente mais um.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="na-trilha">
+      <h2 id="na-trilha">Ouvido na trilha</h2>
+      <p>
+        Este treino é livre: ele não grava nada e não conta para a trilha. Para avançar, faça o quiz de Ouvido do seu
+        nível.
+      </p>
+      <ul data-trail-links>
+        {
+          PUBLISHED_LEVELS.map((n) => (
+            <li>
+              <a class="tap" href={`${url(levelPath(n))}#trilha-ouvido`}>
+                Nível {n}: {LEVEL_NAMES[n]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a class="tap" href={url('/intervalos/')}>Intervalos</a></li>
+        <li><a class="tap" href={url('/acordes/')}>Acordes</a></li>
+        <li><a class="tap" href={url('/treinador-de-notas/')}>Treinador de notas</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

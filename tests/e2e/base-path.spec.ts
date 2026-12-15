@@ -252,3 +252,23 @@ test('blues: /blues/ responde 200, links e ilhas com o base', async ({ page }) =
   expect(islands.length).toBeGreaterThan(0);
   for (const u of islands.filter((v): v is string => v !== null)) expect(u).toMatch(new RegExp(`^${BASE}`));
 });
+
+test('ouvido e treinador de notas: respondem 200, links e ilhas com o base e sem 404', async ({ page, request }) => {
+  for (const [route, island] of [
+    ['ouvido/', 'EarTrainer'],
+    ['treinador-de-notas/', 'NoteTrainer'],
+  ] as const) {
+    const res = await page.goto(`${BASE}${route}`);
+    expect(res?.status(), route).toBe(200);
+    await expect(page.locator(`astro-island[component-export="${island}"]:not([ssr])`)).toBeAttached();
+    const refs = await internalRefs(page);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
+    const islands = await page
+      .locator('astro-island')
+      .evaluateAll((els) => els.flatMap((e) => [e.getAttribute('component-url'), e.getAttribute('renderer-url')]));
+    for (const u of islands.filter((v): v is string => v !== null)) expect(u).toMatch(new RegExp(`^${BASE}`));
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    for (const h of new Set(hrefs)) expect((await request.get(h)).status(), h).toBe(200);
+  }
+});

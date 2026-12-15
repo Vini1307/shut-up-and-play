@@ -7,6 +7,7 @@ import BaseLayout from '../../components/layout/BaseLayout.astro';
 // a ilha é client:only e o Astro não junta o CSS dos filhos dela: sem isto o braço sai preto no build
 import '../../components/fretboard/Fretboard.module.css';
 import { IntervalExplorer } from '../../components/interval/IntervalExplorer';
+import { earPath } from '../../lib/earTraining';
 import { INTERVAL_IDS, intervalPath, intervalStaticPaths, intervalTitle } from '../../lib/intervalRoutes';
 import { songDisplayTitle } from '../../lib/songs';
 import { url } from '../../lib/url';
@@ -55,6 +56,9 @@ const prevId = index > 0 ? INTERVAL_IDS[index - 1] : undefined;
 const nextId = index < INTERVAL_IDS.length - 1 ? INTERVAL_IDS[index + 1] : undefined;
 const prev = prevId ? { title: intervalTitle(prevId), href: intervalPath(prevId) } : null;
 const next = nextId ? { title: intervalTitle(nextId), href: intervalPath(nextId) } : null;
+
+// treino de ouvido com este intervalo e a quinta justa (na quinta justa, com a oitava)
+const trainHref = url(earPath({ items: [id, id === 'quinta-justa' ? 'oitava' : 'quinta-justa'] }));
 
 // veja também: os intervalos relacionados e os conceitos
 const related = t.related.map((r) => ({ title: intervalTitle(r), href: intervalPath(r) }));
@@ -114,6 +118,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('co
           ))
         }
       </ul>
+      <p><a class="train" href={trainHref}>Treinar este intervalo de ouvido</a></p>
     </section>
 
     <div class="guide">
@@ -247,6 +252,12 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('co
     padding: 0;
     display: grid;
     gap: var(--space-5);
+  }
+  .train {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
   }
   .references li {
     display: grid;

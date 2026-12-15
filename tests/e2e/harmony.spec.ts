@@ -87,7 +87,7 @@ test.describe('atalhos da home', () => {
 });
 
 test.describe('layout das páginas de ferramenta', () => {
-  for (const route of ['afinador/', 'metronomo/', 'campo-harmonico/', 'transpositor/']) {
+  for (const route of ['afinador/', 'metronomo/', 'campo-harmonico/', 'transpositor/', 'ouvido/', 'treinador-de-notas/']) {
     test(`${route}: .tool-switch cabe na largura da tela`, async ({ page }) => {
       await page.goto(route);
       const box = await page.locator('.tool-switch').boundingBox();

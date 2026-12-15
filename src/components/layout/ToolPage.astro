@@ -1,5 +1,5 @@
 ---
-// Moldura das páginas de ferramenta (afinador, metrônomo, campo harmônico e transpositor): cabeçalho no padrão das páginas de
+// Moldura das páginas de ferramenta (afinador, metrônomo, campo harmônico, transpositor, treino de ouvido e treinador de notas): cabeçalho no padrão das páginas de
 // acorde, links entre as ferramentas (e para as escalas, os intervalos, as técnicas e o blues, que têm páginas próprias), a ilha no slot padrão e os textos nos slots
 // `guide` (Como usar, Dica, Teoria) e `after` (Erro comum, Veja também).
 import { url } from '../../lib/url';
@@ -11,7 +11,7 @@ interface Props {
   description: string;
   heading: string;
   lead: string;
-  current: 'afinador' | 'metronomo' | 'campo-harmonico' | 'transpositor';
+  current: 'afinador' | 'metronomo' | 'campo-harmonico' | 'transpositor' | 'ouvido' | 'treinador-de-notas';
 }
 
 const { title, fullTitle, description, heading, lead, current } = Astro.props;
@@ -24,6 +24,8 @@ const tools = [
   { id: 'intervalos', label: 'Intervalos', href: url('/intervalos/') },
   { id: 'tecnicas', label: 'Técnicas', href: url('/tecnicas/') },
   { id: 'blues', label: 'Blues', href: url('/blues/') },
+  { id: 'ouvido', label: 'Treino de ouvido', href: url('/ouvido/') },
+  { id: 'treinador-de-notas', label: 'Treinador de notas', href: url('/treinador-de-notas/') },
 ] as const;
 ---
 

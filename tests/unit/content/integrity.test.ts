@@ -9,6 +9,8 @@ import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
 import { bluesSearch, readBluesParams } from '../../../src/lib/bluesForm';
+import { earSearch, readEarParams } from '../../../src/lib/earTraining';
+import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
 import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
 import { parseParams } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
@@ -94,10 +96,12 @@ function metronomeQueryOk(search: string): boolean {
   });
 }
 
-/** A query do `/blues/` é canônica: a mesma que `bluesSearch` escreve depois de ler. */
-function bluesQueryOk(search: string): boolean {
-  return bluesSearch(readBluesParams(search).options) === search;
-}
+/** Ferramentas cuja query só vale na forma que a própria página escreve. */
+const canonicalQuery: Record<string, (search: string) => string> = {
+  blues: (s) => bluesSearch(readBluesParams(s).options),
+  ouvido: (s) => earSearch(readEarParams(s).options),
+  'treinador-de-notas': (s) => noteTrainerSearch(readNoteTrainerParams(s).options),
+};
 
 /** `tool` aponta para uma rota gerada; nas ferramentas que leem a query, ela já é canônica. */
 function toolProblem(tool: string): string | null {
@@ -112,8 +116,9 @@ function toolProblem(tool: string): string | null {
     if (p === 'metronomo' && !metronomeQueryOk(search)) return `query inválida: ${search}`;
     if (p === 'campo-harmonico' && readProgressionState(search, progressionFallback).canonicalSearch !== null)
       return `query inválida: ${search}`;
-    if (p === 'blues' && !bluesQueryOk(search)) return `query inválida: ${search}`;
-    if (p !== 'metronomo' && p !== 'campo-harmonico' && p !== 'blues') return `${p} não lê query`;
+    const canonical = canonicalQuery[p];
+    if (canonical && canonical(search) !== search) return `query inválida: ${search}`;
+    if (p !== 'metronomo' && p !== 'campo-harmonico' && !canonical) return `${p} não lê query`;
   }
   return null;
 }
@@ -244,6 +249,16 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('blues?acordes=setima')).toMatch(/query inválida/);
     expect(toolProblem('blues?tom=xx')).toMatch(/query inválida/);
     expect(toolProblem('blues?quick=1&tom=la')).toMatch(/query inválida/);
+    expect(toolProblem('ouvido')).toBeNull();
+    expect(toolProblem('ouvido?modo=acordes&itens=maior,menor,7')).toBeNull();
+    expect(toolProblem('ouvido?itens=terca-menor,terca-maior&som=juntas')).toBeNull();
+    expect(toolProblem('ouvido?itens=quinta-justa,oitava')).toMatch(/query inválida/);
+    expect(toolProblem('ouvido?itens=nona,oitava')).toMatch(/query inválida/);
+    expect(toolProblem('ouvido?bpm=60')).toMatch(/query inválida/);
+    expect(toolProblem('treinador-de-notas')).toBeNull();
+    expect(toolProblem('treinador-de-notas?notas=todas&tempo=6')).toBeNull();
+    expect(toolProblem('treinador-de-notas?tempo=0')).toMatch(/query inválida/);
+    expect(toolProblem('treinador-de-notas?tempo=5')).toMatch(/query inválida/);
   });
 
   it('os conceitos de blues e o shuffle têm blues-12-compassos no related', () => {
