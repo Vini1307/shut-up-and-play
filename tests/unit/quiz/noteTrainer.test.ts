@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAR_CENTS, MATCH_HOLD_MS, buildDeck, createNoteMatcher } from '../../../src/quiz/noteTrainer';
+import { FAR_CENTS, MATCH_HOLD_MS, MAX_GAP_MS, buildDeck, createNoteMatcher } from '../../../src/quiz/noteTrainer';
 import { makeRng } from '../../../src/quiz/rng';
 import { midiToFreq, type PitchClass } from '../../../src/theory';
 
@@ -34,11 +34,14 @@ describe('buildDeck', () => {
     }
   });
 
-  it('nunca duas iguais seguidas, inclusive na emenda', () => {
+  it('nenhuma nota se repete a menos de 3 posições, inclusive nas emendas', () => {
     for (const set of ['naturais', 'todas'] as const) {
       for (const seed of seeds) {
         const deck = buildDeck(set, 60, makeRng(seed));
-        deck.forEach((pc, i) => expect(pc).not.toBe(deck[i - 1]));
+        deck.forEach((pc, i) => {
+          expect(pc).not.toBe(deck[i - 1]);
+          expect(pc).not.toBe(deck[i - 2]);
+        });
       }
     }
   });
@@ -48,6 +51,7 @@ describe('createNoteMatcher', () => {
   it('constantes', () => {
     expect(MATCH_HOLD_MS).toBe(150);
     expect(FAR_CENTS).toBe(30);
+    expect(MAX_GAP_MS).toBe(100);
   });
 
   it.each([110, 220, 440])('Lá em %i Hz acerta depois de 150 ms seguidos', (hz) => {
@@ -74,6 +78,25 @@ describe('createNoteMatcher', () => {
     m.setTarget(LA);
     feed(m, 110, 300, 400);
     expect(feed(m, 220, 410, 450).matched).toBe(true);
+  });
+
+  it('quadro travado: duas leituras a 500 ms não acertam nem informam; as seguintes, sim', () => {
+    for (const target of [LA, SI] as const) {
+      const m = createNoteMatcher(440);
+      m.setTarget(target);
+      m.push(110, 0);
+      expect(m.push(110, 500)).toEqual({ matched: false, heard: null });
+      expect(feed(m, 110, 510, 640)).toEqual({ matched: false, heard: null });
+      expect(m.push(110, 650)).toEqual({ matched: target === LA, heard: { pc: LA, cents: 0 } });
+    }
+  });
+
+  it('um intervalo de até MAX_GAP_MS não zera a contagem', () => {
+    const m = createNoteMatcher(440);
+    m.setTarget(LA);
+    m.push(110, 0);
+    m.push(110, MAX_GAP_MS);
+    expect(m.push(110, 2 * MAX_GAP_MS).matched).toBe(true);
   });
 
   it('com a4 = 432, 432 Hz é Lá com 0 cents', () => {
@@ -110,6 +133,12 @@ describe('createNoteMatcher', () => {
 
     it('não vira `heard` enquanto soa sem interrupção', () => {
       expect(feed(afterMatch(), 110, 910, 2000)).toEqual({ matched: false, heard: null });
+    });
+
+    it('um quadro travado não a libera', () => {
+      const m = afterMatch();
+      feed(m, 110, 910, 1200);
+      expect(feed(m, 110, 1700, 2000).heard).toBeNull();
     });
 
     it('depois de um silêncio, vira', () => {

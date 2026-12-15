@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   DEFAULT_NOTE_TRAINER,
   NOTE_SECONDS,
@@ -78,6 +78,31 @@ function notePositions(tuning: Tuning, pc: PitchClass): FretboardMarker[] {
     return (first === 0 ? [0, MAX_FRET] : [first]).map((fret) => ({ string, fret, label }));
   });
 }
+
+/** Memorizado: o treinador renderiza a cada quadro do microfone, e o braço só muda com a nota. */
+const NoteBoard = memo(function NoteBoard({
+  pc,
+  tuning,
+  leftHanded,
+}: {
+  pc: PitchClass;
+  tuning: Tuning;
+  leftHanded: boolean;
+}) {
+  return (
+    <div className={styles.board}>
+      <Fretboard
+        tuning={tuning}
+        orientation="vertical"
+        frets={{ from: 1, to: MAX_FRET }}
+        markers={notePositions(tuning, pc)}
+        leftHanded={leftHanded}
+        fretMarkers
+        ariaLabel={`${noteLabel(pc).name} no braço até a casa ${MAX_FRET}, afinação ${tuning.name}`}
+      />
+    </div>
+  );
+});
 
 /** Treinador de notas: a nota aparece, a pessoa toca e o microfone confere. Nunca toca som nem grava nada. */
 export function NoteTrainer() {
@@ -400,17 +425,7 @@ export function NoteTrainer() {
               {stopButton}
             </div>
             {round!.boardOpen && (
-              <div className={styles.board}>
-                <Fretboard
-                  tuning={tuning}
-                  orientation="vertical"
-                  frets={{ from: 1, to: MAX_FRET }}
-                  markers={notePositions(tuning, round!.deck[round!.index]!)}
-                  leftHanded={leftHanded}
-                  fretMarkers
-                  ariaLabel={`${note!.name} no braço até a casa ${MAX_FRET}, afinação ${tuning.name}`}
-                />
-              </div>
+              <NoteBoard pc={round!.deck[round!.index]!} tuning={tuning} leftHanded={leftHanded} />
             )}
           </>
         )}

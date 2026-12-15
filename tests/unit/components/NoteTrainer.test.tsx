@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NoteTrainer } from '../../../src/components/ear/NoteTrainer';
+import { Fretboard } from '../../../src/components/fretboard/Fretboard';
 import { useMicPitch, type MicState } from '../../../src/components/tuner/useMicPitch';
 import { buildDeck } from '../../../src/quiz/noteTrainer';
 import { makeRng } from '../../../src/quiz/rng';
@@ -10,6 +11,11 @@ import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
 import { midiToFreq, notePt, spellPitchClass, type PitchClass } from '../../../src/theory';
 
 vi.mock('../../../src/components/tuner/useMicPitch', () => ({ useMicPitch: vi.fn() }));
+// o braço de verdade, com as renderizações contadas
+vi.mock('../../../src/components/fretboard/Fretboard', async (original) => {
+  const actual = await original<typeof import('../../../src/components/fretboard/Fretboard')>();
+  return { ...actual, Fretboard: vi.fn(actual.Fretboard) };
+});
 
 const SEED = 1_700_000_000_000;
 const PATH = '/shut-up-and-play/treinador-de-notas/';
@@ -18,6 +24,8 @@ const visit = (search = '') => window.history.replaceState(null, '', PATH + sear
 /** Microfone falso: o teste manda no estado e nas leituras. */
 const mic = {
   set: (_s: MicState) => {},
+  /** O `freq` segurado na tela: muda a cada quadro e renderiza o treinador. */
+  setFreq: (_f: number | null) => {},
   read: undefined as ((freq: number | null, now: number) => void) | undefined,
   /** Estado em que o próximo `start()` cai. */
   next: 'ouvindo' as MicState,
@@ -37,9 +45,11 @@ beforeEach(() => {
   mic.stop.mockReset().mockImplementation(() => mic.set('idle'));
   vi.mocked(useMicPitch).mockImplementation((opts) => {
     const [state, setState] = useState<MicState>('idle');
+    const [freq, setFreq] = useState<number | null>(null);
     mic.set = setState;
+    mic.setFreq = setFreq;
     mic.read = opts?.onReading;
-    return { state, freq: null, start: mic.start, stop: mic.stop };
+    return { state, freq, start: mic.start, stop: mic.stop };
   });
 });
 afterEach(() => {
@@ -55,6 +65,7 @@ const press = (name: string) => act(async () => fireEvent.click(button(name)));
 const wait = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
 const status = () => screen.getByRole('status').textContent;
 const group = (name: string) => within(screen.getByRole('group', { name }));
+const SI: PitchClass = 11;
 const START = 'Ativar microfone e começar';
 
 /** Uma leitura por quadro, por `ms`, com o relógio andando junto. */
@@ -250,6 +261,44 @@ describe('NoteTrainer: rodada', () => {
     await press('Mostrar no braço'); // ajuda numa nota pulada não conta
     for (let i = 1; i < 10; i++) await press('Pular');
     expect(screen.getByText('Com ajuda do braço: 1')).toBeTruthy();
+  });
+
+  it('7 cordas: o braço mostra as posições da afinação, com a corda a mais', async () => {
+    $settings.set({ ...DEFAULT_SETTINGS, tuning: '7-cordas-padrao' });
+    const deck = deckOf();
+    render(<NoteTrainer />);
+    await press(START);
+    for (let i = 0; i < deck.indexOf(SI); i++) await press('Pular');
+    await press('Mostrar no braço');
+    const got = [...screen.getByRole('img').querySelectorAll('g[data-string]')].map(
+      (g) => `${g.getAttribute('data-string')}-${g.getAttribute('data-fret')}`,
+    );
+    // B E A D G B E: Si solto e na 12 nas duas cordas Si; 7ª nas Mi, 2ª na Lá, 9ª na Ré, 4ª na Sol
+    expect(got.sort()).toEqual(['0-0', '0-12', '1-7', '2-2', '3-9', '4-4', '5-0', '5-12', '6-7']);
+  });
+
+  it('o braço aberto não renderiza de novo a cada quadro do microfone', async () => {
+    render(<NoteTrainer />);
+    await press(START);
+    await press('Mostrar no braço');
+    const boards = vi.mocked(Fretboard).mock.calls.length;
+    const trainers = vi.mocked(useMicPitch).mock.calls.length;
+    for (let i = 1; i <= 5; i++) await act(async () => mic.setFreq(110 + i));
+    expect(vi.mocked(useMicPitch).mock.calls.length).toBe(trainers + 5);
+    expect(vi.mocked(Fretboard).mock.calls.length).toBe(boards);
+  });
+
+  it.each(['Parar', '10 s'])('"%s" na pausa do acerto: a rodada nova não avança antes da hora', async (how) => {
+    render(<NoteTrainer />);
+    await press(START);
+    await play(deckOf()[0]!);
+    expect(status()).toBe('Certo! ✓');
+    await press(how);
+    await press(START);
+    const first = status();
+    expect(first).toMatch(/^Nota 1 de 10: /);
+    await wait(2000);
+    expect(status()).toBe(first);
   });
 
   it('abrir o braço depois do acerto não conta como ajuda', async () => {

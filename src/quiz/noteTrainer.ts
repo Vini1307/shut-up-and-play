@@ -8,13 +8,21 @@ const NOTES: Record<NoteSet, readonly PitchClass[]> = {
   todas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 };
 
-/** Notas de uma rodada: o conjunto inteiro embaralhado antes de repetir, nunca duas iguais seguidas. */
+/**
+ * Notas de uma rodada: o conjunto inteiro embaralhado antes de repetir, e nenhuma nota volta a menos
+ * de 3 posições. Se voltasse (Lá, pulada, Lá), a corda do acerto anterior ainda poderia estar soando.
+ */
 export function buildDeck(set: NoteSet, count: number, rng: () => number): PitchClass[] {
   const deck: PitchClass[] = [];
   while (deck.length < count) {
     const batch = shuffle(rng, NOTES[set]);
-    // na emenda, a primeira repetiria a última: vai para o fim do lote
-    if (batch[0] === deck.at(-1)) batch.push(batch.shift()!);
+    // na emenda, quem repetiria uma das duas últimas vai para o fim do lote
+    const last = deck.at(-1);
+    const tooClose = () =>
+      batch[0] === last || batch[0] === deck.at(-2) ? 0 : batch[1] === last ? 1 : -1;
+    for (let i = deck.length ? tooClose() : -1; i >= 0; i = tooClose()) {
+      batch.push(...batch.splice(i, 1));
+    }
     deck.push(...batch);
   }
   return deck.slice(0, count);
@@ -22,6 +30,8 @@ export function buildDeck(set: NoteSet, count: number, rng: () => number): Pitch
 
 /** Quanto a nota precisa soar seguida para valer. */
 export const MATCH_HOLD_MS = 150;
+/** Intervalo entre leituras acima do qual não dá para dizer que a nota soou sem parar (quadro travado). */
+export const MAX_GAP_MS = 100;
 /** Acerto com desvio maior que este sugere guitarra desafinada. */
 export const FAR_CENTS = 30;
 
@@ -39,6 +49,7 @@ export function createNoteMatcher(a4: A4): {
   /** Nota soando agora e desde quando. */
   let current: PitchClass | null = null;
   let since = 0;
+  let lastAt = -Infinity;
   /** Nota que acertou o alvo e segue soando sem interrupção. */
   let ringing: PitchClass | null = null;
   /** `ringing` no momento da troca de alvo: não é informada como nota ouvida. */
@@ -51,13 +62,15 @@ export function createNoteMatcher(a4: A4): {
       leftover = ringing;
     },
     push(freq, now) {
+      const stalled = now - lastAt > MAX_GAP_MS;
+      lastAt = now;
       if (freq === null) {
         current = ringing = leftover = null;
         return { matched: false, heard: null };
       }
       const { midi, cents } = freqToNote(freq, a4);
       const pc = (((midi % 12) + 12) % 12) as PitchClass;
-      if (pc !== current) {
+      if (pc !== current || stalled) {
         current = pc;
         since = now;
       }
