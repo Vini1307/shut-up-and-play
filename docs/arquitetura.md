@@ -174,7 +174,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2) | MVP |
 | `/conceitos/[id]/` | Página de conceito | MVP |
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
-| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/`, `/transpositor/`, `/treino/` | — | V1 |
+| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/`, `/transpositor/`, `/treino/` | — | V1 |
 | `/diario/` | — | V2 |
 
 Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, `mi` E, `fa` F, `fa-sustenido` F♯, `sol` G, `la-bemol` A♭, `la` A, `si-bemol` B♭, `si` B. Uma grafia canônica por raiz (a mais usada na guitarra). A grafia de cada nota dentro do acorde segue a regra de enarmonia da seção 3.

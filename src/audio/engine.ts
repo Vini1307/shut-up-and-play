@@ -5,6 +5,7 @@ import { getTuning, type TuningId } from '../theory/tunings';
 import { generateVoicings } from '../theory/voicings';
 import type { TabStep } from '../tab/render';
 import type { BatidaSlot } from './batida';
+import { exclusiveSignal } from './exclusive';
 import type { LoopBeat } from './loop';
 import { strumSchedule, voicingMidis, type StrumDirection, type StrumEvent } from './schedule';
 
@@ -186,13 +187,47 @@ const NOTES_GAP_MS = 700;
 /** Velocidade fixa: no quiz de ouvido, nenhuma nota soa mais forte que a outra. */
 const NOTES_VELOCITY = 0.85;
 
+/** Descida (s) ao calar um som exclusivo: curta, só para não estalar. */
+const SILENCE_FADE_SECONDS = 0.03;
+
 let notesInFlight: Promise<PlayResult> | null = null;
+
+/**
+ * Roda `schedule` com as notas numa saída própria, que some quando `signal` aborta.
+ *
+ * `releaseAll()` não serve: `triggerAttackRelease` já tira a nota da lista de fontes ativas do
+ * Sampler ao agendar a soltura, então não sobra nada para ele parar. E `stop()` numa fonte que
+ * ainda não começou mantém o ganho marcado para o início dela, e a nota soa mesmo assim. O Sampler
+ * liga cada fonte ao seu `output` na hora do ataque; trocá-lo só durante o agendamento deixa estas
+ * notas, e mais nenhuma, atrás do `bus`.
+ */
+function scheduleSilenceable(T: ToneModule, synth: Sampler, signal: AbortSignal, schedule: () => void): void {
+  const out = synth.output;
+  const bus = new T.Gain(1).connect(out);
+  synth.output = bus;
+  try {
+    schedule();
+  } finally {
+    synth.output = out;
+  }
+  signal.addEventListener(
+    'abort',
+    () => {
+      // `immediate()`: o `now()` do Tone soma a antecedência, e o som antigo ainda duraria 0,1 s
+      bus.gain.linearRampTo(0, SILENCE_FADE_SECONDS, T.immediate());
+      setTimeout(() => bus.dispose(), SILENCE_FADE_SECONDS * 2000);
+    },
+    { once: true },
+  );
+}
 
 /**
  * Toca notas soltas (quiz de ouvido) no mesmo Sampler da batida: em `sequence`, uma a cada
  * `gapMs` (700 ms por padrão); em `together`, todas no mesmo instante. `onNote(i)` roda na tela
  * no instante da i-ésima nota. Nunca rejeita. Como em
  * `playStrum`, um pedido enquanto o anterior ainda carrega recebe a MESMA promessa.
+ *
+ * Dentro de `playExclusive`, o som pode ser calado; calado antes de carregar, nada é agendado.
  */
 export function playNotes(
   midis: number[],
@@ -201,17 +236,25 @@ export function playNotes(
 ): Promise<PlayResult> {
   if (notesInFlight) return notesInFlight;
   const gapSec = (opts.gapMs ?? NOTES_GAP_MS) / 1000;
+  const signal = exclusiveSignal();
   const p = withSampler((T, synth) => {
-    const t0 = T.now();
-    const draw = opts.onNote ? T.getDraw() : null;
-    midis.forEach((m, i) => {
-      const time = mode === 'sequence' ? t0 + i * gapSec : t0;
-      synth.triggerAttackRelease(midiToFreq(m, 440), NOTE_SECONDS, time, NOTES_VELOCITY);
-      if (draw && opts.onNote) {
-        const cb = opts.onNote;
-        draw.schedule(() => cb(i), time);
-      }
-    });
+    if (signal?.aborted) return;
+    const schedule = () => {
+      const t0 = T.now();
+      const draw = opts.onNote ? T.getDraw() : null;
+      midis.forEach((m, i) => {
+        const time = mode === 'sequence' ? t0 + i * gapSec : t0;
+        synth.triggerAttackRelease(midiToFreq(m, 440), NOTE_SECONDS, time, NOTES_VELOCITY);
+        if (draw && opts.onNote) {
+          const cb = opts.onNote;
+          draw.schedule(() => {
+            if (!signal?.aborted) cb(i);
+          }, time);
+        }
+      });
+    };
+    if (signal) scheduleSilenceable(T, synth, signal, schedule);
+    else schedule();
   }).finally(() => {
     if (notesInFlight === p) notesInFlight = null;
   });

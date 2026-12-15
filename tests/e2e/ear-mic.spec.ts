@@ -85,3 +85,73 @@ test.describe('a 320 px', () => {
     expect(m.pageWidth).toBeLessThanOrEqual(m.vw);
   });
 });
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 390, height: 664 },
+]) {
+  for (const query of ['', '?tempo=6']) {
+    const { width, height } = viewport;
+    test.describe(`rodada inteira na tela a ${width}×${height}${query && ', com tempo'}`, () => {
+      test.use({ viewport });
+
+      test('ao começar, na nota seguinte e ao continuar', async ({ page }) => {
+        // microfone mudo: com o 110 Hz do arquivo, Lá avançaria sozinho
+        await page.addInitScript(() => {
+          navigator.mediaDevices.getUserMedia = async () =>
+            new AudioContext().createMediaStreamDestination().stream;
+        });
+        /** Espera o contador, a nota, o resultado e os botões inteiros entre o topo e a barra fixa. */
+        const fits = async (counter: string) => {
+          await expect(page.getByText(counter, { exact: true })).toBeVisible();
+          await expect
+            .poll(() =>
+              page.evaluate((text) => {
+                const tool = document.querySelector('section.tool')!;
+                const p = [...tool.querySelectorAll('p')].find((x) => x.textContent === text)!;
+                const stage = p.parentElement!.parentElement!;
+                const skip = [...tool.querySelectorAll('button')].find((b) => b.textContent === 'Pular')!;
+                const nav = document.querySelector('.main-nav')!;
+                const fixed = getComputedStyle(nav).position === 'fixed';
+                const bottom = fixed ? nav.getBoundingClientRect().top : innerHeight;
+                const parts = [p, stage.children[1]!, stage.querySelector('[role="status"]')!, skip];
+                return parts
+                  .map((el) => el.getBoundingClientRect())
+                  .filter((r) => r.top < 0 || r.bottom > bottom || r.height === 0)
+                  .map((r) => [r.top, r.bottom, bottom]);
+              }, counter),
+            )
+            .toEqual([]);
+        };
+        await start(page, query);
+        await fits('Nota 1 de 10');
+        // a rolagem suave terminou; daqui em diante, já na tela, nada se mexe
+        await page.waitForTimeout(600);
+        const y = await page.evaluate(() => scrollY);
+        await page.getByRole('button', { name: 'Pular' }).click();
+        await fits('Nota 2 de 10');
+        await page.waitForTimeout(600);
+        expect(await page.evaluate(() => scrollY)).toBe(y);
+
+        // rolou a página: a nota seguinte a traz de volta
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await page
+          .getByRole('button', { name: 'Pular' })
+          .evaluate((b: HTMLButtonElement) => b.click());
+        await fits('Nota 3 de 10');
+
+        // a aba escondida desliga o microfone
+        await page.evaluate(() => {
+          Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+          Reflect.deleteProperty(document, 'visibilityState');
+          scrollTo({ top: 0, behavior: 'instant' });
+        });
+        await page
+          .getByRole('button', { name: 'Continuar' })
+          .evaluate((b: HTMLButtonElement) => b.click());
+        await fits('Nota 3 de 10');
+      });
+    });
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { playNotes, preloadSamples, type PlayResult } from '../../audio/engine';
+import { playExclusive } from '../../audio/exclusive';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { makeRng } from '../../quiz/rng';
 import type { QuizAudio, QuizQuestion } from '../../quiz/types';
@@ -54,6 +55,8 @@ export function QuizRunner({ build, onFinish, preloadAudio = false, status, rend
   const [result, setResult] = useState<RoundResult | null>(null);
   /** Troca a cada pergunta: um som que termina de carregar depois não mexe na pergunta nova. */
   const tokenRef = useRef(0);
+  /** Cala o último som pedido por este runner, tocando, agendado ou carregando. */
+  const silenceRef = useRef<() => void>(() => {});
   const promptRef = useRef<HTMLParagraphElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
@@ -66,32 +69,35 @@ export function QuizRunner({ build, onFinish, preloadAudio = false, status, rend
   const answered = answers.length > index;
   const answer = answered ? answers[index] : undefined;
 
-  // desmontar (sair da página) descarta qualquer som pendente; nada é gravado
-  useEffect(
-    () => () => {
-      tokenRef.current++;
-    },
-    [],
-  );
+  /** Descarta o som atual: o que toca se cala e o que ainda carrega não chega a soar. */
+  function silence() {
+    tokenRef.current++;
+    silenceRef.current();
+  }
+
+  // desmontar (sair da página, trocar de opção) cala tudo; nada é gravado
+  useEffect(() => silence, []);
 
   /** Toca a pergunta ou, já respondida, uma das opções para comparar: só o último pedido vale. */
   function play(spec: QuizAudio | undefined) {
-    const token = ++tokenRef.current;
+    silence();
     if (!spec) {
       setAudio('ok');
       return;
     }
     setAudio('loading');
-    request(spec, token);
+    request(spec, tokenRef.current);
   }
 
   /**
    * Chamado direto do clique: o `start()` do áudio roda dentro do gesto. O motor agrupa um pedido
-   * feito enquanto o anterior ainda carrega (devolve a MESMA promessa); nesse caso o que soou foi
-   * o som anterior, então pede de novo as notas deste antes de liberar as opções.
+   * feito enquanto o anterior ainda carrega (devolve a MESMA promessa); nesse caso as notas deste
+   * não foram agendadas, então pede de novo antes de liberar as opções.
    */
   function request(spec: QuizAudio, token: number) {
-    const p = playNotes(spec.midis, spec.mode);
+    const sound = playExclusive(() => playNotes(spec.midis, spec.mode));
+    silenceRef.current = sound.silence;
+    const p = sound.result;
     const coalesced = p === lastPlay;
     lastPlay = p;
     void p.then((r) => {
@@ -134,7 +140,7 @@ export function QuizRunner({ build, onFinish, preloadAudio = false, status, rend
       return given === question.answer ? [] : [{ question, answer: given }];
     });
     const round = { correct: qs.length - wrong.length, total: qs.length, wrong };
-    tokenRef.current++;
+    silence();
     onFinish?.(round);
     setResult(round);
     setQs(null);

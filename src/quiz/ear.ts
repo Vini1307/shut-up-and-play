@@ -54,7 +54,10 @@ function chordMidis(rootMidi: number, root: SpelledNote, id: ChordQualityId): nu
   return out;
 }
 
-/** Fundamental sem 𝄫/𝄪 nas notas do acorde: tenta a grafia do botão, depois sustenido e bemol. */
+/**
+ * Grafia da fundamental que evita 𝄫/𝄪 nas notas do acorde: tenta a do botão de tom, depois
+ * sustenido e bemol. Se nenhuma evita, fica a do botão: Si aumentado é Si, Ré♯ e Fá𝄪, a grafia certa.
+ */
 function chordRoot(pc: PitchClass, id: ChordQualityId): SpelledNote {
   const candidates = [rootSpelling(pc), spellPitchClass(pc, 'sharp'), spellPitchClass(pc, 'flat')];
   return (
@@ -106,12 +109,19 @@ function chordQuestion(o: EarOptions, item: string, rootMidi: number): QuizQuest
   };
 }
 
+/** Nota mais grave que o treino toca: a Mi solta da 6ª corda. */
+const LOWEST_MIDI = 40;
+
 /** Gera `count` perguntas sem repetição e sem a mesma resposta 4 vezes seguidas. */
 export function buildEarQuiz(o: EarOptions, count: number, rng: () => number): QuizQuestion[] {
   const canonical = earItemIds(o.mode).filter((id) => o.items.includes(id));
   if (canonical.length < 2) throw new Error('O treino precisa de pelo menos 2 itens.');
   const opts: EarOptions = { ...o, items: canonical };
   const [min, max] = o.mode === 'intervalos' ? [45, 60] : [48, 59];
+  const semitones = (id: string) => getInterval(id as IntervalId).semitones;
+  // descendo, as opções partem da nota aguda: a mais larga não pode passar do limite grave
+  const minHigh =
+    o.mode === 'intervalos' && o.sound === 'descendo' ? LOWEST_MIDI + Math.max(...canonical.map(semitones)) : null;
   const seen = new Set<string>();
   const out: QuizQuestion[] = [];
   for (let i = 0; i < count; i++) {
@@ -120,7 +130,8 @@ export function buildEarQuiz(o: EarOptions, count: number, rng: () => number): Q
       const item = pick(rng, canonical);
       const last3 = out.slice(-3);
       if (last3.length === 3 && last3.every((q) => q.answer === item)) continue;
-      const start = randInt(rng, min, max);
+      const lowest = minHigh === null ? min : Math.max(min, minHigh - semitones(item));
+      const start = randInt(rng, lowest, max);
       const q = o.mode === 'intervalos' ? intervalQuestion(opts, item, start) : chordQuestion(opts, item, start);
       if (!seen.has(q.id)) made = q;
     }

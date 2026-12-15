@@ -104,6 +104,13 @@ const NoteBoard = memo(function NoteBoard({
   );
 });
 
+/** O elemento está inteiro na tela e nada o cobre (no celular, a barra fixa de baixo). */
+function isUncovered(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  return [r.top + 1, r.bottom - 1].every((y) => el.contains(document.elementFromPoint?.(x, y) ?? null));
+}
+
 /** Treinador de notas: a nota aparece, a pessoa toca e o microfone confere. Nunca toca som nem grava nada. */
 export function NoteTrainer() {
   const { tuning: tuningId, leftHanded } = useStore($settings);
@@ -119,6 +126,9 @@ export function NoteTrainer() {
   const matcher = useRef<ReturnType<typeof createNoteMatcher> | null>(null);
   const deadline = useRef(0);
   const pause = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLParagraphElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
   const resumeRef = useRef<HTMLButtonElement>(null);
@@ -279,9 +289,17 @@ export function NoteTrainer() {
   // foco: cada tela troca os botões, então ele vai para o começo da nova (as notas seguintes não mexem nele)
   const active = phase === 'tocando' || phase === 'certo' || phase === 'tarde';
   const screen = active ? 'rodada' : phase === 'parado' || phase === 'fim' ? phase : null;
+  // a pessoa está com a guitarra na mão: a nota, o resultado e os botões têm de caber na tela sem
+  // ela rolar. Só rola se algo ficou de fora; a suavidade vem do CSS (movimento reduzido: na hora)
+  useEffect(() => {
+    const parts = [headRef.current, actionsRef.current];
+    if (!active || parts.every((el) => !el || isUncovered(el))) return;
+    stageRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [active, take]);
+
   const stopClicked = useRef(false);
   useEffect(() => {
-    if (screen === 'rodada') counterRef.current?.focus();
+    if (screen === 'rodada') counterRef.current?.focus({ preventScroll: true });
     else if (screen === 'parado') resumeRef.current?.focus();
     else if (screen === 'fim' || stopClicked.current) startRef.current?.focus();
     stopClicked.current = false;
@@ -350,10 +368,10 @@ export function NoteTrainer() {
         </div>
       </div>
 
-      <div className={styles.stage}>
+      <div ref={stageRef} className={styles.stage}>
         {inRound && note && (
           <>
-            <div className={styles.head}>
+            <div ref={headRef} className={styles.head}>
               <p ref={counterRef} tabIndex={-1} className={styles.counter}>
                 {`Nota ${round.index + 1} de ${round.deck.length}`}
               </p>
@@ -405,7 +423,7 @@ export function NoteTrainer() {
             <p className={styles.heard}>
               {phase === 'tocando' && round!.heard !== null && `Você tocou ${noteLabel(round!.heard).name}`}
             </p>
-            <div className={styles.actions}>
+            <div ref={actionsRef} className={styles.actions}>
               <button
                 type="button"
                 className={styles.secondary}

@@ -7,6 +7,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
+  /* respiro acima do contador quando a rodada rola até aqui */
+  scroll-margin-top: var(--space-4);
 }
 
 .head {
@@ -52,7 +54,8 @@
 /* pista: a borda de baixo é a linha; a nota encosta nela quando o prazo acaba */
 .track {
   --note-h: calc(var(--step-6) * 1.15);
-  height: calc(var(--note-h) + 9rem);
+  /* em tela baixa a pista encurta, para a nota e os botões caberem juntos */
+  height: calc(var(--note-h) + min(9rem, 20vh));
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);

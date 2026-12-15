@@ -486,3 +486,43 @@ describe('NoteTrainer: tempo', () => {
     expect(button('Nova rodada')).toBeTruthy();
   });
 });
+
+describe('NoteTrainer: a rodada inteira na tela', () => {
+  const scroll = vi.fn();
+  let covered = true;
+  beforeEach(() => {
+    scroll.mockReset();
+    covered = true;
+    Element.prototype.scrollIntoView = scroll;
+    // sem layout no jsdom: "descoberto" devolve quem está sendo conferido (contador ou botões)
+    document.elementFromPoint = () => null;
+    vi.spyOn(Node.prototype, 'contains').mockImplementation(() => !covered);
+  });
+  afterEach(() => {
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    delete (document as Partial<Document>).elementFromPoint;
+  });
+
+  it('fora da tela: rola até ela no começo e foca sem rolar de novo', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    render(<NoteTrainer />);
+    await press(START);
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it('já na tela não rola a cada nota; tapada depois, rola na nota seguinte e ao retomar', async () => {
+    covered = false;
+    render(<NoteTrainer />);
+    await press(START);
+    await press('Pular');
+    expect(scroll).not.toHaveBeenCalled();
+    covered = true;
+    await press('Pular');
+    expect(scroll).toHaveBeenCalledTimes(1);
+    await act(async () => mic.set('erro'));
+    await press('Continuar');
+    expect(scroll).toHaveBeenCalledTimes(2);
+  });
+});

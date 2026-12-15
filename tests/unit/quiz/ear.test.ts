@@ -60,6 +60,29 @@ describe('buildEarQuiz', () => {
     }
   });
 
+  it('descendo: nada abaixo da Mi grave, com 10 perguntas diferentes para qualquer par e para todos', () => {
+    const ids = [...earItemIds('intervalos')];
+    const pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b]));
+    let lowest = Infinity;
+    for (const items of [...pairs, ids]) {
+      const widest = Math.max(...INTERVALS.filter((i) => items.includes(i.id)).map((i) => i.semitones));
+      for (let seed = 1; seed <= 100; seed++) {
+        const qs = buildEarQuiz({ mode: 'intervalos', items, sound: 'descendo' }, 10, makeRng(seed));
+        expect(new Set(qs.map((q) => q.id)).size).toBe(10);
+        for (const q of qs) {
+          const [high, low] = q.audio!.midis as [number, number];
+          expect(low).toBeGreaterThanOrEqual(45);
+          expect(low).toBeLessThanOrEqual(60);
+          const all = [q.audio!, ...Object.values(q.optionAudio!)].flatMap((a) => a.midis);
+          expect(Math.min(...all)).toBe(high - widest);
+          lowest = Math.min(lowest, ...all);
+        }
+      }
+    }
+    // o limite é alcançado: não sobe mais do que precisa
+    expect(lowest).toBe(40);
+  });
+
   it('acordes saem de chordNotes, em posição fechada', () => {
     const find = (item: string, root: number) => {
       for (let seed = 1; seed < 2000; seed++) {

@@ -32,6 +32,8 @@ type PartLike = {
   loopEnd: number;
   disposed: boolean;
 };
+type GainLike = { dest: unknown; disposed: boolean; gain: { linearRampTo: ReturnType<typeof vi.fn> } };
+const SAMPLER_OUT = 'saída do Sampler';
 type Attack = { freq: unknown; dur: number; time: number; vel: number };
 
 /** Tone falso: um Sampler que conta ataques; `start` e o carregamento podem ser trocados por teste. */
@@ -51,9 +53,29 @@ function mockTone(
   const synths: unknown[] = [];
   const clicks: { freq: number; dur: number; time: number }[] = [];
   const transport = { start: vi.fn(), stop: vi.fn() };
+  /** Saída em que cada ataque foi ligado, na ordem de `attacks`. */
+  const outputs: unknown[] = [];
+  const buses: GainLike[] = [];
   vi.doMock('tone', () => {
+    class Gain {
+      dest: unknown = null;
+      disposed = false;
+      gain = { linearRampTo: vi.fn() };
+      constructor() {
+        buses.push(this);
+      }
+      connect(dest: unknown) {
+        this.dest = dest;
+        return this;
+      }
+      dispose() {
+        this.disposed = true;
+        return this;
+      }
+    }
     class Sampler {
       volume = { value: 0 };
+      output: unknown = SAMPLER_OUT;
       constructor(o: SamplerOpts) {
         if (opts.samplerThrows) throw new Error('sem AudioContext');
         created.push(o);
@@ -65,6 +87,7 @@ function mockTone(
       }
       triggerAttackRelease(freq: unknown, dur: number, time: number, vel: number) {
         attacks.push({ freq, dur, time, vel });
+        outputs.push(this.output);
       }
     }
     class Synth {
@@ -106,6 +129,8 @@ function mockTone(
       Part,
       Synth,
       now: () => opts.now ?? 0,
+      immediate: () => (opts.now ?? 0) - 0.1,
+      Gain,
       Sampler,
       Frequency: (midi: number, unit: string) => ({
         toFrequency: () => ({ midi, unit }),
@@ -115,7 +140,7 @@ function mockTone(
       }),
     };
   });
-  return { attacks, draws, created, parts, synths, clicks, transport };
+  return { attacks, draws, created, parts, synths, clicks, transport, outputs, buses };
 }
 
 const FAILED = { ok: false, reason: 'load-failed' };
@@ -589,6 +614,82 @@ describe('playNotes', () => {
     start.mockImplementation(async () => {});
     await expect(playNotes([60], 'together')).resolves.toEqual({ ok: true });
     expect(attacks).toHaveLength(3);
+  });
+});
+
+describe('playNotes em playExclusive', () => {
+  async function setup(start: () => Promise<void> = async () => {}) {
+    vi.resetModules();
+    const mock = mockTone(start, { now: 10 });
+    const engine = await import('../../../src/audio/engine');
+    const { playExclusive } = await import('../../../src/audio/exclusive');
+    const play = (midis: number[]) => playExclusive(() => engine.playNotes(midis, 'sequence'));
+    return { ...mock, ...engine, play };
+  }
+
+  it('cada som sai por um bus próprio; o novo cala o anterior, com a nota ainda não começada', async () => {
+    const { play, buses, outputs, attacks } = await setup();
+    await play([60, 64]).result;
+    expect(attacks.map((a) => a.time)).toEqual([10, 10.7]);
+    expect(buses).toHaveLength(1);
+    expect(buses[0]!.dest).toBe(SAMPLER_OUT);
+    // as duas notas, a que soa e a futura, só chegam à saída por este bus
+    expect(outputs).toEqual([buses[0], buses[0]]);
+    expect(buses[0]!.gain.linearRampTo).not.toHaveBeenCalled();
+    vi.useFakeTimers();
+    const second = play([62, 65]);
+    // calado já no pedido, antes de o som novo carregar, e sem a antecedência do `now()`
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledWith(0, 0.03, 9.9);
+    vi.advanceTimersByTime(100);
+    expect(buses[0]!.disposed).toBe(true);
+    vi.useRealTimers();
+    expect(await second.result).toEqual({ ok: true });
+    expect(outputs.slice(2)).toEqual([buses[1], buses[1]]);
+    expect(buses[1]!.disposed).toBe(false);
+    expect(buses[1]!.gain.linearRampTo).not.toHaveBeenCalled();
+  });
+
+  it('calado enquanto carrega, não agenda nada', async () => {
+    let release!: () => void;
+    const { play, attacks, buses, preloadAudio } = await setup(() => new Promise<void>((r) => (release = r)));
+    await preloadAudio();
+    const sound = play([60, 64]);
+    sound.silence();
+    release();
+    expect(await sound.result).toEqual({ ok: true });
+    expect(attacks).toEqual([]);
+    expect(buses).toEqual([]);
+  });
+
+  it('`silence` de um som já substituído não cala o novo', async () => {
+    const { play, buses } = await setup();
+    const first = play([60]);
+    await first.result;
+    await play([62]).result;
+    first.silence();
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledTimes(1);
+    expect(buses[1]!.gain.linearRampTo).not.toHaveBeenCalled();
+  });
+
+  it('nota calada não chama onNote', async () => {
+    const { draws, playNotes } = await setup();
+    const { playExclusive } = await import('../../../src/audio/exclusive');
+    const onNote = vi.fn();
+    const sound = playExclusive(() => playNotes([60, 64], 'sequence', { onNote }));
+    await sound.result;
+    draws[0]!.cb();
+    sound.silence();
+    draws[1]!.cb();
+    expect(onNote.mock.calls).toEqual([[0]]);
+  });
+
+  it('quem não pede exclusividade toca direto no Sampler, sem bus, e um som exclusivo não o cala', async () => {
+    const { play, playNotes, playStrum, outputs, buses } = await setup();
+    await play([60]).result;
+    await playNotes([62, 64], 'sequence');
+    await playStrum(events);
+    expect(outputs.slice(1)).toEqual(Array(5).fill(SAMPLER_OUT));
+    expect(buses).toHaveLength(1);
   });
 });
 

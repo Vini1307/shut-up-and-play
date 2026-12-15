@@ -19,12 +19,16 @@ const BUFFER_SIZE = 4096;
  * e a instrução sumiam antes de dar tempo de ler.
  */
 export const HOLD_MS = 2000;
+/** Quanto esperar o AudioContext ligar antes de dar o microfone por perdido (só com `onReading`). */
+export const CONTEXT_START_MS = 2000;
 
 interface Session {
   stream: MediaStream;
   ctx: AudioContext;
   raf: number;
   wake: { release(): void } | null;
+  /** Prazo para o contexto ligar. */
+  watchdog?: ReturnType<typeof setTimeout>;
 }
 
 function errorState(e: unknown): MicState {
@@ -32,6 +36,26 @@ function errorState(e: unknown): MicState {
   if (name === 'NotAllowedError' || name === 'SecurityError') return 'negado';
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'sem-microfone';
   return 'erro';
+}
+
+/**
+ * Chama `lost` se o contexto não chegar a `running` em `CONTEXT_START_MS`, ou se sair de `running`
+ * depois (uma ligação ou a Siri no iPhone: `suspended` ou `interrupted`).
+ */
+function watchContext(s: Session, lost: () => void): void {
+  const { ctx } = s;
+  if (!ctx.state) return;
+  const running = () => ctx.state === 'running';
+  let started = running();
+  ctx.addEventListener?.('statechange', () => {
+    if (running()) started = true;
+    else if (started) lost();
+  });
+  if (!started) {
+    s.watchdog = setTimeout(() => {
+      if (!running()) lost();
+    }, CONTEXT_START_MS);
+  }
 }
 
 export interface MicPitchOptions {
@@ -63,6 +87,7 @@ export function useMicPitch(opts?: MicPitchOptions): {
     session.current = null;
     if (!s) return;
     cancelAnimationFrame(s.raf);
+    clearTimeout(s.watchdog);
     s.wake?.release();
     s.stream.getTracks().forEach((t) => t.stop());
     void s.ctx.close().catch(() => {});
@@ -135,16 +160,16 @@ export function useMicPitch(opts?: MicPitchOptions): {
         s.raf = requestAnimationFrame(tick);
       };
       s.raf = requestAnimationFrame(tick);
-      // Permissão revogada ou microfone desconectado: sem isto, quem acompanha as leituras só
-      // receberia silêncio. Só com `onReading`; o afinador segue como era.
+      // Permissão revogada, microfone desconectado ou contexto parado: sem isto, quem acompanha as
+      // leituras só receberia silêncio. Só com `onReading`; o afinador segue como era.
       if (onReading.current) {
-        stream.getTracks().forEach((t) =>
-          t.addEventListener?.('ended', () => {
-            if (session.current !== s) return;
-            stop();
-            setState('erro');
-          }),
-        );
+        const lost = () => {
+          if (session.current !== s) return;
+          stop();
+          setState('erro');
+        };
+        stream.getTracks().forEach((t) => t.addEventListener?.('ended', lost));
+        watchContext(s, lost);
       }
       s.wake = keepScreenOn();
       setState('ouvindo');

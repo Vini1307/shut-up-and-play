@@ -87,6 +87,8 @@ test.describe('/ouvido/', () => {
   test('uma rodada inteira pelo teclado chega ao resultado e não grava nada', async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'quiz longo com som: só no Chrome');
     await openHydrated(page, EAR, '?modo=acordes&itens=maior,menor,7');
+    const stored = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+    const before = await stored();
     await page.getByRole('button', { name: 'Começar rodada' }).focus();
     await page.keyboard.press('Enter');
     for (let i = 1; i <= 10; i++) {
@@ -101,7 +103,71 @@ test.describe('/ouvido/', () => {
     }
     await expect(page.getByText(/^Você acertou \d+ de 10$/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Nova rodada' })).toBeFocused();
-    expect(await page.evaluate(() => localStorage.getItem('sup:progress:v1') ?? '')).not.toContain('"quizzes":{"');
+    expect(await stored()).toBe(before);
+  });
+
+  test('trocar de opção cala o som: o que tocava e a nota agendada', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'mede a saída de áudio: só no Chrome');
+    // um medidor ao lado de tudo o que vai para a saída, e o início de cada fonte agendada
+    await page.addInitScript(() => {
+      const w = window as unknown as { meter?: AnalyserNode; starts: number[] };
+      w.starts = [];
+      const connect = AudioNode.prototype.connect as (this: AudioNode, ...a: unknown[]) => unknown;
+      AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+        if (args[0] instanceof AudioDestinationNode) {
+          w.meter ??= new AnalyserNode(this.context as AudioContext, { fftSize: 2048 });
+          connect.call(this, w.meter);
+        }
+        return connect.apply(this, args);
+      } as typeof AudioNode.prototype.connect;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
+        // o Tone liga uma fonte de silêncio constante, sem hora marcada
+        if (when > 0) w.starts.push(when);
+        return start.call(this, when, ...rest);
+      };
+    });
+    /** Maior pico na saída entre os instantes `from` e `to` (s) do relógio do áudio. */
+    const peak = (from: number, to: number) =>
+      page.evaluate(
+        ([a, b]) =>
+          new Promise<number>((resolve) => {
+            const { meter } = window as unknown as { meter: AnalyserNode };
+            const buf = new Float32Array(meter.fftSize);
+            let max = 0;
+            const id = setInterval(() => {
+              const t = meter.context.currentTime;
+              if (t >= b!) {
+                clearInterval(id);
+                resolve(max);
+              } else if (t >= a!) {
+                meter.getFloatTimeDomainData(buf);
+                for (const x of buf) max = Math.max(max, Math.abs(x));
+              }
+            }, 10);
+          }),
+        [from, to],
+      );
+    const starts = () => page.evaluate(() => (window as unknown as { starts: number[] }).starts);
+    const round = async () => {
+      const n = (await starts()).length;
+      await page.getByRole('button', { name: 'Começar rodada' }).click();
+      // a cada quadro: o `expect.poll` espaça as tentativas e perderia a janela de 0,7 s
+      await page.waitForFunction((k) => (window as unknown as { starts: number[] }).starts.length === k, n + 2);
+      return (await starts()).slice(-2) as [number, number];
+    };
+
+    await openHydrated(page, EAR);
+    const [, heard] = await round();
+    // controle: sem mexer em nada, a segunda nota chega à saída
+    expect(await peak(heard + 0.1, heard + 0.4)).toBeGreaterThan(0.01);
+
+    await page.getByRole('button', { name: 'Descendo' }).click();
+    const [, scheduled] = await round();
+    await page.getByRole('button', { name: 'Subindo' }).click();
+    const now = await page.evaluate(() => (window as unknown as { meter: AnalyserNode }).meter.context.currentTime);
+    expect(now).toBeLessThan(scheduled); // trocou antes de ela começar
+    expect(await peak(now + 0.15, scheduled + 0.8)).toBeLessThan(0.0001);
   });
 
   test('o CSS da ilha e da rodada chega no build', async ({ page }) => {

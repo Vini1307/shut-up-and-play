@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useMicPitch } from '../../../src/components/tuner/useMicPitch';
+import { CONTEXT_START_MS, useMicPitch } from '../../../src/components/tuner/useMicPitch';
 
 const track = { stop: vi.fn() };
 const stream = { getTracks: () => [track] };
@@ -314,6 +314,90 @@ describe('useMicPitch', () => {
       await act(() => result.current.start());
       act(() => void old.dispatchEvent(new Event('ended')));
       expect(result.current.state).toBe('ouvindo');
+    });
+  });
+
+  describe('contexto de áudio parado', () => {
+    let ctx: StatefulContext;
+    class StatefulContext extends EventTarget {
+      state = 'suspended';
+      sampleRate = 48000;
+      createMediaStreamSource = vi.fn(() => source);
+      createAnalyser = vi.fn(() => analyser);
+      close = ctxClose;
+      resume = ctxResume;
+      constructor() {
+        super();
+        ctx = this;
+      }
+      become(state: string) {
+        this.state = state;
+        this.dispatchEvent(new Event('statechange'));
+      }
+    }
+    const wait = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      def(window, 'AudioContext', StatefulContext);
+    });
+    afterEach(() => void vi.useRealTimers());
+
+    async function listen(onReading?: () => void) {
+      const hook = renderHook(() => useMicPitch(onReading ? { onReading } : undefined));
+      await act(() => hook.result.current.start());
+      expect(hook.result.current.state).toBe('ouvindo');
+      return hook.result;
+    }
+
+    it('não liga em 2 s: erro e microfone desligado', async () => {
+      const result = await listen(vi.fn());
+      await wait(CONTEXT_START_MS - 1);
+      expect(result.current.state).toBe('ouvindo');
+      await wait(1);
+      expect(result.current.state).toBe('erro');
+      expect(track.stop).toHaveBeenCalled();
+      expect(ctxClose).toHaveBeenCalled();
+    });
+
+    it('liga a tempo: segue ouvindo', async () => {
+      const result = await listen(vi.fn());
+      await wait(500);
+      act(() => ctx.become('running'));
+      await wait(60_000);
+      expect(result.current.state).toBe('ouvindo');
+    });
+
+    it.each(['interrupted', 'suspended'])('sai de running para %s no meio: erro na hora', async (state) => {
+      const result = await listen(vi.fn());
+      act(() => ctx.become('running'));
+      act(() => ctx.become(state));
+      expect(result.current.state).toBe('erro');
+      expect(track.stop).toHaveBeenCalled();
+    });
+
+    it('stop() antes do prazo e o contexto antigo que fecha não viram erro nem derrubam a sessão nova', async () => {
+      const result = await listen(vi.fn());
+      const old = ctx;
+      act(() => old.become('running'));
+      act(() => result.current.stop());
+      await act(() => result.current.start());
+      act(() => ctx.become('running'));
+      act(() => old.become('closed'));
+      await wait(10_000);
+      expect(result.current.state).toBe('ouvindo');
+      act(() => result.current.stop());
+      expect(vi.getTimerCount()).toBe(0);
+      expect(result.current.state).toBe('idle');
+    });
+
+    it('sem onReading (afinador) nada muda', async () => {
+      const result = await listen();
+      await wait(10_000);
+      act(() => ctx.become('running'));
+      act(() => ctx.become('interrupted'));
+      expect(result.current.state).toBe('ouvindo');
+      expect(track.stop).not.toHaveBeenCalled();
     });
   });
 });
