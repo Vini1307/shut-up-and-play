@@ -231,4 +231,89 @@ describe('useMicPitch', () => {
     expect(track.stop).toHaveBeenCalled();
     expect(result.current.state).toBe('idle');
   });
+
+  describe('onReading', () => {
+    /** Som controlado por `silent` e quadros disparados à mão. */
+    function rig() {
+      const r = { silent: false, frame: (() => {}) as FrameRequestCallback, t: 1000 };
+      window.requestAnimationFrame = vi.fn((cb: FrameRequestCallback) => {
+        r.frame = cb;
+        return 1;
+      }) as unknown as typeof window.requestAnimationFrame;
+      analyser.getFloatTimeDomainData.mockImplementation((buf: Float32Array) => {
+        for (let i = 0; i < buf.length; i++) {
+          buf[i] = r.silent ? 0 : 0.5 * Math.sin((2 * Math.PI * 110 * i) / 48000);
+        }
+      });
+      const frames = (n: number) => {
+        for (let i = 0; i < n; i++) act(() => r.frame((r.t += 16)));
+      };
+      return { r, frames };
+    }
+
+    it('recebe null logo que o suavizador perde a nota, com `freq` ainda segurado', async () => {
+      const { r, frames } = rig();
+      const onReading = vi.fn();
+      const { result } = renderHook(() => useMicPitch({ onReading }));
+      await act(() => result.current.start());
+      frames(6);
+      expect(onReading).toHaveBeenCalledTimes(6);
+      expect(Math.abs(onReading.mock.lastCall![0] - 110)).toBeLessThan(1);
+      expect(onReading.mock.lastCall![1]).toBe(r.t);
+      r.silent = true;
+      frames(3); // o suavizador tolera 2 quadros sem nota
+      expect(onReading.mock.lastCall).toEqual([null, r.t]);
+      expect(result.current.freq).not.toBeNull();
+    });
+
+    it('trocar a função não reinicia o microfone e a nova passa a valer', async () => {
+      const { frames } = rig();
+      const a = vi.fn();
+      const b = vi.fn();
+      const { result, rerender } = renderHook(({ fn }) => useMicPitch({ onReading: fn }), {
+        initialProps: { fn: a },
+      });
+      await act(() => result.current.start());
+      frames(1);
+      rerender({ fn: b });
+      frames(1);
+      expect(a).toHaveBeenCalledTimes(1);
+      expect(b).toHaveBeenCalledTimes(1);
+      expect(getUserMedia).toHaveBeenCalledTimes(1);
+      expect(track.stop).not.toHaveBeenCalled();
+    });
+
+    it('stop() de dentro da função encerra o laço de quadros', async () => {
+      const { frames } = rig();
+      let stop = () => {};
+      const { result } = renderHook(() => useMicPitch({ onReading: () => stop() }));
+      stop = result.current.stop;
+      await act(() => result.current.start());
+      frames(1);
+      expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1);
+      expect(result.current.state).toBe('idle');
+    });
+
+    it('permissão revogada no meio (a faixa termina): erro e tudo desligado', async () => {
+      const live = Object.assign(new EventTarget(), { stop: vi.fn() });
+      getUserMedia.mockResolvedValue({ getTracks: () => [live] });
+      const { result } = renderHook(() => useMicPitch({ onReading: vi.fn() }));
+      await act(() => result.current.start());
+      expect(result.current.state).toBe('ouvindo');
+      act(() => void live.dispatchEvent(new Event('ended')));
+      expect(result.current.state).toBe('erro');
+      expect(live.stop).toHaveBeenCalled();
+      expect(ctxClose).toHaveBeenCalled();
+    });
+
+    it('a faixa de uma sessão antiga que termina não derruba a nova', async () => {
+      const old = Object.assign(new EventTarget(), { stop: vi.fn() });
+      getUserMedia.mockResolvedValueOnce({ getTracks: () => [old] });
+      const { result } = renderHook(() => useMicPitch({ onReading: vi.fn() }));
+      await act(() => result.current.start());
+      await act(() => result.current.start());
+      act(() => void old.dispatchEvent(new Event('ended')));
+      expect(result.current.state).toBe('ouvindo');
+    });
+  });
 });

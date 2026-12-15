@@ -1,0 +1,140 @@
+/*
+ * Treinador de notas. Seletor e avisos vêm do EarTrainer; botões, do QuizRunner.
+ * Texto só em --text/--muted sobre --bg/--surface (contraste AA).
+ */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.counter {
+  composes: counter from '../quiz/QuizRunner.module.css';
+}
+.counter:focus {
+  outline: none;
+}
+.counter:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.timer {
+  composes: timer from '../quiz/QuizRunner.module.css';
+}
+
+/* ---------- a nota ---------- */
+.symbol {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-6);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text);
+}
+.name {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: var(--step-1);
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* pista: a borda de baixo é a linha; a nota encosta nela quando o prazo acaba */
+.track {
+  --note-h: calc(var(--step-6) * 1.15);
+  height: calc(var(--note-h) + 9rem);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: 4px solid var(--primary);
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+}
+/* a altura é o próprio percurso, então descer 100% leva a nota até a linha */
+.faller {
+  height: calc(100% - var(--note-h));
+}
+.track[data-track='playing'] .faller,
+.track[data-track='settled'] .faller {
+  animation: fall var(--fall) linear both;
+}
+.track[data-track='settled'] .faller {
+  animation-play-state: paused;
+}
+@keyframes fall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+/* o componente já tira a pista; isto cobre a opção ligada no meio da nota */
+[data-reduced-motion='true'] .track .faller {
+  animation: none;
+}
+
+/* ---------- resultado ---------- */
+/* altura reservada: os botões não pulam quando o texto aparece */
+.status,
+.heard {
+  min-height: 2.25em;
+  text-align: center;
+}
+.verdict {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: var(--text);
+}
+.heard {
+  margin: 0;
+  color: var(--text);
+}
+.score {
+  composes: score from '../quiz/QuizRunner.module.css';
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.primary {
+  composes: primary from '../quiz/QuizRunner.module.css';
+}
+.secondary {
+  composes: secondary from '../quiz/QuizRunner.module.css';
+}
+.primary[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* do tamanho de um diagrama, como nas escalas */
+.board {
+  width: min(100%, 15rem);
+  margin-inline: auto;
+}
+
+.privacy {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+.missed {
+  margin: 0;
+  padding-left: 1.25em;
+}
+.tuneUp {
+  margin: 0;
+}

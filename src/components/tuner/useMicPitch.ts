@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPitchDetector, createSmoother } from '../../audio/pitch';
 import { keepScreenOn } from '../../lib/wakeLock';
 
@@ -34,7 +34,15 @@ function errorState(e: unknown): MicState {
   return 'erro';
 }
 
-export function useMicPitch(): {
+export interface MicPitchOptions {
+  /**
+   * Chamado a cada quadro com a saída do suavizador, sem o `HOLD_MS`: `null` assim que a nota se
+   * perde. `now` é o relógio do quadro. Trocar a função não reinicia o microfone.
+   */
+  onReading?: (freq: number | null, now: number) => void;
+}
+
+export function useMicPitch(opts?: MicPitchOptions): {
   state: MicState;
   freq: number | null;
   start(): Promise<void>;
@@ -45,6 +53,10 @@ export function useMicPitch(): {
   const session = useRef<Session | null>(null);
   const attempt = useRef(0);
   const mounted = useRef(true);
+  const onReading = useRef(opts?.onReading);
+  useLayoutEffect(() => {
+    onReading.current = opts?.onReading;
+  });
 
   const teardown = useCallback(() => {
     const s = session.current;
@@ -109,6 +121,11 @@ export function useMicPitch(): {
       const tick = (now: number) => {
         analyser.getFloatTimeDomainData(buf);
         const f = smoother.push(detect(buf, sampleRate)?.freq ?? null);
+        if (onReading.current) {
+          onReading.current(f, now);
+          // a função pode ter chamado stop(): o laço não pode se reagendar
+          if (session.current !== s) return;
+        }
         if (f !== null) {
           heardAt = now;
           setFreq(f);
@@ -118,6 +135,17 @@ export function useMicPitch(): {
         s.raf = requestAnimationFrame(tick);
       };
       s.raf = requestAnimationFrame(tick);
+      // Permissão revogada ou microfone desconectado: sem isto, quem acompanha as leituras só
+      // receberia silêncio. Só com `onReading`; o afinador segue como era.
+      if (onReading.current) {
+        stream.getTracks().forEach((t) =>
+          t.addEventListener?.('ended', () => {
+            if (session.current !== s) return;
+            stop();
+            setState('erro');
+          }),
+        );
+      }
       s.wake = keepScreenOn();
       setState('ouvindo');
     } catch (e) {
@@ -126,7 +154,7 @@ export function useMicPitch(): {
       void ctx?.close().catch(() => {});
       setState('erro');
     }
-  }, [teardown]);
+  }, [teardown, stop]);
 
   // O indicador de microfone não pode ficar aceso numa aba em segundo plano.
   useEffect(() => {
