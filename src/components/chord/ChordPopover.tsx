@@ -18,8 +18,10 @@ import {
   chordSymbol,
   generateVoicings,
   getTuning,
+  parseChordLine,
   parseChordSymbol,
   toPitchClass,
+  tokenSymbol,
   type ChordQualityId,
   type SpelledNote,
   type TuningId,
@@ -63,6 +65,14 @@ export function resolveChord(symbol: string, tuning?: TuningId): ResolvedChord |
     text: chordSymbol(root, quality),
     href: chordPath(rootSlug, quality, tuning, true),
   };
+}
+
+/**
+ * Símbolo na grafia do site (♯/♭), também com baixo: "E7/G#" → "E7/G♯". Serve ao acorde sem
+ * diagrama, que vira só texto. O que não é acorde volta como veio.
+ */
+export function chordText(symbol: string): string {
+  return parseChordLine(symbol).map(tokenSymbol).join('');
 }
 
 /** Tolerância para o mouse sair do chip e chegar ao popover. */
@@ -160,7 +170,7 @@ export function ChordPopover({ symbol, label, tuning }: ChordPopoverProps) {
     };
   }, [open]);
 
-  if (!chord) return <>{label ?? symbol}</>;
+  if (!chord) return <>{label ?? chordText(symbol)}</>;
 
   const popId = `acorde-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const anchorStyle = { anchorName: `--${popId}` } as CSSProperties;

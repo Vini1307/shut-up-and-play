@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChordPopover, resolveChord } from '../../../src/components/chord/ChordPopover';
+import { ChordPopover, chordText, resolveChord } from '../../../src/components/chord/ChordPopover';
 import { chordPath } from '../../../src/lib/chordRoutes';
 import { DEFAULT_SETTINGS, $settings, type Settings } from '../../../src/stores/settings';
 import { QUALITY_IDS, ROOTS, chordSymbol } from '../../../src/theory';
@@ -157,6 +157,16 @@ describe('ChordPopover', () => {
     expect(container.textContent).toBe('xyz');
     expect(container.querySelector('a, button, [popover], [role="tooltip"]')).toBeNull();
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('acorde com baixo não tem diagrama, mas sai na grafia do site (♯/♭)', () => {
+    expect(chordText('E7/G#')).toBe('E7/G♯');
+    expect(chordText('Gm/Bb')).toBe('Gm/B♭');
+    expect(chordText('F#m7')).toBe('F♯m7');
+    expect(chordText('xyz#')).toBe('xyz#'); // não é acorde: fica como veio
+    const { container } = render(<ChordPopover symbol="E7/G#" />);
+    expect(container.textContent).toBe('E7/G♯');
+    expect(container.querySelector('a')).toBeNull();
   });
 
   it('E9: link para a página e popover com o desenho', () => {

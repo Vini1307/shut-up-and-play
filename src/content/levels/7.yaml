@@ -11,7 +11,7 @@ tracks:
     conceptIds: [marusa, acordes-emprestados, modulacao, extensoes, compassos-7-4-e-7-8]
     criterion:
       id: n7-acordes-ritmo
-      text: "Marusa em Dó (F7M–E7–Am7–Gm7–C7), 4 voltas a 80 BPM; padrão em 7/4, contando em voz alta, 4 compassos a 80 BPM, com acento no 1."
+      text: "Marusa em Dó (F7M–E7–Am7–Gm7–C7), 4 voltas a 80 BPM; padrão em 7/4 (o riff do conceito ou o acorde Em), contando em voz alta, 4 compassos a 80 BPM, com acento no 1."
       bpm: 80
       tools:
         - label: Abrir a marusa em Dó a 80 BPM
@@ -64,7 +64,7 @@ training:
   warmup:
     - id: n7-aquecimento-dorico
       goal: "Lá dórico, desenho 1"
-      how: "Toque o desenho 1, entre as casas 5 e 10: suba da corda 6 até a 1 e volte. São 3 notas por corda: dedo 1 na primeira, 2 ou 3 na do meio e 4 na última. Nas cordas 2 e 1, a mão sobe 2 casas. Diga \"seis\" ao passar pelo Fá♯: casa 9 da corda 5 e casa 7 da corda 2."
+      how: "Toque o desenho 1, entre as casas 5 e 10: suba da corda 6 até a 1 e volte. São 3 notas por corda. Dedos: 1, 3 e 4 na corda 6; 1, 2 e 4 nas outras. Nas cordas 2 e 1, a mão sobe 2 casas. Diga \"seis\" ao passar pelo Fá♯: casa 9 da corda 5 e casa 7 da corda 2."
       metronome: bpm=80&sub=2
       tool:
         label: Ver Lá dórico
@@ -73,7 +73,7 @@ training:
   chords:
     - id: n7-acordes-marusa
       goal: "Marusa em Dó: F7M – E7 – Am7 Gm7 – C7"
-      how: "São 4 compassos. O terceiro se divide: dois tempos de Am7 e dois de Gm7. No Gm7, faça pestana na casa 3 e ponha o dedo 3 na casa 5 da corda 5. No C7, faça o C aberto e ponha o dedo 4 na casa 3 da corda 3. Antes, treine só a troca de Am7 para Gm7."
+      how: "São 4 compassos. O terceiro se divide: dois tempos de Am7 e dois de Gm7. Use o F7M pequeno, do nível 3. No Gm7, faça pestana na casa 3 e ponha o dedo 3 na casa 5 da corda 5. No C7, faça o C aberto e ponha o dedo 4 na casa 3 da corda 3. O montador mostra outros desenhos de F7M e Gm7: fique com estes. Antes, treine só a troca de Am7 para Gm7."
       metronome: bpm=80
       tool:
         label: Abrir a marusa em Dó
@@ -86,7 +86,7 @@ training:
       conceptId: compassos-7-4-e-7-8
     - id: n7-acordes-emprestado
       goal: "Acorde emprestado: C – F – Fm – C"
-      how: "Toque um acorde por compasso. No F, faça pestana na casa 1, com o dedo 2 na casa 2 da corda 3. Para o Fm, só levante o dedo 2: o Lá vira Lá♭. Os outros dedos não se mexem."
+      how: "Toque um acorde por compasso. No F, faça pestana na casa 1, com o dedo 2 na casa 2 da corda 3. Para o Fm, tire o dedo 2: o Lá vira Lá♭. O diagrama do Fm usa o dedo 2 na corda 5 e o 3 na corda 4, os dois na casa 3. Mais fácil: deixe o 3 e o 4 onde estão."
       metronome: bpm=70
       tool:
         label: Abrir a sequência em Dó
@@ -109,7 +109,7 @@ training:
       conceptId: improviso-modal
     - id: n7-tecnica-mirar
       goal: "Terça no tempo 1: Dm7 – G7 – C7M"
-      how: "Ligue a base, com um acorde por compasso e o C7M em dois. No tempo 1, toque a terça: Fá (corda 2, casa 6, dedo 3) no Dm7, Si (corda 3, casa 4, dedo 1) no G7 e Mi (corda 2, casa 5, dedo 2) no C7M. Nos outros tempos, improvise com a escala de Dó maior."
+      how: "Ligue a base, com um acorde por compasso e o C7M em dois. No tempo 1, toque a terça: Fá (corda 2, casa 6, dedo 3) no Dm7, Si (corda 3, casa 4, dedo 1) no G7 e Mi (corda 2, casa 5, dedo 2) no C7M. Nos outros tempos, improvise com a escala de Dó maior: casas 4, 5 e 7 da corda 3; 5, 6 e 8 da corda 2; 5, 7 e 8 da corda 1."
       tool:
         label: Abrir a base em Dó
         tool: campo-harmonico?tom=do&modo=maior&p=ii7-V7-I7M-I7M&bpm=70

@@ -125,3 +125,8 @@ test('os links do texto têm espaço em volta', async ({ page }) => {
     await expect(page.locator('.body')).toContainText(text);
   }
 });
+
+test('acorde com baixo aparece com ♯ na página da música', async ({ page }) => {
+  await page.goto('musicas/oasis--dont-look-back-in-anger/');
+  await expect(page.getByRole('region', { name: 'Acordes do trecho' }).getByRole('listitem')).toHaveText(['G', 'E7/G♯', 'Am']);
+});

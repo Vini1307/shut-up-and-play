@@ -376,7 +376,7 @@ describe('integridade do conteúdo', () => {
         ['alice-in-chains--down-in-a-hole', 'solo em Lá dórico sobre o verso (Am–G–D)', 'Meio tom abaixo (E♭)'],
         ['grover-washington-jr--just-the-two-of-us', 'introdução e verso em batida (D♭7M–C7–Fm7–E♭m7–A♭7)', 'Padrão'],
         ['the-temptations--my-girl', 'refrão em batida, em Dó (C–Dm7–F–G) e depois em Ré (D–Em7–G–A)', 'Padrão'],
-        ['alice-in-chains--them-bones', 'riff do verso, devagar e contando até 7', 'Drop C♯ (= Drop D♭)'],
+        ['alice-in-chains--them-bones', 'riff do verso, contando até 7: soltas no 1 e no 2, casa 1 no 3, casa 2 no 5, casa 3 logo depois do 6', 'Drop C♯ (= Drop D♭)'],
         ['marvin-gaye--whats-going-on', 'fim do verso, só F♯m7 e B13', 'Padrão'],
       ],
     ]);
@@ -1844,7 +1844,8 @@ describe('integridade do conteúdo', () => {
       expect(opened(borrowed.tool.tool)).toBe('C–F–Fm–C @70');
       const [f, fm] = [voicings('F')[0]!, voicings('Fm')[0]!];
       expect(f).toMatchObject({ frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] });
-      expect(fm.frets).toEqual([1, 3, 3, 1, 1, 1]);
+      // os dedos do texto são os do diagrama do Fm: 2 na corda 5 e 3 na corda 4
+      expect(fm).toMatchObject({ frets: [1, 3, 3, 1, 1, 1], fingers: [1, 2, 3, 1, 1, 1] });
       expect(borrowed.how).toContain('dedo 2 na casa 2 da corda 3');
       expect([at6(3, 2), notePt(tones('Fm')[1]!)]).toEqual(['Lá', 'Lá♭']);
       expect(borrowed.how).toContain('o Lá vira Lá♭');
@@ -1910,7 +1911,7 @@ describe('integridade do conteúdo', () => {
         'em Dó menor, Mi, Lá e Si viram Mi♭, Lá♭ e Si♭',
         'do ♭VII fica 2 semitons abaixo da tônica, e a do ♭VI, 4. Em Sol: Cm, F e E♭',
         'A 6ª nota de Dó maior é Lá, então o ♭VI começa em Lá♭',
-        'basta tirar o dedo 2 para virar Fm',
+        'tire o dedo 2 e já soa o Fm. O diagrama troca os dedos das cordas 5 e 4 para 2 e 3; os dois jeitos valem',
         'O Cm é o iv, emprestado de Sol menor',
         'A relativa de Dó maior é Lá menor',
       ]);
@@ -1933,7 +1934,7 @@ describe('integridade do conteúdo', () => {
         'F com a pestana na casa 1, G na casa 3 e C na casa 3',
         '2 casas acima, nas casas 3, 5 e 5. São G, A e D',
         '1 casa acima, nas casas 2, 4 e 4',
-        'um A7 leva ao D',
+        'Toque F, G, C, A7 e D: o A7 leva ao D',
         'No F e no G, a forma é a de Mi; no C, a de Lá',
       ]);
       expect(at('D', 'maior', 'V7')).toBe('A7');
@@ -1961,7 +1962,7 @@ describe('integridade do conteúdo', () => {
         return v.frets[0];
       });
       expect(frets).toEqual([0, 1, 2, 3]);
-      says(id, ['cordas 6, 5 e 4 soltas e depois nas casas 1, 2 e 3', 'intro e verso em 7/8 e refrão em 4/4']);
+      says(id, ['nas cordas 6, 5 e 4: soltas no 1 e no 2, casa 1 no 3, casa 2 no 5 e casa 3 logo depois do 6. A afinação é Drop C♯: o Drop D, com tudo meio tom abaixo', 'intro e verso em 7/8 e refrão em 4/4']);
     });
 
     it('improviso modal: a nota característica está nos vamps, nas casas citadas e em todo compasso da tab', () => {
@@ -2064,6 +2065,123 @@ describe('integridade do conteúdo', () => {
         'Colado é meio tom',
         'na casa 1, depois na casa 2 (meio tom) ou na casa 3 (1 tom)',
         'Compare IV com IV, ou I com I',
+      ]);
+    });
+
+    it('nível 7: as frases do texto, e não só o motor', () => {
+      says('acordes-emprestados', [
+        'tom menor de mesma tônica',
+        'O ♭ antes do número abaixa a fundamental 1 semitom',
+        'O iv é o IV com a terça menor',
+        'E♭, todos de Sol menor',
+        'O B também é de fora, mas não vem de Sol menor',
+        'O empréstimo vem de Dó menor',
+      ]);
+      says('modulacao', [
+        'cada acorde anda a mesma distância',
+        'O emprestado passa, e o descanso continua no lugar. Na modulação, o descanso muda',
+        'Todos andam o mesmo número de casas',
+      ]);
+      const links = (id: string) =>
+        [...body(id).matchAll(/siteUrl\('\/(campo-harmonico)\/(\?[^']+)'\)/g)].map((m) => opened(`${m[1]}${m[2]}`));
+      expect(links('modulacao')).toEqual(['F–G–C–C @70', 'G♭–A♭–D♭–D♭ @70', 'G–A–D–D @70']);
+      expect(links('improviso-modal')).toEqual(['Dm–G @90', 'G–F @90']);
+      expect(links('acordes-emprestados')).toEqual(['C–F–Fm–C @70']);
+      expect(links('mirar-notas-do-acorde')).toEqual(['Dm7–G7–C7M–C7M @70']);
+      says('compassos-7-4-e-7-8', [
+        'É um 4/4 seguido de um 3/4',
+        'Toque a mesma tab, uma nota por clique',
+        'No 7/8, são 7 colcheias',
+        'Toque mais forte no 1 e no 5',
+        'Depois do 7 vem o 1, sem pausa',
+      ]);
+      expect(body('compassos-7-4-e-7-8')).toContain('caption="Riff em 7/4: um grupo de 4 tempos e um de 3."');
+      says('improviso-modal', [
+        'Ré dórico tem as notas de Dó maior e descansa no Ré',
+        'Ela passa pelo Si nos dois compassos',
+        'some o Si: casa 12 da corda 2, dedo 3. 3. Toque o Si uma vez em cada compasso',
+        'some o Fá: casa 3 da corda 4, dedo 2',
+        'Use a pentatônica menor de Lá, a partir da casa 5',
+      ]);
+      expect(body('improviso-modal')).toContain('caption="Ré dórico: um compasso sobre Dm e um sobre G."');
+      says('mirar-notas-do-acorde', [
+        'a terça, que diz se o acorde é maior ou menor',
+        'A sétima desce 1 semitom e vira a terça do acorde seguinte',
+        'Só o tempo 1 é obrigatório: a terça',
+        'Escolha a nota no compasso anterior',
+      ]);
+      expect(body('mirar-notas-do-acorde')).toContain('O tempo 1 é sempre a terça."');
+      says('dominantes-secundarias', [
+        'o G7 é o V7: ele puxa para o C',
+        'O V7 do ii é o acorde 7 que puxa para o ii',
+        'O vii° fica de fora: é diminuto',
+        'O V7 do ii não é o V7 de Dó',
+      ]);
+      says('ouvir-modos-e-modulacao', [
+        'Duas notas decidem, a 3ª e a 7ª',
+        'O site toca IV–V–I e repete tudo em um tom mais agudo',
+        'Com espaço para mais uma nota no meio, é 1 tom',
+        'São graus diferentes, o I e o IV',
+      ]);
+      says('modos-gregos', ['Jônio é a maior e eólio, a menor natural', 'No dórico, o 6 fica igual', 'O D tem Fá♯, a 6 de Lá dórico']);
+      const summary = (id: string) => concepts.find((c) => c.id === id)!.data as any;
+      expect(summary('acordes-emprestados').summary).toContain('do tom menor aparece no tom maior de mesma tônica');
+      // a escala de Dó maior citada em casas: no texto do conceito e no treino
+      const strings = [[3, [4, 5, 7]], [2, [5, 6, 8]], [1, [5, 7, 8]]] as const;
+      expect(strings.flatMap(([s, fs]) => fs.map((f) => at6(s, f)))).toEqual(['Si', 'Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si', 'Dó']);
+      const where = 'escala de Dó maior: casas 4, 5 e 7 da corda 3; 5, 6 e 8 da corda 2; 5, 7 e 8 da corda 1';
+      says('mirar-notas-do-acorde', [where]);
+      expect(drill('n7-tecnica-mirar').how).toContain(where);
+    });
+
+    it('nível 7: critérios, treino e músicas dizem o que a §2.3 e as fontes dizem', () => {
+      const [chords, riffs, theory, ear] = Object.values<any>(level!.tracks);
+      expect(chords.items[0]).toBe('Marusa: F7M–E7–Am7–Gm7–C7');
+      expect(chords.criterion.text).toBe(
+        'Marusa em Dó (F7M–E7–Am7–Gm7–C7), 4 voltas a 80 BPM; padrão em 7/4 (o riff do conceito ou o acorde Em), contando em voz alta, 4 compassos a 80 BPM, com acento no 1.',
+      );
+      expect(riffs.criterion.text).toContain('Improvisar 2 minutos sobre uma base de dois acordes');
+      expect(theory.criterion.text).toContain('Lá dórico usa as notas de qual escala maior?');
+      expect(ear.criterion.text).toBe('Distinguir maior, mixolídio e dórico; dizer se a música subiu meio tom ou 1 tom.');
+      const level7 = drills.filter((d) => d.level === 7).map((d) => [d.drill.id, d.drill.metronome]);
+      expect(Object.fromEntries(level7)).toEqual({
+        'n7-aquecimento-dorico': 'bpm=80&sub=2',
+        'n7-acordes-marusa': 'bpm=80',
+        'n7-acordes-sete': 'bpm=80&compasso=7-4',
+        'n7-acordes-emprestado': 'bpm=70',
+        'n7-tecnica-dorico': undefined,
+        'n7-tecnica-mixolidio': undefined,
+        'n7-tecnica-mirar': undefined,
+      });
+      const how = (id: string, parts: string[]) => parts.forEach((p) => expect(drill(id).how, id).toContain(p));
+      how('n7-aquecimento-dorico', ['suba da corda 6 até a 1 e volte', 'São 3 notas por corda. Dedos: 1, 3 e 4 na corda 6; 1, 2 e 4 nas outras']);
+      how('n7-acordes-marusa', [
+        'O terceiro se divide: dois tempos de Am7 e dois de Gm7',
+        'Use o F7M pequeno, do nível 3',
+        'O montador mostra outros desenhos de F7M e Gm7: fique com estes',
+      ]);
+      // e mostra mesmo: o primeiro desenho do site não é o do texto
+      expect(voicings('F7M')[0]!.frets).not.toEqual([null, null, 3, 2, 1, 0]);
+      expect(voicings('F7M').map((v) => v.frets)).toContainEqual([null, null, 3, 2, 1, 0]);
+      expect(voicings('Gm7')[0]!.frets).not.toEqual([3, 5, 3, 3, 3, 3]);
+      how('n7-acordes-sete', ['Toque só no tempo 1 por 4 compassos', 'Depois do 7 vem o 1, sem pausa']);
+      how('n7-acordes-emprestado', ['Toque um acorde por compasso', 'Para o Fm, tire o dedo 2', 'o dedo 2 na corda 5 e o 3 na corda 4, os dois na casa 3', 'Mais fácil: deixe o 3 e o 4 onde estão']);
+      how('n7-tecnica-dorico', ['com um dedo por casa', 'Toque o Si uma vez em cada compasso']);
+      how('n7-tecnica-mixolidio', ['com um dedo por casa', 'Toque o Fá uma vez em cada compasso']);
+      how('n7-tecnica-mirar', ['um acorde por compasso e o C7M em dois', 'No tempo 1, toque a terça']);
+      const noted = (id: string, parts: string[]) => parts.forEach((p) => expect(songs.find((s) => s.file === `${id}.yaml`)!.data.notes, id).toContain(p));
+      noted('radiohead--creep', ['Sol maior, afinação padrão', 'O Cm é o iv, emprestado de Sol menor']);
+      noted('the-temptations--my-girl', ['Dó maior, afinação padrão', 'sobe 1 tom e vai até o fim em Ré maior']);
+      noted('alice-in-chains--them-bones', [
+        'Dó♯ menor, em Drop C♯ (igual a Drop D♭): tudo meio tom abaixo, e a corda 6 mais 1 tom',
+        'A intro e o verso estão em 7/8, e o refrão, em 4/4',
+        'soltas, casa 1, casa 2 e casa 3',
+      ]);
+      noted('oasis--dont-look-back-in-anger', ['Dó maior, afinação padrão', 'com Sol♯ no baixo, leva ao Am: é o V7 do vi']);
+      const sections = (id: string) => songs.find((s) => s.file === `${id}.yaml`)!.data.examples.map((e: any) => e.training ?? e.section);
+      expect(sections('oasis--dont-look-back-in-anger')).toEqual(['fim do pré-refrão (G–E7–Am)']);
+      expect(sections('alice-in-chains--them-bones')).toEqual([
+        'riff do verso, contando até 7: soltas no 1 e no 2, casa 1 no 3, casa 2 no 5, casa 3 logo depois do 6',
       ]);
     });
 

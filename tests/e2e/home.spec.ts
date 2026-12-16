@@ -229,3 +229,8 @@ test('com o nível 0 cumprido, o cartão da trilha mostra o nível 1 com "0 de 4
   );
   expect(errors).toEqual([]);
 });
+
+test('rodapé da home: há espaço antes de "Créditos e licenças"', async ({ page }) => {
+  await page.goto('./');
+  expect(await page.locator('.credits').textContent()).toContain('(CC BY-SA 4.0). Créditos e licenças');
+});

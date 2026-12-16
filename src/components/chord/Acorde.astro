@@ -2,8 +2,8 @@
 // Nome de acorde no texto com o diagrama em popover. Uso: <Acorde s="Am" />.
 // Com `tuning` (ex.: na página de uma afinação), o desenho e os links usam essa afinação.
 // Sem JS (e até a ilha montar) fica um link comum para a página do acorde, com o mesmo
-// visual do chip. Símbolo inválido vira só texto.
-import { ChordPopover, resolveChord } from './ChordPopover';
+// visual do chip. Acorde com baixo (E7/G#) e símbolo inválido viram só texto.
+import { ChordPopover, chordText, resolveChord } from './ChordPopover';
 import styles from './ChordPopover.module.css';
 import type { TuningId } from '../../theory';
 
@@ -26,6 +26,6 @@ const chord = resolveChord(s, tuning);
       </Fragment>
     </ChordPopover>
   ) : (
-    s
+    chordText(s)
   )
 }

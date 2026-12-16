@@ -513,7 +513,7 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 
 Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi conferido de ouvido. Tom e afinação precisam estar **escritos** em 2 sites diferentes cada um.
 
-**Não abriram:** Wikipedia em parte das páginas (429, pedido automático demais) e Musicnotes (403, anotado em coletas anteriores; não tentado de novo). Não contam como fonte e não contornamos o bloqueio.
+**Não abriram:** Wikipedia em parte das páginas na coleta (429, pedido automático demais; a de Them Bones abriu depois, na revisão) e Musicnotes (403, anotado em coletas anteriores; não tentado de novo). Não contam como fonte e não contornamos o bloqueio.
 
 Nenhuma das quatro músicas novas está nos CSV das playlists.
 
@@ -525,6 +525,7 @@ Nenhuma das quatro músicas novas está nos CSV das playlists.
 |---|---|---|---|---|
 | [UG 4169](https://tabs.ultimate-guitar.com/tab/radiohead/creep-chords-4169) | cifra | G (escrito) | Standard (escrita) | G B C Cm |
 | [Acousterr](https://www.acousterr.com/tab/creep-radiohead) | tab | "Key G major" | "Tuning E A D G B E", sem capo | 12 compassos, a 92 BPM |
+| [Guitar World](https://www.guitarworld.com/lessons/give-your-major-key-compositions-a-moment-of-darkness-by-employing-the-four-minor-chord) | lição | "key of G major" | não fala | G – B – C – Cm, 2 compassos cada; explica o quarto grau menor |
 | [Hooktheory](https://www.hooktheory.com/theorytab/view/radiohead/creep) | wiki | G major | não fala | I – V/vi – IV – iv (G, B, C, Cm) |
 
 - O UG tem outra cifra (51053) em Dó: é uma versão transposta, não usada.
@@ -557,6 +558,8 @@ Nenhuma das quatro músicas novas está nos CSV das playlists.
 
 - O tom vem do UG e do Hooktheory; a afinação, do UG e do MusicRadar. As casas da tab em Drop C♯ dão os acordes no tom escrito.
 - **Divergências:** o campo Tuning das duas páginas do UG diz só "Half-Step Down"; o texto delas corrige para Drop C♯. A Lick Library usa os nomes do Drop D.
+- **Divergência de tom:** a lição do [GuitarZone](https://guitarzone.pages.dev/guitar-lesson/them-bones-alice-in-chains-chords-rhythms/) escreve "B minor" e não dá a afinação: diz só que é preciso descer a corda Mi grave. Não conta como fonte. As casas da tab UG 160926, em Drop D♭, dão Dó♯ como fundamental do riff.
+- A [Wikipedia](https://en.wikipedia.org/wiki/Them_Bones) abriu na revisão: riff cromático em 7/8 e refrão em 4/4. Não escreve o tom nem a afinação.
 - O Hooktheory escreve 4/4: o site dele não marca o 7/8 nesta música. O compasso vem do UG e da Lick Library.
 
 ### G4. Oasis – Don't Look Back in Anger: APROVADA (dominante secundária)
