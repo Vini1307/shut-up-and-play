@@ -32,6 +32,8 @@ export interface TrainingRunProps {
   session: Session;
   /** Todo toque no treino, antes da ação dele: é a chance de liberar o áudio no gesto. */
   onTap: () => void;
+  /** Antes de a sessão pausada voltar a andar: `false` se ela era de outro dia e foi encerrada. */
+  canResume: (at: number) => boolean;
   onFinish: () => void;
 }
 
@@ -48,7 +50,7 @@ const BLIND = 'Agora sem olhar para a mão';
 const METRONOME_FAILED = 'O metrônomo não ligou. O treino segue sem ele, ou tente de novo.';
 
 /** Um bloco por vez: objetivo, tempo, pausa e metrônomo em letra enorme; o resto embaixo, menor. */
-export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunProps) {
+export function TrainingRun({ levels, session, onTap, canResume, onFinish }: TrainingRunProps) {
   const { bpm: savedBpm } = useStore($training);
   const [now, setNow] = useState(() => Date.now());
   const [metronomeOn, setMetronomeOn] = useState(false);
@@ -198,6 +200,7 @@ export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunPro
       saveSession(pause(session, at), at);
       return;
     }
+    if (!canResume(at)) return;
     saveSession(play(session, at), at);
     if (resumeRef.current && !metronomeRef.current && params) void startMetronome(params);
     resumeRef.current = false;
@@ -206,6 +209,7 @@ export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunPro
   function go(to: number) {
     const at = Date.now();
     stopMetronome();
+    if (over && !running && !canResume(at)) return;
     // com o tempo do bloco esgotado a sessão está parada: ir para o próximo é seguir treinando
     const next = over ? play(goTo(session, to, at), at) : goTo(session, to, at);
     setNow(at);
@@ -249,6 +253,8 @@ export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunPro
   const counts = pause(session, now).done.length > 0;
   const overText = `${last ? 'O tempo do treino acabou.' : 'O tempo deste bloco acabou.'}${quiz ? ' Termine o quiz com calma.' : ''}`;
   const links = [
+    // afinar vem antes de tocar
+    ...(song?.tuning ? [{ href: url(song.tuning.path), text: 'Ver como é a afinação' }] : []),
     ...(drill?.tool ? [{ href: url(toolPath(drill.tool.tool)), text: drill.tool.label }] : []),
     ...(drill ? [{ href: url(`/conceitos/${drill.conceptId}/`), text: 'Entender o exercício' }] : []),
     ...(song ? [{ href: url(song.path), text: 'Abrir a página da música' }] : []),
@@ -277,6 +283,7 @@ export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunPro
           <p className={styles.song}>
             <span>{song.artist}</span>
             <span className={styles.section}>{song.section}</span>
+            {song.tuning && <span>Afinação: {song.tuning.name}</span>}
           </p>
         )}
         {blind && <p className={styles.callout}>{BLIND}</p>}
@@ -342,7 +349,8 @@ export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunPro
           <ul className={styles.links} role="list">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} target="_blank" rel="noopener">
+                {/* a outra aba pode ter metrônomo: o daqui para, e o timer segue */}
+                <a href={l.href} target="_blank" rel="noopener" onClick={stopMetronome}>
                   {l.text} (abre em outra aba)
                 </a>
               </li>

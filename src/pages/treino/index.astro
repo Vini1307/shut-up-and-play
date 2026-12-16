@@ -8,15 +8,12 @@ import '../../components/quiz/QuizRunner.module.css';
 import '../../components/trail/CriterionCheck.module.css';
 import '../../components/trail/Quiz.module.css';
 import { TrainingTool } from '../../components/training/TrainingTool';
-import { songDisplayTitle } from '../../lib/songs';
-import { songsForLevel } from '../../lib/trail';
 import type { TrainingLevel } from '../../lib/training';
+import { trainingSongs } from '../../lib/trainingSongs';
 import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
 import { url } from '../../lib/url';
 
-const songEntries = await getCollection('songs');
-const idOf = new Map(songEntries.map((s) => [s.data, s.id]));
-const songsData = songEntries.map((s) => s.data);
+const songs = await getCollection('songs');
 
 const published = new Set<number>(PUBLISHED_LEVELS);
 const levels: TrainingLevel[] = (await getCollection('levels', (l) => published.has(l.data.level)))
@@ -29,13 +26,7 @@ const levels: TrainingLevel[] = (await getCollection('levels', (l) => published.
       ouvido: data.tracks.ouvido.criterion,
     },
     ...data.training,
-    songs: songsForLevel(songsData, data.level).map(({ song, examples }) => ({
-      id: idOf.get(song)!,
-      title: songDisplayTitle(song),
-      artist: song.artist,
-      path: `/musicas/${idOf.get(song)}/`,
-      section: [...new Set(examples.map((e) => e.section))].join(', '),
-    })),
+    songs: trainingSongs(songs, data),
   }))
   .sort((a, b) => a.level - b.level);
 ---
@@ -61,7 +52,10 @@ const levels: TrainingLevel[] = (await getCollection('levels', (l) => published.
       <p><strong>Tocar não é treinar.</strong> Treinar é trabalhar no que ainda não sai.</p>
       <ol>
         <li>Escolha o tempo e toque em Começar. Deixe o celular onde dê para ver de longe.</li>
-        <li>Cada bloco tem um objetivo só. Quando o tempo acaba, tocam dois toques curtos e vem o próximo.</li>
+        <li>
+          Cada bloco tem um objetivo só. Quando o tempo acaba, soam dois toques curtos e vem o próximo. No de ouvido, o
+          aviso é só na tela.
+        </li>
         <li>Nos blocos com quiz, o treino espera você terminar.</li>
         <li>Precisou sair? Seu treino de hoje fica salvo neste navegador, no ponto em que parou.</li>
       </ol>

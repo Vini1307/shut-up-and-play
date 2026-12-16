@@ -24,6 +24,29 @@ async function start(page: Page, minutes = '15 min') {
   await expect(button(page, 'Pausar')).toBeVisible();
 }
 
+/** Deixa salvo um treino aberto que começa por este bloco. */
+const openAt = (page: Page, block: Record<string, unknown>) =>
+  page.addInitScript((first) => {
+    localStorage.setItem(
+      'sup:training:v1',
+      JSON.stringify({
+        session: {
+          minutes: 15,
+          blocks: [first, { kind: 'ouvido', seconds: 120, level: 0, quizId: 'n0-ouvido' }],
+          index: 0,
+          elapsedMs: 0,
+          trainedMs: 0,
+          done: [],
+          startedAt: new Date().toISOString(),
+        },
+        history: [],
+        bpm: {},
+      }),
+    );
+  }, block);
+/** A música com a ficha mais comprida: artista longo e outra afinação. */
+const LONG_SONG = { kind: 'musica', seconds: 300, level: 3, songId: 'stevie-ray-vaughan--pride-and-joy' };
+
 test('um treino de 15 minutos inteiro, do começo ao "Treino feito"', async ({ page }) => {
   const errors = collectErrors(page);
   await page.clock.install({ time: NOON });
@@ -68,6 +91,27 @@ test('recarregar no meio: volta no mesmo bloco, parado, e continua do mesmo temp
   await button(page, 'Continuar o treino').click();
   await expect(page.getByText('Bloco 2 de 4: Acordes & Ritmo', { exact: true })).toBeVisible();
   await expect(time(page)).toHaveText(left);
+});
+
+test('pausar às 22h e continuar às 8h: fecha o treino de ontem, e o de hoje soma o segundo dia', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-16T22:00:00') });
+  await start(page);
+  await page.clock.fastForward(3 * MIN + 1000);
+  await expect(page.getByText('Bloco 2 de 4: Acordes & Ritmo', { exact: true })).toBeVisible();
+  await button(page, 'Pausar').click();
+  await page.clock.fastForward(10 * 60 * MIN);
+  await button(page, 'Continuar').click();
+  await expect(page.getByRole('status').filter({ hasText: 'era de outro dia e foi encerrado' })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.getByRole('heading', { name: 'Quanto tempo você tem hoje?' })).toBeFocused();
+
+  await button(page, 'Começar o treino').click();
+  await page.clock.fastForward(3 * MIN + 1000);
+  await expect(page.getByText('Bloco 2 de 4: Acordes & Ritmo', { exact: true })).toBeVisible();
+  await button(page, 'Encerrar treino').click();
+  await button(page, 'Encerrar agora').click();
+  await expect(page.getByText('2 dias seguidos', { exact: true })).toBeVisible();
 });
 
 test('metrônomo liga, muda de BPM e desliga na troca de bloco; sair da página para o som', async ({ page }, info) => {
@@ -146,28 +190,7 @@ test.describe('celular de 390×844', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('objetivo, tempo, pausa e BPM cabem sem rolar, mesmo com o objetivo mais longo', async ({ page }) => {
-    await page.addInitScript(() => {
-      // o objetivo mais longo de todos os níveis, com o treino começando por ele
-      localStorage.setItem(
-        'sup:training:v1',
-        JSON.stringify({
-          session: {
-            minutes: 15,
-            blocks: [
-              { kind: 'tecnica', seconds: 600, level: 4, drillId: 'n4-tecnica-pentatonica-tres-tons' },
-              { kind: 'ouvido', seconds: 120, level: 0, quizId: 'n0-ouvido' },
-            ],
-            index: 0,
-            elapsedMs: 0,
-            trainedMs: 0,
-            done: [],
-            startedAt: new Date().toISOString(),
-          },
-          history: [],
-          bpm: {},
-        }),
-      );
-    });
+    await openAt(page, { kind: 'tecnica', seconds: 600, level: 4, drillId: 'n4-tecnica-pentatonica-tres-tons' });
     await page.goto('treino/');
     await button(page, 'Continuar o treino').click();
     await page.evaluate(() => document.fonts.ready);
@@ -185,6 +208,25 @@ test.describe('celular de 390×844', () => {
       expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
     }
     expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('música: título, trecho, afinação, tempo e pausa cabem sem rolar', async ({ page }) => {
+    await openAt(page, LONG_SONG);
+    await page.goto('treino/');
+    await button(page, 'Continuar o treino').click();
+    await page.evaluate(() => document.fonts.ready);
+    const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
+    for (const part of [
+      page.getByRole('heading', { name: 'Pride and Joy' }),
+      page.getByText('ritmo do verso, simplificado', { exact: true }),
+      page.getByText('Afinação: Meio tom abaixo (E♭)'),
+      time(page),
+      button(page, 'Pausar'),
+    ]) {
+      const box = (await part.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+    }
   });
 });
 
@@ -212,6 +254,20 @@ test.describe('tela de 320 px', () => {
     await button(page, 'Encerrar treino').click();
     await expect(page.getByRole('heading', { name: 'Treino feito' })).toBeVisible();
     await noSideScroll(page);
+  });
+
+  test('música com outra afinação não rola para o lado, e o link dela abre em outra aba', async ({ page }) => {
+    await openAt(page, LONG_SONG);
+    await page.goto('treino/');
+    await button(page, 'Continuar o treino').click();
+    await page.evaluate(() => document.fonts.ready);
+    await noSideScroll(page);
+    const link = page.getByRole('link', { name: 'Ver como é a afinação (abre em outra aba)' });
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const popup = page.waitForEvent('popup');
+    await link.click();
+    await expect((await popup).getByRole('heading', { level: 1 })).toContainText('Meio tom abaixo');
+    await expect(button(page, 'Pausar')).toBeVisible();
   });
 
   test('botões e links do treino têm pelo menos 44 px de altura', async ({ page }) => {

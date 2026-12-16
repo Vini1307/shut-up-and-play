@@ -10,6 +10,8 @@ examples:
   - conceptId: acordes-abertos
     section: frase de abertura (C–D–Em, com um Bm com pestana no meio)
     level: 1
+    # o Bm com pestana só vem no nível 4
+    training: frase de abertura, só C–D–Em
 fromPlaylist: true
 searchTerms: [gurenge, ぐれんげ, 紅蓮華, lisa, lisa gurenge]
 progression:

@@ -298,6 +298,145 @@ describe('treino', () => {
   });
 });
 
+describe('música que pede outra afinação', () => {
+  /** Abre um treino salvo só com o bloco da música. */
+  const openSong = async (level: number, songId: string) => {
+    const at = new Date().toISOString();
+    const blocks = [{ kind: 'musica', seconds: 300, level, songId }, { kind: 'ouvido', seconds: 120, level, quizId: `n${level}-ouvido` }];
+    await fromOtherTab({ session: { minutes: 15, blocks, index: 0, elapsedMs: 0, trainedMs: 0, done: [], startedAt: at } });
+    mount();
+    await click('Continuar o treino');
+  };
+
+  it('diz qual é, com link para a página dela em outra aba, e mostra só o trecho a tocar', async () => {
+    await openSong(1, 'nirvana--come-as-you-are');
+    expect(screen.getByText('riff da intro')).toBeTruthy();
+    expect(screen.getByText('Afinação: Um tom abaixo (D padrão)')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Ver como é a afinação (abre em outra aba)' });
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('href')).toBe('/shut-up-and-play/afinacoes/d-padrao/');
+  });
+
+  it('na padrão, não fala de afinação', async () => {
+    await openSong(2, 'ac-dc--back-in-black');
+    expect(screen.getByText('riff principal (E5–D5–A5)')).toBeTruthy();
+    expect(screen.queryByText(/afinação/i)).toBeNull();
+  });
+});
+
+describe('links que abrem outra aba', () => {
+  it('desligam o metrônomo do treino, e o timer segue', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    engine.stop.mockClear();
+    // o happy-dom abriria a página de verdade
+    window.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    await act(async () => void fireEvent.click(screen.getByRole('link', { name: /Entender o exercício/ })));
+    expect(engine.stop).toHaveBeenCalled();
+    expect(button('Ligar metrônomo')).toBeTruthy();
+    expect(button('Pausar')).toBeTruthy();
+    await wait(10);
+    expect(time()).toBe('2:50');
+  });
+});
+
+describe('treino pausado de um dia para o outro', () => {
+  const NOTICE = /era de outro dia e foi encerrado/;
+  const hour = (day: number, h: number) => new Date(2026, 11, day, h);
+  const yesterday = [{ date: '2026-12-16', minutes: 3, blocks: ['aquecimento'] }];
+  const isClosed = () => {
+    expect(screen.getByRole('heading', { name: 'Quanto tempo você tem hoje?' })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 3 }));
+    expect(screen.getByText(NOTICE)).toBeTruthy();
+    expect($training.get()).toMatchObject({ session: null, history: yesterday });
+    expect(saved().history).toEqual(yesterday);
+  };
+
+  it('"Continuar" no treino fecha no dia dele e volta à escolha, com o recado até começar outro', async () => {
+    vi.setSystemTime(hour(16, 22));
+    mount();
+    await start();
+    await wait(3 * MIN);
+    await click('Ligar metrônomo');
+    await click('Pausar');
+    vi.setSystemTime(hour(17, 8));
+    engine.start.mockClear();
+    await click('Continuar');
+    isClosed();
+    expect(screen.getByText(NOTICE).textContent).toContain('O que você fez conta naquele dia.');
+    expect(engine.start).not.toHaveBeenCalled();
+    await start();
+    expect(screen.queryByText(NOTICE)).toBeNull();
+    expect(time()).toBe('3:00');
+  });
+
+  it('"Próximo bloco" com o tempo esgotado também confere o dia', async () => {
+    vi.setSystemTime(hour(16, 22));
+    mount();
+    await start('30 min');
+    await click('Próximo bloco');
+    await wait(8 * MIN);
+    vi.setSystemTime(hour(17, 8));
+    await click('Próximo bloco');
+    expect(screen.getByText(NOTICE)).toBeTruthy();
+    expect($training.get()).toMatchObject({
+      session: null,
+      history: [{ date: '2026-12-16', minutes: 8, blocks: ['acordes'] }],
+    });
+  });
+
+  it('"Continuar o treino" na tela de escolha aberta desde ontem', async () => {
+    vi.setSystemTime(hour(16, 22));
+    const first = mount();
+    await start();
+    await wait(3 * MIN);
+    await click('Pausar');
+    first.unmount();
+    mount();
+    vi.setSystemTime(hour(17, 8));
+    await click('Continuar o treino');
+    isClosed();
+  });
+
+  it('o recado some ao continuar um treino começado em outra aba', async () => {
+    vi.setSystemTime(hour(16, 22));
+    mount();
+    await start();
+    const open = saved();
+    await click('Pausar');
+    vi.setSystemTime(hour(17, 8));
+    await click('Continuar');
+    await fromOtherTab({ ...open, session: { ...open.session, startedAt: new Date().toISOString() } });
+    await click('Continuar o treino');
+    expect(button('Pausar')).toBeTruthy();
+    expect(screen.queryByText(NOTICE)).toBeNull();
+  });
+
+  it('sem nenhum bloco feito, o recado não diz que conta', async () => {
+    vi.setSystemTime(hour(16, 22));
+    mount();
+    await start();
+    await click('Pausar');
+    vi.setSystemTime(hour(17, 8));
+    await click('Continuar');
+    expect(screen.getByText(NOTICE).textContent).not.toContain('conta');
+    expect($training.get().history).toEqual([]);
+  });
+
+  it('andando, passa da meia-noite como está, até trocando de bloco', async () => {
+    vi.setSystemTime(new Date(2026, 11, 16, 23, 59));
+    mount();
+    await start();
+    await wait(3 * MIN + 10);
+    expect(screen.getByText('Bloco 2 de 4: Acordes & Ritmo')).toBeTruthy();
+    await click('Próximo bloco');
+    expect(screen.getByText('Bloco 3 de 4: Técnica')).toBeTruthy();
+    expect(button('Pausar')).toBeTruthy();
+    expect(screen.queryByText(NOTICE)).toBeNull();
+  });
+});
+
 describe('som que falha', () => {
   it('aviso de fim de bloco: o treino segue e a tela diz; o próximo que toca apaga o recado', async () => {
     vi.mocked(playNotes).mockResolvedValue({ ok: false, reason: 'load-failed' });

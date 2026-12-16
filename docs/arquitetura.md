@@ -60,6 +60,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ content.config.ts           liga os esquemas às coleções
 │  ├─ lib/url.ts                  helper de link com base path
 │  ├─ lib/training.ts             treino de hoje: monta os blocos e conduz a sessão (puro)
+│  ├─ lib/trainingSongs.ts        treino de hoje: músicas que dá para tocar em cada nível (build)
 │  ├─ lib/backup.ts               arquivo de progresso: monta, confere e resume (puro)
 │  ├─ lib/circleParams.ts         `tom` e `modo` do ciclo das quintas na URL
 │  └─ pages/                      rotas (seção 5)
@@ -136,7 +137,7 @@ Nome do arquivo em slug ASCII (`lisa--gurenge.yaml`). O ID da coleção é o nom
 | `key` | string | Tom em cifra: `Em`, `B♭`, `F♯m` (aceita `#`/`b`; validado pelo parse de nota) |
 | `tuning` | `TuningId` | Um dos IDs de `theory/tunings.ts`. Para "microafinado" (Walk), a afinação mais próxima + `notes` |
 | `capo` | int 0–12 | Padrão 0 |
-| `examples` | lista | Pelo menos 1. Cada um: `{ conceptId, section, level (0–7) }`. Uma música pode ilustrar vários conceitos em trechos diferentes |
+| `examples` | lista | Pelo menos 1. Cada um: `{ conceptId, section, level (0–7), training? }`. `training` só vale no Treino de hoje: texto = a parte do trecho que dá para tocar no nível; `false` = o exemplo fica fora do treino. Uma música pode ilustrar vários conceitos em trechos diferentes |
 | `version` | enum? | `estudio`, `ao-vivo`, `unplugged`, `remaster` |
 | `fromPlaylist` | boolean | `false` = "fora da playlist" (mostrar o aviso) |
 | `searchTerms` | string[] | Romaji/kana para a busca (`gurenge`, `ぐれんげ`) |

@@ -52,6 +52,11 @@ const exampleSchema = z.object({
   conceptId: z.string().min(1),
   section: z.string().min(1),
   level: levelNumber,
+  /**
+   * Só para o "Treino de hoje": texto = a parte do trecho que dá para tocar neste nível; `false` =
+   * o trecho pede algo que o nível ainda não ensina.
+   */
+  training: z.union([z.literal(false), z.string().min(1)]).optional(),
 });
 
 const progressionSectionSchema = z.object({

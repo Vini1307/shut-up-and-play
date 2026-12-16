@@ -27,6 +27,10 @@ function unlockAudio() {
   void preloadSamples();
 }
 
+/** Recado de um treino aberto que era de outro dia. */
+const closedNotice = (s: Session) =>
+  `O treino aberto era de outro dia e foi encerrado.${s.done.length > 0 ? ' O que você fez conta naquele dia.' : ''}`;
+
 /** Volta ao topo e leva o foco ao título, para a tela nova não começar no meio. */
 function showTop(heading: HTMLElement | null | undefined) {
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -42,6 +46,7 @@ export function TrainingTool({ levels }: TrainingToolProps) {
   useState(() => resumeSession(levels));
   const { session } = useStore($training);
   const [screen, setScreen] = useState<Screen>({ kind: 'setup' });
+  const [notice, setNotice] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const shown = useRef<Screen['kind']>('setup');
   useIdleAudioPreload();
@@ -49,9 +54,9 @@ export function TrainingTool({ levels }: TrainingToolProps) {
   // a sessão acabou em outra aba
   if (screen.kind === 'run' && !session) setScreen({ kind: 'setup' });
 
-  // no treino e no fim, a página mostra só a ilha; com um treino aberto, encurta o cabeçalho no
-  // celular para "Continuar" aparecer sem rolar (CSS em pages/treino)
-  const focus = screen.kind !== 'setup' ? 'so-treino' : session ? 'aberto' : null;
+  // no treino e no fim, a página mostra só a ilha; com um treino aberto ou um recado, encurta o
+  // cabeçalho no celular para eles aparecerem sem rolar (CSS em pages/treino)
+  const focus = screen.kind !== 'setup' ? 'so-treino' : session || notice ? 'aberto' : null;
   useLayoutEffect(() => {
     if (focus === null) return;
     document.documentElement.setAttribute('data-training', focus);
@@ -64,20 +69,38 @@ export function TrainingTool({ levels }: TrainingToolProps) {
     showTop(root.current?.querySelector('h3'));
   }, [screen.kind]);
 
+  // quem continuava pela tela de escolha segue nela, mas o botão tocado sumiu
+  useEffect(() => {
+    if (notice) showTop(root.current?.querySelector('h3'));
+  }, [notice]);
+
+  /** A sessão salva, se é de hoje. A de outro dia é encerrada, e a pessoa volta à escolha com um recado. */
+  function currentSession(at: number): Session | null {
+    const { session: open } = $training.get();
+    const current = resumeSession(levels, at);
+    if (open && !current) {
+      setNotice(closedNotice(open));
+      setScreen({ kind: 'setup' });
+    }
+    return current;
+  }
+
   function start(minutes: Minutes, blocks: Block[]) {
     unlockAudio();
     finishSession();
     const now = Date.now();
     saveSession(newSession(minutes, blocks, now), now);
+    setNotice('');
     setScreen({ kind: 'run' });
   }
 
   function resume() {
     unlockAudio();
     const now = Date.now();
-    const saved = resumeSession(levels, now);
+    const saved = currentSession(now);
     if (!saved) return;
     saveSession(play(saved, now), now);
+    setNotice('');
     setScreen({ kind: 'run' });
   }
 
@@ -92,8 +115,17 @@ export function TrainingTool({ levels }: TrainingToolProps) {
 
   return (
     <div ref={root} className={styles.training}>
+      <p role="status" className={notice ? `${styles.callout} ${styles.notice}` : 'visually-hidden'}>
+        {notice}
+      </p>
       {screen.kind === 'run' && session ? (
-        <TrainingRun levels={levels} session={session} onTap={unlockAudio} onFinish={finish} />
+        <TrainingRun
+          levels={levels}
+          session={session}
+          onTap={unlockAudio}
+          canResume={(at) => currentSession(at) !== null}
+          onFinish={finish}
+        />
       ) : screen.kind === 'summary' ? (
         <div className={styles.finish}>
           <h3 tabIndex={-1} className={styles.poster}>

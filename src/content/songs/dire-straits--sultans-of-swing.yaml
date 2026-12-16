@@ -11,6 +11,8 @@ examples:
   - conceptId: dedilhado-simples
     section: riff, tocado com os dedos
     level: 4
+    # o nível 4 só ensina arpejo; este riff é de nível 6 (PROMPT.md)
+    training: false
 fromPlaylist: true
 searchTerms: [dire straits sultans of swing]
 progression:

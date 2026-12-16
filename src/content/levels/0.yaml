@@ -55,15 +55,15 @@ training:
       metronome: bpm=60
       conceptId: exercicio-cromatico
   chords:
-    - id: n0-acordes-colcheias
-      goal: 'Colcheias abafadas, contando "1 e 2 e"'
-      how: 'Encoste a mão esquerda de leve em todas as cordas, sem apertar. Bata para baixo no número e no "e", contando em voz alta.'
-      metronome: bpm=60&sub=2
-      conceptId: contar-colcheias
     - id: n0-acordes-seminimas
       goal: "Semínimas abafadas, 1 batida por clique"
       how: 'Encoste a mão esquerda de leve em todas as cordas, sem apertar. Conte "1, 2, 3, 4" em voz alta e bata para baixo uma vez em cada clique.'
       metronome: bpm=60
+      conceptId: contar-colcheias
+    - id: n0-acordes-colcheias
+      goal: 'Colcheias abafadas, contando "1 e 2 e"'
+      how: 'Encoste a mão esquerda de leve em todas as cordas, sem apertar. Bata para baixo no número e no "e", contando em voz alta.'
+      metronome: bpm=60&sub=2
       conceptId: contar-colcheias
   technique:
     - id: n0-tecnica-cromatico-ida-e-volta

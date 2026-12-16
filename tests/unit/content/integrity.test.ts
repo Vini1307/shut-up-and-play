@@ -35,6 +35,7 @@ import { PUBLISHED_LEVELS } from '../../../src/lib/trailProgress';
 import { url } from '../../../src/lib/url';
 import { parseTab } from '../../../src/tab';
 import { getTuning } from '../../../src/theory';
+import { trainingLevels } from '../fixtures/trainingLevels';
 import {
   bluesSongSchema,
   chordTypeSchema,
@@ -295,6 +296,52 @@ describe('integridade do conteúdo', () => {
     expect(how('n3-aquecimento-pentatonica')).toContain(span('A', 'pentatonica-menor'));
     expect(how('n4-aquecimento-escala-maior')).toContain(span('G', 'maior'));
     expect(how('n4-tecnica-pentatonica-maior')).toContain(span('G', 'pentatonica-maior'));
+  });
+
+  it('música do treino: em todo nível publicado, o exemplo é de Acordes & Ritmo ou Riffs & Solo dele', () => {
+    const bad = trainingLevels.flatMap(({ level, songs: list }) => {
+      const { tracks } = levels.find((l) => l.data.level === level)!.data;
+      const playable = [...tracks['acordes-ritmo'].conceptIds, ...tracks['riffs-solo'].conceptIds];
+      return list
+        .filter(({ id, section }) => {
+          const { examples } = parseYaml(readFileSync(join(root, 'songs', `${id}.yaml`), 'utf8'));
+          return !examples.some(
+            (e: any) => e.level === level && playable.includes(e.conceptId) && (e.training ?? e.section) === section,
+          );
+        })
+        .map((s) => `${level}: ${s.id}`);
+    });
+    expect(bad).toEqual([]);
+  });
+
+  it('música do treino: a lista conferida à mão, uma a uma, com o que cada nível ensina', () => {
+    // mudou aqui? confira se dá para tocar o trecho só com este nível e os anteriores
+    const list = trainingLevels.map((l) => l.songs.map((s) => [s.id, s.section, s.tuning?.name ?? 'Padrão']));
+    expect(list).toEqual([
+      [],
+      [
+        ['nirvana--come-as-you-are', 'riff da intro', 'Um tom abaixo (D padrão)'],
+        ['audioslave--i-am-the-highway', 'intro (C–G–Dm–Am)', 'Padrão'],
+        ['alice-in-chains--nutshell', 'intro e verso (Em7, G, D e C)', 'Meio tom abaixo (E♭)'],
+        ['lisa--gurenge', 'frase de abertura, só C–D–Em', 'Padrão'],
+      ],
+      [
+        ['ac-dc--back-in-black', 'riff principal (E5–D5–A5)', 'Padrão'],
+        ['foo-fighters--everlong', 'riff da intro', 'Drop D'],
+        ['nirvana--smells-like-teen-spirit', 'riff da intro (F5–B♭5–A♭5–D♭5)', 'Padrão'],
+      ],
+      [['stevie-ray-vaughan--pride-and-joy', 'ritmo do verso, simplificado', 'Meio tom abaixo (E♭)']],
+      [
+        ['kenshi-yonezu--lemon', 'início do verso (G♯m–F♯–E–B)', 'Padrão'],
+        ['creed--one-last-breath', 'intro (D–A–Bm–G)', 'Padrão'],
+        ['flow--sign', 'intro (Bm e F♯m)', 'Padrão'],
+      ],
+    ]);
+  });
+
+  it('nível 0: as semínimas vêm antes das colcheias, como no conceito', () => {
+    const chords = drills.filter((d) => d.level === 0 && d.group === 'chords').map((d) => d.drill.id);
+    expect(chords).toEqual(['n0-acordes-seminimas', 'n0-acordes-colcheias']);
   });
 
   it('conceito citado num nível não é de um nível mais alto', () => {

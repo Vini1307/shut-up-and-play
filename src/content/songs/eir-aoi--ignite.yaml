@@ -8,6 +8,8 @@ examples:
   - conceptId: acordes-abertos
     section: intro (Fmaj7–G–Em7–Am)
     level: 1
+    # o Fmaj7 só vem no nível 3
+    training: false
 fromPlaylist: true
 searchTerms: [ignite, いぐないと, イグナイト, eir aoi, 藍井エイル, あおいえいる]
 progression:

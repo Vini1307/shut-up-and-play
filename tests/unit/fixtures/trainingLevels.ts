@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { songsForLevel } from '../../../src/lib/trail';
-import { songDisplayTitle, type SongData } from '../../../src/lib/songs';
+import type { SongData } from '../../../src/lib/songs';
 import type { TrainingLevel } from '../../../src/lib/training';
+import { trainingSongs } from '../../../src/lib/trainingSongs';
 import { PUBLISHED_LEVELS, TRACK_IDS } from '../../../src/lib/trailProgress';
 import type { Progress } from '../../../src/stores/progress';
 
@@ -14,7 +14,6 @@ const songs = readdirSync(join(root, 'songs')).map((f) => ({
   id: f.replace(/\.yaml$/, ''),
   data: read(`songs/${f}`) as SongData,
 }));
-const idOf = new Map(songs.map((s) => [s.data, s.id]));
 
 /** Os níveis publicados como a página do treino os entrega, com o conteúdo real. */
 export const trainingLevels: TrainingLevel[] = PUBLISHED_LEVELS.map((level) => {
@@ -25,13 +24,7 @@ export const trainingLevels: TrainingLevel[] = PUBLISHED_LEVELS.map((level) => {
       TRACK_IDS.map((t) => [t, data.tracks[t].criterion]),
     ) as TrainingLevel['criteria'],
     ...data.training,
-    songs: songsForLevel(songs.map((s) => s.data), level).map(({ song, examples }) => ({
-      id: idOf.get(song)!,
-      title: songDisplayTitle(song),
-      artist: song.artist,
-      path: `/musicas/${idOf.get(song)}/`,
-      section: [...new Set(examples.map((e) => e.section))].join(', '),
-    })),
+    songs: trainingSongs(songs, data),
   };
 });
 

@@ -18,8 +18,10 @@ export interface Drill {
 }
 
 export interface TrainingSong extends PanelSong {
-  /** Trecho do nível a treinar, como em `examples` da música. */
+  /** Trecho a tocar. */
   section: string;
+  /** Afinação da música, se não é a padrão; `path` sem base. */
+  tuning?: { name: string; path: string };
 }
 
 export interface TrainingLevel {

@@ -8,6 +8,8 @@ examples:
   - conceptId: shuffle-12-compassos
     section: tema principal (shuffle de 12 compassos em Mi)
     level: 2
+    # o tema é melodia, de nível 4 (src/content/bluesSongs)
+    training: false
   - conceptId: blues-12-compassos
     section: tema principal (12 compassos em Mi)
     level: 4

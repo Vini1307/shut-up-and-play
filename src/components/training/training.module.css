@@ -245,6 +245,10 @@
   line-height: var(--leading-snug);
 }
 
+.notice {
+  margin: 0 0 var(--space-5);
+}
+
 .controls {
   display: grid;
   align-content: start;

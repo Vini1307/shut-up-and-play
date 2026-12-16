@@ -8,6 +8,8 @@ examples:
   - conceptId: shuffle-12-compassos
     section: ritmo do verso (12 compassos em Mi)
     level: 2
+    # o ritmo original é de nível 5 (src/content/bluesSongs); o simplificado, do 3
+    training: false
   - conceptId: blues-12-compassos
     section: ritmo do verso, simplificado
     level: 3
