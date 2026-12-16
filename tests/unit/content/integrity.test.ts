@@ -1206,7 +1206,7 @@ describe('integridade do conteúdo', () => {
       expect(['Csus2', 'Cadd9', 'C9'].every((s) => notes(s).includes('Ré'))).toBe(true);
     });
 
-    it('funk: o E9 da casa 7, a tab de um compasso e o E9 sem terça de Kiss', () => {
+    it('funk: o E9 da casa 7, a tab de um compasso e o D9 da dica', () => {
       expect(voicings('E9')[6]).toBe('x 7 6 7 7 x');
       expect(plain('semicolcheias-funk')).toContain('corda 5 na casa 7, corda 4 na casa 6 e cordas 3 e 2 na casa 7');
       const beats = parseTab(tabsOf(body('semicolcheias-funk'))[0]!, 6).flatMap((c) => (c.kind === 'beat' ? [c.notes] : []));
@@ -1214,13 +1214,9 @@ describe('integridade do conteúdo', () => {
       beats.forEach((b, i) =>
         expect(b.map((n) => n.fret)).toEqual(i % 4 === 0 ? [7, 6, 7, 7] : ['x', 'x', 'x', 'x']),
       );
-      // corda 4 casa 12, corda 3 casa 11, cordas 2 e 1 casa 12: ♭7, 9, 5 e 1 de Mi
-      const kiss = [midi(4, 12), midi(3, 11), midi(2, 12), midi(1, 12)].map((m) => m % 12);
-      const [root3, third, fifth, seventh, ninth] = chordNotes(parseNote('E')!, '9').map(toPitchClass);
-      expect(kiss).toEqual([seventh, ninth, fifth, root3]);
-      expect(kiss).not.toContain(third);
-      expect(plain('semicolcheias-funk')).toContain('As notas são Ré, Fá♯, Si e Mi');
-      expect(JSON.stringify(songs.find((s) => s.file === 'prince--kiss.yaml')!.data) + body('semicolcheias-funk')).not.toMatch(/♯9|#9/);
+      // dica: o mesmo desenho, 2 casas abaixo
+      expect(voicings('D9')).toContain('x 5 4 5 5 x');
+      expect(plain('semicolcheias-funk')).toContain('Com a corda 5 na casa 5, ele vira D9');
     });
 
     it('CAGED: casas dos 5 desenhos e o acorde de Dó dentro de cada um, pela casa da pestana', () => {
@@ -1319,30 +1315,44 @@ describe('integridade do conteúdo', () => {
       for (const s of ['C7M', 'C7', 'Cm7', 'Cm7(♭5)']) expect(voicings(s)[0]).toMatch(/^x 3 /);
     });
 
+    it('as frases do texto, e não só o motor', () => {
+      const says = (id: string, parts: string[]) => parts.forEach((p) => expect(plain(id), id).toContain(p));
+      const how = (id: string) => drills.find((d) => d.drill.id === id)!.drill;
+      says('tetrades', ['a tríade é Lá, Dó♯ e Mi. Com Sol♯ é A7M; com Sol, A7.']);
+      expect([notes('A7M'), notes('A7')]).toEqual([['Lá', 'Dó♯', 'Mi', 'Sol♯'], ['Lá', 'Dó♯', 'Mi', 'Sol']]);
+      says('sus-e-add9', [
+        'ponha o dedo 4 na casa 3 da corda 1',
+        'mude a corda 2 da casa 1 para a casa 3',
+        'O Csus2 não tem o Mi. O C9 tem também o Si♭',
+      ]);
+      says('ligar-a-pentatonica', ['é Lá mais 3 semitons, ou seja, Dó', 'Na casa 3, a forma de Mi é Sol e a de Lá é Dó']);
+      says('arpejos-de-tetrades', ['Sol♯ vira Sol. ', 'Dó♯ vira Dó.', 'Pule o Ré e pare no Lá da corda 1']);
+      says('campo-em-tetrades', ['Ré, Dó, Si, Lá, Sol. O D7 aponta para Sol', 'a sétima do G é Fá, e não Fá♯']);
+      says('ii-v-i', ['a nota desce uma quinta', 'no sentido anti-horário', 'De C7M para F7M', 'de Bm7(♭5) para E e Am']);
+      const [chords, riffs] = Object.values<any>(level!.tracks).map((t) => t.criterion.text);
+      expect(chords).toMatch(/4 voltas a 70 BPM; 1 minuto .* a 80 BPM\.$/);
+      expect(riffs).toMatch(/da casa 5 à 17, em colcheias a 70 BPM; .* a 70 BPM\.$/);
+      expect(how('n5-acordes-funk').metronome).toBe('bpm=80&sub=4');
+      expect(how('n5-tecnica-arpejos').how).toContain('casas 4 a 8');
+      const song = (f: string) => songs.find((s) => s.file === f)!.data;
+      expect(song('gary-moore--still-got-the-blues.yaml')).toMatchObject({ key: 'Am', tuning: 'padrao' });
+      expect(song('red-hot-chili-peppers--snow-hey-oh.yaml')).toMatchObject({ key: 'G#m', tuning: 'padrao' });
+      expect(song('red-hot-chili-peppers--snow-hey-oh.yaml').progression[0].chords).toEqual(['G#m', 'E', 'B', 'F#']);
+    });
+
     it('as músicas novas do nível: 2 sites ou mais, e os acordes que o conceito cita', () => {
       const teaching = (id: string) => songsTeaching(id).map((s) => s.id);
       expect(teaching('sus-e-add9')).toEqual(['alice-in-chains--nutshell', 'tk-from-ling-tosite-sigure--unravel']);
-      expect(teaching('semicolcheias-funk')).toEqual(['prince--kiss']);
+      expect(teaching('semicolcheias-funk')).toEqual([]);
       expect(teaching('arpejos-de-tetrades')).toEqual(['red-hot-chili-peppers--snow-hey-oh']);
       expect(teaching('ii-v-i')).toEqual(['gary-moore--still-got-the-blues']);
-      for (const id of ['prince--kiss', 'red-hot-chili-peppers--snow-hey-oh', 'gary-moore--still-got-the-blues']) {
+      for (const id of ['red-hot-chili-peppers--snow-hey-oh', 'gary-moore--still-got-the-blues']) {
         const { data } = songs.find((s) => s.file === `${id}.yaml`)!;
         expect(data.verified, id).toBe(true);
         expect(new Set(data.sources.map((s: any) => new URL(s.url).hostname)).size, id).toBeGreaterThanOrEqual(2);
       }
       const snow = songs.find((s) => s.file.startsWith('red-hot'))!.data.progression[0].chords as string[];
       for (const c of snow) expect(body('arpejos-de-tetrades')).toContain(`<Acorde s="${c}"/>`);
-      // 2ª frase da tab lida (corda, casa): as tríades de G♯m, E, B e F♯
-      const riff: [string, [number, number][]][] = [
-        ['G#m', [[5, 6], [4, 6], [3, 4], [3, 6]]],
-        ['E', [[5, 7], [4, 6], [3, 4]]],
-        ['B', [[6, 7], [5, 6], [4, 4]]],
-        ['F#', [[5, 9], [4, 8], [3, 6]]],
-      ];
-      for (const [c, at] of riff) {
-        const got = new Set(at.slice(0, 3).map(([s, f]) => midi(s, f) % 12));
-        expect([...got].sort(), c).toEqual([...pcsOf(c)].sort());
-      }
     });
   });
 

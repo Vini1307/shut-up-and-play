@@ -4,14 +4,14 @@ const BASE = '/shut-up-and-play/';
 
 const CONCEPTS = [
   { id: 'sus-e-add9', songs: ['Nutshell', 'unravel'] },
-  { id: 'semicolcheias-funk', songs: ['Kiss'], tab: true },
+  { id: 'semicolcheias-funk', songs: [], tab: true },
   { id: 'ligar-a-pentatonica', songs: [], tab: true },
   { id: 'arpejos-de-tetrades', songs: ['Snow (Hey Oh)'], tab: true },
   { id: 'campo-em-tetrades', songs: [] },
   { id: 'ii-v-i', songs: ['Still Got the Blues'] },
   { id: 'ouvir-tetrades', songs: [] },
 ];
-const SONGS = ['gary-moore--still-got-the-blues', 'prince--kiss', 'red-hot-chili-peppers--snow-hey-oh'];
+const SONGS = ['gary-moore--still-got-the-blues', 'red-hot-chili-peppers--snow-hey-oh'];
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];

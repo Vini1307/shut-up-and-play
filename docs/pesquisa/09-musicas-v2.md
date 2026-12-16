@@ -401,11 +401,14 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 | [GuitarTabsExplorer](https://www.guitartabsexplorer.com/moore-gary/still-got-the-blues-chords) | cifra | não escreve | não escreve; as casas dos desenhos são da padrão | Dm7, F/G, Cmaj7, Fmaj7, Bm7b5, E, Am |
 | [Guitar World: In Deep](https://www.guitarworld.com/lessons/deep-blues-feeling) | lição | a progressão "cycle of fourths" da música, com exemplo "in the key of Am" | não fala | não lista os acordes |
 | [Hooktheory](https://www.hooktheory.com/theorytab/view/gary-moore/still-got-the-blues) | wiki | Dó maior (a relativa) | não fala | Dm, G7sus4, Cmaj7, Fmaj7, B°, E, Am |
+| [Acousterr](https://www.acousterr.com/tab/still-got-the-blues-chords) | tab | "Key A minor" | "Tuning: E A D G B E", sem capo | acordes dedilhados, 11 compassos |
 
 - **Divergências:** o 2º acorde tem Sol no baixo em todas, mas cada uma o escreve de um jeito; por isso a lista do site começa no C7M. O V é E, e não E7. O Hooktheory escreve B° (tríade), e as duas cifras, Bm7(♭5).
 - A [ver 1 do UG](https://tabs.ultimate-guitar.com/tab/gary-moore/still-got-the-blues-chords-76853) traz a mesma cifra do GuitarTabsExplorer: não soma. A lista de busca do UG mostra a ver 5 em Dm: é o primeiro acorde, não o tom.
 
-### E2. Prince – Kiss: APROVADA só para as semicolcheias e o acorde da intro
+### E2. Prince – Kiss: REPROVADA (afinação escrita em uma fonte só)
+
+A afinação só está escrita no Ultimate Guitar. Nas outras fontes, ela é implícita. A música saiu do site, e o conceito de semicolcheias ficou sem exemplo.
 
 - **Playlist:** não está nos CSV. **Tom:** Lá. **Afinação:** padrão. **Trecho:** acorde da intro, em semicolcheias.
 
@@ -419,7 +422,7 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 | [Hooktheory](https://www.hooktheory.com/theorytab/view/prince/kiss) | wiki | Lá maior | não fala | escreve D6/9 na intro |
 
 - **Divergências:** a [Wikipedia](https://en.wikipedia.org/wiki/Kiss_(Prince_song)) escreve Lá menor (dórico); a tônica é a mesma. Os acordes do verso mudam (A5 e D5 ou A7 e D7): o site não os lista. A afinação só está escrita no UG; nas outras, é implícita.
-- A Fundamental Changes cita um acorde Hendrix na ponte. Nenhuma outra fonte lida o confirma, e o site não o cita nesta música.
+- A Fundamental Changes cita um acorde Hendrix na ponte. O [GuitarTabsExplorer](https://www.guitartabsexplorer.com/prince/kiss-tab) também o cita, mas em outros trechos: "During the guitar solo and the ending (after the last Kiss) an A7+9 chord is played".
 
 ### E3. Red Hot Chili Peppers – Snow (Hey Oh): APROVADA (arpejo de tríades)
 
@@ -431,10 +434,11 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 | [UG: Chords](https://tabs.ultimate-guitar.com/tab/red-hot-chili-peppers/snow-hey-oh-chords-497382) | cifra | Abm (escrito) | Standard, capo 4 | Em, C, G, D; +4 = G♯m, E, B, F♯ |
 | [UG: Tab](https://tabs.ultimate-guitar.com/tab/red-hot-chili-peppers/snow-hey-oh-tabs-360889) | tab | campo "Ebm" | Standard | as casas formam as quatro tríades |
 | [Wikipedia](https://en.wikipedia.org/wiki/Snow_(Hey_Oh)) | wiki | Sol♯ menor, 105 BPM | não fala | |
-| [GuitarTabsExplorer: intro](https://www.guitartabsexplorer.com/red-hot-chili-peppers/snow-hey-oh-intro) | tab | não escreve | "Tuning : Standard" | só para a afinação; a tab é uma versão simplificada |
+| [Acousterr](https://www.acousterr.com/tab/snow-hey-oh-red-hot-chili-peppers-1) | tab | "Key G# minor" | "Tuning E A D G B E", sem capo | G#m no começo do riff |
 | [Guitar.com](https://guitar.com/guides/essential-guide/red-hot-chili-peppers-10-greatest-guitar-moments-ranked/) | artigo | não fala | não fala | "arpeggiating simple triads" |
 
 - **Divergência:** várias tabs do UG têm o campo Key em "Ebm". As casas delas são as de G♯m, e a versão Official aparece como G#m na lista de busca. O campo está errado. Corrige a pesquisa 03, que escrevia Mi♭ menor.
+- **GuitarTabsExplorer não conta:** [uma tab](https://www.guitartabsexplorer.com/red-hot-chili-peppers/snow-hey-oh-intro) está em Lá menor na padrão, e [a outra](https://www.guitartabsexplorer.com/red-hot-chili-peppers/snow-tab) pede meio tom abaixo.
 - São **tríades**, não tétrades: o texto do site diz "arpejos de três notas".
 
 ### E4. Exemplos novos em músicas que já estavam no site: sus e add9

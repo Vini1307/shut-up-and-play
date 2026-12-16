@@ -83,7 +83,7 @@ training:
       conceptId: royal-road
     - id: n5-acordes-funk
       goal: "1 minuto de semicolcheias abafadas"
-      how: "Encoste os dedos nas cordas sem apertar e faça quatro golpes por clique: baixo, cima, baixo, cima. Não pare o braço. Com o ritmo firme, aperte o E9 da casa 7 no primeiro golpe de cada tempo."
+      how: "Deite os dedos sobre as cordas, sem apertar, e faça quatro golpes por clique: baixo, cima, baixo, cima. Não pare o braço. Com o ritmo firme, aperte o E9 da casa 7 no primeiro golpe de cada tempo."
       metronome: bpm=80&sub=4
       tool:
         label: Ver a tab da batida funk
@@ -100,7 +100,7 @@ training:
   technique:
     - id: n5-tecnica-cinco-desenhos
       goal: "5 desenhos da pentatônica, da casa 5 à 17"
-      how: "Suba o desenho 1, desça o 2, suba o 3, desça o 4 e suba o 5, em colcheias e sem parar nas trocas. Se uma troca travar, repita só ela, bem devagar."
+      how: "Suba o desenho 1, desça o 2, suba o 3, desça o 4 e suba o 5, em colcheias e sem parar nas trocas. Em cada corda, use o dedo 1 ou 2 na nota de baixo e o 3 ou 4 na de cima. Se uma troca travar, repita só ela, bem devagar."
       metronome: bpm=70&sub=2
       tool:
         label: Ver os 5 desenhos
