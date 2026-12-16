@@ -124,6 +124,8 @@ describe('levelSchema', () => {
     conceptIds: ['drop-d'],
     criterion: { id: 'c', text: 't', kind: 'execucao' as const },
   };
+  const drill = { id: 'd', goal: 'Cromático', how: 'Toque.', metronome: 'bpm=60', conceptId: 'drop-d' };
+  const training = { warmup: [drill], chords: [drill], technique: [drill] };
   it('aceita nível válido', () => {
     const r = levelSchema.safeParse({
       level: 0,
@@ -134,8 +136,23 @@ describe('levelSchema', () => {
         teoria: { ...track, criterion: { id: 'q', text: 't', kind: 'quiz', minScore: 0.9, rounds: 2, questions: 10 } },
         ouvido: { ...track, criterion: { id: 'q2', text: 't', kind: 'quiz', minScore: 0.9, rounds: 2, questions: 10 } },
       },
+      training,
     });
     expect(r.success).toBe(true);
+  });
+
+  it('recusa treino sem exercício num grupo, objetivo com mais de 60 caracteres e campo desconhecido', () => {
+    const withTraining = (t: unknown) =>
+      levelSchema.safeParse({
+        level: 0,
+        name: 'N',
+        tracks: { 'acordes-ritmo': track, 'riffs-solo': track, teoria: track, ouvido: track },
+        training: t,
+      }).success;
+    expect(withTraining(training)).toBe(true);
+    expect(withTraining({ ...training, warmup: [] })).toBe(false);
+    expect(withTraining({ ...training, chords: [{ ...drill, goal: 'a'.repeat(61) }] })).toBe(false);
+    expect(withTraining({ ...training, technique: [{ ...drill, metronomo: 'bpm=60' }] })).toBe(false);
   });
 
   describe('tools do critério', () => {
@@ -149,6 +166,7 @@ describe('levelSchema', () => {
           teoria: track,
           ouvido: track,
         },
+        training,
       });
     const exec = { id: 'c', text: 't', kind: 'execucao' as const };
     const tool = { label: 'Metrônomo', tool: 'metronomo?bpm=80' };

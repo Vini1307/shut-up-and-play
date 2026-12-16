@@ -21,16 +21,17 @@ import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
-import { bluesBuilderHref, bluesSearch, readBluesParams } from '../../../src/lib/bluesForm';
+import { bluesBuilderHref, bluesSearch, bluesView, readBluesParams } from '../../../src/lib/bluesForm';
 import { circleSearch, readCircleParams } from '../../../src/lib/circleParams';
 import { earSearch, readEarParams } from '../../../src/lib/earTraining';
 import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
 import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
-import { parseParams } from '../../../src/audio/metronome/params';
+import { parseParams, toSearch } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
 import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
 import { QUIZ_IDS } from '../../../src/quiz/generators';
 import { toolPath } from '../../../src/lib/trail';
+import { PUBLISHED_LEVELS } from '../../../src/lib/trailProgress';
 import { url } from '../../../src/lib/url';
 import { parseTab } from '../../../src/tab';
 import { getTuning } from '../../../src/theory';
@@ -223,6 +224,63 @@ describe('integridade do conteúdo', () => {
       ),
     );
     expect(bad).toEqual([]);
+  });
+
+  const drillGroups = ['warmup', 'chords', 'technique'] as const;
+  const drills = levels.flatMap(({ data }) =>
+    drillGroups.flatMap((group) =>
+      ((data.training?.[group] ?? []) as Record<string, any>[]).map((drill) => ({ level: data.level as number, group, drill })),
+    ),
+  );
+
+  it('todo nível publicado tem exercício de aquecimento, de acordes e de técnica', () => {
+    const missing = PUBLISHED_LEVELS.flatMap((level) =>
+      drillGroups.filter((group) => !drills.some((d) => d.level === level && d.group === group)).map((g) => `${level}: ${g}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('exercício: id único, objetivo curto e sem BPM, conceito que existe e não é de nível mais alto', () => {
+    const ids = drills.map(({ drill }) => drill.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const levelOf = new Map(concepts.map((c) => [c.id, (c.data as any).level as number]));
+    const bad = drills.flatMap(({ level, drill }) => [
+      ...([...drill.goal].length > 60 ? [`${drill.id}: objetivo longo`] : []),
+      ...(/bpm/i.test(drill.goal) ? [`${drill.id}: BPM no objetivo`] : []),
+      ...((levelOf.get(drill.conceptId) ?? Infinity) > level ? [`${drill.id}: conceito ${drill.conceptId}`] : []),
+    ]);
+    expect(bad).toEqual([]);
+  });
+
+  it('exercício: metrônomo com bpm explícito e na ordem do site, e ferramenta válida', () => {
+    /** Como `toSearch`, mas com `bpm` sempre presente (80 é o padrão e `toSearch` o omite). */
+    const canonical = (query: string) => {
+      const { params } = parseParams(query);
+      return [`bpm=${params.bpm}`, toSearch({ ...params, bpm: 80 }).slice(1)].filter(Boolean).join('&');
+    };
+    const bad = drills.flatMap(({ drill }) => {
+      const problem = drill.tool ? toolProblem(drill.tool.tool) : null;
+      return [
+        ...(drill.metronome !== undefined && canonical(drill.metronome) !== drill.metronome ? [`${drill.id}: ${drill.metronome}`] : []),
+        ...(problem ? [`${drill.id}: ${problem}`] : []),
+      ];
+    });
+    expect(bad).toEqual([]);
+  });
+
+  it('exercício: as sequências e as casas do texto são as da forma e da escala citadas', () => {
+    const how = (id: string) => drills.find((d) => d.drill.id === id)?.drill.how as string;
+    const bars = (search: string) => bluesView(readBluesParams(search).options).map((b) => b.symbol);
+    expect(how('n3-acordes-blues')).toContain(bars('?tom=la&quick=1').join(', '));
+    expect(bars('?tom=la&acordes=power').join(' ')).toBe('A5 A5 A5 A5 D5 D5 A5 A5 E5 D5 A5 E5');
+    expect(how('n2-acordes-shuffle')).toContain('A5 (compassos 1 a 4), D5 (5 e 6), A5 (7 e 8), E5, D5, A5 e E5');
+    const span = (key: string, type: ScaleTypeId) => {
+      const frets = scaleShapes(getTuning('padrao')!, parseNote(key)!, type)[0]!.positions.map((p) => p.fret);
+      return `entre as casas ${Math.min(...frets)} e ${Math.max(...frets)}`;
+    };
+    expect(how('n3-aquecimento-pentatonica')).toContain(span('A', 'pentatonica-menor'));
+    expect(how('n4-aquecimento-escala-maior')).toContain(span('G', 'maior'));
+    expect(how('n4-tecnica-pentatonica-maior')).toContain(span('G', 'pentatonica-maior'));
   });
 
   it('conceito citado num nível não é de um nível mais alto', () => {

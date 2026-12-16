@@ -47,3 +47,27 @@ tracks:
       minScore: 0.9
       rounds: 2
       questions: 10
+training:
+  warmup:
+    - id: n0-aquecimento-cromatico
+      goal: "Cromático 1-2-3-4, só para baixo"
+      how: "Na corda 6, toque as casas 1, 2, 3 e 4, um dedo por casa e uma nota por clique. Siga assim até a corda 1 e recomece na 6."
+      metronome: bpm=60
+      conceptId: exercicio-cromatico
+  chords:
+    - id: n0-acordes-colcheias
+      goal: 'Colcheias abafadas, contando "1 e 2 e"'
+      how: 'Encoste a mão esquerda de leve em todas as cordas, sem apertar. Bata para baixo no número e no "e", contando em voz alta.'
+      metronome: bpm=60&sub=2
+      conceptId: contar-colcheias
+    - id: n0-acordes-seminimas
+      goal: "Semínimas abafadas, 1 batida por clique"
+      how: 'Encoste a mão esquerda de leve em todas as cordas, sem apertar. Conte "1, 2, 3, 4" em voz alta e bata para baixo uma vez em cada clique.'
+      metronome: bpm=60
+      conceptId: contar-colcheias
+  technique:
+    - id: n0-tecnica-cromatico-ida-e-volta
+      goal: "Cromático da corda 6 à 1 e de volta"
+      how: "Faça 1-2-3-4 em cada corda, da 6 até a 1. Na volta, faça 1-2-3-4 de novo em cada corda, da 1 até a 6, sem parar e só para baixo."
+      metronome: bpm=60
+      conceptId: exercicio-cromatico

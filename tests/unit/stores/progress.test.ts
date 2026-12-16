@@ -45,4 +45,16 @@ describe('ações de progresso', () => {
     expect(parseProgress('{lixo').criteria).toEqual({});
     expect(parseProgress({ criteria: { a: [1] } }).criteria).toEqual({});
   });
+
+  it('relê quando outra aba grava, sem gravar de volta, e a próxima ação grava normalmente', async () => {
+    const m = await import('../../../src/stores/progress');
+    m.saveQuizRound('a', 0.5);
+    localStorage.setItem('sup:progress:v1', JSON.stringify({ criteria: {}, quizzes: { a: [0.5], b: [1] } }));
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sup:progress:v1' }));
+    expect(m.$progress.get().quizzes).toEqual({ a: [0.5], b: [1] });
+    expect(setItem).not.toHaveBeenCalled();
+    m.saveQuizRound('a', 0.6);
+    expect(JSON.parse(localStorage.getItem('sup:progress:v1')!).quizzes).toEqual({ a: [0.5, 0.6], b: [1] });
+  });
 });

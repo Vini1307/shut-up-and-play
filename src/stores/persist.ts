@@ -45,6 +45,19 @@ export function writeJSON(key: string, value: unknown): void {
   }
 }
 
+/**
+ * Avisa quando outra aba muda a chave (ou apaga tudo). O evento `storage` não sai na aba que gravou.
+ * Devolve a função que desliga.
+ */
+export function onKeyChange(key: string, cb: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const listener = (e: StorageEvent) => {
+    if (e.key === key || e.key === null) cb();
+  };
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
+
 /** Lê uma string crua e valida contra uma lista permitida. */
 export function readString<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {

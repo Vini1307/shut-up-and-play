@@ -146,6 +146,17 @@ const trackSchema = z.object({
   criterion: z.discriminatedUnion('kind', [execCriterion, quizCriterion]),
 });
 
+/** Exercício do "Treino de hoje". strict: campo com nome errado quebra o build. Espelha `Drill` (src/lib/training.ts). */
+const drillSchema = z.strictObject({
+  id: z.string().min(1),
+  goal: z.string().min(1).max(60),
+  how: z.string().min(1).max(400),
+  /** Query do metrônomo, sem `?` e com `bpm`. Sem ela, o bloco não tem metrônomo. */
+  metronome: z.string().startsWith('bpm=').optional(),
+  tool: criterionTool.optional(),
+  conceptId: z.string().min(1),
+});
+
 export const levelSchema = z.object({
   level: levelNumber,
   name: z.string().min(1),
@@ -154,6 +165,11 @@ export const levelSchema = z.object({
     'riffs-solo': trackSchema,
     teoria: trackSchema,
     ouvido: trackSchema,
+  }),
+  training: z.object({
+    warmup: z.array(drillSchema).min(1),
+    chords: z.array(drillSchema).min(1),
+    technique: z.array(drillSchema).min(1),
   }),
 });
 

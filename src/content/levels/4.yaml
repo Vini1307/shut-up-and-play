@@ -59,3 +59,52 @@ tracks:
       minScore: 0.8
       rounds: 2
       questions: 10
+training:
+  warmup:
+    - id: n4-aquecimento-escala-maior
+      goal: "Escala maior de Sol em 1 posição"
+      how: "Suba da corda 6 à 1 e volte, entre as casas 3 e 8, com 3 notas em cada corda. Toque duas notas por tempo e alterne a palhetada."
+      metronome: bpm=80&sub=2
+      tool:
+        label: Ver o desenho da escala
+        tool: escalas/sol/maior
+      conceptId: escala-maior
+  chords:
+    - id: n4-acordes-pestanas
+      goal: "G – D – Em – C com pestanas"
+      how: "Toque um acorde por compasso: G (casa 3, desenho de E), D (casa 5, desenho de A), Em (casa 7, desenho de Am) e C (casa 3, desenho de A). Antes, confira corda por corda: todas as do acorde têm de soar."
+      metronome: bpm=70
+      tool:
+        label: Abrir a progressão em Sol
+        tool: campo-harmonico?tom=sol&modo=maior&p=I-V-vi-IV&bpm=70
+      conceptId: i-v-vi-iv
+    - id: n4-acordes-dedilhado
+      goal: "Dedilhado simples"
+      how: "Sem palheta, monte Am e toque as cordas 5, 4, 3, 2, 1, 2, 3 e 4, duas notas por clique. Depois faça a mesma ordem em C, um compasso de cada acorde."
+      metronome: bpm=60
+      tool:
+        label: Ver a tab do dedilhado
+        tool: tecnicas/dedilhado
+      conceptId: dedilhado-simples
+    - id: n4-acordes-seis-por-quatro
+      goal: "Contar em 6/4"
+      how: "Conte de 1 a 6 em voz alta e toque Em para baixo em cada tempo, com mais força no 1 e no 4. Quando ficar firme, alterne um compasso de Em e um de G."
+      metronome: bpm=70&compasso=6-4
+      conceptId: compasso-6-4
+  technique:
+    - id: n4-tecnica-pentatonica-tres-tons
+      goal: "Pentatônica menor em 3 tons: Lá, Mi e Sol"
+      how: "Use sempre o desenho 1, com a tônica na corda 6: Lá na casa 5, Mi na casa 12 (ou corda solta) e Sol na casa 3. Suba e desça em colcheias em cada tom."
+      metronome: bpm=80&sub=2
+      tool:
+        label: Ver a pentatônica menor de Mi
+        tool: escalas/mi/pentatonica-menor
+      conceptId: pentatonica-em-outros-tons
+    - id: n4-tecnica-pentatonica-maior
+      goal: "Pentatônica maior de Sol"
+      how: "Suba e desça o desenho 1, entre as casas 2 e 5, em colcheias e com palhetada alternada. Comece no Sol: dedo 2 na casa 3 da corda 6."
+      metronome: bpm=80&sub=2
+      tool:
+        label: Ver o desenho da escala
+        tool: escalas/sol/pentatonica-maior
+      conceptId: pentatonica-maior

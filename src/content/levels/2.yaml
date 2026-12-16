@@ -51,3 +51,44 @@ tracks:
       minScore: 0.8
       rounds: 2
       questions: 10
+training:
+  warmup:
+    - id: n2-aquecimento-cromatico
+      goal: "Cromático 1-2-3-4, só para baixo"
+      how: "Faça 1-2-3-4 em cada corda, da 6 até a 1 e de volta, uma nota por clique. Aperte perto do traste e use pouca força."
+      metronome: bpm=80
+      conceptId: exercicio-cromatico
+  chords:
+    - id: n2-acordes-shuffle
+      goal: "Shuffle de 12 compassos em Lá"
+      how: "Siga a forma: A5 (compassos 1 a 4), D5 (5 e 6), A5 (7 e 8), E5, D5, A5 e E5. Em cada acorde, toque o riff 5–6: duas colcheias na casa 2 e duas na casa 4, sempre junto com a corda solta mais grave ao lado."
+      metronome: bpm=80&sub=2&swing=67
+      tool:
+        label: Ver os 12 compassos em Lá
+        tool: blues?tom=la&acordes=power
+      conceptId: shuffle-12-compassos
+    - id: n2-acordes-power-chords
+      goal: "Trocar E5 → A5 → G5 → D5"
+      how: "Toque 4 batidas em cada power chord, uma por clique, e faça 4 voltas sem parar. E5 e A5 usam corda solta; G5 sai da casa 3 da corda 6, e D5, da casa 5 da corda 5."
+      metronome: bpm=80
+      tool:
+        label: Ver o desenho de E5
+        tool: acordes/mi/5
+      conceptId: power-chord
+  technique:
+    - id: n2-tecnica-palm-mute
+      goal: "Palm mute na corda 6, só para baixo"
+      how: "Encoste a lateral da mão da palheta onde as cordas saem da ponte e toque a corda 6 solta em colcheias. A meta é 1 minuto sem parar; se o braço travar, baixe o BPM."
+      metronome: bpm=100&sub=2
+      tool:
+        label: Ver a técnica de palm mute
+        tool: tecnicas/palm-mute
+      conceptId: palm-mute
+    - id: n2-tecnica-ligados
+      goal: "Hammer-on, pull-off e slide"
+      how: "Na corda 3, treine um de cada vez: hammer-on da casa 5 para a 7, pull-off da 7 para a 5 e slide da 5 para a 7. Faça uma nota por clique e palhete só a primeira."
+      metronome: bpm=60
+      tool:
+        label: Ver hammer-on e pull-off
+        tool: tecnicas/hammer-on-pull-off
+      conceptId: hammer-on-pull-off-slide

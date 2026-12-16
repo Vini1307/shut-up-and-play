@@ -1,5 +1,5 @@
 import { atom } from 'nanostores';
-import { isRecord, readJSON, writeJSON } from './persist';
+import { isRecord, onKeyChange, readJSON, writeJSON } from './persist';
 import { markToday, recordQuizRound, unmarkToday, withLastVisited } from '../lib/trailProgress';
 
 const PROGRESS_KEY = 'sup:progress:v1';
@@ -52,9 +52,22 @@ export function parseProgress(raw: unknown): Progress {
   };
 }
 
-export const $progress = atom<Progress>(readJSON(PROGRESS_KEY, parseProgress, DEFAULT_PROGRESS));
+const readProgress = () => readJSON(PROGRESS_KEY, parseProgress, DEFAULT_PROGRESS);
 
-$progress.listen((v) => writeJSON(PROGRESS_KEY, v));
+export const $progress = atom<Progress>(readProgress());
+
+/** Valor que acaba de chegar de outra aba: já está gravado, não se grava de volta. */
+let fromOtherTab: Progress | null = null;
+
+$progress.listen((v) => {
+  if (v !== fromOtherTab) writeJSON(PROGRESS_KEY, v);
+});
+
+onKeyChange(PROGRESS_KEY, () => {
+  fromOtherTab = readProgress();
+  $progress.set(fromOtherTab);
+  fromOtherTab = null;
+});
 
 export function markCriterionToday(id: string): void {
   $progress.set(markToday($progress.get(), id, new Date()));

@@ -62,4 +62,19 @@ describe('persist', () => {
     localStorage.setItem('sup:t', 'zzz');
     expect(readString('sup:t', ['a', 'b'] as const, 'a')).toBe('a');
   });
+
+  it('onKeyChange avisa da chave e de tudo apagado em outra aba, até ser desligado', async () => {
+    const { onKeyChange } = await import('../../../src/stores/persist');
+    const cb = vi.fn();
+    const off = onKeyChange('sup:x', cb);
+    const fire = (key: string | null) => window.dispatchEvent(new StorageEvent('storage', { key }));
+    fire('sup:y');
+    expect(cb).not.toHaveBeenCalled();
+    fire('sup:x');
+    fire(null);
+    expect(cb).toHaveBeenCalledTimes(2);
+    off();
+    fire('sup:x');
+    expect(cb).toHaveBeenCalledTimes(2);
+  });
 });

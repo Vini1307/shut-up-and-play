@@ -47,3 +47,40 @@ tracks:
       minScore: 0.9
       rounds: 2
       questions: 10
+training:
+  warmup:
+    - id: n1-aquecimento-cromatico
+      goal: "Cromático 1-2-3-4, só para baixo"
+      how: "Faça 1-2-3-4 em cada corda, da 6 até a 1, uma nota por clique. Deixe os dedos que não tocam perto das cordas."
+      metronome: bpm=60
+      conceptId: exercicio-cromatico
+  chords:
+    - id: n1-acordes-em-g
+      goal: "Trocar Em → G, 1 batida por tempo"
+      how: "Toque 4 batidas em Em e 4 em G, uma por clique. Não pare na hora da troca: a meta são 8 trocas seguidas."
+      metronome: bpm=60
+      tool:
+        label: Ver o desenho de G
+        tool: acordes/sol/maior
+      conceptId: acordes-abertos
+    - id: n1-acordes-um-minuto
+      goal: "Trocas de 1 minuto entre Em e Am"
+      how: "Durante 1 minuto, troque de Em para Am e de volta o máximo de vezes, com uma batida em cada troca. Conte as trocas, descanse e repita: a meta são 30."
+      tool:
+        label: Ver o desenho de Am
+        tool: acordes/la/menor
+      conceptId: acordes-abertos
+    - id: n1-acordes-batida
+      goal: "Batida básica em Em"
+      how: 'O braço desce nos números e sobe nos "e", sem parar, mesmo quando não toca. A batida é baixo, baixo-cima, cima-baixo-cima.'
+      metronome: bpm=60&sub=2
+      tool:
+        label: Ver o desenho de Em
+        tool: acordes/mi/menor
+      conceptId: batida-basica
+  technique:
+    - id: n1-tecnica-riff-graves
+      goal: "Riff nas cordas graves, em colcheias"
+      how: 'Na corda 6, toque solta, solta, casa 3, solta, casa 2, solta, casa 3, solta: uma nota no número e outra no "e". Repita 4 vezes sem parar, ou use um riff que você já sabe.'
+      metronome: bpm=60&sub=2
+      conceptId: riff-cordas-graves
