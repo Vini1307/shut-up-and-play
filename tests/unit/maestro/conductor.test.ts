@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createConductor, STABLE_MS } from '../../../src/maestro/conductor';
+import { createConductor, SIDE_GONE_MS, STABLE_MS } from '../../../src/maestro/conductor';
+import { gestureChord } from '../../../src/maestro/chords';
 import type { HandsReading } from '../../../src/maestro/gestures';
+import { parseNote } from '../../../src/theory/notes';
 
 const hand = (degree: HandsReading['degree'], extra: Partial<HandsReading> = {}): HandsReading => ({
   degree,
@@ -113,23 +115,126 @@ describe('maestro', () => {
     expect(feed(c, hand(1, { tilted: true }), 316, 600).played).toEqual([cue(1, true)]);
   });
 
-  it('o tipo vem da mão direita; punho mantém o último; sem a direita volta ao da página', () => {
+  const GONE = (degree: HandsReading['degree'], extra: Partial<HandsReading> = {}) =>
+    hand(degree, { kind: null, volume: null, ...extra });
+
+  it('o tipo vem da mão direita; o punho dela mantém o último', () => {
     const c = createConductor('triades');
     expect(feed(c, hand(1, { kind: 'tetrades' }), 0, 300).played).toEqual([cue(1, false, 'tetrades')]);
     // punho da direita: kind null mas com volume = mantém tetrades, nada novo toca
     expect(feed(c, hand(1, { kind: null }), 316, 700).played).toEqual([]);
     expect(feed(c, hand(2, { kind: null }), 716, 1000).played).toEqual([cue(2, false, 'tetrades')]);
-    // direita some (kind e volume nulos): tipo da página
-    expect(feed(c, hand(2, { kind: null, volume: null }), 1016, 1300).played).toEqual([cue(2, false, 'triades')]);
   });
 
-  it('volume: o da direita, 0,8 sem ela, e o último quando a mão some', () => {
+  it('a direita some: o acorde que soa não muda, não repete e o volume fica', () => {
+    const c = createConductor('triades');
+    feed(c, hand(1, { kind: 'tetrades', volume: 0.3 }), 0, 300);
+    const gone = feed(c, GONE(1), 316, 6000);
+    expect(gone.played).toEqual([]);
+    expect(gone.last.current).toEqual(cue(1, false, 'tetrades'));
+    expect(gone.last.volume).toBe(0.3);
+  });
+
+  it('acorde novo com a direita ausente há menos de 1 s usa o último tipo e volume', () => {
+    const c = createConductor('triades');
+    expect(SIDE_GONE_MS).toBe(1000);
+    feed(c, hand(1, { kind: 'tetrades', volume: 0.3 }), 0, 300);
+    feed(c, GONE(1), 316, 400);
+    const r = feed(c, GONE(2), 416, 900);
+    expect(r.played).toEqual([cue(2, false, 'tetrades')]);
+    expect(r.last.volume).toBe(0.3);
+  });
+
+  it('acorde novo com a direita ausente há 1 s ou mais usa o tipo da página e volume 0,8', () => {
+    const c = createConductor('triades');
+    feed(c, hand(1, { kind: 'tetrades', volume: 0.3 }), 0, 300);
+    feed(c, GONE(1), 316, 1400);
+    const r = feed(c, GONE(2, { tilted: true }), 1416, 1700);
+    expect(r.played).toEqual([cue(2, true, 'triades')]);
+    expect(r.last.volume).toBe(0.8);
+  });
+
+  it('repetir depois de punho, com a direita ausente há 1 s, usa o tipo da página', () => {
+    const c = createConductor('triades');
+    feed(c, hand(3, { kind: 'tetrades', volume: 0.3 }), 0, 300);
+    feed(c, GONE(0), 316, 1500);
+    const r = feed(c, GONE(3), 1516, 1800);
+    expect(r.played).toEqual([cue(3, false, 'triades')]);
+    expect(r.last.volume).toBe(0.8);
+  });
+
+  it('antes de a direita aparecer, vale o tipo da página e o volume 0,8', () => {
+    const c = createConductor('tetrades');
+    const r = feed(c, GONE(4), 0, 300);
+    expect(r.played).toEqual([cue(4, false, 'tetrades')]);
+    expect(r.last.volume).toBe(0.8);
+  });
+
+  it('volume: o da direita, e o último quando ela ou a mão do grau somem', () => {
     const c = createConductor('triades');
     expect(c.push(hand(1, { volume: 0.3 }), 0).volume).toBe(0.3);
-    expect(c.push(hand(1, { volume: null, kind: null }), 16).volume).toBe(0.8);
-    expect(c.push(null, 32).volume).toBe(0.8);
+    expect(c.push(GONE(1), 16).volume).toBe(0.3);
+    expect(c.push(null, 32).volume).toBe(0.3);
     expect(c.push(hand(1, { volume: 0.6 }), 48).volume).toBe(0.6);
     expect(c.push(null, 64).volume).toBe(0.6);
+  });
+
+  it('inclinar num grau cujo acorde não muda não toca de novo (chordKey)', () => {
+    const C = parseNote('C')!;
+    const c = createConductor('triades', { chordKey: (q) => gestureChord(q, C, 'maior').symbol });
+    expect(feed(c, hand(7), 0, 300).played).toEqual([cue(7)]);
+    const tilt = feed(c, hand(7, { tilted: true }), 316, 700);
+    expect(tilt.played).toEqual([]);
+    expect(tilt.last.current).toEqual(cue(7));
+    expect(feed(c, hand(1), 716, 1000).played).toEqual([cue(1)]);
+    expect(feed(c, hand(1, { tilted: true }), 1016, 1300).played).toEqual([cue(1, true)]);
+  });
+
+  it('um quadro descartado como tremor não muda o tipo', () => {
+    const c = createConductor('triades');
+    feed(c, hand(1, { kind: 'triades' }), 0, 300);
+    c.push(hand(1, { kind: 'tetrades' }), 316); // um quadro solto
+    feed(c, hand(2, { kind: null }), 332, 700); // punho da direita: mantém o último tipo
+    expect(c.push(hand(2, { kind: null }), 716).current).toEqual(cue(2, false, 'triades'));
+  });
+
+  describe('a 66 ms por quadro', () => {
+    const feed66 = (c: ReturnType<typeof createConductor>, seq: (HandsReading | null)[], from = 0) =>
+      seq.map((r, i) => c.push(r, from + i * 66));
+    const plays = (o: { play: unknown }[]) => o.map((x, i) => (x.play ? i : -1)).filter((i) => i >= 0);
+
+    it('troca limpa: toca no 4º quadro', () => {
+      const c = createConductor('triades');
+      feed66(c, Array(6).fill(hand(1)));
+      const out = feed66(c, Array(8).fill(hand(5)), 400);
+      expect(plays(out)).toEqual([3]);
+    });
+
+    it('tremor 3,3,2 repetido não toca', () => {
+      const c = createConductor('triades');
+      const seq = Array.from({ length: 30 }, (_, i) => hand(i % 3 === 2 ? 2 : 3));
+      expect(plays(feed66(c, seq))).toEqual([]);
+    });
+
+    it('mão abrindo 1 a 5, um quadro por dedo: só o 5 toca', () => {
+      const c = createConductor('triades');
+      const seq = [1, 1, 1, 1, 2, 3, 4, 5, 5, 5, 5, 5].map((d) => hand(d as 1));
+      const out = feed66(c, seq);
+      expect(out.filter((o) => o.play).map((o) => o.play)).toEqual([cue(1), cue(5)]);
+    });
+
+    it('perda de 1 quadro da direita: nem toque nem salto de volume', () => {
+      const c = createConductor('triades');
+      const seq = [
+        ...Array(6).fill(hand(2, { kind: 'tetrades', volume: 0.6 })),
+        GONE(2),
+        ...Array(6).fill(hand(2, { kind: 'tetrades', volume: 0.6 })),
+      ];
+      const out = feed66(c, seq);
+      expect(plays(out)).toEqual([3]);
+      expect(out.every((o) => o.volume === 0.6 || o === out[0])).toBe(true);
+      expect(out.slice(1).every((o) => o.volume === 0.6)).toBe(true);
+    });
   });
 
   it('reset esquece tudo', () => {

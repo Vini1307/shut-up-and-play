@@ -550,6 +550,8 @@ const MAESTRO_VOLUME_RAMP_SECONDS = 0.05;
 let maestroBus: MaestroBus | null = null;
 /** Cada acorde, silêncio ou novo pedido troca a geração: o que ainda carrega e é velho se descarta. */
 let maestroGen = 0;
+/** Último volume pedido (por `maestroStrum` ou `maestroVolume`): um acorde que ainda carrega sai com ele. */
+let maestroLevel = 1;
 
 const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 
@@ -570,12 +572,13 @@ function cutMaestro(T: ToneModule): void {
  */
 export function maestroStrum(events: StrumEvent[], volume: number): Promise<PlayResult> {
   const gen = ++maestroGen;
+  maestroLevel = clamp01(volume);
   return withSampler((T, synth) => {
     if (gen !== maestroGen) return;
     cutMaestro(T);
     // como em `scheduleSilenceable`: o Sampler liga cada nota à saída na hora do ataque
     const out = synth.output;
-    const bus = new T.Gain(clamp01(volume)).connect(out);
+    const bus = new T.Gain(maestroLevel).connect(out);
     maestroBus = bus;
     synth.output = bus;
     try {
@@ -589,11 +592,12 @@ export function maestroStrum(events: StrumEvent[], volume: number): Promise<Play
   });
 }
 
-/** Muda o volume (0 a 1) do acorde que soa, com uma rampa curta. Sem som ou sem Tone.js, não faz nada. */
+/** Muda o volume (0 a 1) do acorde que soa, com uma rampa curta, e do que ainda está carregando. Sem som ou sem Tone.js, só guarda o valor. */
 export function maestroVolume(volume: number): void {
+  maestroLevel = clamp01(volume);
   if (!tone || !maestroBus) return;
   try {
-    maestroBus.gain.linearRampTo(clamp01(volume), MAESTRO_VOLUME_RAMP_SECONDS, tone.immediate());
+    maestroBus.gain.linearRampTo(maestroLevel, MAESTRO_VOLUME_RAMP_SECONDS, tone.immediate());
   } catch {
     // o contexto de áudio pode já ter sido fechado
   }

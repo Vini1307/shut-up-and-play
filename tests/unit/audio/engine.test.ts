@@ -1024,6 +1024,20 @@ describe('canal do Modo Maestro', () => {
     expect(buses.map((b) => b.initial)).toEqual([0.6]);
   });
 
+  it('maestroVolume durante o carregamento vale para o acorde que ainda vai tocar', async () => {
+    const releases: (() => void)[] = [];
+    const { maestroStrum, maestroVolume, buses, preloadAudio } = await setup(
+      () => new Promise<void>((r) => releases.push(r)),
+    );
+    await preloadAudio();
+    const p = maestroStrum(CHORD, 0.2);
+    await vi.waitFor(() => expect(releases).toHaveLength(1));
+    maestroVolume(0.9);
+    releases.forEach((r) => r());
+    expect(await p).toEqual({ ok: true });
+    expect(buses.map((b) => b.initial)).toEqual([0.9]);
+  });
+
   it('falha ao carregar vira load-failed, sem lançar', async () => {
     vi.resetModules();
     vi.doMock('tone', () => {

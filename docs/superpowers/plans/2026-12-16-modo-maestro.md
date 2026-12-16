@@ -30,7 +30,7 @@
 | Inclinar | troca a terça do acorde do campo: maior vira menor, menor vira maior. Com tétrade: `maj7→m7`, `m7→7`, `7→m7`. Diminuto não muda |
 | Limiar de inclinação | liga em 35°, desliga em 25° (mão relaxada fica até ±18° nas fotos) |
 | Direita | 1 a 3 dedos = tríade, 4 ou 5 = tétrade ("3 dedos, 3 notas; 4 dedos, 4 notas"). Punho = mantém o último tipo |
-| Sem a mão direita | tipo escolhido na página (Tríades/Tétrades) e volume 0,8 |
+| Sem a mão direita | o acorde que soa e o volume ficam; um acorde novo, depois de 1 s sem ela, usa o tipo da página e volume 0,8 |
 | Repetir o mesmo acorde | feche a mão e abra de novo |
 | Canhoto (`leftHanded`) | os papéis das mãos trocam |
 | Guia | mostra o gesto do próximo acorde da progressão montada e avança quando ele soa. Acorde sem gesto (fora do campo e não alcançável por inclinação) é pulado, com aviso |
@@ -110,7 +110,7 @@ Dedo estendido (indicador a mínimo): `dist(ponta, pulso) / dist(PIP, pulso) > 1
 - Produces: `createHandRecognizer(signal: AbortSignal): Promise<{ detect(video: HTMLVideoElement, now: number): DetectedHand[]; close(): void }>`; `useHandCamera({ onHands }): { state: CameraState; start(video): Promise<void>; stop(): void }`, com `CameraState = 'idle'|'pedindo'|'carregando'|'ativa'|'negado'|'sem-camera'|'em-uso'|'inseguro'|'sem-suporte'|'erro'`.
 
 Regras:
-- Biblioteca por `import()` dinâmico; wasm, loader e modelo por `?url` do Vite, passados direto como `WasmFileset` (sem `FilesetResolver`, que procuraria a versão sem SIMD). `runningMode: 'VIDEO'`, `numHands: 2`, delegate GPU e, se falhar, CPU. No máximo 15 detecções por segundo.
+- Biblioteca por `import()` dinâmico; wasm, loader e modelo por `?url` do Vite, passados direto como `WasmFileset` (sem `FilesetResolver`, que procuraria a versão sem SIMD). `runningMode: 'VIDEO'`, `numHands: 2`, delegate GPU e, se falhar, CPU. No máximo 30 detecções por segundo; se uma passar de 25 ms, esperar o dobro do tempo dela antes da próxima (o gesto precisa soar rápido sem travar a página).
 - Vídeo `facingMode: 'user'`, 640×480, `playsInline muted`, espelhado só no CSS. O rótulo `Left`/`Right` da biblioteca já é a mão real da pessoa em quadro não espelhado (conferido com as fotos).
 - Seguir `useMicPitch` em: tentativa cancelável, soltar em `visibilitychange`, faixa encerrada e desmontagem, `keepScreenOn`.
 - A seção é um `<details>` "Modo Maestro" abaixo do montador. Antes de ativar, dizer: o que faz; que funciona melhor no computador; que baixa cerca de 11 MB na primeira vez; "A imagem da câmera é analisada no seu aparelho e não sai dele."; e a tabela dos gestos com desenho dos dedos em SVG próprio (não depender só de emoji) e texto.
