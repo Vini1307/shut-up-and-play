@@ -1,4 +1,3 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { playNotes, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
@@ -12,6 +11,7 @@ import {
 } from '../../lib/intervalRoutes';
 import { replaceSearch, writeParam } from '../../lib/urlState';
 import { isMotionReduced, updateSettings } from '../settings/actions';
+import { useSettings } from '../settings/useSettings';
 import { $settings } from '../../stores/settings';
 import {
   ROOTS,
@@ -58,7 +58,7 @@ const PLAY_BUTTONS: { kind: PlayKind; label: string }[] = [
 
 /** Ferramenta de intervalo: tônica, afinação, rótulos, os dois desenhos no braço e "Ouvir". */
 export function IntervalExplorer({ intervalId }: IntervalExplorerProps) {
-  const { labelMode, leftHanded } = useStore($settings);
+  const { labelMode, leftHanded } = useSettings();
 
   const [tuningId, setTuningId] = useState<TuningId>(() => $settings.get().tuning);
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;

@@ -1,11 +1,9 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playStrum, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { strumSchedule, voicingMidis, type StrumDirection } from '../../audio/schedule';
-import { $settings } from '../../stores/settings';
 import {
   getQuality,
   chordNamePt,
@@ -18,6 +16,7 @@ import {
   type SpelledNote,
   type Tuning,
 } from '../../theory';
+import { useSettings } from '../settings/useSettings';
 import { Fretboard } from '../fretboard/Fretboard';
 import { voicingDiagram } from './diagram';
 import styles from './ChordCard.module.css';
@@ -32,7 +31,7 @@ export interface ChordCardProps {
 const VIBRATE_MS = 300;
 
 export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCardProps) {
-  const { leftHanded, labelMode } = useStore($settings);
+  const { leftHanded, labelMode } = useSettings();
   const voicings = useMemo(() => generateVoicings(root, quality, tuning), [root, quality, tuning]);
   const notes = useMemo(() => chordNotes(root, quality), [root, quality]);
   const symbol = chordSymbol(root, quality);

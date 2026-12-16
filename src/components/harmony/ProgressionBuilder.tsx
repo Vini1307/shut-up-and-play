@@ -1,4 +1,3 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { preloadSamples, startLoop, stopLoop } from '../../audio/engine';
 import { progressionSchedule } from '../../audio/loop';
@@ -11,7 +10,6 @@ import {
   type ProgressionPreset,
   type ProgressionState,
 } from '../../lib/progressionState';
-import { $settings } from '../../stores/settings';
 import {
   chordNotes,
   chordSymbol,
@@ -28,6 +26,7 @@ import {
   type Tuning,
   type Voicing,
 } from '../../theory';
+import { useSettings } from '../settings/useSettings';
 import { noVoicingMessage, voicingDiagram } from '../chord/diagram';
 import { TuningSelect } from '../chord/TuningSelect';
 import { Fretboard } from '../fretboard/Fretboard';
@@ -74,7 +73,7 @@ function firstVoicing(c: ResolvedChord, tuning: Tuning): Voicing | undefined {
 
 export function ProgressionBuilder({ state, kind, presets, onChange }: ProgressionBuilderProps) {
   const { tonic, mode, bars, bpm } = state;
-  const { tuning: tuningId, leftHanded, labelMode } = useStore($settings);
+  const { tuning: tuningId, leftHanded, labelMode } = useSettings();
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
 
   const [selection, setSelection] = useState<Selection | null>(null);

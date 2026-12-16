@@ -1,4 +1,3 @@
-import { useStore } from '@nanostores/react';
 import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   DEFAULT_NOTE_TRAINER,
@@ -15,6 +14,7 @@ import { $settings } from '../../stores/settings';
 import { getTuning, notePt, noteSymbol, spellPitchClass, type PitchClass, type Tuning } from '../../theory';
 import { Fretboard, type FretboardMarker } from '../fretboard/Fretboard';
 import { isMotionReduced } from '../settings/actions';
+import { useSettings } from '../settings/useSettings';
 import { MIC_MESSAGES } from '../tuner/micMessages';
 import { useMicPitch } from '../tuner/useMicPitch';
 import ear from './EarTrainer.module.css';
@@ -113,7 +113,7 @@ function isUncovered(el: HTMLElement): boolean {
 
 /** Treinador de notas: a nota aparece, a pessoa toca e o microfone confere. Nunca toca som nem grava nada. */
 export function NoteTrainer() {
-  const { tuning: tuningId, leftHanded } = useStore($settings);
+  const { tuning: tuningId, leftHanded } = useSettings();
   const tuning = getTuning(tuningId) ?? FALLBACK_TUNING;
   const [options, setOptions] = useState<NoteTrainerOptions>(DEFAULT_NOTE_TRAINER);
   const [round, setRound] = useState<Round | null>(null);

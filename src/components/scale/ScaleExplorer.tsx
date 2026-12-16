@@ -1,4 +1,3 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { playNotes, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
@@ -7,6 +6,7 @@ import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { resolveShapeParam, resolveTuningParam, scalePath, scaleTitle } from '../../lib/scaleRoutes';
 import { replaceSearch, writeParam } from '../../lib/urlState';
 import { isMotionReduced, updateSettings } from '../settings/actions';
+import { useSettings } from '../settings/useSettings';
 import { $settings } from '../../stores/settings';
 import {
   ROOTS,
@@ -114,12 +114,12 @@ function useWideContainer(ref: RefObject<HTMLElement | null>): boolean | null {
 
 /** Ferramenta da página de escala: seletor, afinação, rótulos, braço/desenhos e "Ouvir". */
 export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplorerProps) {
-  const { labelMode, leftHanded, tuning: savedTuning } = useStore($settings);
+  const { labelMode, leftHanded, tuning: savedTuning } = useSettings();
   const root = ROOTS.find((r) => r.slug === rootSlug);
   const tonic = root?.note ?? ROOTS[0]!.note;
 
   // a afinação da página vive em estado local: a do link não mexe na salva em `$settings`
-  const [tuningId, setTuningId] = useState<TuningId>(() => $settings.get().tuning);
+  const [tuningId, setTuningId] = useState<TuningId>(savedTuning);
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
   const [shape, setShape] = useState<number | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -163,7 +163,9 @@ export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplore
     else if (!new URLSearchParams(window.location.search).has('afinacao') && saved !== 'padrao') {
       writeParam('afinacao', saved);
     }
-    const s = resolveShapeParam(window.location.search, shapes.length);
+    // conta na afinação que vale: na hidratação, `shapes` ainda é da padrão
+    const total = scaleShapes(getTuning(t.tuning) ?? tuning, tonic, type).length;
+    const s = resolveShapeParam(window.location.search, total);
     setShape(s.shape);
     if (s.canonicalSearch !== null) replaceSearch(s.canonicalSearch);
     // só na montagem: depois, quem escreve na URL são os controles

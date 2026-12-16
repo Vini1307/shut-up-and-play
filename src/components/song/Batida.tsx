@@ -1,10 +1,9 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { batidaSchedule, parseStrumPattern, type StrumSymbol } from '../../audio/batida';
 import { preloadSamples, startBatida, stopBatida } from '../../audio/engine';
 import { BATIDA_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
-import { $settings } from '../../stores/settings';
 import type { TuningId } from '../../theory';
+import { useSettings } from '../settings/useSettings';
 import styles from './Batida.module.css';
 
 export interface BatidaProps {
@@ -27,7 +26,7 @@ const ARROWS: Record<StrumSymbol, { glyph: string; label: string }> = {
 };
 
 export function Batida({ pattern, bpm: initialBpm = 70, chord = 'Em', tuningId: songTuning }: BatidaProps) {
-  const { tuning: settingsTuning } = useStore($settings);
+  const { tuning: settingsTuning } = useSettings();
   const tuningId = songTuning ?? settingsTuning;
   const symbols = useMemo(() => parseStrumPattern(pattern), [pattern]);
   const [bpm, setBpm] = useState(initialBpm);

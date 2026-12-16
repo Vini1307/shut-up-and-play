@@ -1,8 +1,8 @@
-import { useStore } from '@nanostores/react';
 import { useId, useRef, type ReactNode } from 'react';
-import { $settings, type Settings } from '../../stores/settings';
+import type { Settings } from '../../stores/settings';
 import { url } from '../../lib/url';
 import { updateSettings } from './actions';
+import { useSettings } from './useSettings';
 import styles from './SettingsSheet.module.css';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -10,7 +10,7 @@ export const LEFTY_HINT = 'espelha os diagramas; notas e nomes não mudam';
 
 /** Interruptor de canhoto (checkbox nativo com papel de switch). */
 export function LeftyToggle() {
-  const { leftHanded } = useStore($settings);
+  const { leftHanded } = useSettings();
   const hint = useId();
   return (
     <label className={styles.switchRow}>
@@ -101,7 +101,7 @@ const FONT: Option<Settings['fontScale']>[] = [
  * Abaixo de 768 px é uma folha que sobe de baixo; acima, um painel centralizado.
  */
 export function SettingsSheet() {
-  const settings = useStore($settings);
+  const settings = useSettings();
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
 

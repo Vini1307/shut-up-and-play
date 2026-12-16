@@ -1,11 +1,10 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useRef, useState } from 'react';
 import { playStrum, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { OPEN_STRINGS_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
-import { $settings } from '../../stores/settings';
 import { getTuning, midiToNote, notePt, noteSymbol, type TuningId } from '../../theory';
+import { useSettings } from '../settings/useSettings';
 import styles from './OpenStrings.module.css';
 
 export interface OpenStringsProps {
@@ -14,7 +13,7 @@ export interface OpenStringsProps {
 
 /** Corda 1 (mais aguda) até a última, com a nota de cada uma e um botão para ouvir. */
 export function OpenStrings({ tuningId }: OpenStringsProps) {
-  const { leftHanded } = useStore($settings);
+  const { leftHanded } = useSettings();
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
   const count = tuning.strings.length;
   const [audioFailed, setAudioFailed] = useState(false);

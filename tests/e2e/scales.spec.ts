@@ -153,3 +153,47 @@ test.describe('índice /escalas/', () => {
     );
   });
 });
+
+/**
+ * O HTML vem do servidor com as preferências padrão. A hidratação tem de partir delas e só então
+ * trocar para as salvas: senão o React acusa erro (#418) ou deixa o desenho antigo, sem avisar.
+ */
+test.describe('preferências salvas antes de abrir a página de escala', () => {
+  const openWith = async (page: Page, settings: Record<string, unknown>, path = LA_PENTA) => {
+    await page.addInitScript((s) => localStorage.setItem('sup:settings:v1', s), JSON.stringify(settings));
+    const errors = collectErrors(page);
+    await page.goto(path);
+    await waitForExplorer(page);
+    return errors;
+  };
+
+  for (const path of ['escalas/', LA_PENTA]) {
+    test(`afinação de 7 cordas em /${path}: sem erro e com o braço certo`, async ({ page }) => {
+      const errors = await openWith(page, { tuning: '7-cordas-padrao' }, path);
+      await expect(board(page)).toHaveAccessibleName(/7 cordas/);
+      await expect(page.getByLabel('Afinação')).toHaveValue('7-cordas-padrao');
+      await expect(page).toHaveURL(/\?afinacao=7-cordas-padrao$/);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('rótulos em notas: sem erro e com as notas nas bolinhas', async ({ page }) => {
+    const errors = await openWith(page, { labelMode: 'notas' });
+    await expect(page.getByRole('button', { name: 'Notas', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Dedos', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await expect(board(page)).toContainText('G');
+    expect(errors).toEqual([]);
+  });
+
+  test('canhoto: o braço já abre espelhado, igual ao de depois de trocar de vista', async ({ page }) => {
+    const errors = await openWith(page, { leftHanded: true });
+    await expect(board(page)).toHaveCount(1);
+    const opened = await board(page).innerHTML();
+    await page.getByRole('button', { name: 'Desenho 2' }).click();
+    await expect(board(page)).toHaveAccessibleName(/desenho 2/);
+    await page.getByRole('button', { name: 'Braço inteiro' }).click();
+    await expect(board(page)).toHaveAccessibleName(/braço inteiro/);
+    expect(opened).toBe(await board(page).innerHTML());
+    expect(errors).toEqual([]);
+  });
+});

@@ -1,7 +1,6 @@
-import { useStore } from '@nanostores/react';
-import { $settings } from '../../stores/settings';
 import type { TuningId } from '../../theory';
 import { updateSettings } from '../settings/actions';
+import { useSettings } from '../settings/useSettings';
 import styles from './UseTuningButton.module.css';
 
 export interface UseTuningButtonProps {
@@ -10,7 +9,7 @@ export interface UseTuningButtonProps {
 
 /** Grava a afinação da página como a afinação do site (acordes, popovers…). */
 export function UseTuningButton({ tuningId }: UseTuningButtonProps) {
-  const { tuning } = useStore($settings);
+  const { tuning } = useSettings();
   const active = tuning === tuningId;
   return (
     <button

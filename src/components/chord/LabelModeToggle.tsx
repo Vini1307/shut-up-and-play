@@ -1,7 +1,7 @@
-import { useStore } from '@nanostores/react';
 import { useId } from 'react';
 import { updateSettings } from '../settings/actions';
-import { $settings, type Settings } from '../../stores/settings';
+import { useSettings } from '../settings/useSettings';
+import type { Settings } from '../../stores/settings';
 import styles from './ChordExplorer.module.css';
 
 const MODES: { id: Settings['labelMode']; label: string }[] = [
@@ -12,7 +12,7 @@ const MODES: { id: Settings['labelMode']; label: string }[] = [
 
 /** O que aparece dentro das bolinhas do diagrama. Lê e grava `$settings.labelMode`. */
 export function LabelModeToggle() {
-  const { labelMode } = useStore($settings);
+  const { labelMode } = useSettings();
   const id = useId();
   return (
     <div className={styles.field}>

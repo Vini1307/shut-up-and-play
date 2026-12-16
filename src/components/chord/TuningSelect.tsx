@@ -1,7 +1,6 @@
-import { useStore } from '@nanostores/react';
 import { useId } from 'react';
 import { updateSettings } from '../settings/actions';
-import { $settings } from '../../stores/settings';
+import { useSettings } from '../settings/useSettings';
 import { TUNINGS, getTuning, tuningLabel, type Tuning, type TuningId } from '../../theory';
 import styles from './ChordExplorer.module.css';
 
@@ -23,7 +22,7 @@ export interface TuningSelectProps {
 
 /** Seletor das 15 afinações, agrupadas por família. */
 export function TuningSelect({ value, onChange }: TuningSelectProps) {
-  const { tuning: saved } = useStore($settings);
+  const { tuning: saved } = useSettings();
   const tuning = value ?? saved;
   const id = useId();
   return (

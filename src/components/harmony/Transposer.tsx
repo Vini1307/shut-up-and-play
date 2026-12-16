@@ -1,4 +1,3 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   TUNINGS,
@@ -14,6 +13,7 @@ import {
 } from '../../theory';
 import { $settings, type Settings } from '../../stores/settings';
 import { updateSettings } from '../settings/actions';
+import { useSettings } from '../settings/useSettings';
 import { ChordPopover } from '../chord/ChordPopover';
 import styles from './Transposer.module.css';
 
@@ -53,7 +53,7 @@ function readUrl(): { text: string; semitones: number } {
 }
 
 export function Transposer() {
-  const settings = useStore($settings);
+  const settings = useSettings();
   const [initial] = useState(readUrl);
   const [text, setText] = useState(initial.text);
   const [semitones, setSemitones] = useState(initial.semitones);

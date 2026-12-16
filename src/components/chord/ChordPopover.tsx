@@ -1,4 +1,3 @@
-import { useStore } from '@nanostores/react';
 import {
   useEffect,
   useId,
@@ -12,7 +11,6 @@ import {
   type PointerEvent,
 } from 'react';
 import { chordPath } from '../../lib/chordRoutes';
-import { $settings } from '../../stores/settings';
 import {
   MVP_QUALITY_IDS,
   ROOTS,
@@ -27,6 +25,7 @@ import {
   type SpelledNote,
   type TuningId,
 } from '../../theory';
+import { useSettings } from '../settings/useSettings';
 import { Fretboard } from '../fretboard/Fretboard';
 import { voicingDiagram } from './diagram';
 import styles from './ChordPopover.module.css';
@@ -240,7 +239,7 @@ export function ChordPopover({ symbol, label, tuning }: ChordPopoverProps) {
 
 /** Conteúdo do popover: só montado quando aberto (a digitação é calculada aqui). */
 function PopoverBody({ chord, tuningId }: { chord: ResolvedChord; tuningId: TuningId | undefined }) {
-  const { tuning: saved, leftHanded, labelMode } = useStore($settings);
+  const { tuning: saved, leftHanded, labelMode } = useSettings();
   const tuning = getTuning(tuningId ?? saved) ?? getTuning('padrao')!;
   const { root, quality, text } = chord;
   const voicing = useMemo(() => generateVoicings(root, quality, tuning, { limit: 1 })[0], [root, quality, tuning]);

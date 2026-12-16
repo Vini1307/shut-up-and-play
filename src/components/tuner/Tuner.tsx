@@ -1,10 +1,8 @@
-import { useStore } from '@nanostores/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { playStrum, preloadSamples } from '../../audio/engine';
 import { TUNER_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
-import { $settings } from '../../stores/settings';
 import {
   A4_OPTIONS,
   freqToNote,
@@ -20,6 +18,7 @@ import {
 } from '../../theory';
 import { TuningSelect } from '../chord/TuningSelect';
 import { updateSettings } from '../settings/actions';
+import { useSettings } from '../settings/useSettings';
 import { MIC_MESSAGES } from './micMessages';
 import { useMicPitch } from './useMicPitch';
 import styles from './Tuner.module.css';
@@ -58,7 +57,7 @@ function readPitch(freq: number, mode: Mode, tuning: Tuning, a4: A4): Reading {
 }
 
 export function Tuner() {
-  const { tuning: tuningId, a4 } = useStore($settings);
+  const { tuning: tuningId, a4 } = useSettings();
   const tuning = getTuning(tuningId) ?? FALLBACK_TUNING;
   const { state, freq, start, stop } = useMicPitch();
   const [mode, setMode] = useState<Mode>('cordas');

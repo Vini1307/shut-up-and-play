@@ -209,6 +209,7 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - `src/design/themes.ts` guarda os 6 temas (valores da tabela do PROMPT). Um componente Astro gera o CSS `[data-theme="…"] { --bg: … }`. **O mesmo arquivo alimenta o teste de contraste WCAG AA** (≥ 4,5:1 em text/bg, text/surface, muted/bg, on-primary/primary).
 - `ThemeScript.astro`: script inline no `<head>`, antes de qualquer CSS, que lê `sup:theme` e põe `data-theme` no `<html>` (com try/catch). Reaplicado em `astro:before-swap`.
 - Canhoto: atributo `data-lefty` no `<html>` (aplicado pelo mesmo script) **e** prop do `Fretboard`. A ilustração da home espelha com CSS (`transform: scaleX(-1)`) via `data-lefty`.
+- **Ilhas leem as preferências por `useSettings()`** (`src/components/settings/useSettings.ts`), nunca por `useStore($settings)`: o HTML do servidor sai com os padrões, e hidratar já com as salvas dá erro #418 ou deixa o desenho antigo sem avisar (canhoto). Um teste confere. `$progress` e `$training` só aparecem em ilhas `client:only` ou depois de um clique.
 - Reduzir animações: `prefers-reduced-motion` **ou** `$settings.reducedMotion === 'on'` → atributo `data-reduced-motion` no `<html>`; CSS e JS consultam só esse atributo.
 - Tamanho de fonte: `--font-scale` no `<html>`.
 - Tônica marcada com **cor e forma** (quadrado arredondado × círculo).
