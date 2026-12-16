@@ -12,7 +12,6 @@ import {
   noteSymbol,
   parseNote,
   scaleNotes,
-  spellInKey,
   spellPitchClass,
   toPitchClass,
   tonalName,
@@ -190,6 +189,8 @@ export function missingNoteQuestion(tonic: SpelledNote, step: Exclude<Step, 1>, 
   const answer = scale[step - 1]!;
   const answerPc = toPitchClass(answer);
   const inScale = new Set(scale.map(toPitchClass));
+  /** Fora da escala, a grafia segue a armadura: sustenido só nos tons com sustenido. */
+  const prefer = scale.some((n) => n.alt > 0) ? 'sharp' : 'flat';
   // As notas da escala já estão no enunciado: só as 5 de fora enganam, as mais próximas primeiro.
   // Com a letra da resposta (Fá no lugar de Fá♯) quando dá: é o erro clássico.
   const outside = shuffle(rng, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6])
@@ -199,7 +200,7 @@ export function missingNoteQuestion(tonic: SpelledNote, step: Exclude<Step, 1>, 
     .map(
       (pc) =>
         (['sharp', 'flat'] as const).map((p) => spellPitchClass(pc, p)).find((n) => n.letter === answer.letter) ??
-        spellInKey(pc, tonic, 'maior'),
+        spellPitchClass(pc, prefer),
     );
   // Ter ou não acidente não pode entregar a resposta: uma opção errada é como ela.
   const isAlike = (n: SpelledNote) => (n.alt !== 0) === (answer.alt !== 0);

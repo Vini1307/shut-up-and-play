@@ -186,27 +186,30 @@ describe('nível 4: teoria', () => {
 
   it('nota que falta: o acidente não entrega a resposta', () => {
     const altered = (note: SpelledNote) => note.alt !== 0;
+    // 12 mil perguntas: junta as falhas e confere uma vez só
+    const problems: string[] = [];
     for (const tonic of ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'Bb', 'Eb', 'Ab']) {
-      const scale = scaleNotes(n(tonic), 'maior');
-      const scalePcs = new Set(scale.map(toPitchClass));
+      const scalePcs = new Set(scaleNotes(n(tonic), 'maior').map(toPitchClass));
       for (const step of [2, 3, 4, 5, 6, 7] as const) {
+        // Mi em Si maior e Dó em Lá♭ maior não têm: só caberia Mi♯ ou Dó♭, grafias raras de Fá e Si
+        const hasSameLetter = !((tonic === 'B' && step === 4) || (tonic === 'Ab' && step === 3));
         for (let seed = 1; seed <= 200; seed++) {
           const q = missingNoteQuestion(n(tonic), step, makeRng(seed));
-          const context = `${q.prompt} ${labels(q).join(' | ')}`;
           const answer = n(q.answer);
           const wrong = q.options.filter((o) => o.value !== q.answer).map((o) => n(o.value));
-          expect(wrong, context).toHaveLength(3);
-          expect(new Set([answer, ...wrong].map(toPitchClass)).size, context).toBe(4);
-          expect(wrong.some((w) => scalePcs.has(toPitchClass(w))), context).toBe(false);
-          // Mi em Si maior e Dó em Lá♭ maior não têm: só caberia Mi♯ ou Dó♭, grafias raras de Fá e Si
-          const noSameLetter = (tonic === 'B' && step === 4) || (tonic === 'Ab' && step === 3);
-          expect(wrong.some((w) => w.letter === answer.letter), context).toBe(!noSameLetter);
+          const check = (ok: boolean, what: string) => {
+            if (!ok) problems.push(`${what}: ${q.prompt} ${labels(q).join(' | ')}`);
+          };
+          check(wrong.length === 3, 'não são 4 opções');
+          check(new Set([answer, ...wrong].map(toPitchClass)).size === 4, 'mesmo som');
+          check(!wrong.some((w) => scalePcs.has(toPitchClass(w))), 'opção já na escala');
+          check(wrong.some((w) => w.letter === answer.letter) === hasSameLetter, 'mesma letra');
           // Dó maior já tem as 7 notas naturais: fora da escala só há notas com acidente
-          const alike = wrong.some((w) => altered(w) === altered(answer));
-          expect(alike, context).toBe(tonic !== 'C');
+          check(wrong.some((w) => altered(w) === altered(answer)) === (tonic !== 'C'), 'acidente entrega');
         }
       }
     }
+    expect(problems.slice(0, 5)).toEqual([]);
   });
 
   it('acorde do grau', () => {
