@@ -68,6 +68,13 @@
       document.addEventListener('astro:before-swap', function (e) {
         apply(e.newDocument.documentElement);
       });
+      // outra aba mudou tema ou ajustes, ou a pagina voltou do cache do botao Voltar
+      window.addEventListener('storage', function (e) {
+        if (e.key === null || e.key === 'sup:theme' || e.key === 'sup:settings:v1') apply(document.documentElement);
+      });
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) apply(document.documentElement);
+      });
     }
   })();
 </script>

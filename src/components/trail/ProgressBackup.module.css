@@ -1,0 +1,71 @@
+/*
+ * Salvar e restaurar o progresso. Texto só em --text sobre --bg/--surface e --on-primary sobre
+ * --primary (contraste AA). Botões com pelo menos --tap (44 px).
+ */
+.backup {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--text);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.button,
+.primary {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--text);
+  }
+  .primary:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
+}
+
+.preview {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 44rem;
+  /* ao abrir, os botões ficam acima da barra fixa do celular */
+  scroll-margin-block: var(--space-4) calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-4));
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.preview h3 {
+  font-size: var(--step-2);
+}
+
+.counts {
+  font-weight: 600;
+}
+
+.message {
+  max-width: 44rem;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--accent);
+}
+
+/* o foco chega aqui pelo código, não pelo Tab: o contorno só aparece para quem usa teclado */
+.preview:focus:not(:focus-visible),
+.message:focus:not(:focus-visible) {
+  outline: none;
+}

@@ -261,3 +261,12 @@
   outline-offset: -5px;
   border-radius: var(--radius-s);
 }
+
+/* ---------- link para o progresso ---------- */
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--tap);
+  font-weight: 600;
+}

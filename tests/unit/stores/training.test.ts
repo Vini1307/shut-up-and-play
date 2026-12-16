@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchStorage } from '../fixtures/storage';
 import { buildBlocks, newSession, pause, tick, type Session } from '../../../src/lib/training';
 import { trainingLevels as levels } from '../fixtures/trainingLevels';
 
@@ -22,7 +23,10 @@ beforeEach(() => {
   localStorage.clear();
   vi.resetModules();
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('gravar e reler', () => {
   it('abrir a página não grava nada', async () => {
@@ -71,9 +75,7 @@ describe('gravar e reler', () => {
 
   it('com o armazenamento bloqueado, a ação não lança e o estado muda', async () => {
     const m = await load();
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('QuotaExceeded');
-    });
+    watchStorage(() => true);
     expect(() => m.saveBpm('x', 70)).not.toThrow();
     expect(m.$training.get().bpm).toEqual({ x: 70 });
   });
@@ -221,7 +223,7 @@ describe('duas abas', () => {
     const p = await import('../../../src/stores/progress');
     localStorage.setItem(KEY, JSON.stringify({ bpm: { a: 70 } }));
     localStorage.setItem('sup:progress:v1', JSON.stringify({ quizzes: { q: [0.9] } }));
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setItem = watchStorage();
     window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
     window.dispatchEvent(new StorageEvent('storage', { key: 'sup:progress:v1' }));
     expect(t.$training.get().bpm).toEqual({ a: 70 });
@@ -243,7 +245,7 @@ describe('duas abas', () => {
     const p = await import('../../../src/stores/progress');
     localStorage.setItem(KEY, JSON.stringify({ bpm: { a: 70 } }));
     localStorage.setItem('sup:progress:v1', JSON.stringify({ quizzes: { q: [0.9] } }));
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setItem = watchStorage();
     window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
     expect(setItem).not.toHaveBeenCalled();
     t.saveBpm('b', 90);

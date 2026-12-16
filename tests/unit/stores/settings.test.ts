@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchStorage } from '../fixtures/storage';
 import type { Settings } from '../../../src/stores/settings';
 
 beforeEach(() => {
@@ -79,6 +80,21 @@ describe('stores', () => {
     const { $settings } = await import('../../../src/stores/settings');
     $settings.set({ ...DEFAULTS, leftHanded: true });
     expect(JSON.parse(localStorage.getItem('sup:settings:v1')!).leftHanded).toBe(true);
+  });
+
+  it('relê tema e ajustes de outra aba sem gravar de volta, e a próxima mudança parte deles', async () => {
+    const m = await import('../../../src/stores/settings');
+    m.$settings.set({ ...DEFAULTS });
+    localStorage.setItem('sup:theme', 'seafoam');
+    localStorage.setItem('sup:settings:v1', JSON.stringify({ ...DEFAULTS, leftHanded: true }));
+    const setItem = watchStorage();
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sup:theme' }));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sup:settings:v1' }));
+    expect(m.$theme.get()).toBe('seafoam');
+    expect(m.$settings.get().leftHanded).toBe(true);
+    expect(setItem).not.toHaveBeenCalled();
+    m.$settings.set({ ...m.$settings.get(), fontScale: 1.25 });
+    expect(JSON.parse(localStorage.getItem('sup:settings:v1')!)).toEqual({ ...DEFAULTS, leftHanded: true, fontScale: 1.25 });
   });
 
   it('isFirstVisit vira false depois de mudar o tema', async () => {

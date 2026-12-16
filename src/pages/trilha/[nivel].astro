@@ -89,7 +89,9 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
         <li>As 4 trilhas correm em paralelo. Faça um pouco de cada por dia.</li>
         <li>Tocar não é treinar: treinar é trabalhar no que ainda não sai.</li>
         <li>Os critérios de execução valem em 2 dias diferentes. Os de quiz, em 2 rodadas seguidas.</li>
-        <li>O progresso fica só neste navegador.</li>
+        <li>
+          O progresso fica só neste navegador. <a class="backup" href={url('/trilha/#progresso')}>Salve uma cópia num arquivo</a>.
+        </li>
       </ul>
     </section>
 
@@ -209,6 +211,11 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     gap: var(--space-2);
     padding-left: 1.4em;
     max-width: 44rem;
+  }
+
+  /* área de toque de 44 px sem afastar as linhas do texto */
+  .backup {
+    padding-block: 0.7rem;
   }
 
   /* 4 cartões: um por trilha, lado a lado quando cabe */

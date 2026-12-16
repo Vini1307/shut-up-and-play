@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const BASE = '/shut-up-and-play/';
@@ -260,5 +261,117 @@ test.describe('trilha', () => {
     await expect(current).toHaveCount(1);
     await expect(current).toContainText('Trilha');
     await expect(current).toHaveAttribute('href', `${BASE}trilha/`);
+  });
+});
+
+test.describe('salvar e restaurar o progresso', () => {
+  const stored = (page: Page) => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+
+  test('marcar, salvar, limpar o navegador, restaurar: o critério volta marcado, e a outra aba acompanha', async ({
+    page,
+    context,
+  }) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('sup:theme')) localStorage.setItem('sup:theme', 'seafoam');
+    });
+    await page.goto('trilha/0/');
+    await (await track(page, 'Acordes & Ritmo')).getByRole('button', { name: 'Consegui hoje' }).click();
+    await page.getByRole('link', { name: 'Salve uma cópia num arquivo' }).click();
+    await expect(page).toHaveURL(/\/trilha\/#progresso$/);
+
+    const section = page.locator('#progresso');
+    await expect(section.locator('astro-island:not([ssr])')).toHaveCount(1);
+    const downloading = page.waitForEvent('download');
+    await section.getByRole('button', { name: 'Salvar num arquivo' }).click();
+    const download = await downloading;
+    expect(download.suggestedFilename()).toMatch(/^shut-up-and-play-\d{4}-\d{2}-\d{2}\.json$/);
+    const file = await download.path();
+
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('sup:theme', 'sunburst');
+    });
+    const other = await context.newPage();
+    await other.goto('trilha/0/');
+    const there = (await track(other, 'Acordes & Ritmo')).getByRole('button', { name: 'Consegui hoje' });
+    await expect(there).toHaveAttribute('aria-pressed', 'false');
+    await page.reload();
+
+    // até confirmar, nada muda; cancelar também não
+    const upload = { name: download.suggestedFilename(), mimeType: 'application/json', buffer: readFileSync(file) };
+    const before = await stored(page);
+    const input = section.locator('input[type="file"]');
+    await expect(section.locator('astro-island:not([ssr])')).toHaveCount(1);
+    await input.setInputFiles(upload);
+    await expect(section.getByText('O arquivo tem 1 critério, 0 rodadas de quiz e 0 dias de treino.')).toBeVisible();
+    await section.getByRole('button', { name: 'Cancelar' }).click();
+    expect(await stored(page)).toBe(before);
+
+    // o mesmo arquivo de novo
+    expect(await input.inputValue()).toBe('');
+    await input.setInputFiles(upload);
+    await section.getByRole('button', { name: 'Substituir pelo arquivo' }).click();
+    await expect(section.getByRole('status')).toContainText('Progresso restaurado');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'seafoam');
+
+    await expect(there).toHaveAttribute('aria-pressed', 'true');
+    await expect(other.locator('html')).toHaveAttribute('data-theme', 'seafoam');
+    const restored = await stored(page);
+    await other.close();
+    expect(await stored(page)).toBe(restored);
+
+    await page.goto('trilha/0/');
+    const again = await track(page, 'Acordes & Ritmo');
+    await expect(again.getByRole('button', { name: 'Consegui hoje' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('"Ajustes" leva à seção, que fica à vista e não pula', async ({ page }) => {
+    await page.goto('');
+    await page.getByRole('button', { name: 'Ajustes' }).click();
+    await page.getByRole('link', { name: 'Salvar ou restaurar o progresso' }).click();
+    await expect(page).toHaveURL(/\/trilha\/#progresso$/);
+    await expect(page.getByRole('heading', { name: 'Seu progresso' })).toBeInViewport();
+    await expect(page.locator('[data-level-card="4"]').getByRole('progressbar')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Restaurar de um arquivo' })).toBeInViewport();
+  });
+
+  test('a 320 px: prévia e erro cabem na página, com botões de 44 px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('trilha/#progresso');
+    const section = page.locator('#progresso');
+    await expect(section.locator('astro-island:not([ssr])')).toHaveCount(1);
+    const json = (text: string) => ({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    const fits = async () =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBeLessThanOrEqual(0);
+
+    await section.locator('input[type="file"]').setInputFiles(json('{"outro":"app"}'));
+    await expect(section.getByRole('alert')).toContainText('não é do Shut Up & Play');
+    await fits();
+    await section.locator('input[type="file"]').setInputFiles(
+      json(
+        JSON.stringify({
+          app: 'shut-up-and-play',
+          version: 1,
+          exportedAt: '2026-12-10T12:00:00Z',
+          theme: 'seafoam',
+          settings: {},
+          progress: { criteria: {}, quizzes: { 'n0-teoria': Array(120).fill(1) } },
+          training: { history: [], bpm: {} },
+        }),
+      ),
+    );
+    await expect(section.getByText('O arquivo tem 0 critérios, 120 rodadas de quiz e 0 dias de treino.')).toBeVisible();
+    // os dois botões aparecem sem rolar, acima da barra fixa
+    const nav = page.getByRole('navigation', { name: 'Principal' });
+    await expect(async () => {
+      const cancel = (await section.getByRole('button', { name: 'Cancelar' }).boundingBox())!;
+      expect(cancel.y + cancel.height).toBeLessThanOrEqual((await nav.boundingBox())!.y);
+    }).toPass({ timeout: 3000 });
+    await fits();
+    for (const b of await section.getByRole('button').all()) {
+      expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
   });
 });

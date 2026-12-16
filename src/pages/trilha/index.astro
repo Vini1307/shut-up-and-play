@@ -4,6 +4,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { LevelProgress } from '../../components/trail/LevelProgress';
+import { ProgressBackup } from '../../components/trail/ProgressBackup';
 import { LEVEL_NAMES, levelPath } from '../../lib/trail';
 import { PUBLISHED_LEVELS, TRACK_IDS, type Criterion } from '../../lib/trailProgress';
 import { url } from '../../lib/url';
@@ -58,6 +59,16 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
       </ol>
     </section>
 
+    {/* `Ajustes` e os níveis levam a #progresso. A ilha sai pronta do servidor: a âncora não pula */}
+    <section id="progresso" aria-labelledby="seu-progresso">
+      <h2 id="seu-progresso">Seu progresso</h2>
+      <p class="about">
+        O que você marca aqui fica só neste navegador. Salve num arquivo para ter uma cópia: com ele, você
+        recupera tudo se limpar o navegador ou trocar de aparelho.
+      </p>
+      <ProgressBackup client:load />
+    </section>
+
     <section aria-labelledby="em-breve">
       <h2 id="em-breve">Em breve</h2>
       <ol class="soon">
@@ -83,6 +94,10 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
     gap: var(--space-4);
   }
   .lead {
+    max-width: 44rem;
+  }
+
+  .about {
     max-width: 44rem;
   }
 

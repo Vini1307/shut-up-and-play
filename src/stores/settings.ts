@@ -7,6 +7,7 @@ import {
   oneOf,
   readJSON,
   readString,
+  syncStore,
   writeJSON,
   writeString,
 } from './persist';
@@ -21,8 +22,8 @@ export const THEME_IDS = [
 ] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
-const THEME_KEY = 'sup:theme';
-const SETTINGS_KEY = 'sup:settings:v1';
+export const THEME_KEY = 'sup:theme';
+export const SETTINGS_KEY = 'sup:settings:v1';
 
 const REDUCED_MOTION = ['system', 'on', 'off'] as const;
 const FONT_SCALES = [1, 1.125, 1.25] as const;
@@ -72,12 +73,14 @@ export function parseSettings(raw: unknown): Settings {
   };
 }
 
-export const $theme = atom<ThemeId>(readString(THEME_KEY, THEME_IDS, 'sg-cherry'));
-export const $settings = atom<Settings>(readJSON(SETTINGS_KEY, parseSettings, DEFAULT_SETTINGS));
+const readTheme = () => readString(THEME_KEY, THEME_IDS, 'sg-cherry');
+const readSettings = () => readJSON(SETTINGS_KEY, parseSettings, DEFAULT_SETTINGS);
 
-// listen (não subscribe): não dispara na criação, então os padrões não são gravados.
-$theme.listen((v) => writeString(THEME_KEY, v));
-$settings.listen((v) => writeJSON(SETTINGS_KEY, v));
+export const $theme = atom<ThemeId>(readTheme());
+export const $settings = atom<Settings>(readSettings());
+
+syncStore($theme, THEME_KEY, readTheme, writeString);
+syncStore($settings, SETTINGS_KEY, readSettings, writeJSON);
 
 export function isFirstVisit(): boolean {
   return !hasAnySupKey();

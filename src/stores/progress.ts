@@ -1,8 +1,8 @@
 import { atom } from 'nanostores';
-import { isRecord, onKeyChange, readJSON, writeJSON } from './persist';
+import { isRecord, readJSON, syncStore, writeJSON } from './persist';
 import { markToday, recordQuizRound, unmarkToday, withLastVisited } from '../lib/trailProgress';
 
-const PROGRESS_KEY = 'sup:progress:v1';
+export const PROGRESS_KEY = 'sup:progress:v1';
 
 export interface LastVisited {
   path: string;
@@ -56,18 +56,7 @@ const readProgress = () => readJSON(PROGRESS_KEY, parseProgress, DEFAULT_PROGRES
 
 export const $progress = atom<Progress>(readProgress());
 
-/** Valor que acaba de ser relido do armazenamento: já está gravado, não se grava de volta. */
-let reread: Progress | null = null;
-
-$progress.listen((v) => {
-  if (v !== reread) writeJSON(PROGRESS_KEY, v);
-});
-
-onKeyChange(PROGRESS_KEY, () => {
-  reread = readProgress();
-  $progress.set(reread);
-  reread = null;
-});
+syncStore($progress, PROGRESS_KEY, readProgress, writeJSON);
 
 export function markCriterionToday(id: string): void {
   $progress.set(markToday($progress.get(), id, new Date()));

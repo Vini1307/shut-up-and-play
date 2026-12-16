@@ -49,6 +49,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
 │  │  ├─ circle/                  CircleOfFifths.tsx (o SVG) e CircleTool.tsx (estado e painel)
 │  │  ├─ training/                TrainingTool (telas), TrainingSetup, TrainingRun (timer e metrônomo), TrainingSummary
+│  │  ├─ trail/                   CriterionCheck, LevelProgress, Quiz, TabSnippet, ProgressBackup (salvar e restaurar)
 │  │  ├─ settings/                SettingsSheet, ThemeSwitcher, LeftyToggle
 │  │  └─ layout/                  BaseLayout.astro, ThemeScript.astro, BottomNav.astro
 │  ├─ content/
@@ -59,6 +60,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ content.config.ts           liga os esquemas às coleções
 │  ├─ lib/url.ts                  helper de link com base path
 │  ├─ lib/training.ts             treino de hoje: monta os blocos e conduz a sessão (puro)
+│  ├─ lib/backup.ts               arquivo de progresso: monta, confere e resume (puro)
 │  ├─ lib/circleParams.ts         `tom` e `modo` do ciclo das quintas na URL
 │  └─ pages/                      rotas (seção 5)
 ├─ scripts/import-playlists.ts    CSV + 04-titulos → rascunhos de música (verified: false)
@@ -196,7 +198,9 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 | `$training` | `sup:training:v1` | `{ session: Session \| null, history: { date, minutes, blocks }[] /* 1 por dia, 400 dias */, bpm: Record<drillId, number> }`. É a única cópia da sessão: se outra aba encerra ou troca o treino, a ilha acompanha e não grava de volta |
 
 - Toda leitura passa por `readJSON(key, schema, fallback)`, com **try/catch e validação Zod**. Se o `localStorage` estiver bloqueado (aba anônima do Safari), corrompido ou numa versão antiga, o site usa o padrão e não quebra.
-- O `:v1` no nome permite migrar depois. Exportar/importar (V1) é só serializar essas chaves.
+- O `:v1` no nome permite migrar depois.
+- As 4 chaves acompanham as outras abas e o botão Voltar (`syncStore`, em `persist.ts`): o valor é relido, nunca gravado de volta. O `ThemeScript` reaplica tema e ajustes no `<html>` nos mesmos casos.
+- **Salvar e restaurar** (seção "Seu progresso" de `/trilha/#progresso`): o arquivo `shut-up-and-play-AAAA-MM-DD.json` leva `{ app, version: 1, exportedAt, theme, settings, progress, training }`, sem a sessão em andamento. `readBackup` recusa arquivo de outro app, com a estrutura quebrada ou de versão futura. `restoreBackup` só roda depois da confirmação e grava as 4 chaves ou nenhuma.
 - "Primeira visita" = não existe nenhuma chave `sup:*`.
 
 ## 7. Temas, fontes e acessibilidade

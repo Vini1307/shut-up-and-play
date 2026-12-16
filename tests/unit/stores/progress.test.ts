@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watchStorage } from '../fixtures/storage';
 
 beforeEach(() => {
   localStorage.clear();
@@ -50,7 +51,7 @@ describe('ações de progresso', () => {
     const m = await import('../../../src/stores/progress');
     m.saveQuizRound('a', 0.5);
     localStorage.setItem('sup:progress:v1', JSON.stringify({ criteria: {}, quizzes: { a: [0.5], b: [1] } }));
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setItem = watchStorage();
     window.dispatchEvent(new StorageEvent('storage', { key: 'sup:progress:v1' }));
     expect(m.$progress.get().quizzes).toEqual({ a: [0.5], b: [1] });
     expect(setItem).not.toHaveBeenCalled();

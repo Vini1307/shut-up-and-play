@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { useId, useRef, type ReactNode } from 'react';
 import { $settings, type Settings } from '../../stores/settings';
+import { url } from '../../lib/url';
 import { updateSettings } from './actions';
 import styles from './SettingsSheet.module.css';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -155,6 +156,9 @@ export function SettingsSheet() {
               value={settings.fontScale}
               onChange={(fontScale) => updateSettings({ fontScale })}
             />
+            <a className={styles.link} href={url('/trilha/#progresso')}>
+              Salvar ou restaurar o progresso
+            </a>
           </div>
         </div>
       </dialog>

@@ -125,6 +125,25 @@ describe('ThemeScript (inline)', () => {
     expect(newDocument.documentElement.getAttribute('data-reduced-motion')).toBe('false');
   });
 
+  it('reaplica quando outra aba muda tema ou ajustes e quando a página volta do cache do Voltar', () => {
+    delete (window as unknown as Record<string, unknown>)['__supThemeSwap'];
+    run();
+    localStorage.setItem('sup:theme', 'seafoam');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sup:progress:v1' }));
+    expect(html().getAttribute('data-theme')).toBe('sg-cherry');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sup:theme' }));
+    expect(html().getAttribute('data-theme')).toBe('seafoam');
+    localStorage.setItem('sup:settings:v1', JSON.stringify({ leftHanded: true }));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sup:settings:v1' }));
+    expect(html().getAttribute('data-lefty')).toBe('true');
+
+    localStorage.clear();
+    window.dispatchEvent(new Event('pageshow'));
+    expect(html().getAttribute('data-theme')).toBe('seafoam');
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    expect(html().getAttribute('data-theme')).toBe('sg-cherry');
+  });
+
   it('registra o ouvinte de astro:before-swap uma vez só', () => {
     delete (window as unknown as Record<string, unknown>)['__supThemeSwap'];
     const add = vi.spyOn(document, 'addEventListener');

@@ -14,9 +14,9 @@ import {
   type Session,
   type TrainingLevel,
 } from '../lib/training';
-import { isRecord, onKeyChange, readJSON, writeJSON } from './persist';
+import { isRecord, readJSON, syncStore, writeJSON } from './persist';
 
-const TRAINING_KEY = 'sup:training:v1';
+export const TRAINING_KEY = 'sup:training:v1';
 
 export interface Training {
   session: Session | null;
@@ -108,18 +108,7 @@ const readTraining = () => readJSON(TRAINING_KEY, parseTraining, DEFAULT_TRAININ
 
 export const $training = atom<Training>(readTraining());
 
-/** Valor que acaba de ser relido do armazenamento: já está gravado, não se grava de volta. */
-let reread: Training | null = null;
-
-$training.listen((v) => {
-  if (v !== reread) writeJSON(TRAINING_KEY, v);
-});
-
-onKeyChange(TRAINING_KEY, () => {
-  reread = readTraining();
-  $training.set(reread);
-  reread = null;
-});
+syncStore($training, TRAINING_KEY, readTraining, writeJSON);
 
 /** Acerta o relógio até `now`; andando, continua andando. */
 function settle(session: Session, now: number): Session {
