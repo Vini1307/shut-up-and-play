@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChordPopover, resolveChord } from '../../../src/components/chord/ChordPopover';
 import { chordPath } from '../../../src/lib/chordRoutes';
 import { DEFAULT_SETTINGS, $settings, type Settings } from '../../../src/stores/settings';
-import { MVP_QUALITY_IDS, ROOTS, chordSymbol } from '../../../src/theory';
+import { QUALITY_IDS, ROOTS, chordSymbol } from '../../../src/theory';
 
 /** Simula computador ((hover: hover)) ou celular ((hover: none)). */
 function pointer(kind: 'mouse' | 'touch') {
@@ -159,13 +159,15 @@ describe('ChordPopover', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it('tipo fora do MVP (E9): popover com o desenho, sem "Ver acorde completo"', () => {
-    const { container } = render(<ChordPopover symbol="E9" />);
-    expect(container.querySelector('a')).toBeNull(); // não há página de E9
-    openByFocus(screen.getByRole('button', { name: 'E9' }));
+  it('E9: link para a página e popover com o desenho', () => {
+    render(<ChordPopover symbol="E9" />);
+    expect(screen.queryByRole('button', { name: 'E9' })).toBeNull();
+    const chip = screen.getByRole('link', { name: 'E9' });
+    expect(chip.getAttribute('href')).toBe('/shut-up-and-play/acordes/mi/9/');
+    openByFocus(chip);
     expect(isOpen()).toBe(true);
     expect(screen.getByRole('img')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Ver acorde completo' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver acorde completo' })).toBeTruthy();
   });
 
   describe('computador ((hover: hover))', () => {
@@ -257,9 +259,9 @@ describe('ChordPopover', () => {
 });
 
 describe('resolveChord', () => {
-  it('cada um dos 156 símbolos do MVP aponta para a sua página', () => {
+  it('cada um dos 204 símbolos aponta para a sua página', () => {
     for (const r of ROOTS) {
-      for (const q of MVP_QUALITY_IDS) {
+      for (const q of QUALITY_IDS) {
         const c = resolveChord(chordSymbol(r.note, q));
         expect(c?.href, chordSymbol(r.note, q)).toBe(chordPath(r.slug, q));
       }
@@ -271,8 +273,8 @@ describe('resolveChord', () => {
     expect(resolveChord('Dbm')?.text).toBe('D♭m');
   });
 
-  it('fora do MVP não tem página; inválido é null', () => {
-    expect(resolveChord('E9')).toMatchObject({ text: 'E9', href: null });
+  it('E9 tem página; inválido é null', () => {
+    expect(resolveChord('E9')?.href).toBe(chordPath('mi', '9'));
     expect(resolveChord('xyz')).toBeNull();
   });
 });

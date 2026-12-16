@@ -213,17 +213,35 @@ export function generateVoicings(
   // a busca é por corda (sem janelas sobrepostas), mas deduplicamos por segurança
   const unique = new Map<string, Candidate>();
   for (const c of found) unique.set(JSON.stringify(c.voicing.frets), c);
-  return [...unique.values()]
-    .sort(
-      (a, b) =>
-        a.score - b.score ||
-        b.sounding - a.sounding ||
-        a.bass - b.bass ||
-        a.start - b.start ||
-        compareFrets(a.voicing.frets, b.voicing.frets),
-    )
-    .slice(0, limit)
-    .map((c) => c.voicing);
+  const sorted = [...unique.values()].sort(
+    (a, b) =>
+      a.score - b.score ||
+      b.sounding - a.sounding ||
+      a.bass - b.bass ||
+      a.start - b.start ||
+      compareFrets(a.voicing.frets, b.voicing.frets),
+  );
+  const top = sorted.slice(0, limit);
+  if (quality.group === 'extensao' && limit > 2) {
+    // Extensões: a lista sempre traz a melhor forma móvel (sem corda solta) com baixo na
+    // 5ª e na 6ª cordas mais agudas; as que faltam tomam o lugar das últimas.
+    const movableWithBass = (c: Candidate, bass: number): boolean =>
+      c.bass === bass && !c.voicing.frets.includes(0);
+    const kept = new Set<Candidate>();
+    for (const bass of [nStrings - 5, nStrings - 6]) {
+      if (bass < 0) continue;
+      const inTop = top.find((c) => movableWithBass(c, bass));
+      const best = inTop ?? sorted.find((c) => movableWithBass(c, bass));
+      if (best) kept.add(best);
+    }
+    const missing = [...kept].filter((c) => !top.includes(c));
+    if (missing.length) {
+      const room = top.filter((c) => !kept.has(c)).slice(0, limit - kept.size);
+      const merged = new Set([...room, ...kept]);
+      return sorted.filter((c) => merged.has(c)).map((c) => c.voicing);
+    }
+  }
+  return top.map((c) => c.voicing);
 }
 
 const FINGER_NAMES: Record<1 | 2 | 3 | 4, string> = {

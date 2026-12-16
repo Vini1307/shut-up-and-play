@@ -71,10 +71,8 @@ export function getQuality(id: ChordQualityId): ChordQuality {
 }
 const quality = getQuality;
 
-/** Tipos com página própria no MVP (os de extensão ficam para o V2). */
-export const MVP_QUALITY_IDS: readonly ChordQualityId[] = [
-  'maior', 'menor', 'dim', 'aum', '5', '7', '7m', 'm7', 'm7b5', 'dim7', 'sus2', 'sus4', 'add9',
-];
+/** Todos os tipos do catálogo (todos têm página própria), na ordem de CHORD_QUALITIES. */
+export const QUALITY_IDS: readonly ChordQualityId[] = CHORD_QUALITIES.map((c) => c.id);
 
 const ROOT_DEFS: [string, string][] = [
   ['do', 'C'],

@@ -27,7 +27,7 @@ import { earSearch, readEarParams } from '../../../src/lib/earTraining';
 import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
 import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
 import { parseParams, toSearch } from '../../../src/audio/metronome/params';
-import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
+import { QUALITY_IDS } from '../../../src/theory/chords';
 import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
 import { QUIZ_IDS } from '../../../src/quiz/generators';
 import { toolPath } from '../../../src/lib/trail';
@@ -537,7 +537,7 @@ describe('integridade do conteúdo', () => {
 
   it('o verificador de tool recusa rotas inexistentes', () => {
     expect(toolProblem('acordes?tipo=5')).toBe('acordes não lê query');
-    expect(toolProblem('acordes/mi/9')).toMatch(/não existe/);
+    expect(toolProblem('acordes/mi/15')).toMatch(/não existe/);
     expect(toolProblem('nada')).toMatch(/não existe/);
     expect(toolProblem('metronomo?bpm=999')).toMatch(/query inválida/);
     expect(toolProblem('acordes/mi/5')).toBeNull();
@@ -649,8 +649,8 @@ describe('integridade do conteúdo', () => {
     expect(bad).toEqual([]);
   });
 
-  it('há exatamente 1 texto para cada um dos 13 tipos do MVP, e nenhum outro', () => {
-    expect(chordTypes.map((c) => c.id).sort()).toEqual([...MVP_QUALITY_IDS].sort());
+  it('há exatamente 1 texto para cada um dos 17 tipos, e nenhum outro', () => {
+    expect(chordTypes.map((c) => c.id).sort()).toEqual([...QUALITY_IDS].sort());
   });
 
   it.each(chordTypes)('tipo de acorde $file passa no chordTypeSchema', ({ data }) => {
@@ -658,7 +658,7 @@ describe('integridade do conteúdo', () => {
   });
 
   it('conceptIds e related dos tipos de acorde resolvem', () => {
-    const ids = new Set<string>(MVP_QUALITY_IDS);
+    const ids = new Set<string>(QUALITY_IDS);
     const missing = chordTypes.flatMap(({ id, data }) => [
       ...(data.conceptIds ?? []).filter((c: string) => !conceptIds.has(c)).map((c: string) => `${id}: concept ${c}`),
       ...(data.related ?? []).filter((r: string) => !ids.has(r)).map((r: string) => `${id}: related ${r}`),

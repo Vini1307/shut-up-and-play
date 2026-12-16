@@ -42,6 +42,28 @@ async function gridHrefs(page: Page): Promise<string[]> {
 }
 
 test.describe('página de acorde', () => {
+  test('E7(♯9) mostra símbolo e diagrama, e tocar não gera erros', async ({ page }, info) => {
+    const errors = collectErrors(page);
+    await page.goto('acordes/mi/7-sustenido-9/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('E7(♯9)');
+    await expect(page.getByRole('img', { name: /^Diagrama de E7\(♯9\)/ })).toBeVisible();
+    await press(page.getByRole('button', { name: '▼ Tocar para baixo' }), info);
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole('status').filter({ hasText: FAILED })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('o chip E9 de /conceitos/acordes-7-e-9/ leva à página do E9', async ({ page }, info) => {
+    await page.goto('conceitos/acordes-7-e-9/');
+    await waitForChips(page);
+    const chip = page.getByRole('link', { name: 'E9', exact: true }).first();
+    await expect(chip).toHaveAttribute('href', `${BASE}acordes/mi/9/`);
+    if (info.project.name === 'chromium') {
+      await chip.click();
+      await expect(page).toHaveURL(new RegExp(`${BASE}acordes/mi/9/$`));
+    }
+  });
+
   test('Lá menor mostra símbolo, nome e diagrama; tocar não gera erros', async ({ page }, info) => {
     const errors = collectErrors(page);
     await page.goto('acordes/la/menor/');
@@ -165,20 +187,47 @@ test.describe('popover do <Acorde>', () => {
 });
 
 test.describe('índice /acordes/', () => {
-  test('tem título, como usar e os 156 links das páginas de acorde', async ({ page }) => {
+  test('tem título, como usar e os 204 links das páginas de acorde', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('acordes/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dicionário de acordes');
     await expect(page.getByRole('heading', { name: 'Como usar' })).toBeVisible();
 
-    await waitForChips(page, page.locator('[data-chord-grid]'), 156);
+    await waitForChips(page, page.locator('[data-chord-grid]'), 204);
     const hrefs = await gridHrefs(page);
-    expect(hrefs).toHaveLength(156);
+    expect(hrefs).toHaveLength(204);
     for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}acordes/[a-z-]+/[a-z0-9-]+/$`));
     expect(hrefs).toContain(`${BASE}acordes/si-bemol/7m/`);
     expect(hrefs).toContain(`${BASE}acordes/fa-sustenido/m7b5/`);
     expect(hrefs).toContain(`${BASE}acordes/mi-bemol/5/`);
+    expect(hrefs).toContain(`${BASE}acordes/mi/7-sustenido-9/`);
     expect(errors).toEqual([]);
+  });
+
+  test('sem rolagem lateral da página a 1280 e a 320 px', async ({ page }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('acordes/');
+      await expect(page.locator('[data-chord-grid]')).toBeAttached();
+      const w = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(w.scroll, `${width}px`).toBeLessThanOrEqual(w.client);
+    }
+  });
+
+  test('computador: a 1280 px as 17 colunas cabem; em tela menor a tabela rola e avisa', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'só no desktop');
+    const hint = page.getByText('Role a tabela para o lado para ver as extensões.');
+    const grid = page.locator('[data-chord-grid]');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('acordes/');
+    expect(await grid.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(hint).toBeHidden();
+    await page.setViewportSize({ width: 900, height: 800 });
+    await expect(hint).toBeVisible();
+    expect(await grid.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   });
 
   test('computador: a grade aparece e cada chip abre o diagrama no hover', async ({ page }, info) => {
@@ -188,7 +237,7 @@ test.describe('índice /acordes/', () => {
     await expect(grid).toBeVisible();
     await expect(grid).not.toHaveAttribute('inert');
     await expect(page.locator('[data-chord-picker]')).toBeHidden();
-    await waitForChips(page, grid, 156);
+    await waitForChips(page, grid, 204);
     await grid.getByRole('link', { name: 'F♯m7(♭5)', exact: true }).hover();
     await expect(page.getByRole('tooltip').getByRole('img', { name: /^Diagrama de F♯m7\(♭5\)/ })).toBeVisible();
   });
@@ -209,7 +258,7 @@ test.describe('índice /acordes/', () => {
     // padrão: Dó
     await expect(picker.getByRole('button', { name: /^C Dó$/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(picker.getByRole('link', { name: /^Cm\b/ })).toHaveAttribute('href', `${BASE}acordes/do/menor/`);
-    await expect(picker.getByRole('link')).toHaveCount(13);
+    await expect(picker.getByRole('link')).toHaveCount(17);
 
     await press(picker.getByRole('button', { name: /^E Mi$/ }), info);
     await expect(page).toHaveURL(/\/acordes\/\?raiz=mi$/);

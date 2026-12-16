@@ -1,5 +1,5 @@
 import {
-  MVP_QUALITY_IDS,
+  QUALITY_IDS,
   ROOTS,
   getTuning,
   toPitchClass,
@@ -28,7 +28,7 @@ export function chordStaticPaths(): {
   props: { rootSlug: string; quality: ChordQualityId };
 }[] {
   return ROOTS.flatMap((r) =>
-    MVP_QUALITY_IDS.map((quality) => ({
+    QUALITY_IDS.map((quality) => ({
       params: { raiz: r.slug, tipo: quality },
       props: { rootSlug: r.slug, quality },
     })),
@@ -58,7 +58,7 @@ export function chordFromSlugs(
   tipo: string,
 ): { root: SpelledNote; rootSlug: string; quality: ChordQualityId } | null {
   const r = ROOTS.find((x) => x.slug === raiz);
-  const quality = MVP_QUALITY_IDS.find((id) => id === tipo);
+  const quality = QUALITY_IDS.find((id) => id === tipo);
   if (!r || !quality) return null;
   return { root: r.note, rootSlug: r.slug, quality };
 }

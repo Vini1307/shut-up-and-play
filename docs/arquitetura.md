@@ -103,7 +103,7 @@ interface ChordQuality {
   namePt: string;          // "menor com sétima"
   formula: string[];       // ['1','♭3','5','♭7']
   group: 'triade' | 'power' | 'tetrade' | 'sus-add' | 'extensao';
-  omittable: string[];     // graus que a digitação pode omitir: ['5'] nas tétrades, ['5','11'] no 13…
+  omittable: string[];     // graus que a digitação pode omitir: ['5'] nas tétrades, ['5','9'] no 13…
 }
 
 interface Voicing {
@@ -118,7 +118,7 @@ interface Voicing {
 **Decisões fixas do motor:**
 - A afinação é um array de MIDI, então **N cordas** sai de graça (6 e 7). O motor nunca assume 6.
 - **Enarmonia:** a grafia vem da raiz e da fórmula (B♭ = B♭–D–F, nunca A♯). Drop C♯ e Drop D♭ têm os **mesmos `strings`**: são uma afinação com dois nomes (`aliases`).
-- **Digitações** são geradas por busca, não por tabela. O algoritmo está no plano (Tarefa 5).
+- **Digitações** são geradas por busca, não por tabela. O algoritmo está no plano (Tarefa 5). Nas extensões (9, 11, 13, 7♯9), a lista sempre inclui a melhor digitação **móvel** (sem corda solta) com baixo na 5ª e na 6ª cordas mais agudas, se existirem. As que faltam tomam o lugar das últimas, e a ordem segue a pontuação. Com `limit` 1 ou 2 vale só a pontuação. Assim o E7(♯9) mostra o desenho x 7 6 7 8 x. `QUALITY_IDS` (os 17 tipos) tem página própria: 12 × 17 = 204.
 - **Canhoto não existe no motor.** É só desenho: o `Fretboard` espelha. Dedos, notas e nomes continuam iguais.
 - Nomes em português na tela (`Dó`, `Ré♯`) e cifra (`C`, `D♯`) lado a lado. O parse aceita `C#`, `Db`, `C♯`, `D♭`, `Dó`, `do`, `Dó#`, `C7M`, `Cmaj7`, `CM7`, `Cm7b5`, `Cm7(b5)`, `Cø`, `C°`, `Cº`, `Cdim7`.
 

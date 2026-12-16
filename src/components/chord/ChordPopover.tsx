@@ -12,7 +12,6 @@ import {
 } from 'react';
 import { chordPath } from '../../lib/chordRoutes';
 import {
-  MVP_QUALITY_IDS,
   ROOTS,
   chordNamePt,
   chordNotes,
@@ -43,8 +42,8 @@ export interface ResolvedChord {
   rootSlug: string;
   /** Símbolo na grafia do site (♯/♭ unicode): "Am", "F♯m7", "Bm7(♭5)". */
   text: string;
-  /** Página do acorde; `null` para tipos sem página no MVP (ex.: E9). */
-  href: string | null;
+  /** Página do acorde (todo tipo do catálogo tem uma). */
+  href: string;
 }
 
 /**
@@ -62,7 +61,7 @@ export function resolveChord(symbol: string, tuning?: TuningId): ResolvedChord |
     quality,
     rootSlug,
     text: chordSymbol(root, quality),
-    href: MVP_QUALITY_IDS.includes(quality) ? chordPath(rootSlug, quality, tuning, true) : null,
+    href: chordPath(rootSlug, quality, tuning, true),
   };
 }
 
@@ -103,7 +102,7 @@ export function ChordPopover({ symbol, label, tuning }: ChordPopoverProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
-  const chipRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
+  const chipRef = useRef<HTMLAnchorElement>(null);
   const popRef = useRef<HTMLSpanElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touchDown = useRef(false); // foco vindo de um toque: quem abre é o clique
@@ -187,8 +186,6 @@ export function ChordPopover({ symbol, label, tuning }: ChordPopoverProps) {
     if (!open) {
       e.preventDefault(); // 1º toque só abre
       show();
-    } else if (!chord.href) {
-      hide(); // sem página: o botão alterna
     }
   };
   const chipProps = {
@@ -211,15 +208,9 @@ export function ChordPopover({ symbol, label, tuning }: ChordPopoverProps) {
 
   return (
     <span ref={wrapRef} className={styles.wrap} onBlur={onBlur}>
-      {chord.href ? (
-        <a href={chord.href} {...chipProps}>
-          {text}
-        </a>
-      ) : (
-        <button type="button" {...chipProps}>
-          {text}
-        </button>
-      )}
+      <a href={chord.href} {...chipProps}>
+        {text}
+      </a>
       <span
         ref={popRef}
         id={popId}
@@ -265,11 +256,9 @@ function PopoverBody({ chord, tuningId }: { chord: ResolvedChord; tuningId: Tuni
           Não achamos uma digitação confortável de {text} nesta afinação.
         </span>
       )}
-      {chord.href && (
-        <a className={styles.more} href={chordPath(chord.rootSlug, quality, tuning.id, tuningId !== undefined)}>
-          Ver acorde completo
-        </a>
-      )}
+      <a className={styles.more} href={chordPath(chord.rootSlug, quality, tuning.id, tuningId !== undefined)}>
+        Ver acorde completo
+      </a>
     </>
   );
 }

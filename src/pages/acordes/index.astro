@@ -1,5 +1,5 @@
 ---
-// Dicionário de acordes: grade 12 raízes × 13 tipos do MVP, cada célula um <Acorde>.
+// Dicionário de acordes: grade 12 raízes × 17 tipos, cada célula um <Acorde>.
 // A grade inteira fica no HTML estático (SEO) em qualquer tela. No celular ela sai da tela
 // (sem display:none) e fica inert/aria-hidden; quem responde é o ChordPicker (?raiz=).
 import Acorde from '../../components/chord/Acorde.astro';
@@ -13,7 +13,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
 
 <BaseLayout
   title="Dicionário de acordes"
-  description="Todos os acordes básicos da guitarra em uma tabela: 12 raízes e 13 tipos, com diagrama, notas e som em várias afinações."
+  description="Todos os acordes da guitarra em uma tabela: 12 raízes e 17 tipos, com diagrama, notas e som em várias afinações."
 >
   <article class="chords-index">
     <header class="intro">
@@ -36,6 +36,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
       <ChordPicker client:media="(max-width: 767.98px)" />
     </div>
 
+    <p class="grid-hint" data-grid-hint hidden>Role a tabela para o lado para ver as extensões.</p>
     <div class="grid-wrap" data-chord-grid>
       <table class="grid">
         <caption class="visually-hidden">Acordes por raiz (linhas) e tipo (colunas)</caption>
@@ -92,6 +93,16 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
         };
         sync();
         mobile.addEventListener('change', sync);
+        // telas médias não comportam as 17 colunas: avisa que a tabela rola para o lado
+        const hint = document.querySelector('[data-grid-hint]');
+        const check = () => {
+          hint.hidden = mobile.matches || grid.scrollWidth <= grid.clientWidth;
+        };
+        // a tabela muda de largura quando a fonte carrega; o quadro dela, não
+        const ro = new ResizeObserver(check);
+        ro.observe(grid);
+        ro.observe(grid.querySelector('table'));
+        check();
       })();
     </script>
   </article>
@@ -144,6 +155,12 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
     }
   }
 
+  .grid-hint {
+    margin-block-end: calc(var(--space-2) * -1);
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
   .grid {
     width: 100%;
     border-collapse: collapse;
@@ -152,7 +169,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
 
   th,
   td {
-    padding: var(--space-1) var(--space-1);
+    padding: var(--space-1) 0.2rem;
     text-align: center;
     vertical-align: middle;
     border-bottom: 1px solid var(--border);
@@ -181,7 +198,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
     border-bottom: 0;
   }
   .types th {
-    min-width: 5.5rem;
+    min-width: 3.5rem;
     padding-block: var(--space-2);
     border-bottom: 1.5px solid var(--border-strong);
   }

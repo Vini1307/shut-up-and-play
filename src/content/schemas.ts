@@ -3,7 +3,7 @@ import { parseStrumPattern } from '../audio/batida';
 import { TECHNIQUE_IDS, type TechniqueId } from '../lib/techniques';
 import { parseTab, TabParseError } from '../tab/parse';
 import {
-  MVP_QUALITY_IDS,
+  QUALITY_IDS,
   parseChordSymbol,
   parseDegree,
   INTERVALS,
@@ -190,7 +190,7 @@ export const chordTypeSchema = z.object({
   theory: chordText,
   commonMistake: chordText,
   conceptIds: z.array(z.string().min(1)).optional(),
-  related: z.array(z.enum(MVP_QUALITY_IDS as unknown as [ChordQualityId, ...ChordQualityId[]])),
+  related: z.array(z.enum(QUALITY_IDS as unknown as [ChordQualityId, ...ChordQualityId[]])),
 });
 
 /** Texto curto (até 400 caracteres) de uma seção da página de afinação. */

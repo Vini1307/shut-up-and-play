@@ -138,6 +138,62 @@ describe('ranking para iniciantes (padrao): a 1ª digitação é a forma clássi
   });
 });
 
+// Extensões: a lista sempre traz a melhor digitação móvel (sem corda solta) com baixo
+// na 5ª e na 6ª cordas mais agudas, mesmo que a pontuação as deixasse de fora.
+describe('extensões (9, 11, 13, 7♯9)', () => {
+  const EXT = CHORD_QUALITIES.filter((c) => c.group === 'extensao').map((c) => c.id);
+  const bassIndex = (v: Voicing): number => v.frets.findIndex((f) => f !== null);
+  const movable = (v: Voicing): boolean => !v.frets.includes(0);
+
+  it('E7(♯9) na padrão inclui o "acorde Hendrix" x 7 6 7 8 x', () => {
+    expect(find(generateVoicings(n('E'), '7-sustenido-9', padrao), [null, 7, 6, 7, 8, null])).toBeDefined();
+  });
+
+  it('12 raízes × 4 extensões na padrão: móvel com baixo na 5ª e na 6ª corda, até 8, sem repetidas', () => {
+    for (const { note } of ROOTS) {
+      for (const q of EXT) {
+        const all = generateVoicings(note, q, padrao, { limit: 1000 });
+        const vs = generateVoicings(note, q, padrao);
+        const nome = `${note.letter}${note.alt} ${q}`;
+        expect(vs.length, nome).toBeLessThanOrEqual(8);
+        expect(new Set(vs.map((v) => v.frets.join(','))).size, nome).toBe(vs.length);
+        for (const bass of [1, 0]) {
+          if (all.some((v) => movable(v) && bassIndex(v) === bass)) {
+            expect(vs.some((v) => movable(v) && bassIndex(v) === bass), `${nome} baixo ${bass}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('o resultado continua na ordem da pontuação e o começo não muda', () => {
+    const all = generateVoicings(n('E'), '7-sustenido-9', padrao, { limit: 1000 });
+    const vs = generateVoicings(n('E'), '7-sustenido-9', padrao);
+    const pos = vs.map((v) => all.findIndex((a) => a.frets.join() === v.frets.join()));
+    expect(pos).toEqual([...pos].sort((a, b) => a - b));
+    expect(vs.slice(0, 3).map((v) => v.frets)).toEqual(all.slice(0, 3).map((v) => v.frets));
+  });
+
+  it('com limit 1 ou 2 vale só a pontuação', () => {
+    for (const limit of [1, 2]) {
+      const all = generateVoicings(n('B'), '13', padrao, { limit: 1000 });
+      expect(generateVoicings(n('B'), '13', padrao, { limit }).map((v) => v.frets)).toEqual(
+        all.slice(0, limit).map((v) => v.frets),
+      );
+    }
+  });
+
+  it('todas as afinações × 12 raízes × 4 extensões têm ao menos 3 digitações', () => {
+    for (const t of TUNINGS) {
+      for (const { note } of ROOTS) {
+        for (const q of EXT) {
+          expect(generateVoicings(note, q, t).length, `${t.id} ${note.letter}${note.alt} ${q}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+});
+
 describe('power chords: a 1ª digitação fica nas cordas graves', () => {
   const X = null;
   const TOP: [string, string, (number | null)[][]][] = [

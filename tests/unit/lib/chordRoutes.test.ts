@@ -9,12 +9,12 @@ import {
 import { noteSymbol, parseNote } from '../../../src/theory';
 
 describe('chordStaticPaths', () => {
-  it('gera 156 páginas, sem tipos do V2', () => {
+  it('gera 204 páginas: 12 raízes × 17 tipos, extensões incluídas', () => {
     const paths = chordStaticPaths();
-    expect(paths).toHaveLength(156);
+    expect(paths).toHaveLength(204);
     const tipos = new Set(paths.map((p) => p.params.tipo));
-    expect(tipos.size).toBe(13);
-    for (const v2 of ['9', '11', '13', '7-sustenido-9']) expect(tipos.has(v2)).toBe(false);
+    expect(tipos.size).toBe(17);
+    for (const ext of ['9', '11', '13', '7-sustenido-9']) expect(tipos.has(ext)).toBe(true);
     expect(paths[0]!.params.raiz).toBe(paths[0]!.props.rootSlug);
     expect(paths[0]!.params.tipo).toBe(paths[0]!.props.quality);
   });
@@ -61,9 +61,13 @@ describe('chordFromSlugs', () => {
     expect(c.rootSlug).toBe('si-bemol');
     expect(c.quality).toBe('7m');
   });
-  it('rejeita raiz ou tipo inválido ou do V2', () => {
+  it('resolve as extensões', () => {
+    expect(chordFromSlugs('la', '9')).toMatchObject({ rootSlug: 'la', quality: '9' });
+    expect(chordFromSlugs('mi', '7-sustenido-9')?.quality).toBe('7-sustenido-9');
+  });
+  it('rejeita raiz ou tipo inválido', () => {
     expect(chordFromSlugs('h', 'menor')).toBeNull();
-    expect(chordFromSlugs('la', '9')).toBeNull();
+    expect(chordFromSlugs('la', '15')).toBeNull();
     expect(chordFromSlugs('constructor', 'menor')).toBeNull();
   });
 });

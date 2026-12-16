@@ -64,10 +64,10 @@ test('links de acorde do índice: amostra com prefixo e sem 404', async ({ page,
         .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')),
     ),
   ];
-  expect(hrefs).toHaveLength(156);
-  const must = ['si-bemol/7m', 'fa-sustenido/m7b5', 'mi-bemol/5'].map((p) => `${BASE}acordes/${p}/`);
+  expect(hrefs).toHaveLength(204);
+  const must = ['si-bemol/7m', 'fa-sustenido/m7b5', 'mi-bemol/5', 'mi/7-sustenido-9'].map((p) => `${BASE}acordes/${p}/`);
   for (const m of must) expect(hrefs).toContain(m);
-  // os três obrigatórios + 7 espalhados pela grade (passo fixo: amostra estável)
+  // os obrigatórios + o resto espalhado pela grade (passo fixo: amostra estável)
   const sample = [...must, ...hrefs.filter((h) => !must.includes(h)).filter((_, i) => i % 22 === 0)].slice(0, 10);
   expect(sample).toHaveLength(10);
   for (const p of sample) {

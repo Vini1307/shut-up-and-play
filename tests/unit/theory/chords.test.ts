@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Chord } from 'tonal';
 import {
   CHORD_QUALITIES,
-  MVP_QUALITY_IDS,
+  QUALITY_IDS,
   getQuality,
   ROOTS,
   chordNamePt,
@@ -132,11 +132,11 @@ describe('ROOTS', () => {
   });
 });
 
-describe('MVP_QUALITY_IDS / getQuality', () => {
-  it('13 tipos do MVP, nesta ordem', () => {
-    expect([...MVP_QUALITY_IDS]).toEqual([
-      'maior', 'menor', 'dim', 'aum', '5', '7', '7m', 'm7', 'm7b5', 'dim7', 'sus2', 'sus4', 'add9',
-    ]);
+describe('QUALITY_IDS / getQuality', () => {
+  it('os 17 tipos, na ordem de CHORD_QUALITIES', () => {
+    expect([...QUALITY_IDS]).toEqual(CHORD_QUALITIES.map((c) => c.id));
+    expect(QUALITY_IDS).toHaveLength(17);
+    expect(QUALITY_IDS.slice(-4)).toEqual(['9', '11', '13', '7-sustenido-9']);
   });
   it('getQuality devolve o tipo', () => {
     expect(getQuality('m7b5').symbol).toBe('m7(♭5)');
