@@ -1,0 +1,17 @@
+title: "Hirajoshi"
+personality: "É a escala japonesa mais conhecida na guitarra: 5 notas, com cara de koto, a harpa japonesa."
+sound: "Soa delicada e triste ao mesmo tempo. Ela mistura vizinhas coladas, a 1 casa, com saltos de 4 casas."
+whenToUse: "Em introduções, melodias e solos com clima japonês, no metal e no J-rock. Em Mi, combina com Em, C e E5."
+howTo: "Comece pelo desenho 1: são 2 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 3 e 7. Duas cordas pedem abertura de 5 casas. Use os dedos 1 e 4 nelas."
+tip: "Deixe as notas soarem juntas, como num dedilhado. Frases curtas e com pausa combinam mais que velocidade."
+theory: "Tem 5 notas: 1 2 ♭3 5 ♭6. Em Mi, são E F♯ G B C. É a menor natural sem o 4 e sem o ♭7. O nome varia: outros livros e sites dão o nome hirajoshi a outra lista de notas. Aqui vale esta."
+commonMistake: "Tratar como pentatônica menor. As duas têm 5 notas, mas a hirajoshi não tem o 4 nem o ♭7. Ela tem o 2 e o ♭6."
+relativeText: "A hirajoshi é um recorte da menor natural. Mi hirajoshi (E F♯ G B C) é Mi menor natural (E F♯ G A B C D) sem o A e sem o D. Tirar essas notas abre os saltos de 4 casas, e são eles que dão a cor."
+conceptIds:
+  - pentatonica-menor
+  - notas-naturais-e-semitons
+related:
+  - kumoijoshi
+  - in-sen
+  - menor
+  - pentatonica-menor

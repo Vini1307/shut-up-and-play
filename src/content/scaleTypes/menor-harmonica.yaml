@@ -1,0 +1,17 @@
+title: "Escala menor harmônica"
+personality: "É a menor natural com uma nota trocada: a sétima sobe 1 casa e puxa de volta para a tônica."
+sound: "Soa dramática e clássica. Entre o ♭6 e o 7 há um salto de 3 casas, e é ele que dá o ar de suspense."
+whenToUse: "No metal, no rock neoclássico e em solos em tom menor. Ela combina com o acorde maior do 5º grau. Em Lá menor, é o E no lugar do Em: ele tem o G♯ da escala."
+howTo: "Comece pelo desenho 1: são 3 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 5 e 10. A mão abre até 5 casas numa corda. Toque devagar, do grave ao agudo, e volte."
+tip: "Se você já sabe a menor natural, procure só o ♭7 e suba 1 casa. O resto do desenho não muda."
+theory: "Tem 7 notas: 1 2 ♭3 4 5 ♭6 7. Em Lá, são A B C D E F G♯. O 7 fica a 1 casa da tônica e por isso pede para resolver nela. Do F ao G♯ são 3 casas, o maior salto entre notas vizinhas desta escala."
+commonMistake: "Usar o 7 em todo acorde. Sobre o G de Lá menor, o G♯ briga com a fundamental do acorde. Nessa hora, volte ao ♭7 da menor natural."
+relativeText: "Ela tem as mesmas notas do frígio dominante que começa no 5º grau. Lá menor harmônica (A B C D E F G♯) e Mi frígio dominante (E F G♯ A B C D) são a mesma lista. Muda a nota em que a música descansa, e com ela muda o som."
+conceptIds:
+  - armaduras-e-relativo
+  - notas-naturais-e-semitons
+  - triades
+related:
+  - menor
+  - frigio-dominante
+  - frigio

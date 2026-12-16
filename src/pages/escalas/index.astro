@@ -1,26 +1,35 @@
 ---
-// Índice das escalas: explicação curta, uma grade de links (5 tipos × 12 tônicas) e o
-// explorador já aberto em Lá pentatônica menor.
+// Índice das escalas: explicação curta, o explorador já aberto em Lá pentatônica menor e uma
+// grade de links (17 tipos × 12 tônicas). Só as primeiras escalas vêm abertas.
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { ScaleExplorer } from '../../components/scale/ScaleExplorer';
 import { scalePath, scaleTitle } from '../../lib/scaleRoutes';
-import { ROOTS, SCALE_TYPES, notePt } from '../../theory';
+import { ROOTS, SCALE_GROUPS, notePt, scaleTonic, type ScaleGroup, type ScaleType } from '../../theory';
 
-const rows = SCALE_TYPES.map((t) => ({
+const toRow = (t: ScaleType) => ({
   id: t.id,
   name: t.name,
-  links: ROOTS.map((r) => ({
-    pt: notePt(r.note),
-    rest: scaleTitle(r.note, t.id).slice(notePt(r.note).length),
-    href: scalePath(r.slug, t.id),
-  })),
-}));
+  links: ROOTS.map((r) => {
+    const pt = notePt(scaleTonic(r.note, t.id));
+    return { pt, rest: scaleTitle(r.note, t.id).slice(pt.length), href: scalePath(r.slug, t.id) };
+  }),
+});
+
+const ABOUT: Record<ScaleGroup, string> = {
+  primeiras: 'Comece aqui, de cima para baixo: a pentatônica menor é a primeira.',
+  menores: 'Para quando a menor natural já sai fácil. São as cores mais usadas no metal.',
+  modos:
+    'Cada modo tem as notas de uma escala maior, mas descansa em outra nota, e por isso soa diferente. O frígio está no grupo de cima. Jônio é a escala maior e eólio é a menor natural.',
+  japonesas: 'São 5 notas em cada uma, com 2 por corda. Comece pela yo ou pela hirajoshi.',
+};
+
+const groups = SCALE_GROUPS.map((g) => ({ ...g, about: ABOUT[g.id], rows: g.types.map(toRow) }));
 ---
 
 <BaseLayout
   title="Escalas"
-  fullTitle="Escalas na guitarra: pentatônica, blues, maior e menor | Shut Up & Play"
-  description="Pentatônica menor e maior, escala blues, maior e menor natural em todas as 12 tônicas, com as notas, os desenhos no braço inteiro e o som."
+  fullTitle="Escalas na guitarra: pentatônica, blues, maior, menor e modos | Shut Up & Play"
+  description="Pentatônicas, blues, maior, menor, menor harmônica, modos gregos e escalas japonesas nas 12 tônicas, com as notas, os desenhos no braço e o som."
 >
   <article class="scales-index">
     <header class="intro">
@@ -45,23 +54,38 @@ const rows = SCALE_TYPES.map((t) => ({
 
     <section class="all" aria-labelledby="todas">
       <h2 id="todas">Todas as escalas</h2>
-      <div class="grid" data-scale-grid>
+      <div class="groups" data-scale-grid>
         {
-          rows.map((row) => (
-            <div class="row">
-              <h3 id={`tipo-${row.id}`}>{row.name}</h3>
-              <ul aria-labelledby={`tipo-${row.id}`}>
-                {row.links.map((l) => (
-                  <li>
-                    <a href={l.href}>
-                      {l.pt}
-                      <span class="visually-hidden">{l.rest}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
+          groups.map((g) => {
+            const first = g.id === 'primeiras';
+            const Group = first ? 'div' : 'details';
+            const Heading = first ? 'div' : 'summary';
+            return (
+              <Group class="group" data-group={g.id}>
+                <Heading class="group-head">
+                  <h3>{g.name}</h3>
+                </Heading>
+                <div class="group-body">
+                  <p class="about">{g.about}</p>
+                  {g.rows.map((row) => (
+                    <div class="row">
+                      <h4 id={`tipo-${row.id}`}>{row.name}</h4>
+                      <ul aria-labelledby={`tipo-${row.id}`}>
+                        {row.links.map((l) => (
+                          <li>
+                            <a href={l.href}>
+                              {l.pt}
+                              <span class="visually-hidden">{l.rest}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </Group>
+            );
+          })
         }
       </div>
     </section>
@@ -89,15 +113,36 @@ const rows = SCALE_TYPES.map((t) => ({
     font-size: var(--step-3);
   }
 
-  .grid {
+  .groups,
+  .group-body {
     display: grid;
     gap: var(--space-5);
+  }
+  .group-body {
+    padding-top: var(--space-3);
+  }
+  .group h3 {
+    display: inline;
+    font-size: var(--step-2);
+  }
+  /* grupos fechados: o resumo é o alvo de toque */
+  summary.group-head {
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+    cursor: pointer;
+  }
+  details.group {
+    border-top: 1.5px solid var(--border-strong);
+    padding-top: var(--space-2);
+  }
+  .about {
+    max-width: var(--measure);
   }
   .row {
     display: grid;
     gap: var(--space-2);
   }
-  .row h3 {
+  .row h4 {
     font-size: var(--step-1);
   }
   .row ul {

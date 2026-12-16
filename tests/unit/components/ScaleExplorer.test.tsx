@@ -312,4 +312,33 @@ describe('ScaleExplorer', () => {
       Object.defineProperty(window.location, 'assign', { value: original, configurable: true });
     }
   });
+
+  it('"Mais escalas" fecha os grupos novos, diz qual está aberta e troca de tipo mantendo a afinação', () => {
+    const assign = vi.fn();
+    const original = window.location.assign;
+    Object.defineProperty(window.location, 'assign', { value: assign, configurable: true });
+    try {
+      visit('?afinacao=drop-d');
+      const { container } = render(<ScaleExplorer rootSlug="mi" type="frigio-dominante" />);
+      const details = container.querySelector('details')!;
+      expect(details.open).toBe(false);
+      expect(details.querySelector('summary')!.textContent).toBe('Mais escalas (atual: Frígio dominante)');
+      const first = screen.getByRole('group', { name: 'Tipo de escala' });
+      expect([...first.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+        'Pentatônica menor', 'Pentatônica maior', 'Escala blues', 'Escala maior', 'Escala menor natural',
+      ]);
+      expect([...details.querySelectorAll('[role="group"]')].map((g) => g.querySelectorAll('button').length)).toEqual([3, 4, 5]);
+      fireEvent.click([...details.querySelectorAll('button')].find((b) => b.textContent === 'Menor harmônica')!);
+      expect(assign).toHaveBeenLastCalledWith('/shut-up-and-play/escalas/mi/menor-harmonica/?afinacao=drop-d');
+    } finally {
+      Object.defineProperty(window.location, 'assign', { value: original, configurable: true });
+    }
+  });
+
+  it('a tônica sai na grafia da escala, e o seletor continua com a da URL', () => {
+    const { container } = render(<ScaleExplorer rootSlug="la-bemol" type="frigio" />);
+    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/^Sol♯ frígio/);
+    expect(at(container, 0, 4)!.textContent).toBe('G♯');
+    expect(screen.getByRole('button', { name: 'Tônica A♭ (Lá♭)' }).getAttribute('aria-pressed')).toBe('true');
+  });
 });

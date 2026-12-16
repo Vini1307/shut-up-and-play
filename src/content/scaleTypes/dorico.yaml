@@ -1,0 +1,17 @@
+title: "Dórico"
+personality: "É a menor natural com o 6 mais alto: um tom menor com uma luz acesa."
+sound: "Soa menor, mas não triste. O 6 deixa a escala mais leve, com balanço."
+whenToUse: "No funk, no blues, no rock e no city pop. Combina com um acorde menor seguido do 4º grau maior: em Ré, do Dm para o G."
+howTo: "Comece pelo desenho 1: são 3 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 5 e 10. Toque do grave ao agudo e volte, sem pressa."
+tip: "Toque a pentatônica menor e acrescente o 2 e o 6. Pronto: é o dórico inteiro. O 6 é a nota que faz a diferença."
+theory: "Tem 7 notas: 1 2 ♭3 4 5 6 ♭7. Em Ré, são D E F G A B C, todas naturais. Só o 6 muda em relação à menor natural: em Ré menor é B♭, e aqui é B."
+commonMistake: "Usar o 6 sobre um acorde que tem o ♭6. Em Ré, o acorde B♭ pede a menor natural. Se a música tem B♭, o dórico não encaixa ali."
+relativeText: "Ré dórico (D E F G A B C) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque o descanso muda: aqui ele é no Ré, com Dm por baixo. A partir do Ré, a terça é menor (F) e o 6 é maior (B). Com o acorde C por baixo, as mesmas notas voltam a soar como Dó maior."
+conceptIds:
+  - escala-maior
+  - armaduras-e-relativo
+  - pentatonica-menor
+related:
+  - menor
+  - mixolidio
+  - pentatonica-menor

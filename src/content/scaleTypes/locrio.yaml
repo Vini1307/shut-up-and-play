@@ -1,0 +1,17 @@
+title: "Lócrio"
+personality: "É o modo mais instável: até a quinta da tônica é abaixada."
+sound: "Soa inquieto e sem chão. O acorde da tônica é diminuto e não descansa de verdade."
+whenToUse: "Em trechos curtos de metal, para criar tensão. É raro numa música inteira. Em Si, aparece sobre o acorde Bdim."
+howTo: "Comece pelo desenho 1: são 3 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 5 e 10. Aprenda antes a menor natural e o frígio: o lócrio é o próximo passo."
+tip: "Use como tempero: 1 ou 2 compassos de lócrio e depois volte para o frígio ou a menor natural. A volta dá alívio."
+theory: "Tem 7 notas: 1 ♭2 ♭3 4 ♭5 ♭6 ♭7. Em Si, são B C D E F G A, todas naturais. Mudam duas notas em relação à menor natural: o ♭2 e o ♭5. Sem a quinta justa, o power chord da tônica não cabe na escala."
+commonMistake: "Tocar B5 como base de Si lócrio. O power chord tem F♯, e a escala tem F. Use só a nota B ou o acorde Bdim."
+relativeText: "Si lócrio (B C D E F G A) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque a nota central muda: aqui é o Si. A partir dele, o C fica a 1 casa e o F fica a 6, e nada soa firme. É fácil a música escapar para o C e soar como Dó maior."
+conceptIds:
+  - escala-maior
+  - triades
+  - armaduras-e-relativo
+related:
+  - frigio
+  - menor
+  - menor-harmonica

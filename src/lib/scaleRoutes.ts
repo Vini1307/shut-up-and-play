@@ -1,4 +1,4 @@
-import { ROOTS, SCALE_TYPES, notePt, type ScaleTypeId, type SpelledNote, type TuningId } from '../theory';
+import { ROOTS, SCALE_TYPES, notePt, scaleTonic, type ScaleTypeId, type SpelledNote, type TuningId } from '../theory';
 import { url } from './url';
 
 export { resolveTuningParam } from './chordRoutes';
@@ -27,11 +27,32 @@ const TITLE_SUFFIX: Record<ScaleTypeId, string> = {
   'pentatonica-menor': 'pentatônica menor',
   'pentatonica-maior': 'pentatônica maior',
   blues: 'blues',
+  'menor-harmonica': 'menor harmônica',
+  'frigio-dominante': 'frígio dominante',
+  frigio: 'frígio',
+  dorico: 'dórico',
+  lidio: 'lídio',
+  mixolidio: 'mixolídio',
+  locrio: 'lócrio',
+  hirajoshi: 'hirajoshi',
+  'in-sen': 'in-sen',
+  iwato: 'iwato',
+  kumoijoshi: 'kumoijoshi',
+  yo: 'yo',
 };
 
-/** Nome da escala com a tônica, como no título da página: "Lá pentatônica menor", "Fá♯ menor natural". */
-export function scaleTitle(tonic: SpelledNote, type: ScaleTypeId): string {
-  return `${notePt(tonic)} ${TITLE_SUFFIX[type]}`;
+/**
+ * Nome da escala com a tônica, como no título da página: "Lá pentatônica menor", "Fá♯ menor
+ * natural". A tônica sai na grafia de `scaleTonic` ("Sol♯ frígio" na página `la-bemol`).
+ */
+export function scaleTitle(root: SpelledNote, type: ScaleTypeId): string {
+  return `${notePt(scaleTonic(root, type))} ${TITLE_SUFFIX[type]}`;
+}
+
+/** Quando a escala é escrita na enarmônica, o nome pela tônica da URL: "Lá♭ frígio". Senão, `null`. */
+export function sameSoundTitle(root: SpelledNote, type: ScaleTypeId): string | null {
+  const name = `${notePt(root)} ${TITLE_SUFFIX[type]}`;
+  return name === scaleTitle(root, type) ? null : name;
 }
 
 export function scaleStaticPaths(): {
@@ -53,7 +74,7 @@ export function scaleFromSlugs(
   const r = ROOTS.find((x) => x.slug === raiz);
   const type = SCALE_TYPE_IDS.find((id) => id === tipo);
   if (!r || !type) return null;
-  return { tonic: r.note, rootSlug: r.slug, type };
+  return { tonic: scaleTonic(r.note, type), rootSlug: r.slug, type };
 }
 
 /**

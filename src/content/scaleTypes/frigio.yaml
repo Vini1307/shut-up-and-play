@@ -1,0 +1,18 @@
+title: "Frígio"
+personality: "É a menor natural com o 2 abaixado: a nota vizinha da tônica fica a só 1 casa."
+sound: "Soa sombrio, tenso e pesado. O ♭2 encosta na tônica e cria uma ameaça que não vai embora."
+whenToUse: "Em riffs de metal e em solos sobre um tom menor bem escuro. O movimento mais típico é da tônica para o ♭2: em Mi, do Em ou E5 para o F ou F5."
+howTo: "Comece pelo desenho 1: são 3 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 5 e 10. Toque do grave ao agudo e volte, terminando sempre na tônica."
+tip: "Na corda Mi grave, alterne a corda solta com a casa 1. É o 1 e o ♭2 de Mi frígio. Um riff pesado pode nascer só disso."
+theory: "Tem 7 notas: 1 ♭2 ♭3 4 5 ♭6 ♭7. Em Mi, são E F G A B C D, todas naturais. Só o ♭2 muda em relação à menor natural: em Mi menor o 2 é F♯, e aqui é F."
+commonMistake: "Esquecer a tônica e deixar a música descansar no C. As notas são as mesmas, então o ouvido passa a entender Dó maior. Volte sempre ao 1."
+relativeText: "Mi frígio (E F G A B C D) tem as mesmas notas de Dó maior (C D E F G A B). Mas não é só começar no Mi. A música precisa descansar no Mi, com Em ou E5 por baixo. Aí cada nota fica a outra distância do repouso: o F vira o ♭2, a 1 casa da tônica, e o som escurece."
+conceptIds:
+  - escala-maior
+  - armaduras-e-relativo
+  - notas-naturais-e-semitons
+related:
+  - frigio-dominante
+  - menor
+  - menor-harmonica
+  - locrio

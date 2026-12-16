@@ -55,6 +55,38 @@
   }
 }
 
+/* "Mais escalas": fechado, para o braço não descer na tela de quem está começando */
+.moreSummary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.moreSummary[data-current] {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.moreGroups {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+}
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+.groupName {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
 /* ---------- controles ---------- */
 .controls {
   display: flex;

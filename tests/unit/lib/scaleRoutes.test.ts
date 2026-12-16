@@ -3,6 +3,7 @@ import {
   SCALE_TYPE_IDS,
   resolveShapeParam,
   resolveTuningParam,
+  sameSoundTitle,
   scaleFromSlugs,
   scalePath,
   scaleStaticPaths,
@@ -39,9 +40,9 @@ describe('scalePath', () => {
 });
 
 describe('scaleStaticPaths', () => {
-  it('gera 60 caminhos (12 raízes × 5 tipos)', () => {
+  it('gera 204 caminhos (12 raízes × 17 tipos)', () => {
     const paths = scaleStaticPaths();
-    expect(paths).toHaveLength(60);
+    expect(paths).toHaveLength(204);
     expect(new Set(paths.map((p) => p.params.tipo))).toEqual(new Set(SCALE_TYPE_IDS));
     expect(paths[0]!.params.raiz).toBe(paths[0]!.props.rootSlug);
     expect(paths[0]!.params.tipo).toBe(paths[0]!.props.type);
@@ -57,7 +58,7 @@ describe('scaleFromSlugs', () => {
   });
   it('rejeita slugs inválidos', () => {
     expect(scaleFromSlugs('h', 'maior')).toBeNull();
-    expect(scaleFromSlugs('la', 'dorico')).toBeNull();
+    expect(scaleFromSlugs('la', 'jonio')).toBeNull();
     expect(scaleFromSlugs('constructor', 'maior')).toBeNull();
   });
 });
@@ -95,5 +96,20 @@ describe('scaleTitle', () => {
     expect(scaleTitle(note('do'), 'maior')).toBe('Dó maior');
     expect(scaleTitle(note('fa-sustenido'), 'menor')).toBe('Fá♯ menor natural');
     expect(scaleTitle(note('mi-bemol'), 'blues')).toBe('Mi♭ blues');
+    expect(scaleTitle(note('mi'), 'frigio-dominante')).toBe('Mi frígio dominante');
+    expect(scaleTitle(note('la'), 'menor-harmonica')).toBe('Lá menor harmônica');
+    expect(scaleTitle(note('mi'), 'in-sen')).toBe('Mi in-sen');
+  });
+  it('escreve a tônica sem dobrado acidente; o slug continua o de ROOTS', () => {
+    expect(scaleTitle(note('la-bemol'), 'frigio')).toBe('Sol♯ frígio');
+    expect(scaleTitle(note('do-sustenido'), 'lidio')).toBe('Ré♭ lídio');
+    const s = scaleFromSlugs('la-bemol', 'frigio')!;
+    expect(noteSymbol(s.tonic)).toBe('G♯');
+    expect(s.rootSlug).toBe('la-bemol');
+  });
+  it('sameSoundTitle: o nome pela tônica da URL, só quando a grafia muda', () => {
+    expect(sameSoundTitle(note('la-bemol'), 'frigio')).toBe('Lá♭ frígio');
+    expect(sameSoundTitle(note('do-sustenido'), 'lidio')).toBe('Dó♯ lídio');
+    expect(sameSoundTitle(note('mi'), 'frigio')).toBeNull();
   });
 });

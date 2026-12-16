@@ -1,0 +1,17 @@
+title: "Yo"
+personality: "É a escala japonesa mais clara: 5 notas, sem nenhuma vizinha colada."
+sound: "Soa calma, aberta e antiga, como canção popular japonesa. Não tem terça nem semitons entre as notas vizinhas."
+whenToUse: "Em melodias simples e cantáveis e em introduções leves. Em Dó, combina com C5, F e Dm."
+howTo: "Comece pelo desenho 1: são 2 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 4 e 7. É confortável: um dedo por casa dá conta."
+tip: "Das 5 escalas japonesas daqui, comece por esta. O desenho cabe na mão e quase nenhuma nota soa estranha."
+theory: "Tem 5 notas: 1 2 4 5 6. Em Dó, são C D F G A. É a pentatônica maior com o 4 no lugar do 3. O nome varia: outros livros e sites dão o nome yo a outra lista de notas. Aqui vale esta."
+commonMistake: "Tocar o 3 por hábito. Aí ela vira a pentatônica maior. Em Dó, a nota é F, e não E."
+relativeText: "A yo é um recorte da escala maior. Dó yo (C D F G A) é Dó maior (C D E F G A B) sem o E e sem o B. Ela também tem as notas de Fá pentatônica maior (F G A C D), mas descansa no Dó, e por isso soa diferente."
+conceptIds:
+  - pentatonica-maior
+  - notas-naturais-e-semitons
+related:
+  - pentatonica-maior
+  - maior
+  - hirajoshi
+  - in-sen

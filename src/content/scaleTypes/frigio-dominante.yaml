@@ -1,0 +1,17 @@
+title: "Frígio dominante"
+personality: "É o frígio com a terça maior: pesado, misterioso e com cara de deserto."
+sound: "Soa exótico e tenso. A tônica fica colada no ♭2, a 1 casa, e do ♭2 até o 3 há um salto de 3 casas."
+whenToUse: "No metal, no flamenco e em riffs sobre um acorde maior que soa sombrio. Em Mi, combina com E, F e o power chord E5."
+howTo: "Comece pelo desenho 1: são 3 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 5 e 10. Na corda mais grave a mão já abre 5 casas: 5, 6 e 9. Toque devagar e volte."
+tip: "Faça um riff só com 1, ♭2 e 3 na corda mais grave. Em Mi, são as casas 0, 1 e 4. Essas três notas já mostram a cor da escala."
+theory: "Tem 7 notas: 1 ♭2 3 4 5 ♭6 ♭7. Em Mi, são E F G♯ A B C D. O 3 é a terça maior, e é ela que separa esta escala do frígio. Junto com 1, 5 e ♭7, forma o acorde E7."
+commonMistake: "Trocar o 3 pelo ♭3 sem perceber. Aí a escala vira o frígio comum. Em Mi, confira se a terça é G♯, e não G."
+relativeText: "Ele é o 5º modo da menor harmônica: as mesmas notas, com outra tônica. Mi frígio dominante (E F G♯ A B C D) e Lá menor harmônica (A B C D E F G♯) são a mesma lista. Com o acorde E por baixo, o descanso é no Mi. Com o Am, é no Lá."
+conceptIds:
+  - triades
+  - tetrades
+  - notas-naturais-e-semitons
+related:
+  - frigio
+  - menor-harmonica
+  - menor

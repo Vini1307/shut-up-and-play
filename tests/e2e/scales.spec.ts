@@ -134,10 +134,27 @@ test.describe('escalas a 320 px', () => {
       expect(m.pageWidth).toBeLessThanOrEqual(m.vw);
     });
   }
+
+  for (const route of ['escalas/', 'escalas/mi/frigio-dominante/', 'escalas/do-sustenido/menor-harmonica/']) {
+    test(`/${route}: com tudo aberto, cabe e os alvos têm 44 px`, async ({ page }) => {
+      await page.goto(route);
+      await waitForExplorer(page);
+      const all = page.locator('main details');
+      for (const summary of await all.locator('summary').all()) await summary.click();
+      const m = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        small: [...document.querySelectorAll('main details button, main summary, [data-scale-grid] a')]
+          .map((el) => ({ text: el.textContent, r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width < 44 || r.height < 44)
+          .map(({ text }) => text),
+      }));
+      expect(m).toEqual({ overflow: 0, small: [] });
+    });
+  }
 });
 
 test.describe('índice /escalas/', () => {
-  test('explicação, explorador aberto em Lá pentatônica menor e os 60 links', async ({ page }) => {
+  test('explicação, explorador aberto em Lá pentatônica menor e os 204 links', async ({ page }) => {
     await page.goto('escalas/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await waitForExplorer(page);
@@ -145,12 +162,83 @@ test.describe('índice /escalas/', () => {
     const hrefs = await page
       .locator('[data-scale-grid] a[href]')
       .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
-    expect(new Set(hrefs).size).toBe(60);
+    expect(new Set(hrefs).size).toBe(204);
     for (const h of hrefs) expect(h).toMatch(new RegExp(`^${BASE}escalas/[a-z-]+/[a-z-]+/$`));
     await expect(page.getByRole('link', { name: 'Fá♯ menor natural' })).toHaveAttribute(
       'href',
       `${BASE}escalas/fa-sustenido/menor/`,
     );
+  });
+
+  test('a pentatônica menor abre a lista e os outros grupos vêm fechados', async ({ page }) => {
+    await page.goto('escalas/');
+    const grid = page.locator('[data-scale-grid]');
+    await expect(grid.getByRole('heading', { level: 4 }).first()).toHaveText('Pentatônica menor');
+    const link = grid.getByRole('link', { name: 'Mi frígio dominante' });
+    await expect(link).toBeHidden();
+    await grid.getByRole('heading', { name: 'Menor harmônica e frígio' }).click();
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi frígio dominante');
+  });
+});
+
+test.describe('modos, menor harmônica e japonesas', () => {
+  test('Mi frígio dominante: fatos, ouvir e trocar para Lá menor harmônica com a mesma afinação', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('escalas/mi/frigio-dominante/?afinacao=drop-d&desenho=6');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi frígio dominante');
+    await expect(page.getByTestId('notas')).toHaveText('E F G♯ A B C D');
+    await expect(page.getByTestId('caracteristica')).toHaveText('3 (G♯)');
+    await expect(page.getByText('Comparando com a escala Mi frígio')).toBeVisible();
+    await expect(page.getByTestId('comparacao')).toHaveText('o ♭3 vira 3 (G♯)');
+    await waitForExplorer(page);
+    await expect(board(page)).toHaveAccessibleName(/desenho 6, afinação Drop D/);
+
+    await page.getByRole('button', { name: 'Ouvir a escala' }).click();
+    await expect(board(page).locator('[data-active]')).toHaveCount(1, { timeout: 15_000 });
+
+    await page.getByText('Mais escalas (atual: Frígio dominante)').click();
+    await page.getByRole('button', { name: 'Menor harmônica', exact: true }).click();
+    await expect(page).toHaveURL(/escalas\/mi\/menor-harmonica\/\?afinacao=drop-d$/);
+    await waitForExplorer(page);
+    await page.getByRole('button', { name: 'Tônica A (Lá)' }).click();
+    await expect(page).toHaveURL(/escalas\/la\/menor-harmonica\/\?afinacao=drop-d$/);
+    await expect(page.getByTestId('notas')).toHaveText('A B C D E F G♯');
+    await waitForExplorer(page);
+    await expect(board(page)).toHaveAccessibleName(/Lá menor harmônica, braço inteiro, afinação Drop D/);
+    expect(errors).toEqual([]);
+  });
+
+  test('link com ?desenho=6 numa escala de 5 notas cai no braço inteiro', async ({ page }) => {
+    await page.goto('escalas/mi/hirajoshi/?desenho=6');
+    await waitForExplorer(page);
+    await expect(board(page)).toHaveAccessibleName(/Mi hirajoshi, braço inteiro/);
+    await expect(page).toHaveURL(/hirajoshi\/$/);
+  });
+});
+
+test.describe('modos e japonesas sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('Lá♭ frígio é escrito como Sol♯ frígio e diz por quê', async ({ page }) => {
+    await page.goto('escalas/la-bemol/frigio/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sol♯ frígio');
+    await expect(page.getByTestId('mesmo-som')).toContainText('mesmo som de Lá♭ frígio');
+    await expect(page.getByTestId('notas')).toHaveText('G♯ A B C♯ D♯ E F♯');
+    await expect(
+      page.getByRole('region', { name: 'Mesmas notas, outra tônica' }).getByRole('link', { name: 'Mi maior' }),
+    ).toHaveAttribute('href', `${BASE}escalas/mi/maior/`);
+  });
+
+  test('Mi hirajoshi: de onde vem e os acordes que cabem', async ({ page }) => {
+    await page.goto('escalas/mi/hirajoshi/');
+    await expect(page.getByTestId('caracteristica')).toHaveCount(0);
+    await expect(page.getByTestId('comparacao')).toHaveCount(0);
+    await expect(
+      page.getByRole('region', { name: 'De onde vem' }).getByRole('link', { name: 'Mi menor natural' }),
+    ).toHaveAttribute('href', `${BASE}escalas/mi/menor/`);
+    const chords = page.getByRole('region', { name: 'Acordes da escala' }).getByRole('link');
+    await expect(chords).toHaveText(['Em', 'C', 'E5', 'B5', 'C5']);
   });
 });
 

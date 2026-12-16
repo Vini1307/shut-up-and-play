@@ -17,6 +17,7 @@ import {
   scaleChords,
   scaleNotes,
   scaleShapes,
+  scaleTonic,
   toPitchClass,
   type ScalePosition,
   type ScaleTypeId,
@@ -116,7 +117,7 @@ function useWideContainer(ref: RefObject<HTMLElement | null>): boolean | null {
 export function ScaleExplorer({ rootSlug, type, showLinks = true }: ScaleExplorerProps) {
   const { labelMode, leftHanded, tuning: savedTuning } = useSettings();
   const root = ROOTS.find((r) => r.slug === rootSlug);
-  const tonic = root?.note ?? ROOTS[0]!.note;
+  const tonic = useMemo(() => scaleTonic(root?.note ?? ROOTS[0]!.note, type), [root, type]);
 
   // a afinação da página vive em estado local: a do link não mexe na salva em `$settings`
   const [tuningId, setTuningId] = useState<TuningId>(savedTuning);

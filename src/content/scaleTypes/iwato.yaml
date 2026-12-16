@@ -1,0 +1,17 @@
+title: "Iwato"
+personality: "É a mais tensa das escalas japonesas daqui: 5 notas, e nem a quinta é firme."
+sound: "Soa sombria e sem descanso. Tem duas tensões: o ♭2, colado na tônica, e o ♭5."
+whenToUse: "Em climas de terror e em trechos curtos de metal. Em Si, os acordes que cabem nela não começam na tônica: F e Am. Use a nota B sozinha como base."
+howTo: "Comece pelo desenho 1: são 2 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 3 e 8. Duas cordas pedem abertura de 5 casas. Toque devagar."
+tip: "Use poucas notas e deixe silêncio entre elas. Termine no 1 para mostrar onde é a casa."
+theory: "Tem 5 notas: 1 ♭2 4 ♭5 ♭7. Em Si, são B C E F A. O power chord da tônica não cabe: em Si ele tem F♯, e a escala tem F. O nome varia: outros livros e sites dão o nome iwato a outra lista de notas. Aqui vale esta."
+commonMistake: "Tocar B5 como base de Si iwato. A quinta dele é F♯ e briga com o F, o ♭5 da escala, que fica 1 casa antes."
+relativeText: "A iwato é um recorte do lócrio. Si iwato (B C E F A) é Si lócrio (B C D E F G A) sem o D e sem o G. Sobram as notas mais tensas: o ♭2 e o ♭5."
+conceptIds:
+  - pentatonica-menor
+  - notas-naturais-e-semitons
+related:
+  - locrio
+  - in-sen
+  - kumoijoshi
+  - hirajoshi

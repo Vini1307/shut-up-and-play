@@ -1,0 +1,17 @@
+title: "In-sen"
+personality: "É uma escala japonesa de 5 notas em que o ♭2 tira o chão logo na saída."
+sound: "Soa misteriosa e suspensa. Não tem terça, então não dá para dizer se ela é maior ou menor."
+whenToUse: "Em introduções e climas de suspense, com poucas notas. Em Lá, combina com A5, D5 e com o acorde Gm."
+howTo: "Comece pelo desenho 1: são 2 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 3 e 8. A corda Sol pede abertura de 5 casas: 3 e 7."
+tip: "Toque o ♭2 e volte para a tônica, a 1 casa. Esse vaivém já mostra a cor da escala."
+theory: "Tem 5 notas: 1 ♭2 4 5 ♭7. Em Lá, são A B♭ D E G. É a pentatônica menor com o ♭2 no lugar do ♭3. O nome varia: outros livros e sites dão o nome in-sen a outra lista de notas. Aqui vale esta."
+commonMistake: "Colocar a terça por hábito. Em Lá, tanto o C quanto o C♯ ficam fora. Sem a terça é que o mistério fica."
+relativeText: "A in-sen é um recorte do frígio. Lá in-sen (A B♭ D E G) é Lá frígio (A B♭ C D E F G) sem o C e sem o F. Ficam o ♭2, que dá a tensão, e o 4 e o 5, que dão apoio."
+conceptIds:
+  - pentatonica-menor
+  - notas-naturais-e-semitons
+related:
+  - frigio
+  - hirajoshi
+  - iwato
+  - kumoijoshi

@@ -1,10 +1,29 @@
-import { Key, Note, Scale } from 'tonal';
+import { Note, Scale } from 'tonal';
 import { ROOTS, chordSymbol, type ChordQualityId } from './chords';
 import { diatonicChords, formatDegree } from './keys';
-import { parseNote, toPitchClass, tonalName, type SpelledNote } from './notes';
+import { parseNote, spellPitchClass, toPitchClass, tonalName, type SpelledNote } from './notes';
 import type { Tuning } from './tunings';
 
-export type ScaleTypeId = 'maior' | 'menor' | 'pentatonica-menor' | 'pentatonica-maior' | 'blues';
+export type ScaleTypeId =
+  | 'pentatonica-menor'
+  | 'pentatonica-maior'
+  | 'blues'
+  | 'maior'
+  | 'menor'
+  | 'menor-harmonica'
+  | 'frigio-dominante'
+  | 'frigio'
+  | 'dorico'
+  | 'lidio'
+  | 'mixolidio'
+  | 'locrio'
+  | 'hirajoshi'
+  | 'in-sen'
+  | 'iwato'
+  | 'kumoijoshi'
+  | 'yo';
+
+export type ScaleGroup = 'primeiras' | 'menores' | 'modos' | 'japonesas';
 
 export interface ScaleType {
   id: ScaleTypeId;
@@ -12,15 +31,71 @@ export interface ScaleType {
   tonal: string;
   degrees: string[];
   notesPerString: 2 | 3;
+  group: ScaleGroup;
+  /** Grau que dá a cor da escala, entre os 7. */
+  characteristic?: string;
+  /** Escala conhecida mais próxima, para comparar. */
+  compareWith?: ScaleTypeId;
 }
 
+function scaleType(
+  group: ScaleGroup,
+  id: ScaleTypeId,
+  name: string,
+  tonal: string,
+  degrees: string,
+  extra: Pick<ScaleType, 'characteristic' | 'compareWith'> = {},
+): ScaleType {
+  const list = degrees.split(' ');
+  return { id, name, tonal, degrees: list, notesPerString: list.length === 7 ? 3 : 2, group, ...extra };
+}
+
+/** Na ordem em que aparecem no seletor e no índice: a pentatônica menor, a 1ª de quem começa, abre a lista. */
 export const SCALE_TYPES: readonly ScaleType[] = [
-  { id: 'maior', name: 'Escala maior', tonal: 'major', degrees: ['1', '2', '3', '4', '5', '6', '7'], notesPerString: 3 },
-  { id: 'menor', name: 'Escala menor natural', tonal: 'aeolian', degrees: ['1', '2', '♭3', '4', '5', '♭6', '♭7'], notesPerString: 3 },
-  { id: 'pentatonica-menor', name: 'Pentatônica menor', tonal: 'minor pentatonic', degrees: ['1', '♭3', '4', '5', '♭7'], notesPerString: 2 },
-  { id: 'pentatonica-maior', name: 'Pentatônica maior', tonal: 'major pentatonic', degrees: ['1', '2', '3', '5', '6'], notesPerString: 2 },
-  { id: 'blues', name: 'Escala blues', tonal: 'blues', degrees: ['1', '♭3', '4', '♭5', '5', '♭7'], notesPerString: 2 },
+  scaleType('primeiras', 'pentatonica-menor', 'Pentatônica menor', 'minor pentatonic', '1 ♭3 4 5 ♭7'),
+  scaleType('primeiras', 'pentatonica-maior', 'Pentatônica maior', 'major pentatonic', '1 2 3 5 6'),
+  scaleType('primeiras', 'blues', 'Escala blues', 'blues', '1 ♭3 4 ♭5 5 ♭7'),
+  scaleType('primeiras', 'maior', 'Escala maior', 'major', '1 2 3 4 5 6 7'),
+  scaleType('primeiras', 'menor', 'Escala menor natural', 'aeolian', '1 2 ♭3 4 5 ♭6 ♭7'),
+  scaleType('menores', 'menor-harmonica', 'Menor harmônica', 'harmonic minor', '1 2 ♭3 4 5 ♭6 7', {
+    characteristic: '7',
+    compareWith: 'menor',
+  }),
+  scaleType('menores', 'frigio-dominante', 'Frígio dominante', 'phrygian dominant', '1 ♭2 3 4 5 ♭6 ♭7', {
+    characteristic: '3',
+    compareWith: 'frigio',
+  }),
+  scaleType('menores', 'frigio', 'Frígio', 'phrygian', '1 ♭2 ♭3 4 5 ♭6 ♭7', {
+    characteristic: '♭2',
+    compareWith: 'menor',
+  }),
+  scaleType('modos', 'dorico', 'Dórico', 'dorian', '1 2 ♭3 4 5 6 ♭7', { characteristic: '6', compareWith: 'menor' }),
+  scaleType('modos', 'lidio', 'Lídio', 'lydian', '1 2 3 ♯4 5 6 7', { characteristic: '♯4', compareWith: 'maior' }),
+  scaleType('modos', 'mixolidio', 'Mixolídio', 'mixolydian', '1 2 3 4 5 6 ♭7', {
+    characteristic: '♭7',
+    compareWith: 'maior',
+  }),
+  scaleType('modos', 'locrio', 'Lócrio', 'locrian', '1 ♭2 ♭3 4 ♭5 ♭6 ♭7', {
+    characteristic: '♭5',
+    compareWith: 'menor',
+  }),
+  scaleType('japonesas', 'hirajoshi', 'Hirajoshi', 'hirajoshi', '1 2 ♭3 5 ♭6', { compareWith: 'menor' }),
+  scaleType('japonesas', 'in-sen', 'In-sen', 'in-sen', '1 ♭2 4 5 ♭7', { compareWith: 'menor' }),
+  scaleType('japonesas', 'iwato', 'Iwato', 'iwato', '1 ♭2 4 ♭5 ♭7', { compareWith: 'menor' }),
+  scaleType('japonesas', 'kumoijoshi', 'Kumoijoshi', 'kumoijoshi', '1 ♭2 4 5 ♭6', { compareWith: 'menor' }),
+  scaleType('japonesas', 'yo', 'Yo', 'ritusen', '1 2 4 5 6', { compareWith: 'maior' }),
 ];
+
+const GROUP_NAMES: [ScaleGroup, string][] = [
+  ['primeiras', 'Primeiras escalas'],
+  ['menores', 'Menor harmônica e frígio'],
+  ['modos', 'Modos gregos'],
+  ['japonesas', 'Escalas japonesas'],
+];
+
+/** Os tipos por grupo, para o seletor e o índice. */
+export const SCALE_GROUPS: readonly { id: ScaleGroup; name: string; types: readonly ScaleType[] }[] =
+  GROUP_NAMES.map(([id, name]) => ({ id, name, types: SCALE_TYPES.filter((t) => t.group === id) }));
 
 export function getScaleType(id: ScaleTypeId): ScaleType {
   return SCALE_TYPES.find((t) => t.id === id)!;
@@ -33,10 +108,37 @@ export function scaleNotes(tonic: SpelledNote, type: ScaleTypeId): SpelledNote[]
   const { tonal, degrees } = getScaleType(type);
   return Scale.get(`${tonalName(tonic)} ${tonal}`).notes.map((s, i) => {
     // A ♭5 da blues vem do tonal como B𝄫, E𝄫, C♭, F♭…: grafia simples (A, D, B, E) é a que se lê.
-    const p = parseNote(degrees[i] === BLUE_NOTE ? Note.simplify(s) : s);
+    const p = parseNote(type === 'blues' && degrees[i] === BLUE_NOTE ? Note.simplify(s) : s);
     if (!p) throw new Error(`Nota inesperada do tonal: ${s}`);
     return p;
   });
+}
+
+/**
+ * Tônica como a escala é escrita: a própria, ou a enarmônica quando a própria pediria dobrado
+ * bemol ou sustenido (A♭ frígio → G♯ frígio). Só a grafia muda; slugs e links seguem `ROOTS`.
+ */
+export function scaleTonic(root: SpelledNote, type: ScaleTypeId): SpelledNote {
+  const pc = toPitchClass(root);
+  const spellings = [root, spellPitchClass(pc, 'sharp'), spellPitchClass(pc, 'flat')];
+  return spellings.find((t) => scaleNotes(t, type).every((n) => Math.abs(n.alt) < 2)) ?? root;
+}
+
+export interface ScaleComparison {
+  base: ScaleTypeId;
+  changes: { from: string; to: string; note: SpelledNote }[];
+}
+
+/** Grau por grau, o que muda da escala de `compareWith` para esta. Só entre escalas de 7 notas. */
+export function compareScales(tonic: SpelledNote, type: ScaleTypeId): ScaleComparison | null {
+  const { degrees, compareWith: base } = getScaleType(type);
+  if (!base || degrees.length !== 7) return null;
+  const from = getScaleType(base).degrees;
+  const notes = scaleNotes(tonic, type);
+  return {
+    base,
+    changes: degrees.flatMap((to, i) => (to === from[i] ? [] : [{ from: from[i]!, to, note: notes[i]! }])),
+  };
 }
 
 export interface ScalePosition {
@@ -136,33 +238,96 @@ export function scaleShapes(tuning: Tuning, tonic: SpelledNote, type: ScaleTypeI
   });
 }
 
-const RELATIVE: Partial<Record<ScaleTypeId, ScaleTypeId>> = {
-  maior: 'menor',
-  menor: 'maior',
-  'pentatonica-maior': 'pentatonica-menor',
-  'pentatonica-menor': 'pentatonica-maior',
+/** Escala com as mesmas notas e quantos semitons acima fica a tônica dela. */
+const RELATIVE: Partial<Record<ScaleTypeId, [type: ScaleTypeId, semitones: number]>> = {
+  maior: ['menor', 9],
+  menor: ['maior', 3],
+  'pentatonica-maior': ['pentatonica-menor', 9],
+  'pentatonica-menor': ['pentatonica-maior', 3],
+  'menor-harmonica': ['frigio-dominante', 7],
+  'frigio-dominante': ['menor-harmonica', 5],
+  frigio: ['maior', 8],
+  dorico: ['maior', 10],
+  lidio: ['maior', 7],
+  mixolidio: ['maior', 5],
+  locrio: ['maior', 1],
 };
 
 export function relativeScale(
   tonic: SpelledNote,
   type: ScaleTypeId,
 ): { tonic: SpelledNote; type: ScaleTypeId } | null {
-  const relType = RELATIVE[type];
-  if (!relType) return null;
-  const t = tonalName(tonic);
-  const isMajor = type === 'maior' || type === 'pentatonica-maior';
-  const name = isMajor ? Key.majorKey(t).minorRelative : Key.minorKey(t).relativeMajor;
-  const relTonic = parseNote(name);
-  if (!relTonic) throw new Error(`Relativa inesperada do tonal: ${name}`);
-  // Só existem páginas para a grafia de ROOTS (A♯ → B♭, C♭ → B): rótulo e destino batem.
-  const pc = toPitchClass(relTonic);
-  return { tonic: ROOTS.find((r) => toPitchClass(r.note) === pc)!.note, type: relType };
+  const relative = RELATIVE[type];
+  if (!relative) return null;
+  const [relType, semitones] = relative;
+  // Só existem páginas para as alturas de ROOTS (A♯ → B♭, C♭ → B): rótulo e destino batem.
+  const pc = (toPitchClass(tonic) + semitones) % 12;
+  return { tonic: scaleTonic(ROOTS.find((r) => toPitchClass(r.note) === pc)!.note, relType), type: relType };
+}
+
+/** De qual escala, na mesma tônica, esta é um recorte (ou um acréscimo, na blues). */
+const PARENT: Partial<Record<ScaleTypeId, ScaleTypeId>> = {
+  blues: 'pentatonica-menor',
+  hirajoshi: 'menor',
+  'in-sen': 'frigio',
+  iwato: 'locrio',
+  kumoijoshi: 'frigio',
+  yo: 'maior',
+};
+
+export function parentScale(type: ScaleTypeId): ScaleTypeId | null {
+  return PARENT[type] ?? null;
 }
 
 export interface ScaleChord {
   symbol: string;
   degree: string;
   note?: string;
+}
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/** "♭6" + aumentado → "♭VI+"; menor e diminuto em minúsculas, como em `formatDegree`. */
+function romanDegree(degree: string, quality: ChordQualityId): string {
+  const roman = ROMAN[Number(degree.slice(-1)) - 1]!;
+  const isMinor = quality === 'menor' || quality === 'dim';
+  const suffix = { dim: '°', aum: '+', '5': '5' }[quality as string] ?? '';
+  return degree.slice(0, -1) + (isMinor ? roman.toLowerCase() : roman) + suffix;
+}
+
+const TRIADS: [ChordQualityId, third: number, fifth: number][] = [
+  ['maior', 4, 7],
+  ['menor', 3, 7],
+  ['dim', 3, 6],
+  ['aum', 4, 8],
+];
+
+/** 7 notas: a tríade de cada grau, empilhando uma nota sim, outra não. */
+function stackedTriads(tonic: SpelledNote, type: ScaleTypeId): ScaleChord[] {
+  const { degrees } = getScaleType(type);
+  const notes = scaleNotes(tonic, type);
+  return notes.map((root, i) => {
+    const above = (steps: number) =>
+      (toPitchClass(notes[(i + steps) % notes.length]!) - toPitchClass(root) + 12) % 12;
+    const triad = TRIADS.find(([, third, fifth]) => third === above(2) && fifth === above(4));
+    if (!triad) throw new Error(`Tríade desconhecida no grau ${degrees[i]} de ${type}`);
+    return { symbol: chordSymbol(root, triad[0]), degree: romanDegree(degrees[i]!, triad[0]) };
+  });
+}
+
+/** 5 notas: tríades maiores e menores e, depois, power chords que cabem inteiros na escala. */
+function chordsInside(tonic: SpelledNote, type: ScaleTypeId): ScaleChord[] {
+  const { degrees } = getScaleType(type);
+  const notes = scaleNotes(tonic, type);
+  const pcs = new Set<number>(notes.map(toPitchClass));
+  const find = (quality: ChordQualityId, intervals: number[]) =>
+    notes.flatMap((root, i) =>
+      intervals.every((semis) => pcs.has((toPitchClass(root) + semis) % 12))
+        ? [{ step: i, symbol: chordSymbol(root, quality), degree: romanDegree(degrees[i]!, quality) }]
+        : [],
+    );
+  const triads = [...find('maior', [4, 7]), ...find('menor', [3, 7])].sort((a, b) => a.step - b.step);
+  return [...triads, ...find('5', [7])].map(({ symbol, degree }) => ({ symbol, degree }));
 }
 
 export function scaleChords(tonic: SpelledNote, type: ScaleTypeId): ScaleChord[] {
@@ -172,6 +337,8 @@ export function scaleChords(tonic: SpelledNote, type: ScaleTypeId): ScaleChord[]
       degree: formatDegree(c.token),
     }));
   }
+  const { group, degrees } = getScaleType(type);
+  if (group !== 'primeiras') return degrees.length === 7 ? stackedTriads(tonic, type) : chordsInside(tonic, type);
   // I, IV, V e vi tirados da escala maior/menor natural da mesma tônica.
   const isMajor = type === 'pentatonica-maior';
   const s = scaleNotes(tonic, isMajor ? 'maior' : 'menor');

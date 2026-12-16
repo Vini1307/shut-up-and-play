@@ -4,20 +4,25 @@ import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import {
   INTERVALS,
+  ROOTS,
   SCALE_TYPES,
   TUNING_IDS,
+  chordNotes,
   chordSymbol,
   degreeToChord,
   generateVoicings,
   keyTonics,
   keySlug,
   parseKeySlug,
+  noteSymbol,
   parseNote,
   relativeKey,
   scaleNotes,
   scaleShapes,
+  scaleTonic,
   toPitchClass,
   type ScaleTypeId,
+  type SpelledNote,
 } from '../../../src/theory';
 import { INTERVAL_IDS, intervalStaticPaths } from '../../../src/lib/intervalRoutes';
 import { artistSlug, songsWithQuality, type SongData } from '../../../src/lib/songs';
@@ -28,7 +33,7 @@ import { bluesBuilderHref, bluesSearch, bluesView, readBluesParams } from '../..
 import { circleSearch, readCircleParams } from '../../../src/lib/circleParams';
 import { earSearch, readEarParams } from '../../../src/lib/earTraining';
 import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
-import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
+import { scaleStaticPaths, scaleTitle } from '../../../src/lib/scaleRoutes';
 import { parseParams, toSearch } from '../../../src/audio/metronome/params';
 import { QUALITY_IDS, getQuality, parseChordSymbol } from '../../../src/theory/chords';
 import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
@@ -559,7 +564,7 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('metronomo?bpm=60&compasso=12-8')).toBeNull();
     expect(toolProblem('metronomo?bpm=60&compasso=13-8')).toMatch(/query inválida/);
     expect(toolProblem('escalas/la/pentatonica-menor')).toBeNull();
-    expect(toolProblem('escalas/la/dorico')).toMatch(/não existe/);
+    expect(toolProblem('escalas/la/jonio')).toMatch(/não existe/);
     expect(toolProblem('blues')).toBeNull();
     expect(toolProblem('blues?acordes=menor')).toBeNull();
     expect(toolProblem('blues?tom=la&acordes=power&quick=1&final=resolve')).toBeNull();
@@ -802,6 +807,102 @@ describe('integridade do conteúdo', () => {
       ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  describe('textos das escalas conferidos contra a teoria', () => {
+    const FIELDS = ['personality', 'sound', 'whenToUse', 'howTo', 'tip', 'theory', 'commonMistake', 'relativeText'];
+    const textOf = (data: Record<string, any>) => FIELDS.map((f) => data[f]).join('\n');
+    const fresh = scaleTypes.filter(({ id }) => SCALE_TYPES.find((t) => t.id === id)?.group !== 'primeiras');
+    const symbols = (tonic: SpelledNote, type: ScaleTypeId) => scaleNotes(tonic, type).map(noteSymbol).join(' ');
+    const std = getTuning('padrao')!;
+
+    it('toda lista "Nome (notas)" é a da escala com esse nome', () => {
+      const byTitle = new Map(
+        ROOTS.flatMap((r) =>
+          SCALE_TYPES.map((t) => [scaleTitle(r.note, t.id), symbols(scaleTonic(r.note, t.id), t.id)] as const),
+        ),
+      );
+      for (const { id, data } of scaleTypes) {
+        // "Lá menor" quer dizer menor natural
+        for (const [, name, notes] of textOf(data).matchAll(/([A-ZÀ-Ú][^().,:]*?) \(([A-G][♯♭]?(?: [A-G][♯♭]?)+)\)/gu)) {
+          const title = [...byTitle.keys()]
+            .filter((k) => name!.endsWith(k) || `${name} natural`.endsWith(k))
+            .sort((a, b) => b.length - a.length)[0];
+          expect(title, `${id}: ${name}`).toBeDefined();
+          expect(notes, `${id}: ${name}`).toBe(byTitle.get(title!));
+        }
+      }
+    });
+
+    it.each(fresh)('$id: graus, notas do exemplo, comparação e casas do desenho 1', ({ id, data }) => {
+      const type = SCALE_TYPES.find((t) => t.id === id)!;
+      const [, degrees, root, notes] = /^Tem \d notas: ([^.]+)\. Em (\S+), são ([A-G♯♭ ]+)[.,]/u.exec(data.theory)!;
+      expect(degrees).toBe(type.degrees.join(' '));
+      expect(notes).toBe(symbols(parseNote(root!)!, type.id));
+
+      const [, from, to] = /Em Lá, na afinação padrão, ele fica entre as casas (\d+) e (\d+)\./.exec(data.howTo)!;
+      const shape = scaleShapes(std, parseNote('A')!, type.id)[0]!;
+      expect(shape.frets).toEqual({ from: Number(from), to: Number(to) });
+      expect(data.howTo).toContain(`${type.notesPerString} notas por corda`);
+      const wide = std.strings.filter((_, s) => {
+        const frets = shape.positions.filter((p) => p.string === s).map((p) => p.fret);
+        return Math.max(...frets) - Math.min(...frets) === 4;
+      }).length;
+      if (/Duas cordas pedem abertura de 5 casas/.test(data.howTo)) expect(wide).toBe(2);
+      if (/A corda Sol pede abertura de 5 casas/.test(data.howTo)) expect(wide).toBe(1);
+      if (/um dedo por casa dá conta/.test(data.howTo)) expect(wide).toBe(0);
+    });
+
+    it.each([
+      ['menor-harmonica', 'A', ['E'], ['Em', 'G']],
+      ['frigio-dominante', 'E', ['E', 'F', 'E5', 'E7'], []],
+      ['frigio', 'E', ['Em', 'E5', 'F', 'F5'], []],
+      ['dorico', 'D', ['Dm', 'G', 'C'], ['Bb']],
+      ['lidio', 'F', ['F', 'G', 'C'], []],
+      ['mixolidio', 'G', ['G', 'F', 'C', 'G7'], []],
+      ['locrio', 'B', ['Bdim'], ['B5']],
+      ['hirajoshi', 'E', ['Em', 'C', 'E5'], []],
+      ['in-sen', 'A', ['A5', 'D5', 'Gm'], []],
+      ['iwato', 'B', ['F', 'Am'], ['B5']],
+      ['kumoijoshi', 'E', ['E5', 'F', 'Am'], []],
+      ['yo', 'C', ['C5', 'F', 'Dm'], []],
+    ] as [ScaleTypeId, string, string[], string[]][])(
+      '%s em %s: os acordes indicados cabem na escala, e os contraexemplos não',
+      (type, root, inside, outside) => {
+        const pcs = new Set(scaleNotes(parseNote(root)!, type).map(toPitchClass));
+        const fits = (symbol: string) => {
+          const chord = parseChordSymbol(symbol)!;
+          return chordNotes(chord.root, chord.quality).every((x) => pcs.has(toPitchClass(x)));
+        };
+        expect(inside.filter((c) => !fits(c))).toEqual([]);
+        expect(outside.filter(fits)).toEqual([]);
+        const text = textOf(scaleTypes.find((t) => t.id === type)!.data);
+        for (const c of [...inside, ...outside]) expect(text).toContain(c.replace('Bb', 'B♭'));
+      },
+    );
+
+    it('as casas citadas nos textos de frígio e frígio dominante', () => {
+      const low = (type: ScaleTypeId, root: string) =>
+        scaleShapes(std, parseNote(root)!, type)[0]!.positions.filter((p) => p.string === 0).map((p) => p.fret);
+      const text = (id: string) => textOf(scaleTypes.find((t) => t.id === id)!.data);
+      expect(low('frigio-dominante', 'A')).toEqual([5, 6, 9]);
+      expect(text('frigio-dominante')).toContain('5, 6 e 9');
+      expect(low('frigio-dominante', 'E')).toEqual([0, 1, 4]);
+      expect(text('frigio-dominante')).toContain('as casas 0, 1 e 4');
+      expect(low('frigio', 'E').slice(0, 2)).toEqual([0, 1]);
+      const gString = scaleShapes(std, parseNote('A')!, 'in-sen')[0]!.positions.filter((p) => p.string === 3);
+      expect(gString.map((p) => p.fret)).toEqual([3, 7]);
+    });
+
+    it('a menor e a maior contam os nomes gregos, e nenhum texto novo cita música', () => {
+      const theory = (id: string) => scaleTypes.find((t) => t.id === id)!.data.theory as string;
+      expect(theory('maior')).toContain('jônio');
+      expect(theory('menor')).toContain('eólio');
+      const titles = songs.map((s) => s.data.titleOriginal as string).filter((t) => t.length > 4);
+      for (const { id, data } of fresh) {
+        expect(titles.filter((t) => textOf(data).includes(t)), id).toEqual([]);
+      }
+    });
   });
 
   it('há exatamente 1 texto para cada intervalo, e nenhum outro', () => {

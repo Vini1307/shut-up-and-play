@@ -1,19 +1,23 @@
 ---
-// Uma página estática por escala (12 tônicas × 5 tipos). Notas, graus, relativa e acordes
+// Uma página estática por escala (12 tônicas × 17 tipos). Notas, graus, relativa e acordes
 // ficam em texto estático (legíveis sem JS); a ilha ScaleExplorer desenha o braço e toca.
 import { getEntry } from 'astro:content';
 import Acorde from '../../../components/chord/Acorde.astro';
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import { ScaleExplorer } from '../../../components/scale/ScaleExplorer';
-import { scalePath, scaleStaticPaths, scaleTitle } from '../../../lib/scaleRoutes';
+import { sameSoundTitle, scalePath, scaleStaticPaths, scaleTitle } from '../../../lib/scaleRoutes';
 import { url } from '../../../lib/url';
 import {
   ROOTS,
+  compareScales,
   getScaleType,
+  notePt,
   noteSymbol,
+  parentScale,
   relativeScale,
   scaleChords,
   scaleNotes,
+  scaleTonic,
   toPitchClass,
   type ScaleTypeId,
 } from '../../../theory';
@@ -28,26 +32,36 @@ interface Props {
 }
 
 const { rootSlug, type } = Astro.props;
-const tonic = ROOTS.find((r) => r.slug === rootSlug)!.note;
+const root = ROOTS.find((r) => r.slug === rootSlug)!.note;
+// a grafia da escala: a enarmônica quando a da URL pediria dobrados (la-bemol → Sol♯ frígio)
+const tonic = scaleTonic(root, type);
 
 const text = await getEntry('scaleTypes', type);
 if (!text) throw new Error(`Sem texto para o tipo de escala ${type}`);
 const t = text.data;
 
-const name = scaleTitle(tonic, type);
+const name = scaleTitle(root, type);
+const sameSound = sameSoundTitle(root, type);
 const notes = scaleNotes(tonic, type).map(noteSymbol);
-const degrees = getScaleType(type).degrees;
+const { degrees, characteristic, group } = getScaleType(type);
 const chords = scaleChords(tonic, type);
+
+const characteristicNote = characteristic && notes[degrees.indexOf(characteristic)];
+const comparison = compareScales(tonic, type);
+const compared = comparison && {
+  name: scaleTitle(tonic, comparison.base),
+  changes: comparison.changes.map((c) => `o ${c.from} vira ${c.to} (${noteSymbol(c.note)})`).join(' e '),
+};
 
 const fullTitle = `Escala ${name} na guitarra: notas, desenhos e som | Shut Up & Play`;
 const description = `${name} na guitarra: as notas (${notes.join(' ')}), os desenhos no braço e o som. ${t.personality}`;
 
 // relativa: link estático para a página canônica (a tônica já vem na grafia de ROOTS).
-// A blues não tem relativa: a seção conta de onde ela vem (pentatônica menor da mesma tônica).
-const isBlues = type === 'blues';
+// Sem relativa (blues e japonesas), a seção conta de qual escala, na mesma tônica, ela vem.
+const parent = parentScale(type);
 const rel = relativeScale(tonic, type);
-const relative = isBlues
-  ? { name: scaleTitle(tonic, 'pentatonica-menor'), href: scalePath(rootSlug, 'pentatonica-menor') }
+const relative = parent
+  ? { name: scaleTitle(root, parent), href: scalePath(rootSlug, parent) }
   : rel
     ? {
         name: scaleTitle(rel.tonic, rel.type),
@@ -56,7 +70,7 @@ const relative = isBlues
     : null;
 
 // veja também: os tipos relacionados na mesma tônica e os conceitos
-const related = t.related.map((id) => ({ name: scaleTitle(tonic, id), href: scalePath(rootSlug, id) }));
+const related = t.related.map((id) => ({ name: scaleTitle(root, id), href: scalePath(rootSlug, id) }));
 const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('concepts', id)))).flatMap((c) =>
   c ? [{ id: c.id, title: c.data.title, summary: c.data.summary }] : [],
 );
@@ -70,6 +84,13 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
         <h1>{name}</h1>
       </div>
       <p class="lead">{t.personality}</p>
+      {
+        sameSound && (
+          <p data-testid="mesmo-som">
+            {`É o mesmo som de ${sameSound}. Aqui ela é escrita a partir de ${notePt(tonic)} para nenhuma nota precisar de dois ${tonic.alt > 0 ? 'bemóis' : 'sustenidos'}.`}
+          </p>
+        )
+      }
       <dl class="facts">
         <div>
           <dt>Notas</dt>
@@ -79,6 +100,22 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
           <dt>Graus</dt>
           <dd class="mono" data-testid="graus">{degrees.join(' ')}</dd>
         </div>
+        {
+          characteristic && (
+            <div>
+              <dt>Nota característica</dt>
+              <dd class="mono change" data-testid="caracteristica">{`${characteristic} (${characteristicNote})`}</dd>
+            </div>
+          )
+        }
+        {
+          compared && (
+            <div>
+              <dt>Comparando com a escala {compared.name}</dt>
+              <dd class="change" data-testid="comparacao">{compared.changes}</dd>
+            </div>
+          )
+        }
       </dl>
       <p>{t.sound}</p>
       <p>{t.whenToUse}</p>
@@ -106,7 +143,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
     </div>
 
     <section aria-labelledby="relativa">
-      <h2 id="relativa">{isBlues ? 'De onde vem' : 'Mesmas notas, outra tônica'}</h2>
+      <h2 id="relativa">{parent ? 'De onde vem' : 'Mesmas notas, outra tônica'}</h2>
       <p>{t.relativeText}</p>
       {
         relative && (
@@ -122,6 +159,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
     <section aria-labelledby="acordes">
       <h2 id="acordes">Acordes da escala</h2>
       <p class="muted">Passe o mouse ou toque num acorde para ver o desenho.</p>
+      {group === 'japonesas' && <p>Estes são os acordes e power chords que cabem inteiros na escala.</p>}
       <ul class="chord-links">
         {
           chords.map((c) => (
@@ -212,6 +250,9 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
     font-size: var(--step-2);
     font-weight: 500;
     letter-spacing: 0.06em;
+  }
+  .facts .change {
+    letter-spacing: normal;
   }
 
   section {

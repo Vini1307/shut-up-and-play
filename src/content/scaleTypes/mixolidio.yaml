@@ -1,0 +1,18 @@
+title: "Mixolídio"
+personality: "É a escala maior com a sétima abaixada: alegre, mas com um pé no blues."
+sound: "Soa aberto, solto e meio sujo. O ♭7 tira o final certinho da escala maior."
+whenToUse: "No rock, no blues e no country, sobre acordes com sétima. Em Sol, combina com G7 e com o caminho G, F, C."
+howTo: "Comece pelo desenho 1: são 3 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 5 e 10. Toque do grave ao agudo e volte, terminando na tônica."
+tip: "Toque a pentatônica maior e acrescente o 4 e o ♭7. Pronto: é o mixolídio inteiro."
+theory: "Tem 7 notas: 1 2 3 4 5 6 ♭7. Em Sol, são G A B C D E F, todas naturais. Só o ♭7 muda em relação à escala maior: em Sol maior é F♯, e aqui é F. As notas 1, 3, 5 e ♭7 formam o acorde G7."
+commonMistake: "Tocar o 7 da escala maior sobre um acorde com sétima. Em G7, o F♯ briga com o F do acorde. Use o ♭7."
+relativeText: "Sol mixolídio (G A B C D E F) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque o descanso muda: aqui ele é no Sol, com G ou G7 por baixo. A partir do Sol, a sétima é o F, 2 casas abaixo da tônica. Se a música descansa no C, as mesmas notas soam como Dó maior."
+conceptIds:
+  - escala-maior
+  - tetrades
+  - pentatonica-maior
+related:
+  - maior
+  - lidio
+  - dorico
+  - pentatonica-maior

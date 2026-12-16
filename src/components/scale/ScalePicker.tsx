@@ -1,4 +1,4 @@
-import { ROOTS, SCALE_TYPES, notePt, noteSymbol, type ScaleTypeId } from '../../theory';
+import { ROOTS, SCALE_GROUPS, notePt, noteSymbol, type ScaleType, type ScaleTypeId } from '../../theory';
 import styles from './ScaleExplorer.module.css';
 
 export interface ScalePickerProps {
@@ -7,8 +7,26 @@ export interface ScalePickerProps {
   onChange: (rootSlug: string, type: ScaleTypeId) => void;
 }
 
-/** Tônica (as 12 de ROOTS) e tipo (os 5 de SCALE_TYPES), como botões com `aria-pressed`. */
+const [FIRST, ...MORE] = SCALE_GROUPS;
+
+/**
+ * Tônica (as 12 de ROOTS) e tipo, como botões com `aria-pressed`. As primeiras escalas ficam à
+ * vista; os outros grupos, dentro de "Mais escalas", que diz qual deles está aberto na página.
+ */
 export function ScalePicker({ rootSlug, type, onChange }: ScalePickerProps) {
+  const current = MORE.flatMap((g) => g.types).find((t) => t.id === type);
+  const typeButtons = (types: readonly ScaleType[]) =>
+    types.map((t) => (
+      <button
+        key={t.id}
+        type="button"
+        className={styles.pickButton}
+        aria-pressed={t.id === type}
+        onClick={() => onChange(rootSlug, t.id)}
+      >
+        {t.name}
+      </button>
+    ));
   return (
     <div className={styles.picker}>
       <div className={styles.roots} role="group" aria-label="Tônica">
@@ -26,18 +44,23 @@ export function ScalePicker({ rootSlug, type, onChange }: ScalePickerProps) {
         ))}
       </div>
       <div className={styles.types} role="group" aria-label="Tipo de escala">
-        {SCALE_TYPES.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={styles.pickButton}
-            aria-pressed={t.id === type}
-            onClick={() => onChange(rootSlug, t.id)}
-          >
-            {t.name}
-          </button>
-        ))}
+        {typeButtons(FIRST!.types)}
       </div>
+      <details className={styles.more}>
+        <summary className={styles.moreSummary} data-current={current ? '' : undefined}>
+          {current ? `Mais escalas (atual: ${current.name})` : 'Mais escalas'}
+        </summary>
+        <div className={styles.moreGroups}>
+          {MORE.map((g) => (
+            <div key={g.id} className={styles.group} role="group" aria-labelledby={`escalas-${g.id}`}>
+              <p id={`escalas-${g.id}`} className={styles.groupName}>
+                {g.name}
+              </p>
+              <div className={styles.types}>{typeButtons(g.types)}</div>
+            </div>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

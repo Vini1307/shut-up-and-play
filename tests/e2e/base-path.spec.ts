@@ -168,7 +168,7 @@ test('trilha e conceitos: respondem 200 e todo link interno começa com o base',
 });
 
 test('escalas: o índice e as páginas respondem 200, links com o base e sem 404', async ({ page, request }) => {
-  for (const route of ['escalas/', 'escalas/la/pentatonica-menor/', 'escalas/mi-bemol/blues/']) {
+  for (const route of ['escalas/', 'escalas/la/pentatonica-menor/', 'escalas/mi-bemol/blues/', 'escalas/mi/frigio-dominante/']) {
     const res = await page.goto(`${BASE}${route}`);
     expect(res?.status(), route).toBe(200);
     // espera a ilha hidratar: os links dela (e dos chips de acorde) também contam
@@ -177,12 +177,12 @@ test('escalas: o índice e as páginas respondem 200, links com o base e sem 404
     expect(refs.length).toBeGreaterThan(0);
     for (const r of refs) expect(r, `"${r}" fora do base em ${route}`).toMatch(new RegExp(`^${BASE}`));
   }
-  // as 60 páginas da grade do índice existem
+  // as 204 páginas da grade do índice existem
   await page.goto(`${BASE}escalas/`);
   const hrefs = [
     ...new Set(await page.locator('[data-scale-grid] a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))),
   ];
-  expect(hrefs).toHaveLength(60);
+  expect(hrefs).toHaveLength(204);
   for (const p of hrefs) {
     const res = await request.get(p);
     expect(res.status(), p).toBe(200);
