@@ -210,10 +210,23 @@ describe('maestro', () => {
       expect(plays(out)).toEqual([3]);
     });
 
-    it('tremor 3,3,2 repetido não toca', () => {
+    it('tremor 3,3,2 repetido: o 3 é maioria e toca uma vez; o 2 nunca toca', () => {
       const c = createConductor('triades');
       const seq = Array.from({ length: 30 }, (_, i) => hand(i % 3 === 2 ? 2 : 3));
-      expect(plays(feed66(c, seq))).toEqual([]);
+      const out = feed66(c, seq);
+      expect(plays(out)).toEqual([3]);
+      expect(out.filter((o) => o.play).map((o) => o.play)).toEqual([cue(3)]);
+    });
+
+    it('tremor 3,2,3,2 a partir do zero: nada toca', () => {
+      const c = createConductor('triades');
+      expect(plays(feed66(c, Array.from({ length: 30 }, (_, i) => hand(i % 2 ? 2 : 3))))).toEqual([]);
+    });
+
+    it('3,2,3,2 com o 3 já soando: nada re-toca', () => {
+      const c = createConductor('triades');
+      feed66(c, Array(6).fill(hand(3)));
+      expect(plays(feed66(c, Array.from({ length: 30 }, (_, i) => hand(i % 2 ? 2 : 3)), 400))).toEqual([]);
     });
 
     it('mão abrindo 1 a 5, um quadro por dedo: só o 5 toca', () => {

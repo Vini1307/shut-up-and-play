@@ -10,9 +10,6 @@ export const SIDE_GONE_MS = 1000;
 /** Volume quando a mão do volume nunca apareceu, ou sumiu por `SIDE_GONE_MS` antes de um acorde novo. */
 const DEFAULT_VOLUME = 0.8;
 
-/** Um quadro fora do gesto só é tremor se durar isto ou menos; a 66 ms por quadro já é troca. */
-const GLITCH_MAX_MS = 40;
-
 export interface ConductorOutput {
   /** O acorde a tocar agora (uma vez por gesto); `null` na maioria dos quadros. */
   play: GestureCue | null;
@@ -80,9 +77,7 @@ export function createConductor(
       if (!pending) {
         pending = { frame, since: now };
       } else if (key === frameKey(pending.frame)) {
-        // voltou ao gesto: um quadro errado longo (66 ms por quadro) já conta como troca
-        if (challenger && now - challenger.since > GLITCH_MAX_MS) pending.since = now;
-        challenger = null;
+        challenger = null; // voltou ao gesto: o quadro errado isolado some
       } else if (challenger && key === frameKey(challenger.frame)) {
         if (now - challenger.since >= STABLE_MS) {
           pending = challenger;
