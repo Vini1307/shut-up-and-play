@@ -35,7 +35,7 @@ const d2 = new Date(2026, 11, 15, 0, 1);
 describe('constantes', () => {
   it('valores', () => {
     expect(EXEC_DAYS_REQUIRED).toBe(2);
-    expect(PUBLISHED_LEVELS).toEqual([0, 1, 2]);
+    expect(PUBLISHED_LEVELS).toEqual([0, 1, 2, 3]);
     expect(TRACK_IDS).toEqual(['acordes-ritmo', 'riffs-solo', 'teoria', 'ouvido']);
     expect(TRACK_LABELS).toEqual({
       'acordes-ritmo': 'Acordes & Ritmo',

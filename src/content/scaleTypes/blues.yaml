@@ -8,6 +8,7 @@ theory: "Tem 6 notas: 1 ♭3 4 ♭5 5 ♭7. O ♭5 é a blue note: fica 6 semito
 commonMistake: "Segurar a blue note por muito tempo. Parada, ela soa como nota errada. Em movimento, ela soa como blues."
 relativeText: "A escala blues é a pentatônica menor mais uma nota: a blue note, o ♭5. Lá blues (A C D E♭ E G) é Lá pentatônica menor (A C D E G) com o E♭ entre o D e o E."
 conceptIds:
+  - escala-blues
   - shuffle-12-compassos
 related:
   - pentatonica-menor

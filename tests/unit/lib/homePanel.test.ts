@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import {
   continueTarget,
   DAY_CHORDS,
@@ -8,7 +11,7 @@ import {
   songOfDay,
   type PanelLevel,
 } from '../../../src/lib/homePanel';
-import { TRACK_IDS, type Criterion } from '../../../src/lib/trailProgress';
+import { PUBLISHED_LEVELS, TRACK_IDS, type Criterion } from '../../../src/lib/trailProgress';
 import type { Progress } from '../../../src/stores/progress';
 
 const empty: Progress = { criteria: {}, quizzes: {} };
@@ -64,6 +67,33 @@ describe('nextTrailStep', () => {
   });
   it('tudo cumprido', () => {
     expect(nextTrailStep(levels, doneIds([0, 1, 2].flatMap(allOf)))).toEqual({ kind: 'done' });
+  });
+});
+
+describe('nextTrailStep com os níveis publicados', () => {
+  const published: PanelLevel[] = PUBLISHED_LEVELS.map((level) => {
+    const data = parse(readFileSync(join(process.cwd(), `src/content/levels/${level}.yaml`), 'utf8'));
+    return { level, name: data.name, tracks: TRACK_IDS.map((track) => ({ track, criterion: data.tracks[track].criterion })) };
+  });
+
+  it('quem já cumpriu os 12 critérios dos níveis 0–2 segue no nível 3, em Acordes & Ritmo', () => {
+    // ids escritos à mão: são os que estão salvos no navegador de quem já estudou
+    const saved: Progress = {
+      criteria: Object.fromEntries(
+        [0, 1, 2].flatMap((n) => [`n${n}-acordes-ritmo`, `n${n}-riffs-solo`]).map((id) => [id, ['2026-01-01', '2026-01-02']]),
+      ),
+      quizzes: Object.fromEntries([0, 1, 2].flatMap((n) => [`n${n}-teoria`, `n${n}-ouvido`]).map((id) => [id, [0.9, 0.9]])),
+    };
+    expect(nextTrailStep(published, saved)).toMatchObject({
+      kind: 'next',
+      level: 3,
+      levelName: 'Pentatônica, blues e primeiro solo',
+      track: 'acordes-ritmo',
+      trackLabel: 'Acordes & Ritmo',
+      done: 0,
+      total: 4,
+      path: '/trilha/3/',
+    });
   });
 });
 

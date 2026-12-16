@@ -33,6 +33,8 @@ examples:
         url: "https://www.guitarworld.com/lessons/artist-lessons/how-to-play-bb-king-the-thrill-is-gone"
       - title: "Lick Library: The Thrill Is Gone"
         url: "https://www.licklibrary.com/learn/lessons/bb-king/the-thrill-is-gone"
+conceptIds:
+  - bend-e-vibrato
 related:
   - vibrato
   - hammer-on-pull-off

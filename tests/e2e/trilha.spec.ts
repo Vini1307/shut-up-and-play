@@ -11,11 +11,11 @@ async function track(page: Page, name: string, ready = 'Consegui hoje') {
 }
 
 test.describe('trilha', () => {
-  test('visão geral: 3 níveis, "Em breve" e clique no nível 0 abre as 4 trilhas', async ({ page }) => {
+  test('visão geral: 4 níveis, "Em breve" e clique no nível 0 abre as 4 trilhas', async ({ page }) => {
     await page.goto('trilha/');
-    await expect(page.locator('[data-level-card]')).toHaveCount(3);
+    await expect(page.locator('[data-level-card]')).toHaveCount(4);
     await expect(page.getByRole('heading', { level: 2, name: 'Em breve' })).toBeVisible();
-    await expect(page.locator('[data-level-soon]')).toHaveCount(5);
+    await expect(page.locator('[data-level-soon]')).toHaveCount(4);
     await page.locator('[data-level-card="0"] a').click();
     await expect(page).toHaveURL(new RegExp(`${BASE}trilha/0/$`));
     for (const name of ['Acordes & Ritmo', 'Riffs & Solo', 'Teoria', 'Ouvido']) {
@@ -130,6 +130,67 @@ test.describe('trilha', () => {
     expect(id).toBeTruthy();
     await first.click();
     await expect(page).toHaveURL(new RegExp(`${BASE}musicas/${id}/$`));
+  });
+
+  test('/trilha/3/: 4 trilhas, ferramentas dos critérios e blues para estudar', async ({ page }) => {
+    await page.goto('trilha/3/');
+    for (const name of ['Acordes & Ritmo', 'Riffs & Solo', 'Teoria', 'Ouvido']) {
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    }
+    const chords = await track(page, 'Acordes & Ritmo');
+    await expect(chords.getByRole('link', { name: /metrônomo/i })).toHaveAttribute(
+      'href',
+      `${BASE}metronomo/?bpm=70&sub=2&swing=67`,
+    );
+    await expect(chords.getByRole('link', { name: /12 compassos em Lá/ })).toHaveAttribute(
+      'href',
+      `${BASE}blues/?tom=la&quick=1`,
+    );
+    const solo = await track(page, 'Riffs & Solo');
+    await expect(solo.getByRole('link', { name: /metrônomo/i })).toHaveAttribute('href', `${BASE}metronomo/?bpm=80&sub=2`);
+    await expect(solo.getByRole('link', { name: /afinador/i })).toHaveAttribute('href', `${BASE}afinador/`);
+
+    // Pride and Joy sai em "Músicas deste nível"; as de blues, no bloco próprio
+    await expect(page.locator('[data-song="stevie-ray-vaughan--pride-and-joy"]')).toHaveCount(1);
+    const blues = page.locator('[data-blues-level] [data-blues-song]');
+    await expect(blues).toHaveCount(5);
+    await expect(blues.locator('a').first()).toHaveAttribute('href', /\/blues\/#musica-/);
+
+    await solo.getByRole('link', { name: /base/i }).click();
+    await expect(page).toHaveURL(/\/campo-harmonico\/\?tom=la&modo=maior&p=I7-IV7-I7-I7-IV7-IV7-I7-I7-V7-IV7-I7-V7&bpm=80$/);
+    await expect(page.getByRole('list', { name: 'Compassos' }).getByRole('listitem')).toHaveCount(12);
+  });
+
+  test('quiz n3-ouvido: uma rodada de 10 perguntas com som vai até o fim', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'quiz longo: só no Chrome (lento no mobile emulado)');
+    await page.goto('trilha/3/');
+    const section = await track(page, 'Ouvido', 'Começar rodada');
+    await expect(section.getByText(/Rodadas seguidas com ≥ 80%: 0 de 2/)).toBeVisible();
+    await section.getByRole('button', { name: 'Começar rodada' }).click();
+    for (let i = 1; i <= 10; i++) {
+      await expect(section.getByText(`Pergunta ${i} de 10`)).toBeVisible();
+      // as opções liberam quando o som carrega
+      await section.locator('ul li button').first().click();
+      await section.getByRole('button', { name: i < 10 ? 'Próxima' : 'Ver resultado' }).click();
+    }
+    await expect(section.getByText(/Você acertou \d+ de 10/)).toBeVisible();
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sup:progress:v1') ?? '{}'));
+    expect(stored.quizzes['n3-ouvido']).toHaveLength(1);
+  });
+
+  test('a tab da pentatônica aparece com estilo e cabe na página a 320 px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('conceitos/pentatonica-menor/');
+    const tab = page.getByRole('region', { name: /^Tab: / });
+    await expect(tab).toHaveCSS('overflow-x', 'auto');
+    await expect(tab.locator('[data-col]').first()).toHaveCSS('display', 'flex');
+    await tab.scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: /^Ouvir: / })).toBeVisible();
+    const m = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(m.scroll).toBeLessThanOrEqual(m.client);
   });
 
   test('em /trilha/1/ o item "Trilha" da navegação é a página atual', async ({ page }) => {

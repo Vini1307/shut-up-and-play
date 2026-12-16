@@ -8,6 +8,9 @@ examples:
   - conceptId: shuffle-12-compassos
     section: ritmo do verso (12 compassos em Mi)
     level: 2
+  - conceptId: blues-12-compassos
+    section: ritmo do verso, simplificado
+    level: 3
 version: estudio
 fromPlaylist: false
 searchTerms: [stevie ray vaughan pride and joy, srv pride and joy]

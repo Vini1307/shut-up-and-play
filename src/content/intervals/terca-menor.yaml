@@ -19,6 +19,8 @@ references:
     direction: sobe
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
 conceptIds:
+  - tercas-quarta-e-quinta
+  - graus-da-pentatonica
   - acorde-maior-e-menor
 related:
   - terca-maior

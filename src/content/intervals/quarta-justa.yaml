@@ -24,6 +24,9 @@ references:
     where: "o começo da melodia"
     direction: desce
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
+conceptIds:
+  - tercas-quarta-e-quinta
+  - graus-da-pentatonica
 related:
   - quinta-justa
   - tritono

@@ -18,6 +18,7 @@ references:
     direction: desce
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
 conceptIds:
+  - tercas-quarta-e-quinta
   - acorde-maior-e-menor
 related:
   - terca-menor

@@ -23,6 +23,8 @@ references:
     where: "o refrão"
     direction: desce
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
+conceptIds:
+  - graus-da-pentatonica
 related:
   - setima-maior
   - segunda-maior

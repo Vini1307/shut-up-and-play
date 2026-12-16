@@ -110,10 +110,10 @@ test('os links dos cartões respondem 200', async ({ page, request }) => {
   }
 });
 
-test('/conceitos/blues-menor/ responde 200 e não liga para o nível 3, ainda não publicado', async ({ page }) => {
+test('/conceitos/blues-menor/ responde 200 e não liga para a trilha: nenhum nível cita o conceito', async ({ page }) => {
   const res = await page.goto('conceitos/blues-menor/');
   expect(res?.status()).toBe(200);
-  await expect(page.locator(`a[href^="${BASE}trilha/3"]`)).toHaveCount(0);
+  await expect(page.locator('[data-level]')).toHaveCount(0);
 });
 
 test.describe('a 320 px', () => {

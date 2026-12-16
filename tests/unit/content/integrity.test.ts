@@ -2,19 +2,35 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { INTERVALS, SCALE_TYPES, TUNING_IDS, keyTonics, keySlug, parseKeySlug } from '../../../src/theory';
+import {
+  INTERVALS,
+  SCALE_TYPES,
+  TUNING_IDS,
+  generateVoicings,
+  keyTonics,
+  keySlug,
+  parseKeySlug,
+  parseNote,
+  scaleNotes,
+  scaleShapes,
+  toPitchClass,
+  type ScaleTypeId,
+} from '../../../src/theory';
 import { INTERVAL_IDS, intervalStaticPaths } from '../../../src/lib/intervalRoutes';
 import { artistSlug } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
-import { bluesSearch, readBluesParams } from '../../../src/lib/bluesForm';
+import { bluesBuilderHref, bluesSearch, readBluesParams } from '../../../src/lib/bluesForm';
 import { earSearch, readEarParams } from '../../../src/lib/earTraining';
 import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
 import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
 import { parseParams } from '../../../src/audio/metronome/params';
 import { MVP_QUALITY_IDS } from '../../../src/theory/chords';
 import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
+import { QUIZ_IDS } from '../../../src/quiz/generators';
+import { toolPath } from '../../../src/lib/trail';
+import { url } from '../../../src/lib/url';
 import { parseTab } from '../../../src/tab';
 import { getTuning } from '../../../src/theory';
 import {
@@ -205,6 +221,100 @@ describe('integridade do conteúdo', () => {
       ),
     );
     expect(bad).toEqual([]);
+  });
+
+  it('conceito citado num nível não é de um nível mais alto', () => {
+    const levelOf = new Map(concepts.map((c) => [c.id, (c.data as any).level as number]));
+    const bad = levels.flatMap(({ file, data }) =>
+      Object.values<any>(data.tracks).flatMap((t) =>
+        (t.conceptIds as string[]).filter((id) => levelOf.get(id)! > data.level).map((id) => `${file}: ${id}`),
+      ),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('todo critério de quiz tem perguntas em QUIZ_IDS', () => {
+    const bad = levels.flatMap(({ data }) =>
+      Object.values<any>(data.tracks)
+        .filter((t) => t.criterion.kind === 'quiz' && !(QUIZ_IDS as readonly string[]).includes(t.criterion.id))
+        .map((t) => t.criterion.id),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it.each([
+    ['fa-pequeno', 'acordes/fa/7m'],
+    ['pentatonica-menor', 'escalas/la/pentatonica-menor'],
+    ['escala-blues', 'escalas/la/blues'],
+    ['bend-e-vibrato', 'tecnicas/bend'],
+    ['graus-da-pentatonica', 'intervalos/setima-menor'],
+    ['tercas-quarta-e-quinta', 'ouvido?itens=terca-menor,terca-maior,quarta-justa,quinta-justa'],
+    ['ouvir-o-iv', 'blues?tom=la'],
+  ])('conceito %s é do nível 3, está no nível e abre %s', (id, tool) => {
+    const data = concepts.find((c) => c.id === id)?.data as any;
+    expect(data).toMatchObject({ level: 3, tool });
+    expect(toolProblem(tool)).toBeNull();
+    const cited = Object.values<any>(levels.find((l) => l.data.level === 3)?.data.tracks ?? {}).flatMap((t) => t.conceptIds);
+    expect(cited).toContain(id);
+  });
+
+  it('nível 3: metrônomo no andamento do texto, com swing no shuffle, e a base de 12 compassos', () => {
+    const tracks = levels.find((l) => l.data.level === 3)?.data.tracks;
+    const tools = (track: string) => tracks?.[track].criterion.tools.map((t: any) => t.tool);
+    expect(tools('acordes-ritmo')).toEqual(['metronomo?bpm=70&sub=2&swing=67', 'blues?tom=la&quick=1']);
+    const [metronome, tuner, backing] = tools('riffs-solo');
+    expect([metronome, tuner]).toEqual(['metronomo?bpm=80&sub=2', 'afinador']);
+    expect(url(toolPath(backing))).toBe(
+      bluesBuilderHref({ tonic: 'la', chords: 'setima', quick: true, ending: 'turnaround' }, 80),
+    );
+  });
+
+  /** `src` de cada `<Tab>` do corpo MDX. */
+  const tabsOf = (body: string) => [...body.matchAll(/<Tab\b[^>]*?\bsrc="([^"]*)"/g)].map((m) => m[1]!);
+
+  it('toda <Tab> de conceito tem src legível pelo teste e passa no parseTab', () => {
+    const bad = conceptBodies.flatMap(({ id, body }) => {
+      const tabs = tabsOf(body);
+      if (tabs.length !== (body.match(/<Tab\b/g) ?? []).length) return [`${id}: <Tab> sem src="..."`];
+      return tabs.flatMap((src) => {
+        try {
+          parseTab(src, 6);
+          return [];
+        } catch (e) {
+          return [`${id}: ${(e as Error).message}`];
+        }
+      });
+    });
+    expect(bad).toEqual([]);
+  });
+
+  it.each([
+    ['pentatonica-menor', 'pentatonica-menor'],
+    ['escala-blues', 'blues'],
+  ] as [string, ScaleTypeId][])('a tab de %s é o desenho 1 em Lá, subindo e descendo', (id, type) => {
+    const tuning = getTuning('padrao')!;
+    const tonic = parseNote('A')!;
+    const [src, ...rest] = tabsOf(conceptBodies.find((c) => c.id === id)?.body ?? '');
+    expect(src).toBeDefined();
+    expect(rest).toEqual([]);
+    const played = parseTab(src!, 6).flatMap((c) =>
+      c.kind === 'beat' ? c.notes.map((n) => ({ string: 6 - n.string, fret: n.fret as number })) : [],
+    );
+    const allowed = new Set(scaleNotes(tonic, type).map(toPitchClass));
+    expect(played.filter((p) => !allowed.has(((tuning.strings[p.string]! + p.fret) % 12) as any))).toEqual([]);
+    const up = scaleShapes(tuning, tonic, type)[0]!.positions.map(({ string, fret }) => ({ string, fret }));
+    const down = [...up].reverse();
+    // a nota do topo pode soar uma vez só ou abrir a descida
+    expect([
+      [...up, ...down],
+      [...up, ...down.slice(1)],
+    ]).toContainEqual(played);
+  });
+
+  it('os desenhos citados em fa-pequeno são a digitação 4 de F e de F7M', () => {
+    const fourth = (q: 'maior' | '7m') => generateVoicings(parseNote('F')!, q, getTuning('padrao')!)[3];
+    expect(fourth('maior')).toMatchObject({ frets: [null, null, 3, 2, 1, 1], fingers: [null, null, 4, 3, 1, 2] });
+    expect(fourth('7m')).toMatchObject({ frets: [null, null, 3, 2, 1, 0], fingers: [null, null, 3, 2, 1, 0] });
   });
 
   it('related de conceito aponta para conceitos existentes', () => {
