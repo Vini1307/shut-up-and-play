@@ -14,7 +14,7 @@ import {
 } from '../../../src/quiz/levels34';
 import { makeRng } from '../../../src/quiz/rng';
 import type { QuizQuestion } from '../../../src/quiz/types';
-import { chordNotes, parseChordSymbol, parseNote, toPitchClass, type SpelledNote } from '../../../src/theory';
+import { chordNotes, parseChordSymbol, parseNote, scaleNotes, toPitchClass, type SpelledNote } from '../../../src/theory';
 import { chordsOf, midisOf } from './audio';
 
 const rng = makeRng(7);
@@ -182,6 +182,31 @@ describe('nível 4: teoria', () => {
     // o erro clássico, a mesma letra sem o acidente, sempre aparece
     expect(labels(q)).toContain('Fá (F)');
     expect(answerLabel(missingNoteQuestion(n('F'), 4, rng))).toBe('Si♭ (B♭)');
+  });
+
+  it('nota que falta: o acidente não entrega a resposta', () => {
+    const altered = (note: SpelledNote) => note.alt !== 0;
+    for (const tonic of ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'Bb', 'Eb', 'Ab']) {
+      const scale = scaleNotes(n(tonic), 'maior');
+      const scalePcs = new Set(scale.map(toPitchClass));
+      for (const step of [2, 3, 4, 5, 6, 7] as const) {
+        for (let seed = 1; seed <= 200; seed++) {
+          const q = missingNoteQuestion(n(tonic), step, makeRng(seed));
+          const context = `${q.prompt} ${labels(q).join(' | ')}`;
+          const answer = n(q.answer);
+          const wrong = q.options.filter((o) => o.value !== q.answer).map((o) => n(o.value));
+          expect(wrong, context).toHaveLength(3);
+          expect(new Set([answer, ...wrong].map(toPitchClass)).size, context).toBe(4);
+          expect(wrong.some((w) => scalePcs.has(toPitchClass(w))), context).toBe(false);
+          // Mi em Si maior e Dó em Lá♭ maior não têm: só caberia Mi♯ ou Dó♭, grafias raras de Fá e Si
+          const noSameLetter = (tonic === 'B' && step === 4) || (tonic === 'Ab' && step === 3);
+          expect(wrong.some((w) => w.letter === answer.letter), context).toBe(!noSameLetter);
+          // Dó maior já tem as 7 notas naturais: fora da escala só há notas com acidente
+          const alike = wrong.some((w) => altered(w) === altered(answer));
+          expect(alike, context).toBe(tonic !== 'C');
+        }
+      }
+    }
   });
 
   it('acorde do grau', () => {

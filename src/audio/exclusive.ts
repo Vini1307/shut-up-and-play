@@ -8,8 +8,8 @@ let current: AbortController | null = null;
 let requested: AbortSignal | null = null;
 
 /**
- * Cala o som exclusivo anterior e roda `request`, que deve chamar `playNotes` de forma síncrona.
- * `silence` cala só este som: se outro já tomou o lugar, não faz nada.
+ * Cala o som exclusivo anterior e roda `request`, que deve chamar `playNotes` ou `playChords` de
+ * forma síncrona. `silence` cala só este som: se outro já tomou o lugar, não faz nada.
  */
 export function playExclusive<T>(request: () => T): { result: T; silence: () => void } {
   current?.abort();

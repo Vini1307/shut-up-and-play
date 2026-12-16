@@ -176,6 +176,15 @@ const TONICS: readonly SpelledNote[] = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'Bb',
 /** Armaduras só até 3 acidentes. */
 const SIGNATURE_TONICS = TONICS.filter((t) => keyAccidentalCount(t, 'maior') <= 3);
 
+/**
+ * Fá escrito Mi♯ e Dó escrito Si♯; `null` para as outras notas. Em Si maior, todas as notas de fora
+ * da escala são naturais: só esta grafia dá uma opção errada com sustenido.
+ */
+function whiteKeySharp(n: SpelledNote): SpelledNote | null {
+  if (n.alt !== 0) return null;
+  return n.letter === 'F' ? { letter: 'E', alt: 1 } : n.letter === 'C' ? { letter: 'B', alt: 1 } : null;
+}
+
 export function missingNoteQuestion(tonic: SpelledNote, step: Exclude<Step, 1>, rng: Rng): QuizQuestion {
   const scale = scaleNotes(tonic, 'maior');
   const answer = scale[step - 1]!;
@@ -183,16 +192,24 @@ export function missingNoteQuestion(tonic: SpelledNote, step: Exclude<Step, 1>, 
   const inScale = new Set(scale.map(toPitchClass));
   // As notas da escala já estão no enunciado: só as 5 de fora enganam, as mais próximas primeiro.
   // Com a letra da resposta (Fá no lugar de Fá♯) quando dá: é o erro clássico.
-  const others = shuffle(rng, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6])
+  const outside = shuffle(rng, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6])
     .sort((a, b) => Math.abs(a) - Math.abs(b))
     .map((d) => pcOf(answerPc + d))
     .filter((pc) => !inScale.has(pc))
-    .slice(0, 3)
     .map(
       (pc) =>
         (['sharp', 'flat'] as const).map((p) => spellPitchClass(pc, p)).find((n) => n.letter === answer.letter) ??
         spellInKey(pc, tonic, 'maior'),
     );
+  // Ter ou não acidente não pode entregar a resposta: uma opção errada é como ela.
+  const isAlike = (n: SpelledNote) => (n.alt !== 0) === (answer.alt !== 0);
+  let others = outside.slice(0, 3);
+  if (!others.some(isAlike)) {
+    const far = outside.slice(2);
+    const alike = far.find(isAlike) ?? (answer.alt > 0 ? far.map(whiteKeySharp).find((n) => n !== null) : null);
+    // Só Dó maior fica sem: já tem as 7 notas naturais, e fora dela só há notas com acidente.
+    if (alike) others = [...outside.slice(0, 2), alike];
+  }
   const previous = scale[step - 2]!;
   const semitones = pcOf(answerPc - toPitchClass(previous));
   const shown = scale.map((n, i) => (i === step - 1 ? '__' : notePt(n)));
