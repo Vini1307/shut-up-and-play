@@ -113,7 +113,7 @@ Regras:
 - Biblioteca por `import()` dinâmico; wasm, loader e modelo por `?url` do Vite, passados direto como `WasmFileset` (sem `FilesetResolver`, que procuraria a versão sem SIMD). `runningMode: 'VIDEO'`, `numHands: 2`, delegate GPU e, se falhar, CPU. No máximo 30 detecções por segundo; se uma passar de 25 ms, esperar o dobro do tempo dela antes da próxima (o gesto precisa soar rápido sem travar a página).
 - Vídeo `facingMode: 'user'`, 640×480, `playsInline muted`, espelhado só no CSS. O rótulo `Left`/`Right` da biblioteca já é a mão real da pessoa em quadro não espelhado (conferido com as fotos).
 - Seguir `useMicPitch` em: tentativa cancelável, soltar em `visibilitychange`, faixa encerrada e desmontagem, `keepScreenOn`.
-- A seção é um `<details>` "Modo Maestro" abaixo do montador. Antes de ativar, dizer: o que faz; que funciona melhor no computador; que baixa cerca de 11 MB na primeira vez; "A imagem da câmera é analisada no seu aparelho e não sai dele."; e a tabela dos gestos com desenho dos dedos em SVG próprio (não depender só de emoji) e texto.
+- A seção é um `<details>` "Modo Maestro" abaixo do montador. Antes de ativar, dizer: o que faz; que funciona melhor no computador; que baixa cerca de 9 MB na primeira vez; "A imagem da câmera é analisada no seu aparelho e não sai dele."; e a tabela dos gestos com desenho dos dedos em SVG próprio (não depender só de emoji) e texto.
 - Ativo: vídeo com os pontos das mãos por cima, acorde atual grande com grau, tipo e volume em texto, diagrama do acorde, guia do próximo gesto e "Parar câmera". Trocar o acorde não deve despejar anúncios no leitor de tela: só o estado da câmera usa `role="status"`.
 - Som: mesmas digitações do montador (`firstVoicing`, exportar e reusar).
 

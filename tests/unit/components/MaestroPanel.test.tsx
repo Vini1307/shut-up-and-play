@@ -115,7 +115,7 @@ describe('MaestroPanel antes de ativar', () => {
   it('diz o que faz, onde funciona melhor, quanto baixa e que a imagem não sai do aparelho', () => {
     open();
     expect(panel().getByText('A imagem da câmera é analisada no seu aparelho e não sai dele.')).toBeTruthy();
-    expect(panel().getByText(/cerca de 11 MB/)).toBeTruthy();
+    expect(panel().getByText(/cerca de 9 MB/)).toBeTruthy();
     expect(panel().getByText(/melhor no computador/)).toBeTruthy();
   });
 

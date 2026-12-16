@@ -300,7 +300,7 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
               Levante os dedos na frente da câmera e o acorde toca: uma mão escolhe o acorde, a outra cuida do volume.
             </li>
             <li>Funciona melhor no computador, com boa luz e as duas mãos dentro da imagem.</li>
-            <li>Na primeira vez, baixa cerca de 11 MB.</li>
+            <li>Na primeira vez, baixa cerca de 9 MB.</li>
             {ios && <li>No iPhone, desligue o modo silencioso para ouvir.</li>}
             <li>
               <strong>A imagem da câmera é analisada no seu aparelho e não sai dele.</strong>
