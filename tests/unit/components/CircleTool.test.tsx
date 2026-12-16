@@ -164,30 +164,29 @@ describe('CircleTool', () => {
     expect(keyName()).toBe('Lá♭ maior (A♭)');
   });
 
-  it('em todo tom: montador canônico com o tom e o modo, e escala na grafia da página', () => {
+  // um teste por tom: os 30 juntos passam do tempo limite com a máquina ocupada
+  const KEYS = (['maior', 'menor'] as const).flatMap((mode) =>
+    keyTonics(mode).map((tonic) => ({ tonic, mode, name: `${notePt(tonic)} ${mode}` })),
+  );
+  it.each(KEYS)('$name: montador canônico com o tom e o modo, e escala na grafia da página', ({ tonic, mode }) => {
     const fallback: ProgressionState = { tonic: parseNote('C')!, mode: 'maior', bars: [['I']], bpm: 80 };
     const progressions = {
       maior: ['I-IV-V-I', 'I-V-vi-IV', 'ii7-V7-I7M-I7M'],
       menor: ['i-iv-v-i', 'i-VI-III-VII', 'i-VII-VI-VII'],
     };
-    for (const mode of ['maior', 'menor'] as const) {
-      for (const tonic of keyTonics(mode)) {
-        visit(circleSearch({ tonic, mode }));
-        render(<CircleTool />);
-        const hrefs = screen.getAllByRole('link').map((a) => new URL(a.getAttribute('href')!, 'http://x'));
-        const builder = hrefs.filter((h) => h.pathname.endsWith('/campo-harmonico/'));
-        expect(builder.map((h) => h.searchParams.get('p'))).toEqual(progressions[mode]);
-        for (const h of builder) {
-          const { state, canonicalSearch } = readProgressionState(h.search, fallback);
-          expect(canonicalSearch).toBeNull();
-          expect(state).toMatchObject({ tonic, mode, bpm: 80 });
-        }
-        const root = ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(tonic))!;
-        const scale = screen.getByRole('link', { name: /^Ver a escala de / });
-        expect(scale.getAttribute('href')).toMatch(new RegExp(`/escalas/${root.slug}/${mode}/$`));
-        expect(scale.textContent).toContain(`${notePt(root.note)} ${mode}`);
-        cleanup();
-      }
+    visit(circleSearch({ tonic, mode }));
+    render(<CircleTool />);
+    const hrefs = screen.getAllByRole('link').map((a) => new URL(a.getAttribute('href')!, 'http://x'));
+    const builder = hrefs.filter((h) => h.pathname.endsWith('/campo-harmonico/'));
+    expect(builder.map((h) => h.searchParams.get('p'))).toEqual(progressions[mode]);
+    for (const h of builder) {
+      const { state, canonicalSearch } = readProgressionState(h.search, fallback);
+      expect(canonicalSearch).toBeNull();
+      expect(state).toMatchObject({ tonic, mode, bpm: 80 });
     }
+    const root = ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(tonic))!;
+    const scale = screen.getByRole('link', { name: /^Ver a escala de / });
+    expect(scale.getAttribute('href')).toMatch(new RegExp(`/escalas/${root.slug}/${mode}/$`));
+    expect(scale.textContent).toContain(`${notePt(root.note)} ${mode}`);
   });
 });
