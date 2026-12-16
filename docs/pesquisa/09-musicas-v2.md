@@ -441,3 +441,65 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 
 - **Alice In Chains – Nutshell (add9): APROVADA.** [UG](https://tabs.ultimate-guitar.com/tab/alice-in-chains/nutshell-chords-127561): Em, Half-Step Down, verso Cadd9, Em7, G, D. [Hooktheory](https://www.hooktheory.com/theorytab/view/alice-in-chains/nutshell): Ré♯ menor, verso B(add9), D#m7, F#, C#, que são os mesmos acordes meio tom abaixo. [BigBassTabs](https://bigbasstabs.com/alice_in_chains_bass_tabs/nutshell.html): "Tune down 1/2 step".
 - **TK – unravel (sus4): APROVADA.** [U-FRET](https://www.ufret.jp/song.php?data=14589): E♭maj7, Fsus4, F, Gm. [Hooktheory](https://www.hooktheory.com/theorytab/view/tk/unravel): G minor, refrão Ebmaj7, Fsus4, F, Gm7. [Wikipedia](https://en.wikipedia.org/wiki/Unravel_(TK_song)): Sol menor. Afinação: Standard escrita no [UG, tab em Gm](https://tabs.ultimate-guitar.com/tab/misc-cartoons/tokyo-ghoul-unravel-tabs-1746861), que usa capo 3; implícita no U-FRET.
+
+## F. Nível 6 da trilha: afinação grave, palhetada rápida, pinch harmonic e andaluza
+
+Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi conferido de ouvido. Aqui, tom e afinação precisam estar **escritos** em 2 sites diferentes cada um.
+
+**Não abriram:** Sweetwater, Fender, Reverb, Cifra Club e Musicnotes (403); Eat Sleep Guitar Repeat (sem resposta); PressReader (página vazia). Não contam como fonte e não contornamos o bloqueio.
+
+### F1. Pantera – Cowboys from Hell: APROVADA (palhetada rápida e pinch harmonic)
+
+- **Playlist:** sim. **Tom:** Mi menor. **Afinação:** padrão. **Trecho:** riff da intro; riff com pinch harmonics.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [Lick Library: música](https://www.licklibrary.com/learn/lessons/pantera/cowboys-from-hell) | lição | notas da escala de Mi menor | "rooted in the E Standard tuning" | |
+| [MusicRadar](https://www.musicradar.com/artists/no-pro-tools-no-tricks-or-whistles-we-as-a-band-helped-change-the-production-of-heavy-metal-records-with-one-song-pantera-reinvented-their-sound-to-become-one-of-the-most-influential-metal-bands-of-all-time) | artigo | escala blues de Mi menor | "in standard tuning" | riff por volta da casa 12 e depois na posição aberta |
+| [UG 5905456](https://tabs.ultimate-guitar.com/tab/pantera/cowboys-from-hell-tabs-5905456) | tab | campo "E" | E A D G B E; manda descer 1/4 de tom para tocar junto com o disco | intro e riff |
+| [Lick Library: curso](https://www.licklibrary.com/learn/lessons/pantera/pantera-cowboys-from-hell) | lição | "E Dorian" | não fala | palhetada alternada, palm mute e pinch harmonics |
+| [Guitar World](https://www.guitarworld.com/lessons/how-to-play-pantera-cowboys-from-hell) | lição | escala blues de Mi menor | não fala | riff |
+
+- Os pinch harmonics também estão marcados em duas tabs do UG (174710 e 5253), no riff em Mi.
+- **Divergências:** a tab 150846 do UG diz Drop D; todas as outras lidas dizem padrão. O campo "E" do UG e o "E Dorian" do curso têm a mesma tônica.
+
+### F2. Dick Dale – Misirlou: APROVADA (tremolo picking)
+
+- **Playlist:** não está nos CSV. **Tom:** Mi. **Afinação:** padrão. **Trecho:** tema da intro, na corda 6.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [MusicRadar](https://www.musicradar.com/how-to/learn-how-to-play-dick-dales-iconic-misirlou-guitar-riff) | lição | dupla harmônica maior de Mi: E F G♯ A B C D♯ | "standard tuning", E A D G B E | semicolcheias na corda 6 |
+| [UG 93843](https://tabs.ultimate-guitar.com/tab/dick-dale/misirlou-tabs-93843) | tab | E (escrito) | Standard (escrita) | o tema |
+| [Premier Guitar](https://www.premierguitar.com/lessons/beginner/beginners-guide-to-surf-guitar) | lição | dupla harmônica de Mi | não fala | tremolo picking |
+
+- A escala difere do frígio dominante só na 7ª (Ré♯, e não Ré). Por isso a música não é exemplo do conceito de frígio dominante.
+
+### F3. System Of A Down – Toxicity: APROVADA (Drop C)
+
+- **Playlist:** sim. **Tom:** Dó menor. **Afinação:** Drop C. **Trecho:** intro, **C5 – E♭5**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG 2919](https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-tabs-2919) | tab | não escreve | Drop C, C G C F A D | corda 5 casa 5 com corda 4 casa 7; depois 8 e 10 (C5 e E♭5) |
+| [Lick Library](https://www.licklibrary.com/learn/lessons/system-of-a-down/toxicity) | lição | não escreve | "Drop C Tuning" | |
+| [Guitar Gear Finder](https://guitargearfinder.com/guides/drop-c-tuning/) | artigo | não escreve | o álbum inteiro em Drop C | |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/system-of-a-down/toxicity) | wiki | Dó menor | não fala | intro C5, E♭5 |
+| [UG 799316](https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-chords-799316) | cifra | Cm (escrito) | Standard: cifra de acordes, não a afinação do disco | Cm, E♭, B♭ |
+
+- Nenhuma fonte traz sozinha tom e afinação: o tom vem de Hooktheory e UG; o Drop C, de UG, Lick Library e Guitar Gear Finder. As casas da tab em Drop C dão os acordes do tom escrito, o que liga os dois.
+- **Divergência antiga:** a pesquisa 08 anotou que o tom divergia entre o UG e o Cifra Club. O Cifra Club hoje bloqueia e não foi relido.
+- Outra cifra do UG (1008226) usa Am com capotraste na casa 3, que soa Dó menor.
+
+### F4. Dire Straits – Sultans of Swing: exemplo novo (andaluza)
+
+- Já estava no site, com fontes próprias. O verso Dm–C–B♭–A é a cadência andaluza em Ré menor. O [Hooktheory](https://www.hooktheory.com/theorytab/view/dire-straits/sultans-of-swing) confirma Ré menor e os quatro acordes.
+
+### F5. Reprovadas
+
+- **Rage Against The Machine – Killing in the Name** (Drop D): a afinação está escrita em vários sites, mas o tom não fecha. O UG escreve "D", o Hooktheory muda entre Ré frígio, frígio dominante e Ré menor, e o GuitarZone escreve Mi menor.
+- **System Of A Down – Chop Suey!** (Drop C): o UG diz Drop C; o GuitarZone, E♭ e Dó♯ menor; o Hooktheory, Sol menor e frígio.
+- **Slipknot – Duality** (Drop B): Dó♯ menor no UG, Si frígio no Hooktheory.
+- **Korn – Blind** (7 cordas): nenhuma fonte lida escreve o tom.
+- **Deftones – My Own Summer:** só o UG abriu; o Hooktheory não tem a música.
+- **Chug em semicolcheias:** nenhuma música com tom e afinação escritos em 2 sites. O conceito fica sem música.

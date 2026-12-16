@@ -36,6 +36,7 @@ examples:
 conceptIds:
   - exercicio-cromatico
   - contar-colcheias
+  - palhetada-alternada-rapida
 related:
   - downpicking
   - tremolo-picking

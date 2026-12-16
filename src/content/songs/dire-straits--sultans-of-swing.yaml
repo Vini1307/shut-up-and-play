@@ -16,6 +16,10 @@ examples:
   - conceptId: menor-harmonica
     section: verso (Dm–C–B♭–A), com o V maior
     level: 6
+  - conceptId: cadencia-andaluza
+    section: verso (Dm–C–B♭–A)
+    level: 6
+    training: "acordes do verso em batida (Dm–C–B♭–A)"
 fromPlaylist: true
 searchTerms: [dire straits sultans of swing]
 progression:

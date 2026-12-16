@@ -1,0 +1,117 @@
+level: 6
+name: Peso e escalas exóticas
+tracks:
+  acordes-ritmo:
+    items:
+      - "Afinações graves: Drop D, Drop C e Drop B (C e B são opcionais)"
+      - Chug em semicolcheias com palm mute
+      - Cadência andaluza
+    conceptIds: [afinacoes-graves, chug-em-semicolcheias, cadencia-andaluza]
+    criterion:
+      id: n6-acordes-ritmo
+      text: "Chug em semicolcheias com palm mute em Drop D, alternando com power chord de um dedo, 4 compassos a 100 BPM; cadência andaluza (Am–G–F–E), 1 acorde por compasso, 4 voltas a 80 BPM."
+      bpm: 100
+      tools:
+        - label: Abrir metrônomo em semicolcheias a 100 BPM
+          tool: metronomo?bpm=100&sub=4
+        - label: Abrir a cadência andaluza a 80 BPM
+          tool: campo-harmonico?tom=la&modo=menor&p=i-VII-VI-V&bpm=80
+        - label: Ver o Drop D
+          tool: afinacoes/drop-d
+      kind: execucao
+  riffs-solo:
+    items:
+      - Palhetada alternada rápida e tremolo picking
+      - Pinch harmonic
+      - Menor harmônica em 1 posição
+      - Frígio dominante em 1 posição
+    conceptIds: [palhetada-alternada-rapida, pinch-harmonic, menor-harmonica, frigio-e-frigio-dominante]
+    criterion:
+      id: n6-riffs-solo
+      text: "Tremolo picking (palhetada alternada) em uma nota, 30 segundos em semicolcheias a 120 BPM; menor harmônica e frígio dominante em 1 posição, em colcheias a 90 BPM."
+      bpm: 120
+      tools:
+        - label: Abrir metrônomo em semicolcheias a 120 BPM
+          tool: metronomo?bpm=120&sub=4
+        - label: Abrir metrônomo em colcheias a 90 BPM
+          tool: metronomo?bpm=90&sub=2
+        - label: Ver a menor harmônica de Lá
+          tool: escalas/la/menor-harmonica
+      kind: execucao
+  teoria:
+    items:
+      - Menor natural × harmônica, e o V maior
+      - Frígio × frígio dominante
+      - De onde vem o frígio dominante
+    conceptIds: [menor-harmonica, frigio-e-frigio-dominante, cadencia-andaluza]
+    criterion:
+      id: n6-teoria
+      text: "Perguntas como \"qual nota muda da menor natural para a harmônica?\" e \"de qual menor harmônica vem o frígio dominante de Mi?\"."
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10
+  ouvido:
+    items:
+      - Menor natural, menor harmônica e frígio
+      - 2ª menor × 2ª maior
+    conceptIds: [ouvir-escalas-menores]
+    criterion:
+      id: n6-ouvido
+      text: "Distinguir menor natural, menor harmônica e frígio; 2ª menor × 2ª maior."
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10
+training:
+  warmup:
+    - id: n6-aquecimento-menor-harmonica
+      goal: "Menor harmônica de Lá, desenho 1"
+      how: "Toque o desenho 1, entre as casas 5 e 10: suba da corda 6 até a 1 e volte. Use colcheias e palhetada alternada. Atenção à corda 4: as casas são 6, 7 e 9. A mão anda 1 casa nas cordas finas."
+      metronome: bpm=90&sub=2
+      tool:
+        label: Ver a menor harmônica de Lá
+        tool: escalas/la/menor-harmonica
+      conceptId: menor-harmonica
+  chords:
+    - id: n6-acordes-andaluza
+      goal: "Cadência andaluza: Am – G – F – E"
+      how: "Toque um acorde por compasso, sem parar na troca. Nos desenhos comuns, só o F pede pestana, na casa 1. Se ela falhar, troque pelo F pequeno. O último é E maior, e não Em: é ele que chama o Am de volta."
+      metronome: bpm=80
+      tool:
+        label: Abrir a cadência andaluza
+        tool: campo-harmonico?tom=la&modo=menor&p=i-VII-VI-V&bpm=80
+      conceptId: cadencia-andaluza
+    - id: n6-acordes-chug
+      goal: "Chug em Drop D com power chord de um dedo"
+      how: "Afine a corda 6 em Ré (Drop D). Toque 3 tempos de corda 6 solta, abafada, com 4 notas por clique. No 4º tempo, solte a palma e deite um dedo nas cordas 6, 5 e 4: casa 3 num compasso, casa 5 no outro. Repita até somar 4 compassos."
+      metronome: bpm=100&sub=4
+      tool:
+        label: Ver o Drop D
+        tool: afinacoes/drop-d
+      conceptId: chug-em-semicolcheias
+  technique:
+    - id: n6-tecnica-tremolo
+      goal: "Tremolo picking: 30 segundos na mesma nota"
+      how: "Escolha uma nota, como a casa 5 da corda 3. Toque 4 notas por clique, baixo e cima, sem parar. São 15 compassos de 4 tempos. Se o braço endurecer, pare, solte a mão e recomece mais devagar."
+      metronome: bpm=120&sub=4
+      tool:
+        label: Ver o tremolo picking
+        tool: tecnicas/tremolo-picking
+      conceptId: palhetada-alternada-rapida
+    - id: n6-tecnica-frigio-dominante
+      goal: "Frígio dominante de Mi, desenho 1"
+      how: "Na afinação padrão, suba e desça o desenho 1, da corda solta até a casa 5, em colcheias. Na corda 6, são a solta, a casa 1 e a casa 4. Termine sempre no Mi, para ouvir o descanso."
+      metronome: bpm=90&sub=2
+      tool:
+        label: Ver o frígio dominante de Mi
+        tool: escalas/mi/frigio-dominante
+      conceptId: frigio-e-frigio-dominante
+    - id: n6-tecnica-pinch
+      goal: "Pinch harmonic na casa 7 da corda 3"
+      how: "Toque uma nota normal e uma com pinch harmonic, uma por clique. Mude o lugar da mão da palheta aos poucos, do braço para a ponte, até o grito sair. Achou? Repita 8 vezes no mesmo ponto."
+      metronome: bpm=60
+      tool:
+        label: Ver o pinch harmonic
+        tool: tecnicas/pinch-harmonic
+      conceptId: pinch-harmonic

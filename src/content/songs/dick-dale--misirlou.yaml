@@ -1,0 +1,26 @@
+titleOriginal: Misirlou
+artist: Dick Dale
+genre: rock
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: palhetada-alternada-rapida
+    section: tema da intro, em tremolo picking
+    level: 6
+    training: tema da intro na corda 6, bem devagar
+version: estudio
+fromPlaylist: false
+searchTerms: [dick dale misirlou, miserlou, pulp fiction, surf music]
+sources:
+  - title: "MusicRadar: como tocar o riff de Misirlou (E A D G B E, escala de Mi)"
+    url: "https://www.musicradar.com/how-to/learn-how-to-play-dick-dales-iconic-misirlou-guitar-riff"
+    kind: licao
+  - title: "Ultimate Guitar: Misirlou Tab (Standard, key E)"
+    url: "https://tabs.ultimate-guitar.com/tab/dick-dale/misirlou-tabs-93843"
+    kind: tab
+  - title: "Premier Guitar: Beginner's Guide to Surf Guitar (escala e tremolo picking)"
+    url: "https://www.premierguitar.com/lessons/beginner/beginners-guide-to-surf-guitar"
+    kind: licao
+verified: true
+notes: "Fora da playlist, escolhida para o tremolo picking. Tom de Mi, afinação padrão. O tema fica quase todo na corda 6, com 4 notas por tempo. As notas são Mi, Fá, Sol♯, Lá, Si, Dó e Ré♯: o frígio dominante de Mi com a 7ª mais alta. As lições chamam essa escala de dupla harmônica."

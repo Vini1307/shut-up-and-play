@@ -7,6 +7,7 @@ commonMistake: "Tocar na corda 6 as notas da padrão sem ajustar. Nessa corda, t
 conceptIds:
   - drop-d
   - power-chord
+  - afinacoes-graves
 related:
   - padrao
   - drop-c-sustenido

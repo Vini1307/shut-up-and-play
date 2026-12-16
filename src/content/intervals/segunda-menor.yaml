@@ -17,6 +17,8 @@ references:
     where: "o começo da melodia"
     direction: desce
     source: "https://en.wikipedia.org/wiki/Interval_recognition"
+conceptIds:
+  - ouvir-escalas-menores
 related:
   - segunda-maior
   - setima-maior

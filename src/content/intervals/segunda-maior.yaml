@@ -17,6 +17,8 @@ references:
     where: "o começo da melodia"
     direction: desce
     source: "https://www.musicca.com/interval-song-chart"
+conceptIds:
+  - ouvir-escalas-menores
 related:
   - segunda-menor
   - setima-menor

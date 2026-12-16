@@ -33,6 +33,8 @@ examples:
         url: "https://www.guitarworld.com/lessons/techniques/pinch-harmonics"
       - title: "Gearnews: Pinch harmonics"
         url: "https://www.gearnews.com/pinch-harmonics-jaw-dropping-guitar-screams/"
+conceptIds:
+  - pinch-harmonic
 related:
   - vibrato
   - palm-mute

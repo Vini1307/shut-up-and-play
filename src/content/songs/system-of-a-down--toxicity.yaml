@@ -1,0 +1,33 @@
+titleOriginal: Toxicity
+artist: System Of A Down
+genre: nu-metal
+key: Cm
+tuning: drop-c
+capo: 0
+examples:
+  - conceptId: afinacoes-graves
+    section: intro (C5–E♭5)
+    level: 6
+    # Drop C é opcional no nível: o treino não manda trocar de afinação
+    training: false
+version: estudio
+fromPlaylist: true
+searchTerms: [system of a down toxicity, soad]
+progression:
+  - section: intro
+    chords: [C5, Eb5]
+sources:
+  - title: "Ultimate Guitar: Toxicity Tab (Drop C)"
+    url: "https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-tabs-2919"
+    kind: tab
+  - title: "Lick Library: Toxicity (Drop C)"
+    url: "https://www.licklibrary.com/learn/lessons/system-of-a-down/toxicity"
+    kind: licao
+  - title: "Hooktheory: Toxicity (C minor, intro C5–E♭5)"
+    url: "https://www.hooktheory.com/theorytab/view/system-of-a-down/toxicity"
+    kind: wiki
+  - title: "Ultimate Guitar: Toxicity Chords (key Cm)"
+    url: "https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-chords-799316"
+    kind: cifra
+verified: true
+notes: "Dó menor, em Drop C. Na intro, os power chords são tocados corda por corda: corda 5 na casa 5 com corda 4 na casa 7, e depois casas 8 e 10. A cifra do Ultimate Guitar está escrita para a afinação padrão, com os mesmos acordes."
