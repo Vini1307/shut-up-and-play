@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { blockStorage } from '../fixtures/storage';
 
 beforeEach(() => {
   localStorage.clear();
   vi.resetModules();
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => vi.unstubAllGlobals());
 
 describe('persist', () => {
   // parse que lança recusa o valor inteiro
@@ -31,14 +32,11 @@ describe('persist', () => {
 
   it('readJSON/writeJSON não propagam exceções do localStorage', async () => {
     const { readJSON, writeJSON } = await import('../../../src/stores/persist');
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('SecurityError');
-    });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('QuotaExceeded');
-    });
+    const blocked = blockStorage();
     expect(readJSON('sup:x', schema, { a: 1 })).toEqual({ a: 1 });
     expect(() => writeJSON('sup:x', { a: 3 })).not.toThrow();
+    expect(blocked.getItem).toHaveBeenCalledWith('sup:x');
+    expect(blocked.setItem).toHaveBeenCalledWith('sup:x', '{"a":3}');
   });
 
   it('isRecord e oneOf', async () => {

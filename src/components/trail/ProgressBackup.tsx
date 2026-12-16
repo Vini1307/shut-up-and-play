@@ -40,7 +40,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
 function describe({ criteria, quizRounds, trainingDays }: BackupSummary): string {
   const quiz = count(quizRounds, 'rodada de quiz', 'rodadas de quiz');
-  return `${count(criteria, 'critério', 'critérios')}, ${quiz} e ${count(trainingDays, 'dia de treino', 'dias de treino')}`;
+  return `${count(criteria, 'critério marcado', 'critérios marcados')}, ${quiz} e ${count(trainingDays, 'dia de treino', 'dias de treino')}`;
 }
 
 function download() {
@@ -109,7 +109,11 @@ export function ProgressBackup() {
           hidden
           onChange={(e) => {
             const file = e.currentTarget.files?.[0];
-            if (file) void openFile(file).then(setView);
+            if (file) {
+              // tira o aviso antes: com o mesmo problema de novo, ele volta a ser anunciado
+              setView({ kind: 'idle' });
+              void openFile(file).then(setView);
+            }
             // vazio de novo, para o mesmo arquivo poder ser escolhido outra vez
             e.currentTarget.value = '';
           }}

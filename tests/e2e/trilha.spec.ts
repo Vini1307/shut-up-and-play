@@ -303,7 +303,7 @@ test.describe('salvar e restaurar o progresso', () => {
     const input = section.locator('input[type="file"]');
     await expect(section.locator('astro-island:not([ssr])')).toHaveCount(1);
     await input.setInputFiles(upload);
-    await expect(section.getByText('O arquivo tem 1 critério, 0 rodadas de quiz e 0 dias de treino.')).toBeVisible();
+    await expect(section.getByText('O arquivo tem 1 critério marcado, 0 rodadas de quiz e 0 dias de treino.')).toBeVisible();
     await section.getByRole('button', { name: 'Cancelar' }).click();
     expect(await stored(page)).toBe(before);
 
@@ -362,7 +362,7 @@ test.describe('salvar e restaurar o progresso', () => {
         }),
       ),
     );
-    await expect(section.getByText('O arquivo tem 0 critérios, 120 rodadas de quiz e 0 dias de treino.')).toBeVisible();
+    await expect(section.getByText('O arquivo tem 0 critérios marcados, 120 rodadas de quiz e 0 dias de treino.')).toBeVisible();
     // os dois botões aparecem sem rolar, acima da barra fixa
     const nav = page.getByRole('navigation', { name: 'Principal' });
     await expect(async () => {

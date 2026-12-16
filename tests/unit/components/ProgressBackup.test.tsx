@@ -105,8 +105,8 @@ describe('restaurar', () => {
   it('a prévia compara o arquivo com o que há aqui, recebe o foco e não muda nada', async () => {
     const box = await preview();
     expect(box.textContent).toContain('10/12/2026');
-    expect(within(box).getByText('O arquivo tem 2 critérios, 3 rodadas de quiz e 0 dias de treino.')).toBeTruthy();
-    expect(within(box).getByText('Aqui você tem 1 critério, 1 rodada de quiz e 1 dia de treino.')).toBeTruthy();
+    expect(within(box).getByText('O arquivo tem 2 critérios marcados, 3 rodadas de quiz e 0 dias de treino.')).toBeTruthy();
+    expect(within(box).getByText('Aqui você tem 1 critério marcado, 1 rodada de quiz e 1 dia de treino.')).toBeTruthy();
     expect(within(box).queryByText(/treino em andamento/)).toBeNull();
     expect(document.activeElement).toBe(box);
     expect(everything()).toBe(before);
@@ -178,6 +178,20 @@ describe('restaurar', () => {
     await screen.findByRole('alert');
     await preview();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each<[string, () => File]>([
+    ['de outro app', () => asFile('{"a":1}')],
+    ['grande demais', () => asFile('x'.repeat(1024 * 1024 + 1))],
+  ])('dois arquivos seguidos com o mesmo problema (%s): o aviso é novo, para ser lido outra vez', async (_name, bad) => {
+    choose(bad());
+    const first = await screen.findByRole('alert');
+    choose(bad());
+    await waitFor(() => {
+      const second = screen.getByRole('alert');
+      expect(second).not.toBe(first);
+      expect(second.textContent).toBe(first.textContent);
+    });
   });
 
   it('um arquivo ruim depois da prévia fecha a prévia', async () => {

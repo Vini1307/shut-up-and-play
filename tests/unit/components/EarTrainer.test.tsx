@@ -9,6 +9,7 @@ import { makeRng } from '../../../src/quiz/rng';
 import type { QuizQuestion } from '../../../src/quiz/types';
 import { $progress } from '../../../src/stores/progress';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
+import { watchStorage } from '../fixtures/storage';
 import { midisOf } from '../quiz/audio';
 
 // Nada toca no teste: o motor vira um espião.
@@ -326,13 +327,14 @@ describe('EarTrainer: rodada', () => {
 
   it('rodada perfeita não mostra "Para treinar mais:", e nada é gravado', async () => {
     const stored = JSON.stringify({ ...localStorage });
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setItem = watchStorage();
     render(<EarTrainer />);
     await click('Começar rodada');
     await answer(expected(), () => true);
     expect(screen.getByText('Você acertou 10 de 10')).toBeTruthy();
     expect(screen.queryByText('Para treinar mais:')).toBeNull();
     expect(setItem).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
     expect(JSON.stringify({ ...localStorage })).toBe(stored);
     expect($progress.get()).toEqual({ criteria: {}, quizzes: {} });
   });

@@ -18,13 +18,14 @@ export interface Progress {
 
 export const DEFAULT_PROGRESS: Progress = { criteria: {}, quizzes: {} };
 
-/** Registro cujos valores são todos arrays de `T`; qualquer item inválido descarta o registro. */
+/** Registro de arrays de `T`. Só sai o que é inválido: o item, ou a entrada em que nada se salva. */
 function recordOfArrays<T>(v: unknown, isItem: (x: unknown) => x is T): Record<string, T[]> {
   if (!isRecord(v)) return {};
   const out: Record<string, T[]> = {};
   for (const [k, list] of Object.entries(v)) {
-    if (!Array.isArray(list) || !list.every(isItem)) return {};
-    out[k] = list;
+    if (!Array.isArray(list)) continue;
+    const kept = list.filter(isItem);
+    if (kept.length > 0 || list.length === 0) out[k] = kept;
   }
   return out;
 }
@@ -39,8 +40,8 @@ function parseLastVisited(v: unknown): LastVisited | undefined {
 }
 
 /**
- * Valida o progresso salvo campo a campo: cada campo inválido cai no seu padrão;
- * algo que não é objeto vira o padrão inteiro.
+ * Valida o progresso salvo campo a campo: cada campo inválido cai no seu padrão, e dentro dos
+ * registros só o item inválido sai; algo que não é objeto vira o padrão inteiro.
  */
 export function parseProgress(raw: unknown): Progress {
   if (!isRecord(raw)) return { criteria: {}, quizzes: {} };

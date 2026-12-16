@@ -47,6 +47,26 @@ describe('ações de progresso', () => {
     expect(parseProgress({ criteria: { a: [1] } }).criteria).toEqual({});
   });
 
+  it('um item estragado não leva junto o resto do progresso', async () => {
+    localStorage.setItem(
+      'sup:progress:v1',
+      JSON.stringify({
+        criteria: { bom: ['2026-12-01'], misto: ['2026-12-01', 7, '2026-12-02'], ruim: [null], texto: 'x', vazio: [] },
+        quizzes: { bom: [1, 0.9], misto: [1, 'dez', 0.8], ruim: ['1'], objeto: {} },
+      }),
+    );
+    const m = await import('../../../src/stores/progress');
+    expect(m.$progress.get()).toEqual({
+      criteria: { bom: ['2026-12-01'], misto: ['2026-12-01', '2026-12-02'], vazio: [] },
+      quizzes: { bom: [1, 0.9], misto: [1, 0.8] },
+    });
+    // a próxima marcação grava por cima do que foi lido: o que era bom tem de continuar lá
+    m.saveQuizRound('bom', 1);
+    const saved = JSON.parse(localStorage.getItem('sup:progress:v1')!);
+    expect(saved.quizzes).toEqual({ bom: [1, 0.9, 1], misto: [1, 0.8] });
+    expect(saved.criteria.bom).toEqual(['2026-12-01']);
+  });
+
   it('relê quando outra aba grava, sem gravar de volta, e a próxima ação grava normalmente', async () => {
     const m = await import('../../../src/stores/progress');
     m.saveQuizRound('a', 0.5);

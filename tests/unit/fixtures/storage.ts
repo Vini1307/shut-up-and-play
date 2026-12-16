@@ -19,3 +19,13 @@ export function watchStorage(fail: (nth: number) => boolean = () => false) {
   });
   return setItem;
 }
+
+/** Armazenamento bloqueado: ler e gravar lançam. Devolve os espiões, para conferir que foram chamados. */
+export function blockStorage() {
+  const refuse = () => {
+    throw new DOMException('bloqueado', 'SecurityError');
+  };
+  const blocked = { getItem: vi.fn(refuse), setItem: vi.fn(refuse), removeItem: vi.fn(refuse) };
+  vi.stubGlobal('localStorage', blocked);
+  return blocked;
+}

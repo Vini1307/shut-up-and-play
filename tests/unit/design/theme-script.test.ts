@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS } from '../../../src/stores/settings';
+import { blockStorage } from '../fixtures/storage';
 
 const source = readFileSync(resolve(process.cwd(), 'src/components/layout/ThemeScript.astro'), 'utf8');
 const code = /<script is:inline>([\s\S]*?)<\/script>/.exec(source)?.[1] ?? '';
@@ -105,11 +106,10 @@ describe('ThemeScript (inline)', () => {
   it('localStorage bloqueado (Safari anônimo): padrões, sem erro', () => {
     mockReducedMotion(true);
     html().setAttribute('data-lefty', 'true');
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new DOMException('bloqueado', 'SecurityError');
-    });
+    const blocked = blockStorage();
     const err = vi.spyOn(console, 'error');
     expect(run).not.toThrow();
+    expect(blocked.getItem).toHaveBeenCalled();
     expect(html().getAttribute('data-theme')).toBe('sg-cherry');
     expect(html().getAttribute('data-reduced-motion')).toBe('true');
     expect(html().hasAttribute('data-lefty')).toBe(false);
