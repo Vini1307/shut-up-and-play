@@ -197,12 +197,6 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
     goalRef.current?.focus({ preventScroll: true });
   }
 
-  function changeBpm(next: number) {
-    // `saveBpm` grava a sessão como está no store: antes, acerta o tempo dela
-    saveRunning();
-    saveBpm(drill!.id, next);
-  }
-
   function end() {
     if (over || block.kind === 'fechamento') onFinish();
     else setConfirming(true);
@@ -297,10 +291,10 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
             >
               {metronomeOn ? 'Desligar metrônomo' : 'Ligar metrônomo'}
             </button>
-            <button type="button" className={styles.secondary} onClick={() => changeBpm(bpmDown(params.bpm))}>
+            <button type="button" className={styles.secondary} onClick={() => saveBpm(drill!.id, bpmDown(params.bpm))}>
               Errei 2 seguidas: −10%
             </button>
-            <button type="button" className={styles.secondary} onClick={() => changeBpm(bpmUp(params.bpm))}>
+            <button type="button" className={styles.secondary} onClick={() => saveBpm(drill!.id, bpmUp(params.bpm))}>
               3 limpas: +4
             </button>
           </section>

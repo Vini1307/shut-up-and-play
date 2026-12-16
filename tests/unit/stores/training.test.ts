@@ -41,7 +41,7 @@ describe('gravar e reler', () => {
     vi.resetModules();
     const b = await load();
     const back = b.resumeSession(levels, T0 + 50 * MIN);
-    expect(back).toEqual({ ...session(), elapsedMs: 2 * MIN, trainedMs: 2 * MIN, runningSince: null });
+    expect(back).toEqual({ ...session(), elapsedMs: 2 * MIN, trainedMs: 2 * MIN, playedMs: [2 * MIN, 0, 0, 0, 0], runningSince: null });
     expect(b.$training.get().bpm).toEqual({ 'n0-acordes-colcheias': 64 });
   });
 
@@ -50,6 +50,17 @@ describe('gravar e reler', () => {
     m.saveSession(session(), T0 + MIN);
     m.saveSession(m.$training.get().session!, T0 + 2 * MIN);
     expect(m.$training.get().session).toMatchObject({ elapsedMs: 2 * MIN, trainedMs: 2 * MIN });
+  });
+
+  it('saveBpm acerta o relógio da sessão antes de gravar, e ela segue andando', async () => {
+    const m = await load();
+    m.saveSession(session(), T0);
+    m.saveBpm('x', 70, T0 + 2 * MIN);
+    expect(saved().session).toMatchObject({ elapsedMs: 2 * MIN, trainedMs: 2 * MIN });
+    expect(m.$training.get().session).toMatchObject({ elapsedMs: 2 * MIN, runningSince: T0 + 2 * MIN });
+    m.saveSession(pause(m.$training.get().session!, T0 + 3 * MIN), T0 + 3 * MIN);
+    m.saveBpm('x', 74, T0 + 9 * MIN);
+    expect(m.$training.get().session).toMatchObject({ elapsedMs: 3 * MIN, runningSince: null });
   });
 
   it('saveBpm fica entre 30 e 250', async () => {
@@ -105,6 +116,12 @@ describe('parseTraining', () => {
     });
   });
 
+  it('sessão salva antes de existir playedMs volta, com o tempo do bloco atual', async () => {
+    const { parseTraining } = await load();
+    const { playedMs: _p, ...old } = pause(session(), T0 + MIN);
+    expect(parseTraining({ session: old }).session).toEqual(pause(session(), T0 + MIN));
+  });
+
   it.each([
     ['minutes', 20],
     ['blocks', []],
@@ -115,6 +132,9 @@ describe('parseTraining', () => {
     ['index', 0.5],
     ['elapsedMs', -1],
     ['trainedMs', 'x'],
+    ['playedMs', [0]],
+    ['playedMs', [0, 0, 0, 0, -1]],
+    ['playedMs', 'x'],
     ['done', ['danca']],
     ['startedAt', 'ontem'],
   ])('sessão com %s inválido é descartada', async (field, value) => {

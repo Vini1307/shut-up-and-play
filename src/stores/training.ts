@@ -64,14 +64,19 @@ function parseSession(v: unknown): Session | null {
   if (blocks.length !== v['blocks'].length || !(MINUTES as readonly unknown[]).includes(minutes)) return null;
   const block = isAmount(index) ? blocks[index] : undefined;
   if (!isAmount(index) || !block || !isAmount(elapsedMs) || !isAmount(trainedMs) || !isKinds(done)) return null;
+  const elapsed = Math.min(elapsedMs, block.seconds * 1000);
+  // sessão salva sem `playedMs`: só se sabe o tempo do bloco atual
+  const playedMs = v['playedMs'] ?? blocks.map((_, i) => (i === index ? elapsed : 0));
+  if (!Array.isArray(playedMs) || playedMs.length !== blocks.length || !playedMs.every(isAmount)) return null;
   if (typeof startedAt !== 'string' || Number.isNaN(Date.parse(startedAt))) return null;
   return {
     minutes: minutes as Minutes,
     blocks,
     index,
-    elapsedMs: Math.min(elapsedMs, block.seconds * 1000),
+    elapsedMs: elapsed,
     runningSince: null,
     trainedMs,
+    playedMs,
     done,
     startedAt,
   };
@@ -116,22 +121,27 @@ onKeyChange(TRAINING_KEY, () => {
   reread = null;
 });
 
+/** Acerta o relógio até `now`; andando, continua andando. */
+function settle(session: Session, now: number): Session {
+  return session.runningSince === null ? session : { ...pause(session, now), runningSince: now };
+}
+
 /**
  * Salva a sessão com o relógio acertado até `now`: se a página fechar, ela volta deste ponto.
  * Andando, continua andando na memória.
  */
 export function saveSession(session: Session, now = Date.now()): void {
-  const settled = pause(session, now);
-  $training.set({
-    ...$training.get(),
-    session: session.runningSince === null ? settled : { ...settled, runningSince: now },
-  });
+  $training.set({ ...$training.get(), session: settle(session, now) });
 }
 
-/** Guarda o BPM do exercício, entre 30 e 250. */
-export function saveBpm(drillId: string, bpm: number): void {
+/** Guarda o BPM do exercício, entre 30 e 250. A sessão vai junto na gravação, com o relógio acertado. */
+export function saveBpm(drillId: string, bpm: number, now = Date.now()): void {
   const t = $training.get();
-  $training.set({ ...t, bpm: { ...t.bpm, [drillId]: Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(bpm))) } });
+  $training.set({
+    ...t,
+    session: t.session && settle(t.session, now),
+    bpm: { ...t.bpm, [drillId]: Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(bpm))) },
+  });
 }
 
 /** Fecha o treino: o que foi feito entra no histórico do dia, e a sessão sai. */

@@ -2,7 +2,7 @@
 // passa a hora e o conteúdo. Vai para o bundle do cliente, então nada de Zod nem de coleções aqui.
 import { parseParams } from '../audio/metronome/params';
 import type { Progress } from '../stores/progress';
-import { dayNumber, pickOfDay, songOfDay, type PanelSong } from './homePanel';
+import { dayNumber, songOfDay, type PanelSong } from './homePanel';
 import { isCriterionDone, localDay, type Criterion, type TrackId } from './trailProgress';
 
 /** Exercício de um nível. Espelha `drillSchema` (src/content/schemas.ts). */
@@ -67,6 +67,15 @@ function lastDay(history: readonly HistoryEntry[], kind: BlockKind): string {
   return history.reduce((last, h) => (h.blocks.includes(kind) && h.date > last ? h.date : last), '');
 }
 
+/**
+ * Rodízio: um exercício por dia de treino com aquele tipo de bloco. Conta o histórico, não o
+ * calendário: quem treina dia sim, dia não, com 2 exercícios, cairia sempre no mesmo.
+ */
+function pickDrill(drills: readonly Drill[], history: readonly HistoryEntry[], kind: BlockKind): Drill | undefined {
+  const days = history.filter((h) => h.blocks.includes(kind)).length;
+  return drills[days % drills.length];
+}
+
 /** Música do dia no nível ou, se ele não tem nenhuma, no anterior mais próximo que tenha. */
 function pickSong(levels: readonly TrainingLevel[], level: number, now: Date): { level: number; songId: string } | null {
   const source = levels
@@ -105,9 +114,10 @@ export function buildBlocks(
     ...(drill ? { drillId: drill.id } : {}),
   });
 
-  const warmup = drillBlock('aquecimento', riffs.level, pickOfDay(riffs.warmup, now));
-  const chordDrill = pickOfDay(chords.chords, now);
+  const warmup = drillBlock('aquecimento', riffs.level, pickDrill(riffs.warmup, history, 'aquecimento'));
+  const chordDrill = pickDrill(chords.chords, history, 'acordes');
   const chordBlock = drillBlock('acordes', chords.level, chordDrill);
+  const techniqueBlock = drillBlock('tecnica', riffs.level, pickDrill(riffs.technique, history, 'tecnica'));
   const earBlock: Block = { kind: 'ouvido', seconds: seconds('ouvido'), level: ear.level, quizId: ear.criteria.ouvido.id };
   const song = pickSong(levels, chords.level, now);
   const songBlock: Block | null = song && { kind: 'musica', seconds: seconds('musica'), ...song };
@@ -116,10 +126,7 @@ export function buildBlocks(
     const technique = lastDay(history, 'tecnica');
     const music = lastDay(history, 'musica');
     const techniqueTurn = technique === music ? now.getDate() % 2 === 1 : technique < music;
-    // aqui a técnica sai dia sim, dia não: pelo dia, com 2 exercícios, cairia sempre no mesmo
-    const times = history.filter((h) => h.blocks.includes('tecnica')).length;
-    const drill = riffs.technique[times % riffs.technique.length];
-    const third = songBlock && !techniqueTurn ? songBlock : drillBlock('tecnica', riffs.level, drill);
+    const third = songBlock && !techniqueTurn ? songBlock : techniqueBlock;
     return [warmup, chordBlock, third, earBlock];
   }
 
@@ -128,8 +135,8 @@ export function buildBlocks(
   return [
     warmup,
     { ...chordBlock, quizId: at('teoria').criteria.teoria.id },
-    drillBlock('tecnica', riffs.level, pickOfDay(riffs.technique, now)),
-    songBlock ?? drillBlock('acordes', chords.level, pickOfDay(others, now) ?? chordDrill, seconds('musica')),
+    techniqueBlock,
+    songBlock ?? drillBlock('acordes', chords.level, pickDrill(others, history, 'acordes') ?? chordDrill, seconds('musica')),
     earBlock,
     // o fechamento leva o nível de Acordes & Ritmo; o de Riffs & Solo pode ser outro
     ...(minutes === 60 ? [drillBlock('fechamento', chords.level, undefined)] : []),
@@ -177,6 +184,9 @@ export interface Session {
   runningSince: number | null;
   /** Tempo rodado no treino até `runningSince`, com o do bloco atual. */
   trainedMs: number;
+  /** Tempo rodado em cada bloco até `runningSince`, somando as visitas; mesma ordem de `blocks`. */
+  playedMs: number[];
+  /** Tipos de bloco que rodaram pelo menos metade da duração. */
   done: BlockKind[];
   /** ISO. */
   startedAt: string;
@@ -191,6 +201,7 @@ export function newSession(minutes: Minutes, blocks: Block[], now: number): Sess
     elapsedMs: 0,
     runningSince: now,
     trainedMs: 0,
+    playedMs: blocks.map(() => 0),
     done: [],
     startedAt: new Date(now).toISOString(),
   };
@@ -217,21 +228,28 @@ export function pause(s: Session, now: number): Session {
   if (s.runningSince === null) return s;
   const elapsedMs = blockElapsed(s, now);
   const { kind } = s.blocks[s.index]!;
-  const isDone = elapsedMs >= durationMs(s) / 2 && !s.done.includes(kind);
+  const added = elapsedMs - s.elapsedMs;
+  const playedMs = s.playedMs.map((ms, i) => (i === s.index ? ms + added : ms));
+  const isDone = playedMs[s.index]! >= durationMs(s) / 2 && !s.done.includes(kind);
   return {
     ...s,
     elapsedMs,
     runningSince: null,
-    trainedMs: s.trainedMs + elapsedMs - s.elapsedMs,
+    trainedMs: s.trainedMs + added,
+    playedMs,
     done: isDone ? [...s.done, kind] : s.done,
   };
 }
 
-/** Vai para um bloco, que começa do zero; segue andando ou pausada, como estava. */
+/**
+ * Vai para um bloco, que começa do zero; segue andando ou pausada, como estava. Depois do último
+ * não há para onde ir: só pausa.
+ */
 export function goTo(s: Session, index: number, now: number): Session {
+  if (index >= s.blocks.length) return pause(s, now);
   return {
     ...pause(s, now),
-    index: Math.min(s.blocks.length - 1, Math.max(0, index)),
+    index: Math.max(0, index),
     elapsedMs: 0,
     runningSince: s.runningSince === null ? null : now,
   };

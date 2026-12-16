@@ -274,6 +274,20 @@ describe('integridade do conteúdo', () => {
     expect(how('n3-acordes-blues')).toContain(bars('?tom=la&quick=1').join(', '));
     expect(bars('?tom=la&acordes=power').join(' ')).toBe('A5 A5 A5 A5 D5 D5 A5 A5 E5 D5 A5 E5');
     expect(how('n2-acordes-shuffle')).toContain('A5 (compassos 1 a 4), D5 (5 e 6), A5 (7 e 8), E5, D5, A5 e E5');
+    // o riff 5–6 sai da corda solta e da casa 2 ao lado, como no power chord aberto
+    const riff = { A5: [5, 4], D5: [4, 3], E5: [6, 5] };
+    for (const [symbol, [low, high]] of Object.entries(riff)) {
+      const shape = Array.from({ length: 6 }, (_, i) => (6 - i === low ? 0 : 6 - i === high ? 2 : null));
+      const open = generateVoicings(parseNote(symbol[0]!)!, '5', getTuning('padrao')!).map((v) => v.frets);
+      expect(open).toContainEqual(shape);
+    }
+    expect(how('n2-acordes-shuffle')).toContain('a corda 5 solta junto com a corda 4, duas colcheias na casa 2 e duas na casa 4');
+    expect(how('n2-acordes-shuffle')).toContain('em D5 com as cordas 4 e 3, e em E5 com as cordas 6 e 5');
+    // o palm mute começa no BPM da página da técnica e sobe até o do critério
+    const palmMute = techniques.find((t) => t.id === 'palm-mute')!.data.metronome;
+    expect(drills.find((d) => d.drill.id === 'n2-tecnica-palm-mute')?.drill.metronome).toBe(
+      `bpm=${palmMute.bpm}&sub=${palmMute.sub}`,
+    );
     const span = (key: string, type: ScaleTypeId) => {
       const frets = scaleShapes(getTuning('padrao')!, parseNote(key)!, type)[0]!.positions.map((p) => p.fret);
       return `entre as casas ${Math.min(...frets)} e ${Math.max(...frets)}`;

@@ -61,7 +61,7 @@ training:
   chords:
     - id: n2-acordes-shuffle
       goal: "Shuffle de 12 compassos em Lá"
-      how: "Siga a forma: A5 (compassos 1 a 4), D5 (5 e 6), A5 (7 e 8), E5, D5, A5 e E5. Em cada acorde, toque o riff 5–6: duas colcheias na casa 2 e duas na casa 4, sempre junto com a corda solta mais grave ao lado."
+      how: "Siga a forma: A5 (compassos 1 a 4), D5 (5 e 6), A5 (7 e 8), E5, D5, A5 e E5. No riff 5–6 em A5, toque a corda 5 solta junto com a corda 4, duas colcheias na casa 2 e duas na casa 4; faça o mesmo em D5 com as cordas 4 e 3, e em E5 com as cordas 6 e 5."
       metronome: bpm=80&sub=2&swing=67
       tool:
         label: Ver os 12 compassos em Lá
@@ -78,8 +78,8 @@ training:
   technique:
     - id: n2-tecnica-palm-mute
       goal: "Palm mute na corda 6, só para baixo"
-      how: "Encoste a lateral da mão da palheta onde as cordas saem da ponte e toque a corda 6 solta em colcheias. A meta é 1 minuto sem parar; se o braço travar, baixe o BPM."
-      metronome: bpm=100&sub=2
+      how: "Encoste a lateral da mão da palheta onde as cordas saem da ponte e toque a corda 6 solta em colcheias. Suba aos poucos até a meta, 1 minuto sem parar a 100 BPM; se o braço travar, baixe o BPM."
+      metronome: bpm=70&sub=2
       tool:
         label: Ver a técnica de palm mute
         tool: tecnicas/palm-mute

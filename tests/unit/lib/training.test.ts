@@ -115,6 +115,29 @@ describe('buildBlocks', () => {
     expect(noSongs[2]!.songs.map((s) => s.id)).toContain(song.songId);
   });
 
+  it.each(SIZES)('%i min, treinando dia sim, dia não: cada tipo de exercício roda, e o plano do dia não muda', (minutes) => {
+    const at3 = progressUpTo({ 'acordes-ritmo': 2, 'riffs-solo': 2, teoria: 2, ouvido: 2 });
+    const history: HistoryEntry[] = [];
+    const seen: Record<string, string[]> = { acordes: [], tecnica: [] };
+    for (let i = 0; i < 8; i++) {
+      const at = (hour: number) => new Date(2026, 11, 1 + 2 * i, hour);
+      const blocks = buildBlocks(minutes, levels, at3, history, at(8));
+      expect(buildBlocks(minutes, levels, at3, history, at(22))).toEqual(blocks);
+      for (const b of blocks) if (b.drillId) seen[b.kind]?.push(b.drillId);
+      history.push({ date: localDay(at(8)), minutes, blocks: blocks.map((b) => b.kind) });
+    }
+    for (const ids of Object.values(seen)) {
+      expect(ids.length).toBeGreaterThan(2);
+      ids.slice(1).forEach((id, i) => expect(id).not.toBe(ids[i]));
+    }
+  });
+
+  it('o rodízio conta os dias com o tipo de bloco, não todos os dias', () => {
+    const chord = (history: HistoryEntry[]) => buildBlocks(30, levels, all, history, odd)[1]!.drillId;
+    expect(chord([day('2026-12-14', 'tecnica')])).toBe(chord([]));
+    expect(chord([day('2026-12-14', 'acordes')])).not.toBe(chord([]));
+  });
+
   it('60 dias seguidos, em todo nível: treinos completos, sem repetir exercício, e o rodízio passa por todos', () => {
     for (let lv = -1; lv <= 4; lv++) {
       const progress = progressUpTo({ 'acordes-ritmo': lv, 'riffs-solo': lv, teoria: lv, ouvido: lv });
@@ -175,7 +198,7 @@ describe('sessão', () => {
 
   it('começa andando no primeiro bloco', () => {
     expect(start()).toEqual({
-      minutes: 15, blocks, index: 0, elapsedMs: 0, runningSince: T0, trainedMs: 0, done: [],
+      minutes: 15, blocks, index: 0, elapsedMs: 0, runningSince: T0, trainedMs: 0, playedMs: [0, 0, 0, 0], done: [],
       startedAt: new Date(T0).toISOString(),
     });
   });
@@ -229,8 +252,25 @@ describe('sessão', () => {
     expect(ahead).toMatchObject({ index: 1, elapsedMs: 0, runningSince: T0 + MIN, trainedMs: MIN, done: [] });
     const back = goTo(pause(ahead, T0 + 2 * MIN), 0, T0 + 9 * MIN);
     expect(back).toMatchObject({ index: 0, elapsedMs: 0, runningSince: null, trainedMs: 2 * MIN });
-    expect(goTo(start(), 99, T0).index).toBe(3);
     expect(goTo(start(), -1, T0).index).toBe(0);
+  });
+
+  it('goTo depois do último bloco só pausa, sem recomeçar o último', () => {
+    const s = goTo(start(), 3, T0);
+    expect(goTo(s, 4, T0 + MIN)).toEqual(pause(s, T0 + MIN));
+    expect(goTo(s, 4, T0 + MIN)).toMatchObject({ index: 3, elapsedMs: MIN, runningSince: null });
+  });
+
+  it('done soma as visitas ao mesmo bloco, e trainedMs conta tudo o que rodou', () => {
+    const visit = 2.4 * MIN;
+    const first = goTo(goTo(start(), 1, T0), 0, T0 + visit);
+    expect(first.done).toEqual([]);
+    const second = pause(goTo(first, 1, T0 + visit), T0 + 2 * visit);
+    expect(second).toMatchObject({ done: ['acordes'], elapsedMs: visit, trainedMs: 2 * visit });
+    expect(second.playedMs).toEqual([0, 2 * visit, 0, 0]);
+    // dois blocos do mesmo tipo não somam um com o outro
+    const twins = newSession(30, [blocks[1]!, blocks[1]!, blocks[3]!], T0);
+    expect(goTo(goTo(twins, 1, T0 + visit), 2, T0 + 2 * visit).done).toEqual([]);
   });
 
   it('done: a metade da duração conta, menos não, e o tipo entra uma vez só', () => {
