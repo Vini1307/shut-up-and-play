@@ -128,8 +128,8 @@ syn('sus2', 'sus2', '2');
 syn('sus4', 'sus4', 'sus', '4');
 syn('add9', 'add9', '(9)', 'add2');
 syn('9', '9', '7(9)');
-syn('11', '11');
-syn('13', '13');
+syn('11', '11', '7(11)');
+syn('13', '13', '7(13)');
 syn('7-sustenido-9', '7#9', '7(#9)');
 
 function lookupSuffix(raw: string): ChordQualityId | null {

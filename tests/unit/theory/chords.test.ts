@@ -77,6 +77,8 @@ describe('parseChordSymbol', () => {
     expect(parseChordSymbol('E7(♯9)')?.quality).toBe('7-sustenido-9');
     expect(parseChordSymbol('C(9)')?.quality).toBe('add9');
     expect(parseChordSymbol('C7(9)')?.quality).toBe('9');
+    for (const [sym, q] of [['E7(9)', '9'], ['E7(11)', '11'], ['E7(13)', '13']] as const)
+      expect(parseChordSymbol(sym), sym).toEqual({ root: n('E'), quality: q });
     expect(parseChordSymbol('C+')?.quality).toBe('aum');
     expect(parseChordSymbol('Csus')?.quality).toBe('sus4');
     expect(parseChordSymbol('C-7')?.quality).toBe('m7');
