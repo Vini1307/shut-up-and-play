@@ -25,9 +25,11 @@ export interface TabProps {
   /** Colunas por tempo: 2 = colcheias. */
   subdivision?: number;
   caption: string;
+  /** Texto abaixo do botão "Ouvir". Escalas trocam: elas não têm música de exemplo da técnica. */
+  note?: string;
 }
 
-/** Texto fixo abaixo do botão "Ouvir". */
+/** Texto padrão abaixo do botão "Ouvir". */
 export const TAB_SOUND_NOTE =
   'O som mostra as notas e o ritmo. O jeito da técnica você ouve na música de exemplo.';
 
@@ -60,7 +62,7 @@ function gridColumns(layout: TabLayout): GridColumn[] {
  * Tab de exercício: a grade monoespaçada (legível sem JS), a legenda, a versão em texto e
  * "Ouvir", que toca os passos e acende a coluna atual.
  */
-export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 2, caption }: TabProps) {
+export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 2, caption, note = TAB_SOUND_NOTE }: TabProps) {
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
   const id = useId();
 
@@ -255,7 +257,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
           {audioFailed && TAB_AUDIO_FAILED_MESSAGE}
         </div>
       </div>
-      <p className={styles.note}>{TAB_SOUND_NOTE}</p>
+      <p className={styles.note}>{note}</p>
 
       {iosNotice && (
         <div className={styles.notice}>

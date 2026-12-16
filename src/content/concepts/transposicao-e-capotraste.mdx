@@ -1,0 +1,37 @@
+---
+title: "Transposição e capotraste"
+kind: teoria
+level: 4
+summary: "Levar a música para outro tom, e usar o capotraste para manter os desenhos fáceis."
+tool: "transpositor"
+related: [campo-harmonico, pestana, i-v-vi-iv, armaduras-e-relativo]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+import { url as siteUrl } from '../../lib/url';
+
+## O que é
+
+**Transpor** é mudar a música de tom. Todos os acordes andam a mesma distância, e o tipo de cada um não muda. A música é a mesma, só que mais aguda ou mais grave.
+
+O **capotraste** é uma peça que prende todas as cordas numa casa. Cada casa sobe o som 1 semitom. Você toca os desenhos abertos, e eles soam em outro tom.
+
+## Como fazer
+
+Suba <Acorde s="G"/> <Acorde s="D"/> <Acorde s="Em"/> <Acorde s="C"/> em 1 tom, ou 2 semitons. O resultado é <Acorde s="A"/> <Acorde s="E"/> <Acorde s="F#m"/> <Acorde s="D"/>. Os graus continuam I–V–vi–IV.
+
+Com o capotraste na casa 2, você chega ao mesmo som sem mudar a mão: toque os desenhos de G, D, Em e C.
+
+Agora o caminho contrário. A música está em <Acorde s="Bb"/> <Acorde s="F"/> <Acorde s="Gm"/> <Acorde s="Eb"/>, difícil de tocar com acordes abertos:
+
+1. Cole os acordes no <a href={siteUrl('/transpositor/')}>transpositor</a>.
+2. Deixe em 0 semitons e veja o guia de capotraste.
+3. Ele sugere a casa 3, com os desenhos de G, D, Em e C.
+
+## Dica
+
+Para achar o desenho, desça o acorde que soa o mesmo número de casas do capotraste. B♭ menos 3 semitons é G.
+
+## Erro comum
+
+Contar para o lado errado. O capotraste só sobe o som. Se o desenho é G e o capotraste está na casa 2, o som é A, e não F.

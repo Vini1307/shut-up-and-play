@@ -8,6 +8,9 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: intro (D–A–Bm–F♯m)
     level: 1
+  - conceptId: pestana
+    section: intro (Bm e F♯m)
+    level: 4
 fromPlaylist: true
 searchTerms: [sign, さいん, サイン, flow sign]
 progression:

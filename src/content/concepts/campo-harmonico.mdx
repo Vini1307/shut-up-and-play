@@ -1,0 +1,48 @@
+---
+title: "Campo harmônico maior"
+kind: teoria
+level: 4
+summary: "Os 7 acordes que nascem da escala maior e a função de cada um."
+tool: "campo-harmonico"
+related: [escala-maior, triades, i-v-vi-iv, i-iv-v, armaduras-e-relativo]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+
+## O que é
+
+Monte uma tríade sobre cada nota da escala maior, só com notas da escala. Os 7 acordes que saem são o **campo harmônico** do tom. Em Dó maior:
+
+| Grau | Acorde | Função |
+|---|---|---|
+| I | <Acorde s="C"/> | T |
+| ii | <Acorde s="Dm"/> | SD |
+| iii | <Acorde s="Em"/> | T |
+| IV | <Acorde s="F"/> | SD |
+| V | <Acorde s="G"/> | D |
+| vi | <Acorde s="Am"/> | T |
+| vii° | <Acorde s="Bdim"/> | D |
+
+A **função** diz o papel do acorde:
+
+- **T, tônica:** repouso.
+- **SD, subdominante:** afasta do repouso.
+- **D, dominante:** cria tensão e pede a volta.
+
+## Como fazer
+
+A ordem dos tipos é a mesma em todo tom maior: maior, menor, menor, maior, maior, menor, diminuto. Para achar um acorde:
+
+1. Escreva a escala do tom. Em Ré: Ré, Mi, Fá♯, Sol, Lá, Si, Dó♯.
+2. Conte até o grau. O vi é a 6ª nota: Si.
+3. Ponha o tipo. O vi é menor: <Acorde s="Bm"/>.
+
+Do mesmo jeito, o V de Sol é <Acorde s="D"/>. Confira outros tons na ferramenta.
+
+## Dica
+
+A letra já diz o tipo. Maiúscula é maior, minúscula é menor, e o ° é diminuto. Decore só isto: I, IV e V são os maiores.
+
+## Erro comum
+
+Esquecer o acidente da escala. O iii de Ré é <Acorde s="F#m"/>, e não Fm, porque a 3ª nota de Ré maior é Fá♯.

@@ -8,6 +8,9 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: início do verso (G♯m–F♯–E–B)
     level: 1
+  - conceptId: pestana
+    section: início do verso (G♯m–F♯–E–B)
+    level: 4
 fromPlaylist: true
 searchTerms: [lemon, れもん, レモン, 米津玄師, よねづけんし, kenshi yonezu]
 progression:

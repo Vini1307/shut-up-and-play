@@ -148,12 +148,13 @@ Frontmatter: `title`, `kind` (`acorde`, `escala`, `tecnica`, `progressao`, `afin
 level: 2
 name: Power chords, palm mute e shuffle
 tracks:
-  acordes-ritmo:  { items: [...], conceptIds: [...], criterion: { id, text, bpm?, kind: execucao } }
+  acordes-ritmo:  { items: [...], conceptIds: [...], criterion: { id, text, bpm?, tools?: [{ label, tool }], kind: execucao } }
   riffs-solo:     { ... }
   teoria:         { ..., criterion: { id, text, kind: quiz, minScore: 0.8, rounds: 2, questions: 10 } }
   ouvido:         { ... }
 ```
 - Execução: vale só se marcada **em dois dias diferentes**. Quiz: `minScore` 0,9 nos níveis 0–1, 0,8 nos demais.
+- `tools` (opcional, só em `execucao`, de 1 a 3): as ferramentas ligadas ao critério, com o texto do link em `label`. `tool` segue o formato do `tool` de conceito (ex.: `metronomo?bpm=70`), e o teste de integridade exige rota existente e query canônica. Num quiz, `tools` é erro e quebra o build.
 - Textos e BPMs: copiados de `docs/pesquisa/02-teoria-e-trilha.md` §2.2–2.3.
 
 ### 4.4 Validação cruzada
@@ -171,7 +172,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/afinacoes/` e `/afinacoes/[id]/` | Catálogo e página de cada afinação, com músicas | MVP |
 | `/afinador/`, `/metronomo/` | Ferramentas (`?bpm=80&compasso=12-8&swing=60`) | MVP |
 | `/musicas/`, `/musicas/[id]/`, `/artistas/[slug]/` | Lista com busca, página da música, página do artista | MVP |
-| `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2) | MVP |
+| `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2; V1 publica 0–4, ver `PUBLISHED_LEVELS`) | MVP |
 | `/conceitos/[id]/` | Página de conceito | MVP |
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
 | `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/`, `/transpositor/`, `/treino/` | — | V1 |

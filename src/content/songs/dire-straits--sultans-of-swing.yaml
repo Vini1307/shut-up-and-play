@@ -8,6 +8,9 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: verso (Dm–C–B♭–A)
     level: 1
+  - conceptId: dedilhado-simples
+    section: riff, com o polegar e dois dedos
+    level: 4
 fromPlaylist: true
 searchTerms: [dire straits sultans of swing]
 progression:
@@ -20,5 +23,11 @@ sources:
   - title: "Cifra Club: Sultans of Swing (Tom: Dm, afinação padrão)"
     url: "https://www.cifraclub.com.br/dire-straits/sultans-of-swing/"
     kind: cifra
+  - title: "MusicRadar: Weekend Riff, Sultans of Swing"
+    url: "https://musicradar.com/tuition/guitars/weekend-riff-dire-straits-sultans-of-swing-604540"
+    kind: licao
+  - title: "Premier Guitar: Mark Knopfler's fingerstyle finesse"
+    url: "https://www.premierguitar.com/lessons/intermediate/mark-knopflers-fingerstyle-finesse"
+    kind: licao
 verified: true
-notes: "Ré menor, afinação padrão. O verso Dm–C–B♭–A começa num acorde menor e desce por três maiores; o B♭ pede pestana."
+notes: "Ré menor, afinação padrão. O verso Dm–C–B♭–A começa num acorde menor e desce por três maiores; o B♭ pede pestana. A lição da MusicRadar mostra o riff com o polegar e dois dedos, e a da Premier Guitar cita a música como exemplo do toque com os dedos, sem palheta, de Mark Knopfler."

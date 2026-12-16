@@ -1,0 +1,61 @@
+level: 4
+name: Pestana e campo harmônico
+tracks:
+  acordes-ritmo:
+    items:
+      - Pestana nos desenhos de E e A (maior e menor)
+      - I–V–vi–IV
+      - Compassos 6/4 e 12/8
+      - Dedilhado simples
+    conceptIds: [pestana, i-v-vi-iv, compasso-6-4, blues-lento-12-8, dedilhado-simples]
+    criterion:
+      id: n4-acordes-ritmo
+      text: "I–V–vi–IV com pestanas (ex.: G–D–Em–C nas formas de E e A), 1 acorde por compasso, 4 voltas a 70 BPM. Antes, confira corda a corda: todas as cordas do acorde têm de soar."
+      bpm: 70
+      tools:
+        - label: Abrir metrônomo a 70 BPM
+          tool: metronomo?bpm=70
+        - label: Abrir I–V–vi–IV em Sol a 70 BPM
+          tool: campo-harmonico?tom=sol&modo=maior&p=I-V-vi-IV&bpm=70
+      kind: execucao
+  riffs-solo:
+    items:
+      - Escala maior em 1 posição
+      - Pentatônica maior
+      - Pentatônica menor em outros tons
+    conceptIds: [escala-maior, pentatonica-maior, pentatonica-em-outros-tons]
+    criterion:
+      id: n4-riffs-solo
+      text: "Escala maior de Sol em 1 posição, em colcheias, subindo e descendo a 80 BPM; pentatônica menor em 3 tons diferentes a 80 BPM."
+      bpm: 80
+      tools:
+        - label: Abrir metrônomo em colcheias a 80 BPM
+          tool: metronomo?bpm=80&sub=2
+        - label: Ver a escala maior de Sol
+          tool: escalas/sol/maior
+      kind: execucao
+  teoria:
+    items:
+      - Escala maior, tríades e campo harmônico (T, SD e D)
+      - Armaduras e relativo
+      - Transposição e capotraste
+    conceptIds: [escala-maior, triades, campo-harmonico, armaduras-e-relativo, transposicao-e-capotraste]
+    criterion:
+      id: n4-teoria
+      text: "Montar a escala maior de qualquer tom; perguntas como \"qual é o V grau de Sol?\" e \"qual acorde é o vi em Ré?\"; armaduras até 3 sustenidos e 3 bemóis."
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10
+  ouvido:
+    items:
+      - "Tríades: maior, menor, diminuta e aumentada"
+      - I–V–vi–IV × I–IV–V
+    conceptIds: [ouvir-triades, ouvir-progressoes]
+    criterion:
+      id: n4-ouvido
+      text: Distinguir as 4 tríades; dizer se a progressão é I–V–vi–IV ou I–IV–V.
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10

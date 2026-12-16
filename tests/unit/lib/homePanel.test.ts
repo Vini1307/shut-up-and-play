@@ -76,15 +76,16 @@ describe('nextTrailStep com os níveis publicados', () => {
     return { level, name: data.name, tracks: TRACK_IDS.map((track) => ({ track, criterion: data.tracks[track].criterion })) };
   });
 
+  // ids escritos à mão: são os que estão salvos no navegador de quem já estudou
+  const savedFor = (done: number[]): Progress => ({
+    criteria: Object.fromEntries(
+      done.flatMap((n) => [`n${n}-acordes-ritmo`, `n${n}-riffs-solo`]).map((id) => [id, ['2026-01-01', '2026-01-02']]),
+    ),
+    quizzes: Object.fromEntries(done.flatMap((n) => [`n${n}-teoria`, `n${n}-ouvido`]).map((id) => [id, [0.9, 0.9]])),
+  });
+
   it('quem já cumpriu os 12 critérios dos níveis 0–2 segue no nível 3, em Acordes & Ritmo', () => {
-    // ids escritos à mão: são os que estão salvos no navegador de quem já estudou
-    const saved: Progress = {
-      criteria: Object.fromEntries(
-        [0, 1, 2].flatMap((n) => [`n${n}-acordes-ritmo`, `n${n}-riffs-solo`]).map((id) => [id, ['2026-01-01', '2026-01-02']]),
-      ),
-      quizzes: Object.fromEntries([0, 1, 2].flatMap((n) => [`n${n}-teoria`, `n${n}-ouvido`]).map((id) => [id, [0.9, 0.9]])),
-    };
-    expect(nextTrailStep(published, saved)).toMatchObject({
+    expect(nextTrailStep(published, savedFor([0, 1, 2]))).toMatchObject({
       kind: 'next',
       level: 3,
       levelName: 'Pentatônica, blues e primeiro solo',
@@ -94,6 +95,22 @@ describe('nextTrailStep com os níveis publicados', () => {
       total: 4,
       path: '/trilha/3/',
     });
+  });
+
+  it('quem já cumpriu os níveis 0–3 segue no nível 4, em Acordes & Ritmo', () => {
+    expect(nextTrailStep(published, savedFor([0, 1, 2, 3]))).toMatchObject({
+      kind: 'next',
+      level: 4,
+      levelName: 'Pestana e campo harmônico',
+      track: 'acordes-ritmo',
+      done: 0,
+      total: 4,
+      path: '/trilha/4/',
+    });
+  });
+
+  it('com os níveis 0–4 cumpridos, não há próximo passo', () => {
+    expect(nextTrailStep(published, savedFor([0, 1, 2, 3, 4]))).toEqual({ kind: 'done' });
   });
 });
 

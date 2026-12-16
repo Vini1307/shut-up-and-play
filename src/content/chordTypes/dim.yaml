@@ -5,6 +5,9 @@ howTo: Use poucas cordas, só as três notas do acorde. Toque o diminuto por pou
 tip: Pense nele como um acorde menor com a quinta uma casa mais baixa.
 theory: "Tem três notas. A raiz é a nota que dá nome ao acorde. A terça menor fica 3 casas acima da raiz. A quinta diminuta fica 6 casas acima, uma casa abaixo da quinta justa. Fórmula: 1, ♭3 e ♭5."
 commonMistake: Tocar a tríade, o acorde de três notas, quando a cifra pede outra coisa. No Brasil, C° quase sempre quer dizer C°7, o diminuto com sétima.
+conceptIds:
+  - triades
+  - ouvir-triades
 related:
   - dim7
   - m7b5

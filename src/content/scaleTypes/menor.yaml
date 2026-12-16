@@ -9,6 +9,7 @@ commonMistake: "Começar e terminar em qualquer nota. Sem voltar à tônica, a e
 relativeText: "Toda escala menor tem uma maior relativa: as mesmas notas, com outra tônica. A tônica da relativa maior fica 3 semitons acima, no ♭3 da menor. Lá menor (A B C D E F G) e Dó maior (C D E F G A B) têm as mesmas 7 notas."
 conceptIds:
   - notas-naturais-e-semitons
+  - armaduras-e-relativo
 related:
   - maior
   - pentatonica-menor

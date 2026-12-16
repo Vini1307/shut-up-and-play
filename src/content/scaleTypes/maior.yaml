@@ -8,6 +8,8 @@ theory: "Tem 7 notas, separadas por tom (T, 2 casas) e semitom (S, 1 casa): T T 
 commonMistake: "Tocar rápido antes de decorar o desenho. A escala sai com notas erradas e o erro vira hábito."
 relativeText: "Toda escala maior tem uma menor relativa: as mesmas notas, com outra tônica. A tônica da relativa é o 6º grau da maior, 3 semitons abaixo. Dó maior (C D E F G A B) e Lá menor (A B C D E F G) têm as mesmas 7 notas."
 conceptIds:
+  - escala-maior
+  - campo-harmonico
   - notas-naturais-e-semitons
 related:
   - menor

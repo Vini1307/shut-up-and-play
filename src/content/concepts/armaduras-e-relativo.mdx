@@ -1,0 +1,43 @@
+---
+title: "Armaduras e tom relativo"
+kind: teoria
+level: 4
+summary: "Quantos sustenidos ou bemóis cada tom tem, e o menor com as mesmas notas."
+tool: "campo-harmonico"
+related: [escala-maior, campo-harmonico, pentatonica-maior, notas-naturais-e-semitons]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+
+## O que é
+
+**Armadura** é o conjunto de sustenidos ou bemóis de um tom. Um tom maior usa só ♯ ou só ♭, nunca os dois. Estes são os tons com até 3 acidentes:
+
+| Tom maior | Acidentes | Relativa menor |
+|---|---|---|
+| Dó | nenhum | Lá menor |
+| Sol | Fá♯ | Mi menor |
+| Ré | Fá♯ Dó♯ | Si menor |
+| Lá | Fá♯ Dó♯ Sol♯ | Fá♯ menor |
+| Fá | Si♭ | Ré menor |
+| Si♭ | Si♭ Mi♭ | Sol menor |
+| Mi♭ | Si♭ Mi♭ Lá♭ | Dó menor |
+
+O tom **relativo** tem as mesmas notas, mas descansa em outra. Dó maior e Lá menor são relativos.
+
+## Como fazer
+
+Para contar, comece em Dó, que não tem acidente:
+
+- **Suba uma 5ª justa** e ganhe 1 sustenido: Sol tem 1, Ré tem 2, Lá tem 3.
+- **Suba uma 4ª justa** e ganhe 1 bemol: Fá tem 1, Si♭ tem 2, Mi♭ tem 3.
+
+Para achar a relativa menor, vá à 6ª nota da escala. Em Sol, é Mi: a relativa é <Acorde s="Em"/>. É o vi do campo harmônico.
+
+## Dica
+
+No braço, a relativa menor fica 3 casas abaixo da tônica. Na corda 6, o Dó está na casa 8 e o Lá, na casa 5.
+
+## Erro comum
+
+Confundir a relativa com o menor de mesmo nome. A relativa de Dó maior é <Acorde s="Am"/>. <Acorde s="Cm"/> tem a mesma tônica, mas as notas da escala são outras.

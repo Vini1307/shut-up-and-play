@@ -8,6 +8,9 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: intro (D–A–Bm–G)
     level: 1
+  - conceptId: i-v-vi-iv
+    section: intro (D–A–Bm–G)
+    level: 4
 fromPlaylist: true
 searchTerms: [creed one last breath]
 progression:
@@ -21,4 +24,4 @@ sources:
     url: "https://www.cifraclub.com.br/creed/one-last-breath/"
     kind: cifra
 verified: true
-notes: "Ré maior, afinação padrão. A intro D–A–Bm–G é igual nas duas cifras: três acordes maiores e um menor (Bm)."
+notes: "Ré maior, afinação padrão. A intro D–A–Bm–G é igual nas duas cifras: três acordes maiores e um menor (Bm). Em Ré, é I–V–vi–IV."

@@ -243,6 +243,38 @@ describe('integridade do conteúdo', () => {
   });
 
   it.each([
+    ['pestana', 'acordes/fa/maior'],
+    ['i-v-vi-iv', 'campo-harmonico?tom=sol&modo=maior&p=I-V-vi-IV&bpm=70'],
+    ['compasso-6-4', 'metronomo?bpm=70&compasso=6-4'],
+    ['dedilhado-simples', 'tecnicas/dedilhado'],
+    ['escala-maior', 'escalas/sol/maior'],
+    ['pentatonica-maior', 'escalas/sol/pentatonica-maior'],
+    ['pentatonica-em-outros-tons', 'escalas/mi/pentatonica-menor'],
+    ['triades', 'acordes/do/maior'],
+    ['campo-harmonico', 'campo-harmonico'],
+    ['armaduras-e-relativo', 'campo-harmonico'],
+    ['transposicao-e-capotraste', 'transpositor'],
+    ['ouvir-triades', 'ouvido?modo=acordes&itens=maior,menor,dim,aum'],
+    ['ouvir-progressoes', 'campo-harmonico?tom=do&modo=maior&p=I-V-vi-IV&bpm=70'],
+  ])('conceito %s é do nível 4, está no nível e abre %s', (id, tool) => {
+    const data = concepts.find((c) => c.id === id)?.data as any;
+    expect(data).toMatchObject({ level: 4, tool });
+    expect(toolProblem(tool)).toBeNull();
+    const cited = Object.values<any>(levels.find((l) => l.data.level === 4)?.data.tracks ?? {}).flatMap((t) => t.conceptIds);
+    expect(cited).toContain(id);
+  });
+
+  it('nível 4: metrônomo no andamento do texto, I–V–vi–IV em Sol e a escala maior de Sol', () => {
+    const tracks = levels.find((l) => l.data.level === 4)?.data.tracks;
+    const tools = (track: string) => tracks?.[track].criterion.tools.map((t: any) => t.tool);
+    expect(tools('acordes-ritmo')).toEqual([
+      'metronomo?bpm=70',
+      'campo-harmonico?tom=sol&modo=maior&p=I-V-vi-IV&bpm=70',
+    ]);
+    expect(tools('riffs-solo')).toEqual(['metronomo?bpm=80&sub=2', 'escalas/sol/maior']);
+  });
+
+  it.each([
     ['fa-pequeno', 'acordes/fa/7m'],
     ['pentatonica-menor', 'escalas/la/pentatonica-menor'],
     ['escala-blues', 'escalas/la/blues'],
@@ -288,12 +320,25 @@ describe('integridade do conteúdo', () => {
     expect(bad).toEqual([]);
   });
 
+  it('a <Tab> de conceito de escala não fala em música de exemplo da técnica', () => {
+    const bad = conceptBodies.flatMap(({ id, data, body }) =>
+      (data as any).kind === 'escala'
+        ? [...body.matchAll(/<Tab\b[^>]*>/g)]
+            .filter(([tag]) => !tag.includes('note="O som mostra as notas e o ritmo."'))
+            .map(() => id)
+        : [],
+    );
+    expect(bad).toEqual([]);
+  });
+
   it.each([
-    ['pentatonica-menor', 'pentatonica-menor'],
-    ['escala-blues', 'blues'],
-  ] as [string, ScaleTypeId][])('a tab de %s é o desenho 1 em Lá, subindo e descendo', (id, type) => {
+    ['pentatonica-menor', 'pentatonica-menor', 'A'],
+    ['escala-blues', 'blues', 'A'],
+    ['escala-maior', 'maior', 'G'],
+    ['pentatonica-maior', 'pentatonica-maior', 'G'],
+  ] as [string, ScaleTypeId, string][])('a tab de %s é o desenho 1 de %s em %s, subindo e descendo', (id, type, key) => {
     const tuning = getTuning('padrao')!;
-    const tonic = parseNote('A')!;
+    const tonic = parseNote(key)!;
     const [src, ...rest] = tabsOf(conceptBodies.find((c) => c.id === id)?.body ?? '');
     expect(src).toBeDefined();
     expect(rest).toEqual([]);
@@ -315,6 +360,20 @@ describe('integridade do conteúdo', () => {
     const fourth = (q: 'maior' | '7m') => generateVoicings(parseNote('F')!, q, getTuning('padrao')!)[3];
     expect(fourth('maior')).toMatchObject({ frets: [null, null, 3, 2, 1, 1], fingers: [null, null, 4, 3, 1, 2] });
     expect(fourth('7m')).toMatchObject({ frets: [null, null, 3, 2, 1, 0], fingers: [null, null, 3, 2, 1, 0] });
+  });
+
+  it('pestana: os 4 desenhos são a digitação 1 de F, Fm, B♭ e B♭m, e as de Sol, Ré e Dó são as citadas', () => {
+    const voicing = (root: string, q: 'maior' | 'menor', n: number) =>
+      generateVoicings(parseNote(root)!, q, getTuning('padrao')!)[n - 1];
+    expect(voicing('F', 'maior', 1)).toMatchObject({ frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] });
+    expect(voicing('F', 'menor', 1)).toMatchObject({ frets: [1, 3, 3, 1, 1, 1], fingers: [1, 2, 3, 1, 1, 1] });
+    expect(voicing('Bb', 'maior', 1)).toMatchObject({ frets: [null, 1, 3, 3, 3, 1], fingers: [null, 1, 2, 3, 4, 1] });
+    expect(voicing('Bb', 'menor', 1)).toMatchObject({ frets: [null, 1, 3, 3, 2, 1], fingers: [null, 1, 3, 4, 2, 1] });
+    // i-v-vi-iv: G, D e C com pestana; o Em sai do Bm da casa 2, cinco casas acima
+    expect(voicing('G', 'maior', 7)?.frets).toEqual([3, 5, 5, 4, 3, 3]);
+    expect(voicing('D', 'maior', 3)?.frets).toEqual([null, 5, 7, 7, 7, 5]);
+    expect(voicing('C', 'maior', 5)?.frets).toEqual([null, 3, 5, 5, 5, 3]);
+    expect(voicing('B', 'menor', 1)?.frets).toEqual([null, 2, 4, 4, 3, 2]);
   });
 
   it('related de conceito aponta para conceitos existentes', () => {

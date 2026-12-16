@@ -8,6 +8,8 @@ commonMistake: Confundir m com M. O m minúsculo é menor. O M maiúsculo, como 
 conceptIds:
   - acorde-maior-e-menor
   - acordes-abertos
+  - triades
+  - pestana
 related:
   - maior
   - m7

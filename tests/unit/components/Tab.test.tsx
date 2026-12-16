@@ -62,6 +62,12 @@ describe('Tab', () => {
     expect(screen.getByText(TAB_SOUND_NOTE)).toBeTruthy();
   });
 
+  it('com `note`, o texto abaixo do botão é o recebido, e não o da técnica', () => {
+    render(<Tab src={SRC} caption="Escala" note="O som mostra as notas e o ritmo." />);
+    expect(screen.getByText('O som mostra as notas e o ritmo.')).toBeTruthy();
+    expect(screen.queryByText(TAB_SOUND_NOTE)).toBeNull();
+  });
+
   it('afinação diferente da padrão aparece na legenda', () => {
     const { container } = render(<Tab src="0.6 2.6" tuning="drop-d" caption="Riff" />);
     expect(container.querySelector('figcaption')!.textContent).toBe('Riff · Afinação Drop D · 80 BPM');

@@ -11,11 +11,11 @@ async function track(page: Page, name: string, ready = 'Consegui hoje') {
 }
 
 test.describe('trilha', () => {
-  test('visão geral: 4 níveis, "Em breve" e clique no nível 0 abre as 4 trilhas', async ({ page }) => {
+  test('visão geral: 5 níveis, "Em breve" e clique no nível 0 abre as 4 trilhas', async ({ page }) => {
     await page.goto('trilha/');
-    await expect(page.locator('[data-level-card]')).toHaveCount(4);
+    await expect(page.locator('[data-level-card]')).toHaveCount(5);
     await expect(page.getByRole('heading', { level: 2, name: 'Em breve' })).toBeVisible();
-    await expect(page.locator('[data-level-soon]')).toHaveCount(4);
+    await expect(page.locator('[data-level-soon]')).toHaveCount(3);
     await page.locator('[data-level-card="0"] a').click();
     await expect(page).toHaveURL(new RegExp(`${BASE}trilha/0/$`));
     for (const name of ['Acordes & Ritmo', 'Riffs & Solo', 'Teoria', 'Ouvido']) {
@@ -161,9 +161,70 @@ test.describe('trilha', () => {
     await expect(page.getByRole('list', { name: 'Compassos' }).getByRole('listitem')).toHaveCount(12);
   });
 
-  test('quiz n3-ouvido: uma rodada de 10 perguntas com som vai até o fim', async ({ page }, info) => {
+  test('/trilha/4/: 4 trilhas, ferramentas dos critérios e cada música uma vez só', async ({ page }) => {
+    await page.goto('trilha/4/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pestana e campo harmônico');
+    const chords = await track(page, 'Acordes & Ritmo');
+    await expect(chords.getByRole('link', { name: /metrônomo/i })).toHaveAttribute('href', `${BASE}metronomo/?bpm=70`);
+    const solo = await track(page, 'Riffs & Solo');
+    await expect(solo.getByRole('link', { name: /metrônomo/i })).toHaveAttribute('href', `${BASE}metronomo/?bpm=80&sub=2`);
+    await expect(solo.getByRole('link', { name: /escala maior de Sol/i })).toHaveAttribute('href', `${BASE}escalas/sol/maior/`);
+    await track(page, 'Teoria', 'Começar rodada');
+    await track(page, 'Ouvido', 'Começar rodada');
+
+    const songs = await page.locator('[data-song]').evaluateAll((els) => els.map((e) => e.getAttribute('data-song')).sort());
+    expect(songs).toEqual([
+      'creed--one-last-breath',
+      'dire-straits--sultans-of-swing',
+      'flow--sign',
+      'freddie-king--hide-away',
+      'kenshi-yonezu--lemon',
+    ]);
+    // Hide Away já saiu em "Músicas deste nível"
+    await expect(page.locator('[data-blues-song]').first()).toBeVisible();
+    await expect(page.locator('[data-blues-song="freddie-king--hide-away"]')).toHaveCount(0);
+
+    await chords.getByRole('link', { name: /I–V–vi–IV em Sol/ }).click();
+    await expect(page).toHaveURL(/\/campo-harmonico\/\?tom=sol&modo=maior&p=I-V-vi-IV&bpm=70$/);
+    await expect(page.getByTestId('tom')).toHaveText('Sol maior (G)');
+    await expect(page.getByRole('list', { name: 'Compassos' }).getByRole('listitem')).toHaveCount(4);
+  });
+
+  test('todos os links internos de /trilha/4/ e dos conceitos dela respondem 200', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'só HTTP: basta um navegador');
+    await page.goto('trilha/4/');
+    const hrefs = () =>
+      page.locator('main a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!.split('#')[0]!));
+    const links = new Set(await hrefs());
+    for (const href of [...links].filter((h) => h.includes('/conceitos/'))) {
+      await page.goto(href);
+      for (const h of await hrefs()) links.add(h);
+    }
+    for (const href of links) expect((await page.request.get(href)).status(), href).toBe(200);
+  });
+
+  test('compasso-6-4 abre o metrônomo em 6/4', async ({ page }) => {
+    await page.goto('conceitos/compasso-6-4/');
+    await page.getByRole('link', { name: 'Abrir na ferramenta' }).click();
+    await expect(page.getByRole('group', { name: 'Tempos do compasso' }).getByRole('button')).toHaveCount(6);
+    await expect(page.getByLabel('Compasso', { exact: true })).toHaveValue('6/4');
+  });
+
+  for (const path of ['trilha/4/', 'conceitos/pestana/', 'conceitos/escala-maior/', 'conceitos/campo-harmonico/']) {
+    test(`${path} cabe na página a 320 px`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      const m = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(m.scroll).toBeLessThanOrEqual(m.client);
+    });
+  }
+
+  for (const n of [3, 4]) test(`quiz n${n}-ouvido: uma rodada de 10 perguntas com som vai até o fim`, async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'quiz longo: só no Chrome (lento no mobile emulado)');
-    await page.goto('trilha/3/');
+    await page.goto(`trilha/${n}/`);
     const section = await track(page, 'Ouvido', 'Começar rodada');
     await expect(section.getByText(/Rodadas seguidas com ≥ 80%: 0 de 2/)).toBeVisible();
     await section.getByRole('button', { name: 'Começar rodada' }).click();
@@ -175,7 +236,7 @@ test.describe('trilha', () => {
     }
     await expect(section.getByText(/Você acertou \d+ de 10/)).toBeVisible();
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sup:progress:v1') ?? '{}'));
-    expect(stored.quizzes['n3-ouvido']).toHaveLength(1);
+    expect(stored.quizzes[`n${n}-ouvido`]).toHaveLength(1);
   });
 
   test('a tab da pentatônica aparece com estilo e cabe na página a 320 px', async ({ page }) => {

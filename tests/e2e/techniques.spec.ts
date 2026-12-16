@@ -79,7 +79,7 @@ test.describe('página de técnica sem JavaScript', () => {
     ]);
   });
 
-  test('música de exemplo com página no site e nível ainda não publicado', async ({ page }) => {
+  test('música de exemplo com página no site, com o nível 4 publicado', async ({ page }) => {
     await page.goto('tecnicas/dedilhado/');
     const example = page.getByRole('region', { name: 'Música de exemplo' });
     await expect(example.getByRole('link', { name: /^Ver Sultans Of Swing no site$/ })).toHaveAttribute(
@@ -92,9 +92,13 @@ test.describe('página de técnica sem JavaScript', () => {
       'https://www.youtube.com/results?search_query=Dire%20Straits%20Sultans%20Of%20Swing',
     );
     await expect(example).not.toContainText('fora da playlist');
-    // nível 4 ainda não está publicado: só o texto
-    const level = page.locator('[data-level="4"]');
-    await expect(level).toContainText('Nível 4 da trilha');
+    await expect(page.getByRole('link', { name: 'Nível 4 da trilha' })).toHaveAttribute('href', `${BASE}trilha/4/`);
+  });
+
+  test('nível ainda não publicado aparece só como texto', async ({ page }) => {
+    await page.goto('tecnicas/batida-funk/');
+    const level = page.locator('[data-level="5"]');
+    await expect(level).toContainText('Nível 5 da trilha');
     await expect(level.locator('a')).toHaveCount(0);
   });
 });
