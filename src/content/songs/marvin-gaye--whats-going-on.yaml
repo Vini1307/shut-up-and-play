@@ -1,0 +1,29 @@
+titleOriginal: What's Going On
+artist: Marvin Gaye
+genre: soul
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: tetrades
+    section: começo do verso (E7M–C♯m7)
+    level: 5
+  - conceptId: extensoes
+    section: fim do verso (F♯m7–A/B–B13)
+    level: 7
+fromPlaylist: false
+searchTerms: [marvin gaye whats going on, whats going on]
+progression:
+  - section: começo do verso
+    chords: [Emaj7, C#m7]
+  - section: fim do verso, sem o A/B
+    chords: [F#m7, B13]
+sources:
+  - title: "Hooktheory: What's Going On (E major)"
+    url: "https://www.hooktheory.com/theorytab/view/marvin-gaye/whats-going-on"
+    kind: wiki
+  - title: "Ultimate Guitar: Whats Going On Chords (Standard)"
+    url: "https://tabs.ultimate-guitar.com/tab/marvin-gaye/whats-going-on-chords-1083340"
+    kind: cifra
+verified: true
+notes: "Música de fora da playlist, escolhida para o acorde 13. Mi maior, afinação padrão. O verso repete E7M–C♯m7 duas vezes e fecha com F♯m7–A/B–B13. O A/B, entre o F♯m7 e o B13, é um Lá maior com Si no baixo; o site ainda não desenha esse tipo, por isso ele não está na lista de acordes."

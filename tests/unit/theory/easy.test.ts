@@ -94,6 +94,10 @@ describe('OPEN_SHAPES', () => {
     expect(isEasyShape('Bm')).toBe(false);
     expect(isEasyShape('xyz')).toBe(false);
   });
+  it('as extensões abertas não são pestana: E9, E7(♯9), E13, A11 e A13', () => {
+    for (const s of ['E9', 'E7#9', 'E13', 'A11', 'A13']) expect(isEasyShape(s), s).toBe(true);
+    expect(easyVersion(['E7#9', 'G', 'A'])).toMatchObject({ capo: 0, changed: false, easyCount: 3 });
+  });
 });
 
 describe('easyVersion não piora acorde aberto', () => {

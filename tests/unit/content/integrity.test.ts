@@ -17,7 +17,7 @@ import {
   type ScaleTypeId,
 } from '../../../src/theory';
 import { INTERVAL_IDS, intervalStaticPaths } from '../../../src/lib/intervalRoutes';
-import { artistSlug } from '../../../src/lib/songs';
+import { artistSlug, songsWithQuality, type SongData } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
@@ -27,7 +27,7 @@ import { earSearch, readEarParams } from '../../../src/lib/earTraining';
 import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
 import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
 import { parseParams, toSearch } from '../../../src/audio/metronome/params';
-import { QUALITY_IDS } from '../../../src/theory/chords';
+import { QUALITY_IDS, getQuality, parseChordSymbol } from '../../../src/theory/chords';
 import { TECHNIQUES, TECHNIQUE_IDS, techniqueStaticPaths } from '../../../src/lib/techniques';
 import { QUIZ_IDS } from '../../../src/quiz/generators';
 import { toolPath } from '../../../src/lib/trail';
@@ -665,6 +665,82 @@ describe('integridade do conteúdo', () => {
       ...(data.related ?? []).filter((r: string) => r === id).map(() => `${id}: related a si mesmo`),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it('todo tipo de tétrade e de extensão liga a um conceito', () => {
+    const conceptsOf = (id: string) => chordTypes.find((c) => c.id === id)?.data.conceptIds;
+    const missing = QUALITY_IDS.filter((id) => ['tetrade', 'extensao'].includes(getQuality(id).group) && !conceptsOf(id)?.length);
+    expect(missing).toEqual([]);
+    for (const id of ['7', '7m', 'm7', 'm7b5', 'dim7']) expect(conceptsOf(id), id).toEqual(['tetrades']);
+    expect(conceptsOf('9')).toEqual(['acordes-7-e-9']);
+    for (const id of ['11', '13']) expect(conceptsOf(id), id).toEqual(['extensoes']);
+    expect(conceptsOf('7-sustenido-9')).toEqual(['acorde-hendrix']);
+  });
+
+  it.each([
+    ['tetrades', 5, 'acordes/do/7m'],
+    ['acorde-hendrix', 5, 'acordes/mi/7-sustenido-9'],
+    ['extensoes', 7, 'acordes/la/13'],
+  ])('conceito %s é do nível %i e abre %s', (id, level, tool) => {
+    expect(concepts.find((c) => c.id === id)?.data).toMatchObject({ level, tool });
+  });
+
+  it('todo <Acorde> de conceito existe no motor', () => {
+    const bad = conceptBodies.flatMap(({ id, body }) =>
+      [...body.matchAll(/<Acorde\b[^>]*?\bs="([^"]*)"/g)].filter((m) => !parseChordSymbol(m[1]!)).map((m) => `${id}: ${m[1]}`),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('os desenhos citados nos conceitos de tétrades e extensões são os que o site mostra', () => {
+    const bodyOf = (id: string) => conceptBodies.find((c) => c.id === id)!.body;
+    const frets = (symbol: string) => {
+      const { root: r, quality } = parseChordSymbol(symbol)!;
+      return generateVoicings(r, quality, getTuning('padrao')!).map((v) => v.frets.map((f) => f ?? 'x').join(' '));
+    };
+    // [conceito, acorde, desenho, texto que o descreve, nº da digitação quando o texto a cita]
+    const cited: [string, string, string, string, number?][] = [
+      ['tetrades', 'C', 'x 3 2 0 1 0', 'Comece no <Acorde s="C"/> aberto'],
+      ['tetrades', 'C7M', 'x 3 2 0 0 0', 'solte a corda 2'],
+      ['tetrades', 'C7', 'x 3 2 3 1 0', 'ponha o dedo 4 na casa 3 da corda 3'],
+      ['tetrades', 'Cm7', 'x 3 1 3 1 x', 'corda 5 na casa 3, corda 4 na casa 1, corda 3 na casa 3 e corda 2 na casa 1', 2],
+      ['acorde-hendrix', 'E7#9', 'x 7 6 7 8 x', 'casa 8', 7],
+      ['acorde-hendrix', 'D7#9', 'x 5 4 5 6 x', 'duas casas para trás'],
+      ['acorde-hendrix', 'E9', 'x 7 6 7 7 x', 'a corda 2 desce da casa 8 para a 7'],
+      ['acordes-7-e-9', 'E9', 'x 7 6 7 7 x', 'corda 5 na casa 7 (dedo 2), corda 4 na casa 6 (dedo 1), corda 3 na casa 7 (dedo 3) e corda 2 na casa 7 (dedo 4)', 7],
+      ['acordes-7-e-9', 'B9', 'x 2 1 2 2 x', 'com a corda 5 na casa 2, vira B9'],
+      ['extensoes', 'A7', 'x 0 2 0 2 0', 'de <Acorde s="A7"/> para <Acorde s="A13"/>'],
+      ['extensoes', 'A13', 'x 0 2 0 2 2', 'ponha a corda 1 na casa 2'],
+      ['extensoes', 'D9', 'x 5 4 5 5 x', 'corda 5 na casa 5, corda 4 na casa 4 e cordas 3 e 2 na casa 5', 2],
+      ['extensoes', 'E13', '0 2 0 1 2 0', 'ponha a corda 2 na casa 2'],
+    ];
+    for (const [id, symbol, shape, words, n] of cited) {
+      const list = frets(symbol);
+      expect(list, `${id}: ${symbol}`).toContain(shape);
+      expect(bodyOf(id), `${id}: ${symbol}`).toContain(words);
+      if (n !== undefined) {
+        expect(list[n - 1], `${id}: ${symbol}`).toBe(shape);
+        expect(bodyOf(id), `${id}: ${symbol}`).toContain(`digitação ${n}`);
+      }
+    }
+  });
+
+  it('as músicas de cada tipo: só a que tem o acorde, e nenhum exemplo reprovado na pesquisa', () => {
+    const entries = songs.map(({ file, data }) => ({ id: file.replace(/\.yaml$/, ''), data: songSchema.parse(data) as SongData }));
+    const ids = (q: (typeof QUALITY_IDS)[number]) => songsWithQuality(entries, q).map((s) => s.id);
+    expect(ids('7m')).toEqual(expect.arrayContaining(['ikimonogakari--blue-bird', 'taeko-onuki--4-00-am', 'marvin-gaye--whats-going-on']));
+    expect(ids('7m')).not.toContain('anri--remember-summer-days');
+    expect(ids('9')).toEqual(['t-bone-walker--call-it-stormy-monday']);
+    expect(ids('13')).toEqual(['marvin-gaye--whats-going-on']);
+    expect(ids('7-sustenido-9')).toEqual(['jimi-hendrix--purple-haze']);
+    expect([...ids('11'), ...ids('m7b5'), ...ids('dim7')]).toEqual([]);
+  });
+
+  it('nome de trecho em progression não cita acorde menor: o título sai em caixa-alta e B♭m7 viraria B♭M7', () => {
+    const bad = songs.flatMap(({ file, data }) =>
+      (data.progression ?? []).filter((p: any) => /[A-G][♯♭#b]?m/.test(p.section)).map((p: any) => `${file}: ${p.section}`),
+    );
+    expect(bad).toEqual([]);
   });
 
   it('há exatamente 1 texto para cada uma das 15 afinações, e nenhum outro', () => {

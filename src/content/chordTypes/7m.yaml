@@ -5,6 +5,7 @@ howTo: Comece por C7M e F7M abertos. Toque C e depois C7M e compare. Depois expe
 tip: 7M, maj7 e Δ são nomes diferentes para o mesmo acorde.
 theory: "É um acorde maior com uma nota a mais. Raiz, terça maior (4 casas acima da raiz) e quinta justa (7 casas). A sétima maior fica 11 casas acima da raiz, uma casa abaixo da oitava (a raiz de novo, 12 casas acima). Fórmula: 1, 3, 5 e 7."
 commonMistake: Achar que o M de 7M quer dizer menor. Ele quer dizer sétima maior. O acorde é maior.
+conceptIds: [tetrades]
 related:
   - maior
   - "7"

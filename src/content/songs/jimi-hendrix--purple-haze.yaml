@@ -1,0 +1,30 @@
+titleOriginal: Purple Haze
+artist: Jimi Hendrix
+genre: rock
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acorde-hendrix
+    section: verso (E7(♯9)–G–A)
+    level: 5
+fromPlaylist: false
+searchTerms: [jimi hendrix purple haze, the jimi hendrix experience]
+progression:
+  - section: verso
+    chords: [E7#9, G, A]
+sources:
+  - title: "Ultimate Guitar: Purple Haze Chords (Standard, key E)"
+    url: "https://tabs.ultimate-guitar.com/tab/jimi-hendrix/purple-haze-chords-2570529"
+    kind: cifra
+  - title: "Jon MacLennan: Purple Haze guitar lesson (em Mi, E-A-D-G-B-E)"
+    url: "https://www.jonmaclennan.com/blog/purple-haze-guitar-lesson"
+    kind: licao
+  - title: "Hooktheory: Purple Haze (E Dorian)"
+    url: "https://www.hooktheory.com/theorytab/view/jimi-hendrix/purple-haze"
+    kind: wiki
+  - title: "Wikipedia: Purple Haze"
+    url: "https://en.wikipedia.org/wiki/Purple_Haze"
+    kind: wiki
+verified: true
+notes: "Clássico de fora da playlist, escolhido para o E7(♯9), o acorde Hendrix. Mi, afinação padrão: a lição de Jon MacLennan diz que Hendrix não baixou a afinação nesta música. As quatro fontes escrevem o verso só com E7(♯9), G e A."

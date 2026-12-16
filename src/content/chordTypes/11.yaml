@@ -5,6 +5,7 @@ howTo: Na afinação padrão, comece por A11. Toque as cinco cordas mais agudas 
 tip: Na cifra brasileira também aparece como A7(11).
 theory: "A 11 é a quarta uma oitava acima, 17 casas acima da raiz. Na guitarra a terça costuma ficar de fora, porque briga com a 11. Por isso a fórmula do site é 1, 5, ♭7, 9 e 11."
 commonMistake: Pôr a terça de volta no acorde. Ela bate com a 11 e o som fica sujo.
+conceptIds: [extensoes]
 related:
   - sus4
   - "9"

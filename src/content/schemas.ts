@@ -27,7 +27,7 @@ export function isValidKey(key: string): boolean {
 }
 
 export const GENRES = [
-  'metal', 'nu-metal', 'grunge', 'punk', 'rock', 'blues', 'funk',
+  'metal', 'nu-metal', 'grunge', 'punk', 'rock', 'blues', 'soul', 'funk',
   'j-rock', 'j-pop', 'city-pop', 'anisong',
 ] as const;
 

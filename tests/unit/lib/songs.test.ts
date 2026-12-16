@@ -7,6 +7,7 @@ import {
   songDisplayTitle,
   searchLinks,
   songSearchLinks,
+  songsWithQuality,
   type SongData,
 } from '../../../src/lib/songs';
 
@@ -98,5 +99,56 @@ describe('reportIssueUrl', () => {
     const u = reportIssueUrl('acorde', { ...ref, title: 'Em' });
     expect(u).toContain('template=corrigir-acorde.yml');
     expect(new URL(u).searchParams.get('title')).toBe('[Acorde] Em');
+  });
+});
+
+describe('songsWithQuality', () => {
+  const entry = (id: string, progression?: { section: string; chords: string[] }[], over: Record<string, unknown> = {}) => ({
+    id,
+    data: song({
+      artist: id,
+      verified: true,
+      sources: [
+        { title: 'A', url: 'https://a.example/x', kind: 'tab' },
+        { title: 'B', url: 'https://b.example/y', kind: 'cifra' },
+      ],
+      ...(progression ? { progression } : {}),
+      ...over,
+    }),
+  });
+  const ids = (list: { id: string }[]) => list.map((x) => x.id);
+
+  it('acha Dmaj7 para 7m e C#7 para 7, com o trecho da progressão', () => {
+    const blueBird = entry('blue-bird', [{ section: 'refrão', chords: ['Dmaj7', 'C#7', 'F#m', 'Bm7'] }]);
+    expect(songsWithQuality([blueBird], '7m')).toEqual([{ id: 'blue-bird', song: blueBird.data, section: 'refrão' }]);
+    expect(ids(songsWithQuality([blueBird], '7'))).toEqual(['blue-bird']);
+    expect(songsWithQuality([blueBird], 'm7b5')).toEqual([]);
+  });
+
+  it('ignora rascunho e música sem progression', () => {
+    const parts = [{ section: 'verso', chords: ['Dmaj7'] }];
+    expect(songsWithQuality([entry('rascunho', parts, { verified: false }), entry('sem-acordes')], '7m')).toEqual([]);
+  });
+
+  it('o baixo depois da barra não conta: D/F# é maior', () => {
+    const list = [entry('a', [{ section: 'verso', chords: ['D/F#'] }])];
+    expect(ids(songsWithQuality(list, 'maior'))).toEqual(['a']);
+  });
+
+  it('cada música sai uma vez só, com a primeira parte que tem o acorde', () => {
+    const list = [
+      entry('a', [
+        { section: 'intro', chords: ['Am', 'G'] },
+        { section: 'verso', chords: ['E7', 'A7'] },
+        { section: 'refrão', chords: ['E7'] },
+      ]),
+    ];
+    expect(songsWithQuality(list, '7').map((x) => [x.id, x.section])).toEqual([['a', 'verso']]);
+  });
+
+  it('ordena pelo artista, em pt-BR', () => {
+    const parts = [{ section: 'verso', chords: ['Am7'] }];
+    const list = [entry('z', parts, { artist: 'Zé' }), entry('e', parts, { artist: 'Érica' }), entry('f', parts, { artist: 'Fábio' })];
+    expect(ids(songsWithQuality(list, 'm7'))).toEqual(['e', 'f', 'z']);
   });
 });

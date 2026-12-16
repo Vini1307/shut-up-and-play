@@ -8,7 +8,7 @@ import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import { chordStaticPaths } from '../../../lib/chordRoutes';
 import { url } from '../../../lib/url';
 import { songPath } from '../../../lib/songPage';
-import { reportIssueUrl, songDisplayTitle, splitJapaneseTitle, type SongData } from '../../../lib/songs';
+import { reportIssueUrl, songDisplayTitle, songsWithQuality, splitJapaneseTitle, type SongData } from '../../../lib/songs';
 import ReportError from '../../../components/song/ReportError.astro';
 import {
   ROOTS,
@@ -50,14 +50,20 @@ const description = `Como fazer ${symbol} (${nameFlat}) na guitarra, com diagram
 // `紅蓮華 - Gurenge`: só a parte em japonês ganha lang="ja"
 const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 
-// ---------- músicas: só verificadas, que usam um dos conceitos deste tipo ----------
+// ---------- músicas: só verificadas ----------
+// tríade e power chord: as que usam um dos conceitos do tipo; os outros: as que têm o acorde no trecho
 const conceptIds = t.conceptIds ?? [];
-const songs = (await getCollection('songs', (s) => s.data.verified))
-  .flatMap((s) => {
-    const ex = s.data.examples.find((e) => conceptIds.includes(e.conceptId));
-    return ex ? [{ id: s.id, song: s.data, section: ex.section }] : [];
-  })
-  .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'));
+const { group } = getQuality(quality);
+const verified = await getCollection('songs', (s) => s.data.verified);
+const songs =
+  group === 'triade' || group === 'power'
+    ? verified
+        .flatMap((s) => {
+          const ex = s.data.examples.find((e) => conceptIds.includes(e.conceptId));
+          return ex ? [{ id: s.id, song: s.data, section: ex.section }] : [];
+        })
+        .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'))
+    : songsWithQuality(verified, quality);
 
 // ---------- veja também ----------
 // Cada acorde é um <Acorde>: link para a página e diagrama em popover.

@@ -64,6 +64,46 @@ test.describe('página de acorde', () => {
     }
   });
 
+  test('C7M lista uma música com esse acorde, e o link abre a música com ele no trecho', async ({ page }) => {
+    await page.goto('acordes/do/7m/');
+    const songs = page.locator('section[aria-labelledby="musicas"]');
+    // a música do rascunho (sem tom escrito) fica de fora
+    await expect(songs.locator('[data-song="anri--remember-summer-days"]')).toHaveCount(0);
+    const item = songs.locator('[data-song="ikimonogakari--blue-bird"]');
+    await expect(item).toContainText('refrão');
+    await item.getByRole('link').click();
+    await expect(page).toHaveURL(new RegExp(`${BASE}musicas/ikimonogakari--blue-bird/$`));
+    const part = page.locator('section[aria-labelledby="acordes-trecho"]');
+    await expect(part.getByRole('link', { name: 'D7M', exact: true }).first()).toBeVisible();
+  });
+
+  test('a lista segue o acorde, não o conceito: m7(♭5) não tem música e não mostra a seção', async ({ page }) => {
+    await page.goto('acordes/si/m7b5/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Bm7(♭5)');
+    await expect(page.locator('#musicas')).toHaveCount(0);
+    await page.goto('acordes/mi/7-sustenido-9/');
+    await expect(page.locator('section[aria-labelledby="musicas"] li')).toHaveCount(1);
+    await expect(page.locator('[data-song="jimi-hendrix--purple-haze"]')).toContainText('verso');
+  });
+
+  test('conceitos de tétrades e extensões: sem erro no console e sem rolagem lateral a 320 px', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const id of ['tetrades', 'acorde-hendrix', 'extensoes']) {
+      await page.goto(`conceitos/${id}/`);
+      await waitForChips(page);
+      await page.evaluate(() => document.fonts.ready);
+      const w = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(w.scroll, id).toBeLessThanOrEqual(w.client);
+      const cut = await page.locator('table').evaluateAll((ts) => ts.filter((t) => t.scrollWidth > t.clientWidth).length);
+      expect(cut, `${id}: tabela cortada`).toBe(0);
+    }
+    expect(errors).toEqual([]);
+  });
+
   test('Lá menor mostra símbolo, nome e diagrama; tocar não gera erros', async ({ page }, info) => {
     const errors = collectErrors(page);
     await page.goto('acordes/la/menor/');

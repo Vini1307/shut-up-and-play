@@ -1,6 +1,7 @@
 import type { z } from 'astro/zod';
 import { toRomaji } from 'wanakana';
 import type { GENRES, songSchema } from '../content/schemas';
+import { parseChordSymbol, type ChordQualityId } from '../theory';
 
 export type SongData = z.infer<typeof songSchema>;
 export type Genre = (typeof GENRES)[number];
@@ -13,6 +14,7 @@ export const GENRE_LABELS: Record<Genre, string> = {
   punk: 'Punk',
   rock: 'Rock',
   blues: 'Blues',
+  soul: 'Soul',
   funk: 'Funk',
   'j-rock': 'J-rock',
   'j-pop': 'J-pop',
@@ -73,6 +75,21 @@ export function songSearchLinks(s: SongData): { youtube: string; spotify: string
     youtube: s.searchLinks?.youtube ?? found.youtube,
     spotify: s.searchLinks?.spotify ?? found.spotify,
   };
+}
+
+/** Músicas verificadas com um acorde do tipo em `progression`, por artista; `section` é a primeira parte que o tem. */
+export function songsWithQuality(
+  songs: { id: string; data: SongData }[],
+  quality: ChordQualityId,
+): { id: string; song: SongData; section: string }[] {
+  // o baixo depois da barra não muda o tipo: D/F# é maior
+  const has = (symbol: string) => parseChordSymbol(symbol.split('/')[0]!)?.quality === quality;
+  return songs
+    .flatMap(({ id, data }) => {
+      const part = data.verified ? data.progression?.find((p) => p.chords.some(has)) : undefined;
+      return part ? [{ id, song: data, section: part.section }] : [];
+    })
+    .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'));
 }
 
 /** Dificuldade 1–5 a partir do menor nível dos exemplos. */

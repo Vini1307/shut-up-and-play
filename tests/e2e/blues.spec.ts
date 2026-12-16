@@ -47,6 +47,12 @@ test.describe('/blues/ sem JavaScript', () => {
     await expect(
       page.locator('[data-blues-song="freddie-king--hide-away"]').getByRole('link', { name: /no site$/ }),
     ).toHaveAttribute('href', `${BASE}musicas/freddie-king--hide-away/`);
+    const stormy = page.locator('[data-blues-song="t-bone-walker--call-it-stormy-monday"]');
+    await expect(stormy).toHaveCount(1);
+    await expect(stormy.getByRole('link', { name: /no site$/ })).toHaveAttribute(
+      'href',
+      `${BASE}musicas/t-bone-walker--call-it-stormy-monday/`,
+    );
     await expect(
       page.locator('[data-blues-song="robert-johnson--sweet-home-chicago"] [data-song-concepts]').getByRole('link', {
         name: 'Blues de 12 compassos',

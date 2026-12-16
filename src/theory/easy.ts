@@ -41,6 +41,11 @@ export const OPEN_SHAPES: { root: SpelledNote; quality: ChordQualityId; frets: s
   { root: n('E'), quality: 'add9', frets: '022102' },
   { root: n('G'), quality: 'add9', frets: '320203' },
   { root: n('B'), quality: 'm7', frets: 'x20202' },
+  { root: n('E'), quality: '9', frets: '020102' },
+  { root: n('E'), quality: '7-sustenido-9', frets: '020103' },
+  { root: n('E'), quality: '13', frets: '020120' },
+  { root: n('A'), quality: '11', frets: 'x00000' },
+  { root: n('A'), quality: '13', frets: 'x02022' },
 ];
 
 function playable(c: { root: SpelledNote; quality: ChordQualityId }): boolean {

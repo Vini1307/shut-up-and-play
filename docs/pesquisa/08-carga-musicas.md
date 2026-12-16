@@ -135,7 +135,7 @@ Nas japonesas com ChordWiki (IGNITE, Sign, unravel), só o ChordWiki escreve o t
 | 廻廻奇譚, 麗しき人 | Sem página no ChordWiki nem no J-Total; sem segunda fonte achada |
 | ZUTOMAYO – 勘冴えて悔しいわ (era `verified: true`, agora rascunho `verified: false`) | Só o ChordWiki escreve o tom (F). O loop B♭–A7–Dm–F do U-FRET cabe também em Ré menor (A7–Dm é V–i). Não está no J-Total; o Hooktheory não tem a música (404 em hooktheory.com/theorytab/view/zutomayo/kan-saete-kuyashiiwa) |
 | Yasuha – フライディ・チャイナタウン (era `verified: true`, agora rascunho `verified: false`) | As fontes escritas discordam: o ChordWiki diz Key A e o Hooktheory (https://hooktheory.com/theorytab/view/yasuha/flyday-chinatown) diz F♯ Minor em todas as seções. Não está no J-Total |
-| Taeko Onuki – 4:00 A.M. (arquivo removido na revisão) | Tom confirmado (U-FRET + ChordWiki Key: B♭m), mas o único exemplo usava "Acorde maior e menor" para um trecho de tétrades (G♭maj7–F7–B♭m7). Nenhum conceito dos níveis 0–2 cabe |
+| Taeko Onuki – 4:00 A.M. (arquivo removido na revisão) | Tom confirmado (U-FRET + ChordWiki Key: B♭m, https://ja.chordwiki.org/wiki/4%3A00AM), mas o único exemplo usava "Acorde maior e menor" para um trecho de tétrades (G♭maj7–F7–B♭m7). Nenhum conceito dos níveis 0–2 cabe |
 | Gary Moore – Still Got The Blues (arquivo removido na revisão) | Tom e afinação confirmados (UG + Cifra Club: Am, padrão), mas o trecho é de tétrades (Cmaj7, Fmaj7, Bm7♭5): "Acorde maior e menor" não serve e nenhum outro conceito dos níveis 0–2 cabe |
 
 ## Limites e pendências

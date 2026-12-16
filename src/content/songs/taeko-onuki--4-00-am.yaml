@@ -1,0 +1,27 @@
+titleOriginal: 4:00 A.M.
+artist: Taeko Onuki
+genre: city-pop
+key: Bbm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: tetrades
+    section: a parte do G♭7M–F7–B♭m7
+    level: 5
+fromPlaylist: true
+searchTerms: [4:00 am, 4am, 大貫妙子, おおぬきたえこ, taeko onuki]
+progression:
+  - section: a parte que começa no G♭7M
+    chords: [Gbmaj7, F7, Bbm7]
+sources:
+  - title: "U-FRET: 4:00A.M. (大貫妙子), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=120762"
+    kind: cifra
+  - title: "Ultimate Guitar: 4 00 Am Chords (Standard)"
+    url: "https://tabs.ultimate-guitar.com/tab/taeko-onuki/4-00-am-chords-3630752"
+    kind: cifra
+  - title: "ChordWiki: 4:00AM (Key: B♭m)"
+    url: "https://ja.chordwiki.org/wiki/4%3A00AM"
+    kind: cifra
+verified: true
+notes: "Si♭ menor, afinação padrão. O ChordWiki escreve o tom (Key: B♭m); no U-FRET e no Ultimate Guitar ele sai dos acordes. As duas cifras trazem G♭maj7–F7–B♭m7, três tétrades seguidas. Em outras partes elas discordam, por isso só este trecho está aqui."

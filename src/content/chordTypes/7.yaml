@@ -5,6 +5,7 @@ howTo: Comece pelos abertos, como E7, A7, D7 e G7. Toque G7 e depois C. Ouça co
 tip: Na cifra, o 7 sozinho é a sétima menor. A sétima maior se escreve 7M.
 theory: "É um acorde maior com uma nota a mais. Raiz, terça maior (4 casas acima da raiz) e quinta justa (7 casas). A sétima menor fica 10 casas acima da raiz, duas casas abaixo da oitava (a raiz de novo, 12 casas acima). Fórmula: 1, 3, 5 e ♭7."
 commonMistake: Confundir C7 com C7M. São acordes diferentes. C7 é tenso e C7M é suave.
+conceptIds: [tetrades]
 related:
   - maior
   - 7m

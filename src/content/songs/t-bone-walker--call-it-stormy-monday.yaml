@@ -1,0 +1,33 @@
+titleOriginal: Call It Stormy Monday
+artist: T-Bone Walker
+genre: blues
+key: G
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acordes-7-e-9
+    section: base de 12 compassos (G9, C9 e D9)
+    level: 5
+fromPlaylist: false
+searchTerms: [t-bone walker stormy monday, t bone walker, call it stormy monday but tuesday is just as bad]
+progression:
+  - section: os três acordes da base
+    chords: [G9, C9, D9]
+sources:
+  - title: "Sonic Junction (Duke Robillard): Stormy Monday chords (G9, C9 e D9)"
+    url: "https://sonicjunction.com/lessons/t-bone-walker-stormy-monday-chords"
+    kind: licao
+  - title: "Jon MacLennan: Stormy Monday guitar lesson (em Sol)"
+    url: "https://www.jonmaclennan.com/blog/stormy-monday-guitar-lesson"
+    kind: licao
+  - title: "Ultimate Guitar: Stormy Monday Chords (Standard, key G)"
+    url: "https://tabs.ultimate-guitar.com/tab/t-bone-walker/stormy-monday-chords-5084599"
+    kind: cifra
+  - title: "Wikipedia: Call It Stormy Monday (But Tuesday Is Just as Bad)"
+    url: "https://en.wikipedia.org/wiki/Call_It_Stormy_Monday_(But_Tuesday_Is_Just_as_Bad)"
+    kind: wiki
+  - title: "Guitar World: Kirk Fletcher on T-Bone Walker"
+    url: "https://www.guitarworld.com/lessons/kirk-fletcher-t-bone-walker"
+    kind: licao
+verified: true
+notes: "Clássico de blues de fora da playlist, na gravação de 1947. Sol, afinação padrão. As lições de Jon MacLennan e de Duke Robillard mostram G9, C9 e D9 no lugar dos acordes com sétima. Elas discordam no compasso 10 (uma volta ao acorde de Dó, a outra repete o D9), por isso aqui estão só os três acordes. A cifra do Ultimate Guitar confirma o tom e a afinação, mas escreve G7, C7 e D7, sem as nonas."

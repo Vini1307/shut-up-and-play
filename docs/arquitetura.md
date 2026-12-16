@@ -133,7 +133,7 @@ Nome do arquivo em slug ASCII (`lisa--gurenge.yaml`). O ID da coleção é o nom
 | `titleLatin` | string? | Obrigatório se `titleOriginal` tiver caractere japonês |
 | `titleLatinOfficial` | boolean | Padrão `true` |
 | `artist` | string | Nome do canal oficial (`ZUTOMAYO`, `CiON`) |
-| `genre` | enum | `metal`, `nu-metal`, `grunge`, `punk`, `rock`, `blues`, `funk`, `j-rock`, `j-pop`, `city-pop`, `anisong` |
+| `genre` | enum | `metal`, `nu-metal`, `grunge`, `punk`, `rock`, `blues`, `soul`, `funk`, `j-rock`, `j-pop`, `city-pop`, `anisong` |
 | `key` | string | Tom em cifra: `Em`, `B♭`, `F♯m` (aceita `#`/`b`; validado pelo parse de nota) |
 | `tuning` | `TuningId` | Um dos IDs de `theory/tunings.ts`. Para "microafinado" (Walk), a afinação mais próxima + `notes` |
 | `capo` | int 0–12 | Padrão 0 |

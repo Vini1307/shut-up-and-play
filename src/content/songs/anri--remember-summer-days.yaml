@@ -1,0 +1,24 @@
+titleOriginal: Remember Summer Days
+artist: Anri
+genre: city-pop
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: tetrades
+    section: solo de sax
+    level: 5
+fromPlaylist: true
+searchTerms: [remember summer days, 杏里, あんり, anri]
+progression:
+  - section: solo de sax
+    chords: [Bm, Amaj7, Bm, Amaj7, G#m7, F#m, B, Emaj7, C#m, F#m, B]
+sources:
+  - title: "U-FRET: Remember Summer Days (杏里), cifra no tom original"
+    url: "https://www.ufret.jp/song.php?data=31143"
+    kind: cifra
+  - title: "Ultimate Guitar: Remember Summer Days Chords (Standard, capo 4)"
+    url: "https://tabs.ultimate-guitar.com/tab/anri/remember-summer-days-chords-3383891"
+    kind: cifra
+verified: false
+notes: "Rascunho: nenhuma fonte lida escreve o tom. Pelos acordes, as duas dão Mi maior: o Ultimate Guitar usa desenhos de Dó com capotraste na casa 4. Fica em verified: false até aparecer uma fonte com o tom escrito."

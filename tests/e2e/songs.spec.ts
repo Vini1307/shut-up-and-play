@@ -76,6 +76,16 @@ test.describe('página de uma música', () => {
     await expect(page.getByRole('heading', { name: 'Batida', exact: true })).toHaveCount(0);
   });
 
+  test('nível sem página na trilha aparece sem link, e os acordes com extensão levam às páginas deles', async ({ page }) => {
+    await page.goto('musicas/marvin-gaye--whats-going-on/');
+    const example = page.locator('section[aria-labelledby="onde-ensina"] [data-concept="extensoes"]');
+    await expect(example).toContainText('nível 7');
+    await expect(example.getByRole('link', { name: 'nível 7' })).toHaveCount(0);
+    const part = page.locator('section[aria-labelledby="acordes-trecho"]');
+    await expect(part.getByRole('link', { name: 'B13', exact: true })).toHaveAttribute('href', `${BASE}acordes/si/13/`);
+    await expect(part.locator('ol.chords li')).toHaveCount(4);
+  });
+
   test('iPhone 15: tocar num acorde de "Acordes do trecho" abre o popover sem navegar', async ({ page }, info) => {
     test.skip(info.project.name !== 'iPhone 15', 'toque só no iPhone');
     await page.goto('musicas/lisa--gurenge/');
