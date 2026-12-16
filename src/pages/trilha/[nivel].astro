@@ -7,7 +7,7 @@ import { CriterionCheck } from '../../components/trail/CriterionCheck';
 import { LevelProgress } from '../../components/trail/LevelProgress';
 import { songPath } from '../../lib/songPage';
 import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
-import { levelPath, songsForLevel } from '../../lib/trail';
+import { bluesForLevel, levelPath, songsForLevel } from '../../lib/trail';
 import { PUBLISHED_LEVELS, TRACK_IDS, TRACK_LABELS, type Criterion } from '../../lib/trailProgress';
 import { url } from '../../lib/url';
 
@@ -48,6 +48,14 @@ const songs = songsForLevel(
   song,
   sections: [...new Set(examples.map((e) => e.section))],
 }));
+
+// blues do nível, sem as músicas que já saem no bloco acima
+const bluesEntries = await getCollection('bluesSongs');
+const blues = bluesForLevel(
+  bluesEntries.map((b) => ({ ...b.data, id: b.id })),
+  level,
+  new Set(songs.map((s) => s.id)),
+);
 
 // navegação só entre níveis publicados
 const idx = PUBLISHED_LEVELS.indexOf(level as (typeof PUBLISHED_LEVELS)[number]);
@@ -116,28 +124,51 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
       }
     </div>
 
-    <section aria-labelledby="musicas">
-      <h2 id="musicas">Músicas deste nível</h2>
-      {
-        songs.length > 0 ? (
-          <ul class="songs">
-            {songs.map(({ id, song, sections }) => (
-              <li data-song={id}>
-                <a class="song-title" href={songPath(id)}>
-                  {titleParts(song).ja !== null && <span lang="ja">{titleParts(song).ja}</span>}
-                  {titleParts(song).rest}
+    {
+      /* só blues no nível: o bloco "Músicas deste nível" e a frase de vazio ficam de fora */
+      (songs.length > 0 || blues.length === 0) && (
+        <section aria-labelledby="musicas">
+          <h2 id="musicas">Músicas deste nível</h2>
+          {songs.length > 0 ? (
+            <ul class="songs">
+              {songs.map(({ id, song, sections }) => (
+                <li data-song={id}>
+                  <a class="song-title" href={songPath(id)}>
+                    {titleParts(song).ja !== null && <span lang="ja">{titleParts(song).ja}</span>}
+                    {titleParts(song).rest}
+                  </a>
+                  <span class="muted">
+                    {song.artist} · {sections.join(', ')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Ainda não temos músicas verificadas deste nível.</p>
+          )}
+        </section>
+      )
+    }
+
+    {
+      blues.length > 0 && (
+        <section aria-labelledby="blues">
+          <h2 id="blues">Blues para estudar</h2>
+          <ul class="songs" data-blues-level>
+            {blues.map((b) => (
+              <li data-blues-song={b.id}>
+                <a class="song-title" href={url(`/blues/#musica-${b.id}`)}>
+                  {b.song}
                 </a>
                 <span class="muted">
-                  {song.artist} · {sections.join(', ')}
+                  {b.artist} · {b.section}
                 </span>
               </li>
             ))}
           </ul>
-        ) : (
-          <p>Ainda não temos músicas verificadas deste nível.</p>
-        )
-      }
-    </section>
+        </section>
+      )
+    }
 
     <nav class="level-nav" aria-label="Níveis da trilha">
       {prev !== null && <a href={url(levelPath(prev))}>← Nível anterior</a>}

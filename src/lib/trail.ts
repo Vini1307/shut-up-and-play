@@ -47,3 +47,17 @@ export function songsForLevel(
     })
     .sort((a, b) => songDisplayTitle(a.song).localeCompare(songDisplayTitle(b.song), 'pt-BR'));
 }
+
+/**
+ * Músicas de blues do nível, na ordem do conteúdo, sem as que já aparecem no bloco de músicas
+ * do nível (`shownSongIds`): a mesma música não sai duas vezes na página.
+ */
+export function bluesForLevel<T extends { level: number; order: number; songId?: string | undefined }>(
+  songs: readonly T[],
+  level: number,
+  shownSongIds: ReadonlySet<string>,
+): T[] {
+  return songs
+    .filter((s) => s.level === level && !(s.songId !== undefined && shownSongIds.has(s.songId)))
+    .sort((a, b) => a.order - b.order);
+}

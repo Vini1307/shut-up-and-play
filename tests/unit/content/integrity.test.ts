@@ -195,6 +195,18 @@ describe('integridade do conteúdo', () => {
     expect(missing).toEqual([]);
   });
 
+  it('todo tool de critério de nível é uma ferramenta válida', () => {
+    const bad = levels.flatMap(({ file, data }) =>
+      Object.values<any>(data.tracks ?? {}).flatMap((t) =>
+        ((t.criterion?.tools ?? []) as { tool: string }[]).flatMap(({ tool }) => {
+          const problem = toolProblem(tool);
+          return problem ? [`${file}: ${tool}: ${problem}`] : [];
+        }),
+      ),
+    );
+    expect(bad).toEqual([]);
+  });
+
   it('related de conceito aponta para conceitos existentes', () => {
     const missing = concepts.flatMap(({ id, data }) =>
       ((data as any).related ?? []).filter((r: string) => !conceptIds.has(r)).map((r: string) => `${id}: ${r}`),

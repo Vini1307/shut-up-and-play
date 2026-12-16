@@ -119,14 +119,19 @@ export const conceptSchema = z.object({
   related: z.array(z.string()).default([]),
 });
 
+/** Ferramenta ligada a um critério de execução: o `tool` segue o formato de `concept.tool`. */
+const criterionTool = z.object({ label: z.string().min(1), tool: z.string().min(1) });
+
 const execCriterion = z.object({
   id: z.string().min(1),
   text: z.string().min(1),
   bpm: z.number().positive().optional(),
+  tools: z.array(criterionTool).min(1).max(3).optional(),
   kind: z.literal('execucao'),
 });
 
-const quizCriterion = z.object({
+// strict: `tools` num quiz é erro de conteúdo e tem de quebrar o build (o Zod ignoraria a chave)
+const quizCriterion = z.strictObject({
   id: z.string().min(1),
   text: z.string().min(1),
   kind: z.literal('quiz'),

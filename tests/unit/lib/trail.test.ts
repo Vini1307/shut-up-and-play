@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { songSchema } from '../../../src/content/schemas';
-import { LEVEL_NAMES, levelPath, songsForLevel, toolPath } from '../../../src/lib/trail';
+import { LEVEL_NAMES, bluesForLevel, levelPath, songsForLevel, toolPath } from '../../../src/lib/trail';
 import type { SongData } from '../../../src/lib/songs';
 
 const twoSources = [
@@ -94,5 +94,30 @@ describe('toolPath', () => {
   it('não duplica barras', () => {
     expect(toolPath('/afinador/')).toBe('/afinador/');
     expect(toolPath('metronomo/?bpm=60')).toBe('/metronomo/?bpm=60');
+  });
+});
+
+describe('bluesForLevel', () => {
+  const songs = [
+    { level: 3, order: 5, songId: 'a' },
+    { level: 2, order: 1 },
+    { level: 3, order: 2 },
+    { level: 3, order: 9, songId: 'b' },
+  ];
+
+  it('filtra pelo nível e ordena por order', () => {
+    expect(bluesForLevel(songs, 3, new Set()).map((s) => s.order)).toEqual([2, 5, 9]);
+    expect(bluesForLevel(songs, 2, new Set())).toEqual([{ level: 2, order: 1 }]);
+    expect(bluesForLevel(songs, 4, new Set())).toEqual([]);
+  });
+
+  it('tira as que já aparecem no bloco de músicas do nível', () => {
+    expect(bluesForLevel(songs, 3, new Set(['a'])).map((s) => s.order)).toEqual([2, 9]);
+  });
+
+  it('não altera a lista de entrada', () => {
+    const copy = [...songs];
+    bluesForLevel(songs, 3, new Set());
+    expect(songs).toEqual(copy);
   });
 });

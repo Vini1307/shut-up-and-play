@@ -11,6 +11,9 @@ tracks:
       id: n2-acordes-ritmo
       text: Shuffle de 12 compassos em Lá com power chords (riff 5–6), 2 voltas sem parar a 80 BPM com o swing do Metrônomo ligado.
       bpm: 80
+      tools:
+        - label: Abrir metrônomo em shuffle a 80 BPM
+          tool: metronomo?bpm=80&sub=2&swing=67
       kind: execucao
   riffs-solo:
     items:

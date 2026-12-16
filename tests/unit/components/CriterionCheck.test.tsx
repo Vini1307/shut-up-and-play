@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CriterionCheck } from '../../../src/components/trail/CriterionCheck';
 import { LevelProgress } from '../../../src/components/trail/LevelProgress';
 import { TabSnippet } from '../../../src/components/trail/TabSnippet';
+import { url } from '../../../src/lib/url';
 import { localDay, type Criterion } from '../../../src/lib/trailProgress';
 import { $progress } from '../../../src/stores/progress';
 
@@ -34,6 +35,33 @@ afterEach(() => {
 const button = () => screen.getByRole('button', { name: 'Consegui hoje' });
 
 describe('CriterionCheck (execução)', () => {
+  it('com tools, mostra os links das ferramentas no lugar do metrônomo padrão', () => {
+    render(
+      <CriterionCheck
+        criterion={{
+          ...exec,
+          bpm: 80,
+          tools: [
+            { label: 'Metrônomo em shuffle a 80 BPM', tool: 'metronomo?bpm=80&sub=2&swing=67' },
+            { label: 'Acordes de Lá', tool: 'acordes/la/5' },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Metrônomo em shuffle a 80 BPM' }).getAttribute('href')).toBe(
+      url('/metronomo/?bpm=80&sub=2&swing=67'),
+    );
+    expect(screen.getByRole('link', { name: 'Acordes de Lá' }).getAttribute('href')).toBe(url('/acordes/la/5/'));
+    expect(screen.queryByRole('link', { name: /Abrir metrônomo/ })).toBeNull();
+  });
+
+  it('sem tools, o link padrão do metrônomo continua', () => {
+    render(<CriterionCheck criterion={exec} />);
+    expect(screen.getByRole('link', { name: 'Abrir metrônomo a 60 BPM' }).getAttribute('href')).toBe(
+      url('/metronomo/?bpm=60'),
+    );
+  });
+
   it('clicar marca hoje e clicar de novo desmarca', async () => {
     render(<CriterionCheck criterion={exec} />);
     expect(button().getAttribute('aria-pressed')).toBe('false');

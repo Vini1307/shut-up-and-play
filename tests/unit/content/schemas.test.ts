@@ -137,6 +137,41 @@ describe('levelSchema', () => {
     });
     expect(r.success).toBe(true);
   });
+
+  describe('tools do critério', () => {
+    const withCriterion = (criterion: unknown) =>
+      levelSchema.safeParse({
+        level: 0,
+        name: 'N',
+        tracks: {
+          'acordes-ritmo': { ...track, criterion },
+          'riffs-solo': track,
+          teoria: track,
+          ouvido: track,
+        },
+      });
+    const exec = { id: 'c', text: 't', kind: 'execucao' as const };
+    const tool = { label: 'Metrônomo', tool: 'metronomo?bpm=80' };
+
+    it('aceita de 1 a 3 itens', () => {
+      for (const n of [1, 2, 3]) {
+        expect(withCriterion({ ...exec, tools: Array(n).fill(tool) }).success).toBe(true);
+      }
+    });
+
+    it('recusa lista vazia, 4 itens ou item sem label ou tool', () => {
+      expect(withCriterion({ ...exec, tools: [] }).success).toBe(false);
+      expect(withCriterion({ ...exec, tools: Array(4).fill(tool) }).success).toBe(false);
+      expect(withCriterion({ ...exec, tools: [{ label: '', tool: 'x' }] }).success).toBe(false);
+      expect(withCriterion({ ...exec, tools: [{ label: 'x', tool: '' }] }).success).toBe(false);
+    });
+
+    it('recusa tools num critério de quiz (erro de conteúdo quebra o build)', () => {
+      const quiz = { id: 'q', text: 't', kind: 'quiz' as const, minScore: 0.8, rounds: 2, questions: 10 };
+      expect(withCriterion(quiz).success).toBe(true);
+      expect(withCriterion({ ...quiz, tools: [tool] }).success).toBe(false);
+    });
+  });
 });
 
 describe('chordTypeSchema', () => {

@@ -6,6 +6,7 @@ import {
   isMarkedToday,
   type Criterion,
 } from '../../lib/trailProgress';
+import { toolPath } from '../../lib/trail';
 import { url } from '../../lib/url';
 import { $progress, markCriterionToday, unmarkCriterionToday } from '../../stores/progress';
 import styles from './CriterionCheck.module.css';
@@ -54,10 +55,22 @@ function ExecutionCheck({ criterion }: { criterion: Extract<Criterion, { kind: '
         </span>
         {done && <span className={styles.badge}>Cumprido ✓</span>}
       </div>
-      {criterion.bpm !== undefined && (
-        <a className={styles.link} href={url(`/metronomo/?bpm=${criterion.bpm}`)}>
-          Abrir metrônomo a {criterion.bpm} BPM
-        </a>
+      {criterion.tools !== undefined ? (
+        <ul className={styles.tools}>
+          {criterion.tools.map((t) => (
+            <li key={t.tool}>
+              <a className={styles.link} href={url(toolPath(t.tool))}>
+                {t.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        criterion.bpm !== undefined && (
+          <a className={styles.link} href={url(`/metronomo/?bpm=${criterion.bpm}`)}>
+            Abrir metrônomo a {criterion.bpm} BPM
+          </a>
+        )
       )}
       <p className={styles.rule}>
         Vale quando você consegue em {EXEC_DAYS_REQUIRED} dias diferentes: assim não passa por sorte.

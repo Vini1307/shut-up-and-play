@@ -150,7 +150,7 @@ const songs = await Promise.all(
       <ol class="songs" role="list" data-blues-songs>
         {
           songs.map((s) => (
-            <li data-blues-song={s.id}>
+            <li data-blues-song={s.id} id={`musica-${s.id}`}>
               <p class="song-title">
                 <strong>{s.song}</strong>
                 <span class="muted"> · {s.artist}</span>
@@ -294,6 +294,8 @@ const songs = await Promise.all(
   .songs li {
     display: grid;
     gap: var(--space-1);
+    /* o link da página do nível cai aqui: o cabeçalho fixo não pode cobrir o título */
+    scroll-margin-top: 6rem;
   }
   .tag {
     display: inline-block;
