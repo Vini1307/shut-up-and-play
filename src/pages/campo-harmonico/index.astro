@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Acorde from '../../components/chord/Acorde.astro';
+// a ilha é client:only e o Astro não junta o CSS dos filhos dela: importado aqui para valer no build
+import '../../components/harmony/MaestroPanel.module.css';
 import { HarmonyTool } from '../../components/harmony/HarmonyTool';
 import JaText from '../../components/layout/JaText.astro';
 import ToolPage from '../../components/layout/ToolPage.astro';

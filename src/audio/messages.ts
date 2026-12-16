@@ -24,3 +24,6 @@ export const INTERVAL_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} O braço e os dese
 
 /** Aviso na tab de uma técnica, ao ouvir o exercício. */
 export const TAB_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} A tab continua aqui.`;
+
+/** Aviso no Modo Maestro, ao tocar com gestos. */
+export const MAESTRO_AUDIO_FAILED_MESSAGE = `${AUDIO_FAILED} Feche a mão e faça o gesto de novo para tentar.`;

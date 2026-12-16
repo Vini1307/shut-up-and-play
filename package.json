@@ -19,6 +19,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/noto-music": "^5.3.2",
+    "@mediapipe/tasks-vision": "0.10.21",
     "@nanostores/react": "^2.0.1",
     "astro": "^7.5.0",
     "nanostores": "^1.5.5",

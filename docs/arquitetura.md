@@ -14,6 +14,7 @@ Data: 11/12/2026. Fonte dos requisitos: `PROMPT.md`. Este documento fixa as **de
 | TypeScript | `strict` | `astro/tsconfigs/strictest` |
 | tonal | 6.19.x | Motor de teoria |
 | Tone.js | 15.x | Import dinâmico, só no primeiro toque |
+| `@mediapipe/tasks-vision` | **0.10.21 exata** | Modo Maestro. Não subir: ver a seção 8.1 |
 | nanostores | 1.x | + `@nanostores/react` |
 | Zod | o do Astro (`astro/zod`) | Uma versão só no projeto |
 | Vitest | 5.x | Motor de teoria, esquemas, stores e componentes (happy-dom) |
@@ -41,6 +42,8 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  ├─ circle.ts                ciclo das quintas: posição, relativa, armadura, setores e giro
 │  │  └─ index.ts
 │  ├─ audio/                      Tone.js (lazy) + agenda da palhetada + aviso de modo silencioso
+│  ├─ maestro/                    Modo Maestro: gestures, chords e conductor (puros) e recognizer (MediaPipe, sob demanda)
+│  ├─ assets/maestro/             hand_landmarker.task, o modelo das mãos (7,8 MB)
 │  ├─ stores/                     nanostores + persistência em localStorage
 │  ├─ design/themes.ts            valores dos 6 temas (fonte única; gera o CSS e alimenta o teste de contraste)
 │  ├─ styles/                     tokens.css, typography.css, global.css
@@ -220,6 +223,17 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - `strumSchedule(midis, direction, spreadMs)` é **função pura** (testável): devolve `{ midi, stringIndex, offsetMs }[]`. Para baixo = grave → agudo; para cima = agudo → grave; cordas abafadas ficam de fora. O mesmo agendamento alimenta o som e a vibração das cordas no SVG.
 - **Fonte do som no MVP:** amostras de violão de aço (tonejs-instruments, CC BY 3.0, creditadas em `/creditos/`) tocadas por um único `Tone.Sampler`, em `public/samples/violao/`. As amostras de guitarra elétrica continuam bloqueadas pela licença do Karoryfer.
 - Aviso "tire do silencioso" no iPhone: mostrado na **primeira** vez que o áudio toca em iOS, com botão "entendi" (não há como detectar a chave de silencioso com certeza).
+
+### 8.1 Modo Maestro (`/campo-harmonico/`)
+
+A pessoa toca a progressão com gestos, pela câmera. Partes: `src/maestro/` (leitura dos dedos, acorde de cada gesto, quando tocar) é puro e testado com pontos gravados de fotos; `useHandCamera` cuida da câmera, no padrão do `useMicPitch`; `MaestroPanel` é a tela; `maestroStrum` e companhia, em `engine.ts`, são o canal de som.
+
+- **`@mediapipe/tasks-vision` fixado em 0.10.21, sem `^`.** A partir da 1.0.0 o pacote envia métricas de uso ao Google (`odml.pa.googleapis.com`), e a página promete que nada sai do aparelho. A 0.10.21 não envia nada. Antes de subir a versão, procure `https://` no pacote novo; o e2e `maestro.spec.ts` falha se houver pedido a outro domínio.
+- **Nada é baixado antes de "Ativar câmera".** O wasm (9,6 MB; 2,9 MB com gzip) sai de `node_modules` por `?url`, com caminho relativo porque o `exports` do pacote não expõe a pasta `wasm`. O modelo fica em `src/assets/maestro/`. `recognizer.ts` baixa os dois com `fetch`, para mostrar a porcentagem e cancelar.
+- Só a versão com SIMD é publicada: sem SIMD, a página diz que o navegador não serve, sem baixar nada.
+- GPU primeiro; se ela falhar ao ligar ou num quadro de teste, CPU. Sem `EXT_color_buffer_float`, vai direto para a CPU: a versão de GPU ligaria sem erro e nunca acharia mãos. Sem WebGL 2 nem a CPU funciona, e a página avisa antes de baixar. No máximo 30 detecções por segundo; uma que passa de 25 ms faz a próxima esperar o dobro do tempo dela.
+- O quadro vai para o reconhecedor sem espelhar (o rótulo `Left`/`Right` é a mão real da pessoa). O espelho é só CSS.
+- **PWA (item 26):** o service worker não deve pré-carregar o `.wasm`, o `.task` nem o `vision_wasm_internal*.js`. São 17 MB descomprimidos que a maioria nunca usa. Guarde-os em cache só depois do primeiro uso.
 
 ## 9. Testes e CI
 

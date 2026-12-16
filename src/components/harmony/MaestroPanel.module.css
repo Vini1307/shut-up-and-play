@@ -1,0 +1,285 @@
+/*
+ * Modo Maestro. Texto só em --text/--muted sobre --surface/--bg e --on-primary sobre --primary
+ * (contraste AA). Nos desenhos das mãos, dedo levantado × dobrado muda de forma e de
+ * preenchimento, não só de cor.
+ */
+.panel {
+  border-top: 3px solid var(--neck);
+  padding-top: var(--space-3);
+}
+
+.summary {
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+.name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+}
+.tagline {
+  color: var(--muted);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-top: var(--space-3);
+  scroll-margin-top: var(--space-4);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure);
+  padding-left: var(--space-5);
+}
+
+/* ---------- câmera ---------- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+.primary,
+.secondary {
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  font-weight: 600;
+  border-radius: var(--radius-m);
+}
+.primary {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.secondary {
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+@media (hover: hover) {
+  .primary:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
+  .secondary:hover {
+    border-color: var(--text);
+  }
+}
+
+.status {
+  flex: 1 1 14rem;
+  max-width: var(--measure);
+}
+.status:empty {
+  display: none;
+}
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+}
+.download {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.download progress {
+  flex: 0 1 20rem;
+  min-width: 0;
+  height: 0.75rem;
+  accent-color: var(--primary);
+}
+
+/* ---------- palco ---------- */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
+}
+.stage[hidden] {
+  display: none;
+}
+@media (min-width: 56rem) {
+  .stage {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  }
+  .guide {
+    grid-column: 1 / -1;
+  }
+}
+
+.camera {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--radius-m);
+  /* cor dos pontos da mão do acorde; drawHands lê daqui */
+  color: var(--primary);
+}
+/* espelho só aqui: os pontos e o rótulo das mãos vêm do quadro não espelhado */
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+
+.now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem);
+  gap: var(--space-3) var(--space-4);
+  align-content: start;
+  max-width: 32rem;
+}
+.reading {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.chord {
+  font-family: var(--font-display);
+  font-size: var(--step-5);
+  font-weight: 800;
+  line-height: 1;
+  /* cifra, não título: "B♭m" maiúsculo viraria outro acorde */
+  text-transform: none;
+}
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* altura reservada: trocar de acorde não empurra o resto */
+.diagram {
+  min-height: 12rem;
+}
+.hint {
+  grid-column: 1 / -1;
+  min-height: 3em;
+}
+
+.guide {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+.nextChord {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  text-transform: none;
+}
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.cue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- gestos ---------- */
+.gestures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.title {
+  margin: 0;
+  font-size: var(--step-1);
+}
+.cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  gap: var(--space-2);
+}
+.card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  line-height: 1.25;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+}
+.card span {
+  font-size: var(--step--1);
+}
+.cardChord {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 800;
+}
+.muted {
+  max-width: var(--measure);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.hand {
+  flex: none;
+  width: 4.05rem;
+  height: 4.5rem;
+  overflow: visible;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.palm,
+.fingerDown {
+  fill: var(--surface);
+}
+.fingerUp {
+  fill: var(--text);
+}
+.fingerDown {
+  stroke: var(--muted);
+}
+.arrow {
+  fill: none;
+}

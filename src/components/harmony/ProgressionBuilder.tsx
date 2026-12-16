@@ -38,6 +38,10 @@ export interface ProgressionBuilderProps {
   kind: 'triades' | 'tetrades';
   presets: ProgressionPreset[];
   onChange: (next: ProgressionState) => void;
+  /** O Modo Maestro está em uso: o loop para. */
+  maestroOn: boolean;
+  /** Chamado ao clicar em Tocar, antes de o loop começar. */
+  onPlay: () => void;
 }
 
 /** Acordes emprestados mais comuns, fora do campo do modo. */
@@ -55,23 +59,23 @@ interface Selection {
   half: 0 | 1;
 }
 
-interface ResolvedChord {
+export interface ResolvedChord {
   symbol: string;
   root: SpelledNote;
   quality: ChordQualityId;
 }
 
-function resolve(token: string, tonic: SpelledNote, mode: Mode): ResolvedChord | null {
+export function resolveChord(token: string, tonic: SpelledNote, mode: Mode): ResolvedChord | null {
   const c = degreeToChord(token, tonic, mode);
   return c ? { ...c, symbol: chordSymbol(c.root, c.quality) } : null;
 }
 
-/** 1ª digitação de cada acorde (por símbolo), na afinação dada. */
-function firstVoicing(c: ResolvedChord, tuning: Tuning): Voicing | undefined {
+/** 1ª digitação do acorde na afinação dada; a mesma no montador e no Modo Maestro. */
+export function firstVoicing(c: ResolvedChord, tuning: Tuning): Voicing | undefined {
   return generateVoicings(c.root, c.quality, tuning, { limit: 1 })[0];
 }
 
-export function ProgressionBuilder({ state, kind, presets, onChange }: ProgressionBuilderProps) {
+export function ProgressionBuilder({ state, kind, presets, onChange, maestroOn, onPlay }: ProgressionBuilderProps) {
   const { tonic, mode, bars, bpm } = state;
   const { tuning: tuningId, leftHanded, labelMode } = useSettings();
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
@@ -160,7 +164,7 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
 
   // ---------- acordes, digitações e batidas ----------
   const chords = useMemo(
-    () => bars.map((b) => b.map((t) => resolve(t, tonic, mode))),
+    () => bars.map((b) => b.map((t) => resolveChord(t, tonic, mode))),
     [bars, tonic, mode],
   );
   const distinct = useMemo(() => {
@@ -203,6 +207,10 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
     // `chords`/`distinct` derivam de bars, tom, modo e afinação
   }, [playing, bars, chords, distinct, bpm, tuning]);
 
+  useEffect(() => {
+    if (maestroOn && playingRef.current) stop();
+  }, [maestroOn]);
+
   // sair da página (fechar, trocar de rota) ou desmontar para o som
   useEffect(() => {
     window.addEventListener('pagehide', stop);
@@ -220,6 +228,7 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
       stop();
       return;
     }
+    onPlay();
     playingRef.current = true;
     setAudioFailed(false);
     setPlaying(true);
@@ -253,7 +262,7 @@ export function ProgressionBuilder({ state, kind, presets, onChange }: Progressi
                 onClick={() => pick(token)}
               >
                 <span className={styles.chipDegree}>{degree}</span>
-                <span>{label(resolve(token, tonic, mode), token)}</span>
+                <span>{label(resolveChord(token, tonic, mode), token)}</span>
               </button>
             );
           })}

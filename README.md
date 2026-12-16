@@ -25,6 +25,13 @@ Outros scripts:
   Na primeira vez, instale os navegadores com `npx playwright install chromium webkit`.
   O Playwright faz o build e sobe o `astro preview` sozinho.
 
+## Modo Maestro
+
+Em `/campo-harmonico/`, dá para tocar a progressão com gestos pela câmera. O reconhecimento das mãos
+roda no navegador (MediaPipe) e a imagem não sai do aparelho. A câmera só funciona em `localhost` ou
+`https`. O `@mediapipe/tasks-vision` fica em 0.10.21 de propósito: veja a seção 8.1 de
+`docs/arquitetura.md` antes de atualizar.
+
 ## Publicar no GitHub Pages
 
 1. Crie o repositório `shut-up-and-play` no GitHub e ajuste `site` em `astro.config.mjs` para

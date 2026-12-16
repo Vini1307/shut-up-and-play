@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import { url } from '../lib/url';
 
 interface Credit {
   name: string;
@@ -40,6 +41,20 @@ const libs: Credit[] = [
   { name: 'React e React DOM', what: 'Partes interativas.', license: 'MIT', href: 'https://react.dev/' },
   { name: 'nanostores', what: 'Preferências salvas no navegador.', license: 'MIT', href: 'https://github.com/nanostores/nanostores' },
   { name: '@nanostores/react', what: 'Liga as preferências salvas às partes interativas.', license: 'MIT', href: 'https://github.com/nanostores/react' },
+  {
+    name: 'MediaPipe Tasks Vision',
+    what: 'Reconhece as mãos no Modo Maestro (The MediaPipe Authors). Roda no seu aparelho.',
+    license: 'Apache 2.0',
+    href: url('/licencas/apache-2.0.txt'),
+    source: 'https://github.com/google-ai-edge/mediapipe',
+  },
+  {
+    name: 'Hand Landmarker',
+    what: 'Modelo do Google que acha os 21 pontos de cada mão, sem modificações.',
+    license: 'Apache 2.0',
+    href: url('/licencas/apache-2.0.txt'),
+    source: 'https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker',
+  },
 ];
 
 const audio: Credit[] = [

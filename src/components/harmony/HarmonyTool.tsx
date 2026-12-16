@@ -9,6 +9,7 @@ import {
 } from '../../lib/progressionState';
 import { keyNamePt, type Mode, type SpelledNote } from '../../theory';
 import { KeyPicker } from './KeyPicker';
+import { MaestroPanel } from './MaestroPanel';
 import { ProgressionBuilder } from './ProgressionBuilder';
 import styles from './harmony.module.css';
 
@@ -36,6 +37,8 @@ export function HarmonyTool({ presets }: HarmonyToolProps) {
   const fallback = useMemo(() => fallbackState(presets), [presets]);
   const [state, setState] = useState<ProgressionState>(fallback);
   const [kind, setKind] = useState<Kind>('triades');
+  // o loop do montador e o Modo Maestro não tocam juntos: ligar um para o outro
+  const [maestroOn, setMaestroOn] = useState(false);
 
   // Estado inicial a partir da URL (só no cliente) e, se ela precisava de ajuste, forma canônica.
   useEffect(() => {
@@ -74,7 +77,15 @@ export function HarmonyTool({ presets }: HarmonyToolProps) {
           </button>
         ))}
       </div>
-      <ProgressionBuilder state={state} kind={kind} presets={presets} onChange={commit} />
+      <ProgressionBuilder
+        state={state}
+        kind={kind}
+        presets={presets}
+        onChange={commit}
+        maestroOn={maestroOn}
+        onPlay={() => setMaestroOn(false)}
+      />
+      <MaestroPanel state={state} kind={kind} on={maestroOn} onChange={setMaestroOn} />
     </div>
   );
 }
