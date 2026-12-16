@@ -45,7 +45,7 @@ function easyForSong(s: SongData): EasySongVersion | null {
   if (s.tuning !== 'padrao') return null;
   const sections = s.progression ?? [];
   const all = sections.flatMap((p) => p.chords);
-  const ev = all.length > 0 ? easyVersion(all) : null;
+  const ev = all.length > 0 ? easyVersion(all, { key: s.key }) : null;
   if (!ev) return null;
   // o esquema só aceita acordes válidos, então as formas casam um a um com os trechos
   if (ev.shapes.length !== all.length) {

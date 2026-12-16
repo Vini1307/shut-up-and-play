@@ -30,7 +30,7 @@ const items = progressions.map((p, i) => ({
   songs: p.data.conceptId
     ? songsForConcept(songs, p.data.conceptId)
         .slice(0, 4)
-        .map(({ id, song }) => ({ href: songPath(id), artist: song.artist, ...splitJapaneseTitle(songDisplayTitle(song)) }))
+        .map(({ id, song, section }) => ({ href: songPath(id), artist: song.artist, section, ...splitJapaneseTitle(songDisplayTitle(song)) }))
     : [],
 }));
 ---
@@ -124,7 +124,7 @@ const items = progressions.map((p, i) => ({
                           {s.ja !== null && <span lang="ja">{s.ja}</span>}
                           {s.rest}
                         </a>
-                        <span class="muted"> · {s.artist}</span>
+                        <span class="muted"> · {s.artist} · {s.section}</span>
                       </li>
                     ))}
                   </ul>
@@ -189,6 +189,7 @@ const items = progressions.map((p, i) => ({
   }
   .songs a {
     display: inline-block;
+    min-width: var(--tap);
     min-height: var(--tap);
     line-height: var(--tap);
   }

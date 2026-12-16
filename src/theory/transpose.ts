@@ -85,16 +85,24 @@ export interface CapoOption {
   easy: number;
 }
 
-/** Formas tocadas com o capotraste: tom que soa menos o capo e a afinação, em ♯, na ordem dada. */
+/**
+ * Formas tocadas com o capotraste: tom que soa menos o capo e a afinação. Com `key` (o tom da
+ * música), a grafia segue o tom resultante (B♭ em vez de A♯ em Fá maior); sem ele, em ♯.
+ */
 export function capoShapes(
   chords: { root: SpelledNote; quality: ChordQualityId }[],
   capo: number,
   tuningOffset = 0,
+  key?: { tonic: SpelledNote; mode: Mode },
 ): { root: SpelledNote; quality: ChordQualityId }[] {
-  return chords.map((c) => ({
-    root: spellPitchClass(shift(c.root, -capo - tuningOffset), 'sharp'),
-    quality: c.quality,
-  }));
+  const tonic = key && preferredTonic(shift(key.tonic, -capo - tuningOffset), key.mode);
+  return chords.map((c) => {
+    const pc = shift(c.root, -capo - tuningOffset);
+    return {
+      root: key && tonic ? spellInKey(pc, tonic, key.mode) : spellPitchClass(pc, 'sharp'),
+      quality: c.quality,
+    };
+  });
 }
 
 export function capoSuggestions(

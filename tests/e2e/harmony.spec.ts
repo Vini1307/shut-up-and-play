@@ -84,12 +84,30 @@ test.describe('Royal Road e 丸サ', () => {
     ]);
     await expect(songs.locator('[lang="ja"]')).toHaveText(['ホタルノヒカリ', '群青']);
     for (const link of await royal.getByRole('link').all()) {
-      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const box = (await link.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
     }
     await expect(card(page, 'marusa').getByRole('listitem').last()).toContainText('Just the Two of Us');
 
     await songs.getByRole('link', { name: 'IGNITE' }).click();
     await expect(page).toHaveURL(new RegExp(`${BASE}musicas/eir-aoi--ignite/$`));
+  });
+
+  test('o cartão da 丸サ mostra o trecho de cada música, com o aviso da primeira metade', async ({ page }) => {
+    await page.goto('campo-harmonico/');
+    const items = card(page, 'marusa').getByRole('list', { name: 'Músicas:' }).getByRole('listitem');
+    for (const title of ['Blue Bird', '4:00 A.M.']) {
+      await expect(items.filter({ hasText: title })).toContainText('só a primeira metade da progressão');
+    }
+  });
+
+  test('as páginas explicam o 7M, e a da 丸サ explica a casa onde a música descansa', async ({ page }) => {
+    for (const id of ['royal-road', 'marusa']) {
+      await page.goto(`conceitos/${id}/`);
+      await expect(page.locator('.body')).toContainText('1 semitom abaixo da oitava');
+    }
+    await expect(page.locator('.body')).toContainText('o C seria a casa, onde a música descansa.');
   });
 
   test('cartão sem conceito não tem link nem "Músicas:"; com conceito e sem música, só o link', async ({ page }) => {

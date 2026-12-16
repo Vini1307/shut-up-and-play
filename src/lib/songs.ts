@@ -104,10 +104,12 @@ export function songsWithQuality(
 export function songsForConcept(
   songs: { id: string; data: SongData }[],
   conceptId: string,
-): { id: string; song: SongData }[] {
+): { id: string; song: SongData; section: string }[] {
   return songs
-    .filter(({ data }) => data.verified && data.examples.some((e) => e.conceptId === conceptId))
-    .map(({ id, data }) => ({ id, song: data }))
+    .flatMap(({ id, data }) => {
+      const ex = data.verified ? data.examples.find((e) => e.conceptId === conceptId) : undefined;
+      return ex ? [{ id, song: data, section: ex.section }] : [];
+    })
     .sort(
       (a, b) =>
         Number(b.song.fromPlaylist) - Number(a.song.fromPlaylist) ||

@@ -179,6 +179,7 @@ describe('songsForConcept', () => {
       entry('f', { artist: 'Fábio' }),
     ];
     expect(ids(songsForConcept(list, 'royal-road'))).toEqual(['e', 'f', 'z', 'fora']);
+    expect(songsForConcept(list, 'royal-road')[0]!.section).toBe('refrão');
   });
 
   it('ignora rascunho e música de outro conceito', () => {

@@ -108,6 +108,20 @@ describe('OPEN_SHAPES', () => {
   });
 });
 
+describe('easyVersion grafa as formas pelo tom resultante', () => {
+  it('群青 (B♭ maior, capo 5): B♭ C Am Dm, sem A♯', () => {
+    const v = easyVersion(['Eb', 'F', 'Dm', 'Gm'], { key: 'Bb' })!;
+    expect(v.capo).toBe(5);
+    expect(v.shapes).toEqual(['B♭', 'C', 'Am', 'Dm']);
+  });
+  it('tom menor: Dm sem capo grafa B♭, não A♯', () => {
+    expect(easyVersion(['Dm', 'C', 'Bb', 'A'], { key: 'Dm' })!.shapes).toEqual(['Dm', 'C', 'B♭', 'A']);
+  });
+  it('sem o tom, segue em sustenidos', () => {
+    expect(easyVersion(['Dm', 'C', 'Bb', 'A'])!.shapes).toEqual(['Dm', 'C', 'A♯', 'A']);
+  });
+});
+
 describe('easyVersion não piora acorde aberto', () => {
   it('IGNITE: mantém o Fmaj7 aberto (não vira F com pestana)', () => {
     const v = easyVersion(['Fmaj7', 'G', 'Em7', 'Am'])!;

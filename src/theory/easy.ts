@@ -1,5 +1,6 @@
 import { chordSymbol, parseChordSymbol, type ChordQualityId } from './chords';
-import { toPitchClass, type SpelledNote } from './notes';
+import type { Mode } from './keys';
+import { parseNote, toPitchClass, type SpelledNote } from './notes';
 import { capoShapes, EASY_SHAPES, parseChordLine } from './transpose';
 
 const SIMPLER: Partial<Record<ChordQualityId, ChordQualityId>> = {
@@ -69,6 +70,14 @@ export interface EasyVersion {
   easyCount: number;
 }
 
+/** `Bb` → B♭ maior; `F#m` → F♯ menor. */
+function parseKey(key: string | undefined): { tonic: SpelledNote; mode: Mode } | undefined {
+  if (!key) return undefined;
+  const minor = key.endsWith('m');
+  const tonic = parseNote(minor ? key.slice(0, -1) : key);
+  return tonic ? { tonic, mode: minor ? 'menor' : 'maior' } : undefined;
+}
+
 type Chord = { root: SpelledNote; quality: ChordQualityId };
 
 /**
@@ -76,7 +85,8 @@ type Chord = { root: SpelledNote; quality: ChordQualityId };
  * abertas. Um acorde que já é aberto nunca vira forma com pestana: se a forma simples não
  * é fácil, fica a qualidade original (Fmaj7 xx3210 não vira F).
  */
-export function easyVersion(chords: string[]): EasyVersion | null {
+export function easyVersion(chords: string[], opts: { key?: string } = {}): EasyVersion | null {
+  const key = parseKey(opts.key);
   const parsed = chords.flatMap((symbol) => {
     const t = parseChordLine(symbol.trim())[0];
     return t?.kind === 'chord' ? [{ symbol, ...t }] : [];
@@ -87,8 +97,8 @@ export function easyVersion(chords: string[]): EasyVersion | null {
   const wasEasy = parsed.map((c) => c.bass === null && playable(c));
 
   const atCapo = (capo: number) => {
-    const s = capoShapes(simple, capo);
-    const o = capoShapes(original, capo);
+    const s = capoShapes(simple, capo, 0, key);
+    const o = capoShapes(original, capo, 0, key);
     const shapes = s.map((x, i) => (!playable(x) && playable(o[i]!) ? o[i]! : x));
     const ok = shapes.map(playable);
     return { capo, shapes, easy: ok.filter(Boolean).length, keepsEasy: wasEasy.every((w, i) => !w || ok[i]) };

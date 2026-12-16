@@ -203,6 +203,18 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
     display: grid;
     gap: var(--space-4);
   }
+  .poster-title {
+    min-width: 0;
+  }
+  h1 {
+    /* título longo (HOTARUNOHIKARI): menor em tela estreita e só quebra a palavra se ainda não couber */
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 480px) {
+    h1 {
+      font-size: var(--step-3);
+    }
+  }
   .artist {
     font-size: var(--step-2);
     font-weight: 600;

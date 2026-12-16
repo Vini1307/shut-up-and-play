@@ -176,3 +176,20 @@ test.describe('página do artista', () => {
     );
   });
 });
+
+test.describe('páginas de música a 320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('nenhuma página de música tem rolagem lateral', async ({ page }) => {
+    const ids = readdirSync(SONGS_DIR)
+      .filter((f) => f.endsWith('.yaml') && /^verified: true$/m.test(readFileSync(`${SONGS_DIR}/${f}`, 'utf8')))
+      .map((f) => f.replace(/\.yaml$/, ''));
+    const wide: string[] = [];
+    for (const id of ids) {
+      await page.goto(`musicas/${id}/`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (overflow > 0) wide.push(`${id}: +${overflow}px`);
+    }
+    expect(wide).toEqual([]);
+  });
+});
