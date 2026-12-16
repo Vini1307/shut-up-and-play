@@ -250,6 +250,79 @@ describe('maestro', () => {
     });
   });
 
+  // Da troca do grau 1 para o 5, com 1 falha a cada `every` quadros, em todas as fases da falha.
+  describe.each([33, 66])('troca com falhas, a %i ms por quadro', (dt) => {
+    const FAULTS: [string, (i: number) => HandsReading | null][] = [
+      ['esquerda lida errada', () => hand(4)],
+      ['esquerda lida como o grau antigo', () => hand(1)],
+      ['esquerda sumida', () => null],
+      ['direita sumida', () => GONE(5)],
+      ['direita oscilando entre 3 e 4', () => hand(5, { kind: 'tetrades' })],
+    ];
+    const cases = FAULTS.flatMap(([name, fault]) => [3, 4, 5, 6].map((every) => [name, every, fault] as const));
+
+    it.each(cases)('%s, 1 em cada %i: toca uma vez, em até 400 ms', (_, every, fault) => {
+      for (let phase = 0; phase < every; phase++) {
+        const c = createConductor('triades');
+        let t = 0;
+        for (; t < 600; t += dt) c.push(hand(1), t);
+        const start = t;
+        const played: { at: number; cue: unknown }[] = [];
+        for (let i = 0; t < start + 3000; i++, t += dt) {
+          const o = c.push(i % every === phase ? fault(i) : hand(5), t);
+          if (o.play) played.push({ at: t - start, cue: o.play });
+        }
+        expect(played.map((p) => p.cue), `fase ${phase}`).toEqual([cue(5)]);
+        expect(played[0]!.at, `fase ${phase}`).toBeLessThanOrEqual(400);
+      }
+    });
+
+    it('direita alternando 3 e 4 a cada quadro: o acorde novo toca no tempo de sempre, e só uma vez', () => {
+      const c = createConductor('triades');
+      let t = 0;
+      for (; t < 600; t += dt) c.push(hand(1), t);
+      const start = t;
+      const at: number[] = [];
+      for (let i = 0; t < start + 3000; i++, t += dt) {
+        if (c.push(hand(5, { kind: i % 2 ? 'triades' : 'tetrades' }), t).play) at.push(t - start);
+      }
+      expect(at).toHaveLength(1);
+      expect(at[0]).toBeLessThanOrEqual(198);
+    });
+
+    it('direita de 3 para 4 dedos, estável, com o mesmo grau: toca de novo no tipo novo, mesmo com falhas', () => {
+      for (let phase = 0; phase < 3; phase++) {
+        const c = createConductor('triades');
+        let t = 0;
+        for (; t < 600; t += dt) c.push(hand(1), t);
+        const start = t;
+        const played: { at: number; cue: unknown }[] = [];
+        for (let i = 0; t < start + 2000; i++, t += dt) {
+          const o = c.push(i % 3 === phase ? GONE(1) : hand(1, { kind: 'tetrades' }), t);
+          if (o.play) played.push({ at: t - start, cue: o.play });
+        }
+        expect(played.map((p) => p.cue)).toEqual([cue(1, false, 'tetrades')]);
+        expect(played[0]!.at).toBeLessThanOrEqual(400);
+      }
+    });
+
+    it('a direita sai do quadro com uma última leitura errada: nada toca', () => {
+      const c = createConductor('triades');
+      let t = 0;
+      for (; t < 600; t += dt) c.push(hand(1), t);
+      c.push(hand(1, { kind: 'tetrades' }), t);
+      for (let i = 0; i < 60; i++) expect(c.push(GONE(1), (t += dt)).play).toBeNull();
+    });
+  });
+
+  it.each([100, 140, 250, 400])('aparelho lento, a %i ms por quadro: o gesto mantido toca, e o tremor não', (dt) => {
+    const c = createConductor('triades');
+    const steady = [0, 1, 2, 3].flatMap((i) => c.push(hand(1), i * dt).play ?? []);
+    expect(steady).toEqual([cue(1)]);
+    const d = createConductor('triades');
+    for (let i = 0; i < 30; i++) expect(d.push(hand(i % 2 ? 2 : 3), i * dt).play).toBeNull();
+  });
+
   it('reset esquece tudo', () => {
     const c = createConductor('triades');
     feed(c, hand(3), 0, 300);

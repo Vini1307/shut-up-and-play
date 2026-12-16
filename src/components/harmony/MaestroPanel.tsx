@@ -68,6 +68,17 @@ const CHAINS = [
 /** Quanto uma dica precisa durar para trocar a da tela: sem isso ela pisca a cada quadro. */
 const HINT_MS = 400;
 
+/** Média por quadro acima da qual o aparelho é lento demais, e por quanto tempo ela é medida. */
+const SLOW_FRAME_MS = 200;
+const SLOW_CHECK_MS = 3000;
+const SLOW_MESSAGE = 'Seu aparelho está lento para isso. Segure cada gesto um pouco mais.';
+
+/**
+ * O que muda a cada quadro e não vai para a tela. `volume` é o último enviado ao motor; `frames` e
+ * `elapsed` medem o ritmo das leituras.
+ */
+const LIVE = { tilted: false, sounding: false, volume: 0, hint: '', hintSince: 0, lastAt: 0, frames: 0, elapsed: 0 };
+
 interface View {
   cue: GestureCue | null;
   /** Porcentagem, de 5 em 5. */
@@ -120,6 +131,7 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
 
   const [view, setView] = useState<View>(EMPTY);
   const [audioFailed, setAudioFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [position, setPosition] = useState(0);
   const [ios, setIos] = useState(false);
   useEffect(() => setIos(shouldShowIosNotice()), []);
@@ -127,8 +139,7 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLDivElement>(null);
-  /** O que muda a cada quadro e não vai para a tela. */
-  const live = useRef({ tilted: false, sounding: false, volume: 0, hint: '', hintSince: 0 });
+  const live = useRef({ ...LIVE });
 
   const chordOf = (cue: GestureCue) => gestureChord(cue, tonic, mode);
   const conductor = useMemo(
@@ -143,7 +154,10 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
       cue: cueFor(token, tonic, mode),
     }));
     return {
-      playable: steps.flatMap(({ symbol, cue }) => (cue ? [{ symbol, cue }] : [])),
+      // `sounds`: como o gesto escreve o acorde; a cifra da progressão pode ter outra grafia (bVI em Lá menor)
+      playable: steps.flatMap(({ symbol, cue }) =>
+        cue ? [{ symbol, cue, sounds: gestureChord(cue, tonic, mode).symbol }] : [],
+      ),
       skipped: [...new Set(steps.filter((s) => !s.cue).map((s) => s.symbol))],
     };
   }, [bars, tonic, mode]);
@@ -158,7 +172,7 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
     else {
       void maestroStrum(strumSchedule(voicingMidis(voicing, tuning), 'down'), volume).then((r) => setAudioFailed(!r.ok));
     }
-    if (next?.symbol === chord.symbol) setPosition((position + 1) % playable.length);
+    if (next?.sounds === chord.symbol) setPosition((position + 1) % playable.length);
   }
 
   function hintFor(r: HandsReading | null): string {
@@ -167,19 +181,38 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
     return r.volume === null ? `${seen} Levante a ${otherSide} para mudar o volume.` : seen;
   }
 
+  /** Avisa, uma vez, se as leituras vêm devagar demais. */
+  function checkPace(now: number) {
+    const l = live.current;
+    // uma pausa longa (o computador dormiu) não é lentidão: conta no máximo 1 s
+    if (l.lastAt) {
+      l.elapsed += Math.min(now - l.lastAt, 1000);
+      l.frames++;
+    }
+    l.lastAt = now;
+    if (l.elapsed < SLOW_CHECK_MS) return;
+    if (l.elapsed / l.frames > SLOW_FRAME_MS) setSlow(true);
+    l.elapsed = l.frames = 0;
+  }
+
   function onHands(hands: DetectedHand[], now: number) {
     const v = video.current;
     const l = live.current;
+    checkPace(now);
     const aspect = v && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 4 / 3;
     const reading = readHands(hands, { aspect, leftHanded, wasTilted: l.tilted });
-    l.tilted = reading?.tilted ?? false;
+    if (reading) l.tilted = reading.tilted; // mão que falha num quadro não perde a inclinação
 
     const out = conductor.push(reading, now);
-    if (out.play) play(out.play, out.volume);
-    else if (l.sounding && !out.current) maestroSilence();
-    else if (out.current && Math.abs(out.volume - l.volume) >= 0.01) maestroVolume(out.volume);
+    if (out.play) {
+      play(out.play, out.volume);
+      l.volume = out.volume;
+    } else if (l.sounding && !out.current) maestroSilence();
+    else if (out.current && Math.abs(out.volume - l.volume) >= 0.01) {
+      maestroVolume(out.volume);
+      l.volume = out.volume;
+    }
     l.sounding = out.current !== null;
-    l.volume = out.volume;
 
     if (v && canvas.current) drawHands(canvas.current, v, hands, leftHanded ? 'Right' : 'Left');
 
@@ -209,7 +242,7 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
     return () => {
       maestroSilence();
       conductor.reset();
-      live.current = { tilted: false, sounding: false, volume: 0, hint: '', hintSince: 0 };
+      live.current = { ...LIVE };
       setView(EMPTY);
     };
   }, [active, conductor]);
@@ -291,6 +324,7 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
           </button>
           <p role="status" className={styles.status}>
             {ready ? 'Preparando… A página pode travar por alguns segundos.' : message}
+            {active && slow && ` ${SLOW_MESSAGE}`}
           </p>
         </div>
         {camera.state === 'carregando' && (
@@ -310,6 +344,48 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
             <video ref={video} className={styles.frame} playsInline muted />
             <canvas ref={canvas} className={styles.frame} hidden={!active} />
           </div>
+          {active && (
+            <section className={styles.guide} aria-label="Próximo acorde da progressão">
+              <div className={styles.next} data-testid="maestro-guia">
+                {next ? (
+                  <>
+                    <p className={styles.nextChord}>Próximo: {next.symbol}</p>
+                    <div className={styles.pair}>
+                      {/* na ordem em que a pessoa se vê: esquerda à esquerda */}
+                      {(['esquerda', 'direita'] as const).map((side) =>
+                        side === mainSide ? (
+                          <p key={side} className={styles.cue}>
+                            <GestureHand fingers={GESTURE_FINGERS[next.cue.degree]} side={side} tilted={next.cue.tilted} />
+                            <span>
+                              Mão {side}: {GESTURE_NAMES[next.cue.degree]}
+                              {next.cue.tilted && ', inclinada'}
+                            </span>
+                          </p>
+                        ) : (
+                          <p key={side} className={styles.cue}>
+                            <GestureHand fingers={GESTURE_FINGERS[next.cue.kind === 'triades' ? 3 : 5]} side={side} />
+                            <span>
+                              Mão {side}: {KIND_FINGERS[next.cue.kind]}
+                            </span>
+                          </p>
+                        ),
+                      )}
+                    </div>
+                    {chord?.symbol === next.sounds && (
+                      <p>É o mesmo acorde. Feche a mão e abra de novo para repetir.</p>
+                    )}
+                  </>
+                ) : (
+                  <p>Nenhum acorde desta progressão tem gesto. Toque livre com os gestos abaixo.</p>
+                )}
+              </div>
+              {next && skipped.length > 0 && (
+                <p className={styles.muted}>
+                  {skipped.join(', ')} não {skipped.length > 1 ? 'têm' : 'tem'} gesto neste tom: a guia pula.
+                </p>
+              )}
+            </section>
+          )}
           {active && (
             <section className={styles.now} aria-label="Acorde atual">
               <div className={styles.reading}>
@@ -343,48 +419,6 @@ export function MaestroPanel({ state, kind, on, onChange }: MaestroPanelProps) {
                 {chord && !voicing && <p className={styles.muted}>{noVoicingMessage(chord.symbol, tuning.name)}</p>}
               </div>
               <p className={styles.hint}>{view.hint}</p>
-            </section>
-          )}
-          {active && (
-            <section className={styles.guide} aria-label="Próximo acorde da progressão">
-              <div className={styles.next} data-testid="maestro-guia">
-                {next ? (
-                  <>
-                    <p className={styles.nextChord}>Próximo: {next.symbol}</p>
-                    <div className={styles.pair}>
-                      {/* na ordem em que a pessoa se vê: esquerda à esquerda */}
-                      {(['esquerda', 'direita'] as const).map((side) =>
-                        side === mainSide ? (
-                          <p key={side} className={styles.cue}>
-                            <GestureHand fingers={GESTURE_FINGERS[next.cue.degree]} side={side} tilted={next.cue.tilted} />
-                            <span>
-                              Mão {side}: {GESTURE_NAMES[next.cue.degree]}
-                              {next.cue.tilted && ', inclinada'}
-                            </span>
-                          </p>
-                        ) : (
-                          <p key={side} className={styles.cue}>
-                            <GestureHand fingers={GESTURE_FINGERS[next.cue.kind === 'triades' ? 3 : 5]} side={side} />
-                            <span>
-                              Mão {side}: {KIND_FINGERS[next.cue.kind]}
-                            </span>
-                          </p>
-                        ),
-                      )}
-                    </div>
-                    {chord?.symbol === next.symbol && (
-                      <p>É o mesmo acorde. Feche a mão e abra de novo para repetir.</p>
-                    )}
-                  </>
-                ) : (
-                  <p>Nenhum acorde desta progressão tem gesto. Toque livre com os gestos abaixo.</p>
-                )}
-              </div>
-              {next && skipped.length > 0 && (
-                <p className={styles.muted}>
-                  {skipped.join(', ')} não {skipped.length > 1 ? 'têm' : 'tem'} gesto neste tom: a guia pula.
-                </p>
-              )}
             </section>
           )}
         </div>

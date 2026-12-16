@@ -173,6 +173,34 @@ test.describe('Modo Maestro com câmera falsa e o modelo de verdade (Chrome)', (
     expect(logs.join('\n')).toContain('delegate for CPU');
   });
 
+  test('a placa de vídeo reinicia no meio: câmera solta, mensagem, e "Tentar de novo" volta a tocar', async ({ page }) => {
+    await spyTracks(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { gls: Set<WebGL2RenderingContext> };
+      w.gls = new Set();
+      const proto = HTMLCanvasElement.prototype;
+      const original = proto.getContext as (...a: unknown[]) => unknown;
+      proto.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+        const ctx = original.apply(this, a);
+        if (ctx instanceof WebGL2RenderingContext) w.gls.add(ctx);
+        return ctx;
+      } as typeof proto.getContext;
+    });
+    await openPanel(page);
+    await panel(page).getByRole('button', { name: 'Ativar câmera' }).click();
+    const chord = panel(page).getByTestId('maestro-acorde');
+    await expect(chord).toHaveText('Dm7', { timeout: 90_000 });
+    await page.evaluate(() => {
+      for (const gl of (window as unknown as { gls: Set<WebGL2RenderingContext> }).gls) {
+        if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    });
+    await expect(panel(page).getByRole('status')).toContainText('Tente de novo');
+    expect(await trackStates(page)).toEqual(['ended']);
+    await panel(page).getByRole('button', { name: 'Tentar de novo' }).click();
+    await expect(chord).toHaveText('Dm7', { timeout: 90_000 });
+  });
+
   test('cancelar durante o download: a câmera é solta e nada liga depois', async ({ page }) => {
     await spyTracks(page);
     let release!: () => void;

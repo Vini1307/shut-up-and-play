@@ -232,6 +232,8 @@ A pessoa toca a progressão com gestos, pela câmera. Partes: `src/maestro/` (le
 - **Nada é baixado antes de "Ativar câmera".** O wasm (9,6 MB; 2,9 MB com gzip) sai de `node_modules` por `?url`, com caminho relativo porque o `exports` do pacote não expõe a pasta `wasm`. O modelo fica em `src/assets/maestro/`. `recognizer.ts` baixa os dois com `fetch`, para mostrar a porcentagem e cancelar.
 - Só a versão com SIMD é publicada: sem SIMD, a página diz que o navegador não serve, sem baixar nada.
 - GPU primeiro; se ela falhar ao ligar ou num quadro de teste, CPU. Sem `EXT_color_buffer_float`, vai direto para a CPU: a versão de GPU ligaria sem erro e nunca acharia mãos. Sem WebGL 2 nem a CPU funciona, e a página avisa antes de baixar. No máximo 30 detecções por segundo; uma que passa de 25 ms faz a próxima esperar o dobro do tempo dela.
+- Se a placa de vídeo reinicia (`webglcontextlost`), a biblioteca não avisa e para de achar mãos. Por isso o canvas é nosso: a detecção seguinte lança, a câmera é solta e a página oferece "Tentar de novo".
+- Quando tocar é decidido por votação dos últimos quadros (`conductor.ts`): o gesto precisa ter aparecido há 150 ms e ser mais de 2/3 dos quadros desde então. As duas mãos votam à parte.
 - O quadro vai para o reconhecedor sem espelhar (o rótulo `Left`/`Right` é a mão real da pessoa). O espelho é só CSS.
 - **PWA (item 26):** o service worker não deve pré-carregar o `.wasm`, o `.task` nem o `vision_wasm_internal*.js`. São 17 MB descomprimidos que a maioria nunca usa. Guarde-os em cache só depois do primeiro uso.
 

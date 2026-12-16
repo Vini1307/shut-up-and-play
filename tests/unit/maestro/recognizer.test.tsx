@@ -76,6 +76,28 @@ describe('createHandRecognizer', () => {
     expect(lm.close).toHaveBeenCalled();
   });
 
+  it('placa de vídeo que reinicia (WebGL perdido): a próxima detecção lança', async () => {
+    const lm = fakeLandmarker();
+    create.mockResolvedValue(lm);
+    const rec = await createHandRecognizer(live());
+    const canvas = create.mock.calls[0]![1].canvas as HTMLCanvasElement;
+    const video = document.createElement('video');
+    expect(() => rec.detect(video, 1)).not.toThrow();
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(() => rec.detect(video, 2)).toThrow(/WebGL/);
+  });
+
+  it('close nunca lança, mesmo se a biblioteca lançar', async () => {
+    const lm = fakeLandmarker();
+    lm.close.mockImplementation(() => {
+      throw new Error('contexto perdido');
+    });
+    create.mockResolvedValue(lm);
+    const rec = await createHandRecognizer(live());
+    expect(() => rec.close()).not.toThrow();
+    expect(lm.close).toHaveBeenCalled();
+  });
+
   it('GPU que não liga: usa a CPU', async () => {
     create.mockRejectedValueOnce(new Error('sem GPU')).mockResolvedValueOnce(fakeLandmarker());
     await createHandRecognizer(live());

@@ -147,7 +147,7 @@ export function useHandCamera({ onHands }: HandCameraOptions): {
             try {
               hands = recognizer.detect(video, now);
             } catch {
-              return finish('erro'); // ex.: a placa de vídeo reiniciou
+              return finish('erro'); // a placa de vídeo reiniciou, ou a detecção falhou
             }
             const end = performance.now();
             nextAt = end - now > SLOW_MS ? end + 2 * (end - now) : now + MIN_GAP_MS;

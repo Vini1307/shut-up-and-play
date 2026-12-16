@@ -1,8 +1,16 @@
 import type { GestureCue } from './chords';
 import type { HandsReading } from './gestures';
 
-/** Quanto tempo o mesmo gesto precisa durar para tocar. */
+/** Há quanto tempo um gesto precisa ter aparecido para tocar. */
 export const STABLE_MS = 150;
+
+/** Quadros mais velhos que isto não votam. */
+const WINDOW_MS = 300;
+/**
+ * Mas os últimos 4 sempre votam: num aparelho lento (100 ms ou mais por quadro), a janela teria
+ * só 2 ou 3, e uma falha bastaria para o gesto nunca vencer.
+ */
+const MIN_FRAMES = 4;
 
 /** Quanto a mão direita precisa estar ausente para um acorde novo voltar ao tipo da página e ao volume 0,8. */
 export const SIDE_GONE_MS = 1000;
@@ -19,48 +27,60 @@ export interface ConductorOutput {
 }
 
 type Kind = GestureCue['kind'];
-/** `kind` nulo = a mão do tipo não está no quadro. */
-type Frame = 'none' | 'fist' | { degree: GestureCue['degree']; tilted: boolean; kind: Kind | null };
-
-const defaultKey = (c: GestureCue): string => `${c.degree}${c.tilted ? 'i' : 'r'}${c.kind}`;
-
-const frameKey = (f: Frame): string => (typeof f === 'string' ? f : defaultKey({ ...f, kind: f.kind ?? ('x' as Kind) }));
 
 /**
- * Máquina de estados que decide quando um gesto vira um acorde. O relógio vem de fora (`now`, ms).
+ * Votação dos últimos quadros. `vote(x)` diz se `x`, o valor do quadro atual, venceu: apareceu há
+ * `STABLE_MS` ou mais e, desde então, é mais de 2/3 dos quadros.
  *
- * - Só toca depois de `STABLE_MS` do mesmo gesto. Um quadro diferente isolado e curto não zera a
- *   contagem; mais longo, ou vários em seguida (tremor), zera. O gesto novo só assume depois de
- *   também durar `STABLE_MS`.
+ * O corte é 2/3, e não 60%, por causa do tremor 3,2,3,2: a 66 ms, os 5 quadros da janela dão 3/5
+ * ao 3; a 100 ms, os 3 primeiros dão 2/3. Com 1 falha em cada 3 quadros, o gesto chega a 3/4.
+ */
+function createVote<T>() {
+  let frames: { value: T; at: number }[] = [];
+  return {
+    vote(value: T, now: number): boolean {
+      frames.push({ value, at: now });
+      while (frames.length > MIN_FRAMES && now - frames[0]!.at > WINDOW_MS) frames.shift();
+      // qualquer aparição serve de começo: uma leitura solta antes do gesto não o atrasa
+      let hits = 0;
+      for (let i = frames.length - 1, total = 1; i >= 0; i--, total++) {
+        if (frames[i]!.value !== value) continue;
+        hits++;
+        if (now - frames[i]!.at >= STABLE_MS && hits * 3 > total * 2) return true;
+      }
+      return false;
+    },
+    clear() {
+      frames = [];
+    },
+  };
+}
+
+/**
+ * Decide quando um gesto vira um acorde. O relógio vem de fora (`now`, ms).
+ *
+ * - A mão do grau (grau e inclinação, punho ou sem mão) e o tipo da direita são votados à parte:
+ *   uma mão que falha ou treme não atrasa a outra.
  * - O mesmo acorde mantido não repete. Para repetir, feche a mão (punho firme) e abra de novo.
  *   `opts.chordKey` diz quando dois gestos dão o mesmo acorde (inclinar o vii não o muda).
  * - Mão do grau fora do quadro nunca toca, não corta o acorde que soa e não rearma.
- * - Mão direita fora do quadro não muda o acorde que soa nem o volume. Um acorde novo usa o último
- *   tipo e volume; com a direita ausente há `SIDE_GONE_MS` ou mais, usa o tipo da página e 0,8.
+ * - Tipo novo e firme na direita toca de novo o acorde que soa. Direita fora do quadro não muda o
+ *   acorde nem o volume. Um acorde novo usa o último tipo firme e o último volume; com a direita
+ *   ausente há `SIDE_GONE_MS` ou mais, usa o tipo da página e 0,8.
  */
 export function createConductor(
   defaultKind: Kind,
   opts: { chordKey?: (cue: GestureCue) => string } = {},
 ) {
-  const chordKey = opts.chordKey ?? defaultKey;
-  let lastKind = defaultKind;
+  const chordKey = opts.chordKey ?? ((c: GestureCue) => `${c.degree}${c.tilted}${c.kind}`);
+  const mainVote = createVote<string>();
+  const sideVote = createVote<Kind>();
+  /** O tipo firme da direita. */
+  let kind = defaultKind;
   let volume = DEFAULT_VOLUME;
   let current: GestureCue | null = null;
-  let played: GestureCue | null = null;
-  let pending: { frame: Frame; since: number } | null = null;
-  let challenger: { frame: Frame; since: number } | null = null;
-  /** Quando foi o último quadro fora do gesto firme; dois em menos de `STABLE_MS` já é tremor. */
-  let glitchAt = -Infinity;
   /** Desde quando a direita não aparece; `null` enquanto ela está lá. */
   let sideGoneSince: number | null = null;
-
-  function frameOf(r: HandsReading | null): Frame {
-    if (!r) return 'none';
-    if (r.degree === 0) return 'fist';
-    // punho da direita (volume sem tipo) mantém o último tipo; sem a direita, o tipo fica em aberto
-    const kind = r.kind ?? (r.volume === null ? null : lastKind);
-    return { degree: r.degree, tilted: r.tilted, kind };
-  }
 
   return {
     push(r: HandsReading | null, now: number): ConductorOutput {
@@ -70,60 +90,37 @@ export function createConductor(
           sideGoneSince = null;
         } else sideGoneSince ??= now;
       }
-      const frame = frameOf(r);
-      const key = frameKey(frame);
+      const sideGone = sideGoneSince !== null && now - sideGoneSince >= SIDE_GONE_MS;
+      // Só vota quem foi visto: direita ausente, ou em punho, não conta contra o tipo nem a favor.
+      if (sideGone) sideVote.clear();
+      else if (r?.kind && sideVote.vote(r.kind, now)) kind = r.kind;
+
+      const won = mainVote.vote(r ? `${r.degree}${r.tilted && r.degree > 0}` : 'sem mão', now);
       let play: GestureCue | null = null;
-
-      if (!pending) {
-        pending = { frame, since: now };
-      } else if (key === frameKey(pending.frame)) {
-        challenger = null; // voltou ao gesto: o quadro errado isolado some
-      } else if (challenger && key === frameKey(challenger.frame)) {
-        if (now - challenger.since >= STABLE_MS) {
-          pending = challenger;
-          challenger = null;
-          glitchAt = -Infinity;
-        }
-      } else {
-        // um quadro solto não zera a contagem; vários seguidos (tremor) zeram
-        if (now - glitchAt < STABLE_MS) pending.since = now;
-        glitchAt = now;
-        challenger = { frame, since: now };
-      }
-
-      // decide pelo gesto firme e só em quadros que o confirmam
-      if (key === frameKey(pending.frame) && now - pending.since >= STABLE_MS) {
-        const f = pending.frame;
-        if (f === 'fist') {
-          current = null;
-          played = null;
-        } else if (f !== 'none') {
-          // sem a direita, o tipo é o do acorde que soa para comparar, e só um acorde novo escolhe o tipo
-          const same = played
-            ? chordKey(f.kind === null ? { ...f, kind: played.kind } : { ...f, kind: f.kind }) === chordKey(played)
-            : false;
+      if (won && r) {
+        if (r.degree === 0) current = null;
+        else {
+          const cue: GestureCue = { degree: r.degree, tilted: r.tilted, kind };
+          // com a direita ausente, o acorde que soa fica no tipo dele
+          const same =
+            current && chordKey(sideGone ? { ...cue, kind: current.kind } : cue) === chordKey(current);
           if (!same) {
-            const gone = sideGoneSince !== null && now - sideGoneSince >= SIDE_GONE_MS;
-            const kind = f.kind ?? (gone ? defaultKind : lastKind);
-            if (f.kind === null && gone) volume = DEFAULT_VOLUME;
-            const cue: GestureCue = { degree: f.degree, tilted: f.tilted, kind };
-            lastKind = kind;
-            played = cue;
-            current = cue;
-            play = cue;
+            if (sideGone) {
+              cue.kind = kind = defaultKind;
+              volume = DEFAULT_VOLUME;
+            }
+            play = current = cue;
           }
         }
       }
       return { play, current, volume };
     },
     reset() {
-      lastKind = defaultKind;
+      mainVote.clear();
+      sideVote.clear();
+      kind = defaultKind;
       volume = DEFAULT_VOLUME;
       current = null;
-      played = null;
-      pending = null;
-      challenger = null;
-      glitchAt = -Infinity;
       sideGoneSince = null;
     },
   };

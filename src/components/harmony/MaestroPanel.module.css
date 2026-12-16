@@ -108,8 +108,12 @@
   .stage {
     grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
   }
+  /* no celular a guia vem logo abaixo do vídeo; aqui, o acorde fica ao lado dele e ela embaixo */
+  .now {
+    grid-area: 1 / 2;
+  }
   .guide {
-    grid-column: 1 / -1;
+    grid-area: 2 / 1 / auto / -1;
   }
 }
 

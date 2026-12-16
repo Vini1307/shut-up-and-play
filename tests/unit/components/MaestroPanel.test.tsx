@@ -211,6 +211,88 @@ describe('MaestroPanel ativo', () => {
     expect(last).toBeGreaterThan(vi.mocked(maestroStrum).mock.calls[0]![1]);
   });
 
+  it('subir a mão bem devagar (menos de 0,01 por quadro): o som acompanha a tela', () => {
+    open();
+    activate();
+    show(DUAS);
+    const percent = () => parseInt(panel().getByText(/^\d+%$/).textContent!);
+    const before = percent();
+    let y = 0;
+    for (let i = 0; i < 60; i++) {
+      y += 0.003; // 0,004 de volume
+      show(DUAS.map((h) => (h.hand === 'Right' ? { ...h, points: h.points.map((p) => ({ x: p.x, y: p.y - y })) } : h)), 33);
+    }
+    expect(percent()).toBeGreaterThan(before + 10);
+    const sent = vi.mocked(maestroVolume).mock.lastCall?.[0] ?? 0;
+    expect(Math.abs(sent * 100 - percent())).toBeLessThan(4); // a tela arredonda de 5 em 5
+    expect(vi.mocked(maestroVolume).mock.calls.length).toBeLessThan(40); // e não a cada quadro
+  });
+
+  it('mão a 30 graus que some por um quadro continua inclinada', () => {
+    open();
+    activate();
+    show([left(['indicador'], 45)]);
+    show([left(['indicador'], 30)]);
+    show([], 33);
+    show([left(['indicador'], 30)], 600);
+    expect(chord()).toBe('Cm');
+    expect(maestroStrum).toHaveBeenCalledTimes(1);
+  });
+
+  it('a guia avança também quando o grau da progressão se escreve diferente do gesto', () => {
+    open('?tom=la&modo=menor&p=bVI-i');
+    activate();
+    const before = guide();
+    show([left(['polegar', 'indicador', 'medio', 'anelar', 'minimo'], 45)]); // F♭ se toca como E
+    expect(maestroStrum).toHaveBeenCalledTimes(1);
+    expect(guide()).not.toBe(before);
+    expect(guide()).toContain('Próximo: Am');
+  });
+
+  it('acorde único com grafia diferente: a guia manda fechar a mão para repetir', () => {
+    open('?tom=la&modo=menor&p=bVI');
+    activate();
+    show([left(['polegar', 'indicador', 'medio', 'anelar', 'minimo'], 45)]); // F♭ se toca como E
+    expect(guide()).toContain('Feche a mão e abra de novo');
+  });
+
+  describe('detecção lenta', () => {
+    const SLOW = 'Seu aparelho está lento para isso. Segure cada gesto um pouco mais.';
+    const status = () => panel().getByRole('status').textContent!;
+    const run = (gap: number, ms: number) =>
+      act(() => {
+        for (const end = now + ms; now < end; now += gap) cam.onHands([], now);
+      });
+
+    it('média acima de 200 ms por uns 3 s: mostra a dica', () => {
+      open();
+      activate();
+      run(250, 2000);
+      expect(status()).not.toContain(SLOW);
+      run(250, 2000);
+      expect(status()).toContain(SLOW);
+      run(33, 4000);
+      expect(status()).toContain(SLOW); // não pisca
+    });
+
+    it('ritmo bom, ou uma travada só, não mostra', () => {
+      open();
+      activate();
+      run(120, 8000);
+      now += 60_000; // o computador dormiu
+      run(33, 8000);
+      expect(status()).not.toContain(SLOW);
+    });
+  });
+
+  it('a guia vem logo depois do vídeo, antes dos detalhes do acorde', () => {
+    open();
+    activate();
+    const guideBox = panel().getByRole('region', { name: 'Próximo acorde da progressão' });
+    const nowBox = panel().getByRole('region', { name: 'Acorde atual' });
+    expect(guideBox.compareDocumentPosition(nowBox) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('a guia começa no 1º acorde, avança quando ele soa e volta ao começo', () => {
     open();
     activate();

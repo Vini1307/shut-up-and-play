@@ -13,8 +13,12 @@ export const WASM_BYTES = 9_574_032;
 export const MODEL_BYTES = 7_819_105;
 
 export interface HandRecognizer {
-  /** Mãos do quadro atual. Síncrono e caro: quem chama decide o ritmo. `now` (ms) só cresce. */
+  /**
+   * Mãos do quadro atual. Síncrono e caro: quem chama decide o ritmo. `now` (ms) só cresce.
+   * Lança se a placa de vídeo reiniciou: este reconhecedor não volta, é preciso criar outro.
+   */
   detect(video: HTMLVideoElement, now: number): DetectedHand[];
+  /** Nunca lança. */
   close(): void;
 }
 
@@ -76,6 +80,15 @@ async function download(url: string, signal: AbortSignal, onBytes: (n: number) =
   }
 }
 
+/** Fecha sem lançar: com o WebGL perdido ou a ligação pela metade, a biblioteca pode reclamar. */
+function shut(landmarker: HandLandmarker): void {
+  try {
+    landmarker.close();
+  } catch {
+    // não há mais o que soltar
+  }
+}
+
 /**
  * A biblioteca guarda a fábrica do wasm numa variável global enquanto liga: duas ligações ao mesmo
  * tempo (cancelar e ativar de novo) se atrapalhariam. Uma espera a outra.
@@ -111,12 +124,16 @@ export async function createHandRecognizer(
   const wasmBlob = URL.createObjectURL(new Blob(wasm, { type: 'application/wasm' }));
   const modelBytes = new Uint8Array(await new Blob(model).arrayBuffer());
 
-  const create = async (delegate: 'GPU' | 'CPU'): Promise<HandLandmarker> => {
+  const create = async (delegate: 'GPU' | 'CPU') => {
     signal.throwIfAborted();
+    // Canvas nosso, para saber quando o WebGL cai: a biblioteca não avisa.
+    const canvas = document.createElement('canvas');
+    const gl = { lost: false };
+    canvas.addEventListener('webglcontextlost', () => (gl.lost = true));
     const landmarker = await HandLandmarker.createFromOptions(
       { wasmLoaderPath: loaderUrl, wasmBinaryPath: wasmBlob },
       // a biblioteca fica com os bytes que recebe: cada tentativa leva uma cópia
-      { baseOptions: { modelAssetBuffer: modelBytes.slice(), delegate }, runningMode: 'VIDEO', numHands: 2 },
+      { baseOptions: { modelAssetBuffer: modelBytes.slice(), delegate }, canvas, runningMode: 'VIDEO', numHands: 2 },
     );
     try {
       signal.throwIfAborted();
@@ -127,9 +144,9 @@ export async function createHandRecognizer(
       blank.height = 480;
       blank.getContext('2d')?.fillRect(0, 0, 640, 480);
       landmarker.detectForVideo(blank, performance.now());
-      return landmarker;
+      return { landmarker, gl };
     } catch (e) {
-      landmarker.close();
+      shut(landmarker);
       throw e;
     }
   };
@@ -144,22 +161,24 @@ export async function createHandRecognizer(
   });
   queue = turn.catch(() => undefined);
 
-  let landmarker: HandLandmarker;
+  let ready: Awaited<typeof turn>;
   try {
-    landmarker = await turn;
+    ready = await turn;
   } catch (e) {
     // o <script> do carregador que não baixa rejeita com um Event
     throw e instanceof Event ? new DownloadError('carregador') : e;
   } finally {
     URL.revokeObjectURL(wasmBlob);
   }
+  const { landmarker, gl } = ready;
   if (signal.aborted) {
-    landmarker.close();
+    shut(landmarker);
     signal.throwIfAborted();
   }
 
   return {
     detect(video, now) {
+      if (gl.lost) throw new Error('WebGL perdido');
       const r = landmarker.detectForVideo(video, now);
       return r.landmarks.flatMap((points, i) => {
         const label = r.handedness[i]?.[0];
@@ -168,6 +187,6 @@ export async function createHandRecognizer(
         return [{ hand: label.categoryName, score: label.score, points: points.map(({ x, y }) => ({ x, y })) }];
       });
     },
-    close: () => landmarker.close(),
+    close: () => shut(landmarker),
   };
 }
