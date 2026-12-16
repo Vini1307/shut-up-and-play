@@ -32,7 +32,7 @@ type PartLike = {
   loopEnd: number;
   disposed: boolean;
 };
-type GainLike = { dest: unknown; disposed: boolean; gain: { linearRampTo: ReturnType<typeof vi.fn> } };
+type GainLike = { initial?: number | undefined; dest: unknown; disposed: boolean; gain: { linearRampTo: ReturnType<typeof vi.fn> } };
 const SAMPLER_OUT = 'saída do Sampler';
 type Attack = { freq: unknown; dur: number; time: number; vel: number };
 
@@ -61,7 +61,7 @@ function mockTone(
       dest: unknown = null;
       disposed = false;
       gain = { linearRampTo: vi.fn() };
-      constructor() {
+      constructor(public initial?: number) {
         buses.push(this);
       }
       connect(dest: unknown) {
@@ -904,5 +904,149 @@ describe('playSteps', () => {
     release();
     await expect(a).resolves.toEqual({ ok: true });
     expect(attacks).toHaveLength(1);
+  });
+});
+
+describe('canal do Modo Maestro', () => {
+  const CHORD = [
+    { midi: 48, stringIndex: 1, offsetMs: 0 },
+    { midi: 55, stringIndex: 2, offsetMs: 20 },
+  ];
+
+  async function setup(start: () => Promise<void> = async () => {}) {
+    vi.resetModules();
+    const mock = mockTone(start, { now: 10 });
+    const engine = await import('../../../src/audio/engine');
+    return { ...mock, ...engine };
+  }
+
+  it('toca o acorde por um bus próprio, com o volume pedido', async () => {
+    const { maestroStrum, attacks, buses, outputs } = await setup();
+    expect(await maestroStrum(CHORD, 0.4)).toEqual({ ok: true });
+    expect(attacks.map((a) => a.time)).toEqual([10, 10.02]);
+    expect(buses).toHaveLength(1);
+    expect(buses[0]!.initial).toBe(0.4);
+    expect(buses[0]!.dest).toBe(SAMPLER_OUT);
+    expect(outputs).toEqual([buses[0], buses[0]]);
+  });
+
+  it('limita o volume a 0..1', async () => {
+    const { maestroStrum, buses } = await setup();
+    await maestroStrum(CHORD, 7);
+    await maestroStrum(CHORD, -3);
+    await maestroStrum(CHORD, Number.NaN);
+    expect(buses.map((b) => b.initial)).toEqual([1, 0, 0]);
+  });
+
+  it('acorde novo corta o anterior em 30 ms, sem o `now()` de antecedência', async () => {
+    const { maestroStrum, buses } = await setup();
+    await maestroStrum(CHORD, 1);
+    vi.useFakeTimers();
+    await maestroStrum(CHORD, 1);
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledWith(0, 0.03, 9.9);
+    expect(buses[1]!.gain.linearRampTo).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
+    expect(buses[0]!.disposed).toBe(true);
+    expect(buses[1]!.disposed).toBe(false);
+  });
+
+  it('um acorde do Maestro não corta o som de quem não é do Maestro', async () => {
+    const { maestroStrum, playStrum, outputs, buses } = await setup();
+    await playStrum(events);
+    await maestroStrum(CHORD, 1);
+    expect(outputs[0]).toBe(SAMPLER_OUT);
+    expect(buses).toHaveLength(1);
+    expect(buses[0]!.gain.linearRampTo).not.toHaveBeenCalled();
+  });
+
+  it('maestroVolume faz uma rampa curta no acorde que soa e limita a 0..1', async () => {
+    const { maestroStrum, maestroVolume, buses } = await setup();
+    await maestroStrum(CHORD, 0.5);
+    maestroVolume(0.9);
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenLastCalledWith(0.9, 0.05, 9.9);
+    maestroVolume(4);
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenLastCalledWith(1, 0.05, 9.9);
+    maestroVolume(-1);
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenLastCalledWith(0, 0.05, 9.9);
+  });
+
+  it('maestroVolume, maestroSilence e unlockAudio não lançam com o Tone.js ainda não carregado', async () => {
+    vi.resetModules();
+    const engine = await import('../../../src/audio/engine');
+    expect(() => {
+      engine.maestroVolume(0.5);
+      engine.maestroSilence();
+      engine.unlockAudio();
+    }).not.toThrow();
+  });
+
+  it('maestroSilence cala o acorde que soa; sem acorde, não faz nada', async () => {
+    const { maestroStrum, maestroSilence, buses } = await setup();
+    maestroSilence();
+    await maestroStrum(CHORD, 1);
+    vi.useFakeTimers();
+    maestroSilence();
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledWith(0, 0.03, 9.9);
+    vi.advanceTimersByTime(100);
+    expect(buses[0]!.disposed).toBe(true);
+    maestroSilence();
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('maestroSilence antes de carregar impede o som', async () => {
+    const releases: (() => void)[] = [];
+    const { maestroStrum, maestroSilence, attacks, buses, preloadAudio } = await setup(
+      () => new Promise<void>((r) => releases.push(r)),
+    );
+    await preloadAudio();
+    const p = maestroStrum(CHORD, 1);
+    await vi.waitFor(() => expect(releases).toHaveLength(1));
+    maestroSilence();
+    releases.forEach((r) => r());
+    expect(await p).toEqual({ ok: true });
+    expect(attacks).toEqual([]);
+    expect(buses).toEqual([]);
+  });
+
+  it('enquanto o áudio carrega, vale o pedido mais novo (sem a fila do playStrum)', async () => {
+    const releases: (() => void)[] = [];
+    const { maestroStrum, attacks, buses, preloadAudio } = await setup(
+      () => new Promise<void>((r) => releases.push(r)),
+    );
+    await preloadAudio();
+    const first = maestroStrum([{ midi: 40, stringIndex: 0, offsetMs: 0 }], 0.3);
+    const second = maestroStrum([{ midi: 60, stringIndex: 0, offsetMs: 0 }], 0.6);
+    await vi.waitFor(() => expect(releases).toHaveLength(2));
+    releases.forEach((r) => r());
+    expect(await first).toEqual({ ok: true });
+    expect(await second).toEqual({ ok: true });
+    expect(attacks.map((a) => a.freq)).toEqual([midiToFreq(60, 440)]);
+    expect(buses.map((b) => b.initial)).toEqual([0.6]);
+  });
+
+  it('falha ao carregar vira load-failed, sem lançar', async () => {
+    vi.resetModules();
+    vi.doMock('tone', () => {
+      throw new Error('boom');
+    });
+    const { maestroStrum } = await import('../../../src/audio/engine');
+    await expect(maestroStrum(CHORD, 1)).resolves.toEqual(FAILED);
+  });
+
+  it('unlockAudio chama start() de forma síncrona, no gesto, quando o Tone.js já carregou', async () => {
+    const start = vi.fn(async () => {});
+    const { unlockAudio, preloadAudio } = await setup(start);
+    await preloadAudio();
+    unlockAudio();
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('unlockAudio não lança nem rejeita se o start() falhar', async () => {
+    const { unlockAudio, preloadAudio } = await setup(async () => {
+      throw new Error('negado');
+    });
+    await preloadAudio();
+    expect(() => unlockAudio()).not.toThrow();
+    await new Promise((r) => setTimeout(r, 0));
   });
 });

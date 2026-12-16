@@ -541,3 +541,84 @@ export function stopBatida(): void {
 export function isLooping(): boolean {
   return loopPart !== null;
 }
+
+type MaestroBus = InstanceType<ToneModule['Gain']>;
+
+/** Descida (s) do volume do Maestro: curta, só para a mudança não estalar. */
+const MAESTRO_VOLUME_RAMP_SECONDS = 0.05;
+
+let maestroBus: MaestroBus | null = null;
+/** Cada acorde, silêncio ou novo pedido troca a geração: o que ainda carrega e é velho se descarta. */
+let maestroGen = 0;
+
+const clamp01 = (v: number): number => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+
+/** Cala o acorde do Maestro que soa (30 ms de descida); não faz nada se não há. */
+function cutMaestro(T: ToneModule): void {
+  const old = maestroBus;
+  maestroBus = null;
+  if (!old) return;
+  // `immediate()`: o `now()` do Tone soma a antecedência, e o som antigo ainda duraria 0,1 s
+  old.gain.linearRampTo(0, SILENCE_FADE_SECONDS, T.immediate());
+  setTimeout(() => old.dispose(), SILENCE_FADE_SECONDS * 2000);
+}
+
+/**
+ * Toca um acorde do Modo Maestro: corta o anterior em 30 ms e soa no `volume` (0 a 1). Fora da
+ * fila do `playStrum`: se um pedido novo chega enquanto o áudio carrega, vale o mais novo e o
+ * velho não toca. Nunca rejeita.
+ */
+export function maestroStrum(events: StrumEvent[], volume: number): Promise<PlayResult> {
+  const gen = ++maestroGen;
+  return withSampler((T, synth) => {
+    if (gen !== maestroGen) return;
+    cutMaestro(T);
+    // como em `scheduleSilenceable`: o Sampler liga cada nota à saída na hora do ataque
+    const out = synth.output;
+    const bus = new T.Gain(clamp01(volume)).connect(out);
+    maestroBus = bus;
+    synth.output = bus;
+    try {
+      const t0 = T.now();
+      events.forEach((e, i) =>
+        synth.triggerAttackRelease(midiToFreq(e.midi, 440), NOTE_SECONDS, t0 + e.offsetMs / 1000, velocityAt(i, events.length)),
+      );
+    } finally {
+      synth.output = out;
+    }
+  });
+}
+
+/** Muda o volume (0 a 1) do acorde que soa, com uma rampa curta. Sem som ou sem Tone.js, não faz nada. */
+export function maestroVolume(volume: number): void {
+  if (!tone || !maestroBus) return;
+  try {
+    maestroBus.gain.linearRampTo(clamp01(volume), MAESTRO_VOLUME_RAMP_SECONDS, tone.immediate());
+  } catch {
+    // o contexto de áudio pode já ter sido fechado
+  }
+}
+
+/** Cala o acorde do Maestro; um pedido que ainda carrega deixa de tocar. Nunca lança. */
+export function maestroSilence(): void {
+  maestroGen++;
+  if (!tone) return;
+  try {
+    cutMaestro(tone);
+  } catch {
+    // idem
+  }
+}
+
+/**
+ * Liga o áudio dentro do gesto do clique (no WebKit a ativação do usuário expira). Com o Tone.js
+ * carregado, chama `start()` na hora; senão, só começa a carregá-lo. Nunca lança.
+ */
+export function unlockAudio(): void {
+  try {
+    if (tone) void Promise.resolve(tone.start()).catch(() => undefined);
+    else void preloadAudio();
+  } catch {
+    // sem áudio: o primeiro acorde avisa
+  }
+}
