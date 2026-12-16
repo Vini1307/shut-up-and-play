@@ -113,6 +113,14 @@ describe('FirstVisit', () => {
     expect(panel('Do seu jeito')).toBeTruthy();
   });
 
+  it('visita seguinte: o atalho do ciclo das quintas, com a nota', () => {
+    seed({ criteria: {}, quizzes: {} });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const link = within(panel('Ferramentas')).getByRole('link', { name: /^Ciclo das quintas/ });
+    expect(link.getAttribute('href')).toMatch(/\/ciclo-das-quintas\/$/);
+    expect(within(link).getByText('Armaduras, relativas e acordes vizinhos de cada tom.')).toBeTruthy();
+  });
+
   it('sem músicas, a linha da música do dia some', () => {
     seed({ criteria: {}, quizzes: {} });
     render(<FirstVisit levels={LEVELS} songs={[]} />);

@@ -29,6 +29,7 @@ const SHORTCUTS = [
   { href: url('/afinador/'), label: 'Afinador', note: 'Para afinar pelo microfone ou de ouvido.' },
   { href: url('/metronomo/'), label: 'Metrônomo', note: 'Para tocar no tempo, com swing e compassos ímpares.' },
   { href: url('/campo-harmonico/'), label: 'Campo harmônico', note: 'Os acordes de cada tom e progressões para tocar em loop.' },
+  { href: url('/ciclo-das-quintas/'), label: 'Ciclo das quintas', note: 'Armaduras, relativas e acordes vizinhos de cada tom.' },
   { href: url('/transpositor/'), label: 'Transpositor', note: 'Troque o tom de uma cifra e veja onde pôr o capotraste.' },
   { href: url('/escalas/'), label: 'Escalas', note: 'Pentatônica, blues, maior e menor no braço inteiro.' },
   { href: url('/intervalos/'), label: 'Intervalos', note: 'Do semitom à oitava, com som e músicas de referência.' },

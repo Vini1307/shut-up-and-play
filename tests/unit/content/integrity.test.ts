@@ -22,6 +22,7 @@ import { chordStaticPaths } from '../../../src/lib/chordRoutes';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
 import { bluesBuilderHref, bluesSearch, readBluesParams } from '../../../src/lib/bluesForm';
+import { circleSearch, readCircleParams } from '../../../src/lib/circleParams';
 import { earSearch, readEarParams } from '../../../src/lib/earTraining';
 import { noteTrainerSearch, readNoteTrainerParams } from '../../../src/lib/noteTrainerParams';
 import { scaleStaticPaths } from '../../../src/lib/scaleRoutes';
@@ -115,6 +116,7 @@ function metronomeQueryOk(search: string): boolean {
 /** Ferramentas cuja query só vale na forma que a própria página escreve. */
 const canonicalQuery: Record<string, (search: string) => string> = {
   blues: (s) => bluesSearch(readBluesParams(s).options),
+  'ciclo-das-quintas': (s) => circleSearch(readCircleParams(s).key),
   ouvido: (s) => earSearch(readEarParams(s).options),
   'treinador-de-notas': (s) => noteTrainerSearch(readNoteTrainerParams(s).options),
 };
@@ -252,7 +254,7 @@ describe('integridade do conteúdo', () => {
     ['pentatonica-em-outros-tons', 'escalas/mi/pentatonica-menor'],
     ['triades', 'acordes/do/maior'],
     ['campo-harmonico', 'campo-harmonico'],
-    ['armaduras-e-relativo', 'campo-harmonico'],
+    ['armaduras-e-relativo', 'ciclo-das-quintas'],
     ['transposicao-e-capotraste', 'transpositor'],
     ['ouvir-triades', 'ouvido?modo=acordes&itens=maior,menor,dim,aum'],
     ['ouvir-progressoes', 'campo-harmonico?tom=do&modo=maior&p=I-V-vi-IV&bpm=70'],
@@ -442,6 +444,10 @@ describe('integridade do conteúdo', () => {
     expect(toolProblem('blues?acordes=setima')).toMatch(/query inválida/);
     expect(toolProblem('blues?tom=xx')).toMatch(/query inválida/);
     expect(toolProblem('blues?quick=1&tom=la')).toMatch(/query inválida/);
+    expect(toolProblem('ciclo-das-quintas')).toBeNull();
+    expect(toolProblem('ciclo-das-quintas?tom=la&modo=menor')).toBeNull();
+    expect(toolProblem('ciclo-das-quintas?tom=xx')).toMatch(/query inválida/);
+    expect(toolProblem('ciclo-das-quintas?tom=do')).toMatch(/query inválida/);
     expect(toolProblem('ouvido')).toBeNull();
     expect(toolProblem('ouvido?modo=acordes&itens=maior,menor,7')).toBeNull();
     expect(toolProblem('ouvido?itens=terca-menor,terca-maior&som=juntas')).toBeNull();

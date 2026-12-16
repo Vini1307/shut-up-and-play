@@ -21,6 +21,7 @@ const ROUTES = [
   'afinador/',
   'metronomo/',
   'campo-harmonico/',
+  'ciclo-das-quintas/',
   'transpositor/',
   'ouvido/',
   'treinador-de-notas/',

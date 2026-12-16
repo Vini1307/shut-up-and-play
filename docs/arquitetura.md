@@ -38,6 +38,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  ├─ tunings.ts               catálogo de afinações (fonte única dos IDs)
 │  │  ├─ chords.ts                catálogo de tipos de acorde, notas, símbolo BR, parse de cifra
 │  │  ├─ voicings.ts              geração de digitações + dedos, para qualquer afinação/nº de cordas
+│  │  ├─ circle.ts                ciclo das quintas: posição, relativa, armadura, setores e giro
 │  │  └─ index.ts
 │  ├─ audio/                      Tone.js (lazy) + agenda da palhetada + aviso de modo silencioso
 │  ├─ stores/                     nanostores + persistência em localStorage
@@ -46,6 +47,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ components/
 │  │  ├─ fretboard/Fretboard.tsx  ÚNICO componente de braço (diagrama vertical e braço horizontal)
 │  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
+│  │  ├─ circle/                  CircleOfFifths.tsx (o SVG) e CircleTool.tsx (estado e painel)
 │  │  ├─ settings/                SettingsSheet, ThemeSwitcher, LeftyToggle
 │  │  └─ layout/                  BaseLayout.astro, ThemeScript.astro, BottomNav.astro
 │  ├─ content/
@@ -55,6 +57,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  └─ levels/*.yaml            um nível da trilha por arquivo (0–7)
 │  ├─ content.config.ts           liga os esquemas às coleções
 │  ├─ lib/url.ts                  helper de link com base path
+│  ├─ lib/circleParams.ts         `tom` e `modo` do ciclo das quintas na URL
 │  └─ pages/                      rotas (seção 5)
 ├─ scripts/import-playlists.ts    CSV + 04-titulos → rascunhos de música (verified: false)
 ├─ tests/
@@ -175,7 +178,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2; V1 publica 0–4, ver `PUBLISHED_LEVELS`) | MVP |
 | `/conceitos/[id]/` | Página de conceito | MVP |
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
-| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/`, `/transpositor/`, `/treino/` | — | V1 |
+| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/` (estado na URL, ex.: `?tom=la&modo=menor`; Dó maior é o padrão e fica sem query), `/transpositor/`, `/treino/` | — | V1 |
 | `/diario/` | — | V2 |
 
 Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, `mi` E, `fa` F, `fa-sustenido` F♯, `sol` G, `la-bemol` A♭, `la` A, `si-bemol` B♭, `si` B. Uma grafia canônica por raiz (a mais usada na guitarra). A grafia de cada nota dentro do acorde segue a regra de enarmonia da seção 3.

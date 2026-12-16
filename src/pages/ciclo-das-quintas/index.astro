@@ -1,0 +1,84 @@
+---
+// Ciclo das quintas: a ilha é client:load, renderizada no servidor em Dó maior, para o ciclo
+// aparecer mesmo sem JavaScript. O estado fica em `?tom=…&modo=…`.
+import Acorde from '../../components/chord/Acorde.astro';
+import { CircleTool } from '../../components/circle/CircleTool';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { url } from '../../lib/url';
+---
+
+<ToolPage
+  title="Ciclo das quintas"
+  fullTitle="Ciclo das quintas interativo: armaduras, relativas e acordes | Shut Up & Play"
+  description="Gire o ciclo das quintas e veja a armadura, a relativa e os acordes de cada tom maior e menor, com progressões prontas para abrir no montador."
+  heading="Ciclo das quintas"
+  lead="Os 12 tons em círculo: veja os sustenidos e bemóis, a relativa e os acordes de cada um."
+  current="ciclo-das-quintas"
+>
+  <CircleTool client:load />
+  <noscript>
+    <p>O ciclo está parado em Dó maior: a página precisa de JavaScript para trocar de tom.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>Toque num tom: ele gira para o topo.</li>
+        <li>No anel de fora ficam os tons maiores. No de dentro, as relativas menores.</li>
+        <li>
+          Os setores com um grau escrito, como <code>IV</code> ou <code>vi</code>, são acordes do
+          tom escolhido.
+        </li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Tons vizinhos têm só uma nota de diferença. Por isso os acordes vizinhos combinam. Em Dó
+        maior, <Acorde s="F" /> e <Acorde s="G" /> ficam ao lado de <Acorde s="C" /> no ciclo: são os
+        três acordes maiores do tom.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <ul>
+        <li>
+          <strong>Sentido horário:</strong> cada passo sobe uma quinta justa e ganha um sustenido
+          (ou perde um bemol). De Dó você vai para Sol, que tem Fá♯.
+        </li>
+        <li>
+          <strong>Sentido anti-horário:</strong> cada passo sobe uma quarta justa e ganha um bemol
+          (ou perde um sustenido). De Dó você vai para Fá, que tem Si♭.
+        </li>
+        <li>
+          <strong>Relativa:</strong> tem a mesma armadura, ou seja, os mesmos sustenidos ou bemóis.
+          Dó maior e Lá menor usam as mesmas notas.
+        </li>
+        <li>
+          <strong>Fá♯ e Sol♭:</strong> soam iguais e mudam só o nome. Fá♯ maior tem 6 sustenidos e
+          Sol♭ maior tem 6 bemóis.
+        </li>
+      </ul>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Escrever Lá♯ no lugar de Si♭ em Fá maior. O som é o mesmo, mas cada letra aparece uma vez só
+        na escala: Fá, Sol, Lá, Si♭, Dó, Ré e Mi.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a href={url('/campo-harmonico/')}>Campo harmônico</a></li>
+        <li><a href={url('/escalas/')}>Escalas</a></li>
+        <li><a href={url('/transpositor/')}>Transpositor</a></li>
+        <li><a href={url('/conceitos/armaduras-e-relativo/')}>Armaduras e tom relativo</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>

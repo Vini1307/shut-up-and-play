@@ -87,7 +87,7 @@ test.describe('atalhos da home', () => {
 });
 
 test.describe('layout das páginas de ferramenta', () => {
-  for (const route of ['afinador/', 'metronomo/', 'campo-harmonico/', 'transpositor/', 'ouvido/', 'treinador-de-notas/']) {
+  for (const route of ['afinador/', 'metronomo/', 'campo-harmonico/', 'ciclo-das-quintas/', 'transpositor/', 'ouvido/', 'treinador-de-notas/']) {
     test(`${route}: .tool-switch cabe na largura da tela`, async ({ page }) => {
       await page.goto(route);
       const box = await page.locator('.tool-switch').boundingBox();
@@ -103,7 +103,7 @@ test.describe('layout das páginas de ferramenta', () => {
     });
   }
 
-  for (const route of ['campo-harmonico/', 'transpositor/']) {
+  for (const route of ['campo-harmonico/', 'ciclo-das-quintas/', 'transpositor/']) {
     test(`${route}: a aba Ferramentas do menu fica marcada`, async ({ page }) => {
       await page.goto(route);
       await expect(page.getByRole('navigation', { name: 'Principal' }).locator('[aria-current="page"]')).toHaveText(
