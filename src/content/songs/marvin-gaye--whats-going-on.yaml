@@ -16,7 +16,7 @@ searchTerms: [marvin gaye whats going on, whats going on]
 progression:
   - section: começo do verso
     chords: [Emaj7, C#m7]
-  - section: fim do verso, sem o A/B
+  - section: fim do verso
     chords: [F#m7, B13]
 sources:
   - title: "Hooktheory: What's Going On (E major)"

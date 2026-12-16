@@ -9,6 +9,8 @@ const SIMPLER: Partial<Record<ChordQualityId, ChordQualityId>> = {
   sus4: 'maior',
   aum: 'maior',
   '9': '7',
+  '13': '7',
+  '7-sustenido-9': '7',
   m7: 'menor',
   m7b5: 'dim',
   dim7: 'dim',

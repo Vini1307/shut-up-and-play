@@ -714,6 +714,13 @@ describe('integridade do conteúdo', () => {
       ['extensoes', 'D9', 'x 5 4 5 5 x', 'corda 5 na casa 5, corda 4 na casa 4 e cordas 3 e 2 na casa 5', 2],
       ['extensoes', 'E13', '0 2 0 1 2 0', 'ponha a corda 2 na casa 2'],
     ];
+    // o texto do tipo (aparece em todas as raízes) cita a digitação 7 de E7(♯9), só de Mi
+    const hendrix = chordTypes.find((c) => c.id === '7-sustenido-9')!.data as { howTo: string; tip: string };
+    expect(frets('E7#9')[6]).toBe('x 7 6 7 8 x');
+    expect(hendrix.howTo).toContain('digitação 7 na página de E7(♯9)');
+    expect(hendrix.howTo).toContain('vale só para Mi');
+    expect(hendrix.tip).toContain('cordas 5 a 2');
+    for (const f of [hendrix.howTo, hendrix.tip]) expect(f.length).toBeLessThanOrEqual(400);
     for (const [id, symbol, shape, words, n] of cited) {
       const list = frets(symbol);
       expect(list, `${id}: ${symbol}`).toContain(shape);
@@ -721,6 +728,15 @@ describe('integridade do conteúdo', () => {
       if (n !== undefined) {
         expect(list[n - 1], `${id}: ${symbol}`).toBe(shape);
         expect(bodyOf(id), `${id}: ${symbol}`).toContain(`digitação ${n}`);
+      }
+    }
+  });
+
+  it('howTo e tip das extensões que citam casa ou corda dizem "afinação padrão"', () => {
+    for (const id of ['9', '11', '13', '7-sustenido-9']) {
+      const data = chordTypes.find((c) => c.id === id)!.data as { howTo: string; tip: string };
+      for (const [k, text] of [['howTo', data.howTo], ['tip', data.tip]] as const) {
+        if (/\bcasas?\b|\bcordas?\b/i.test(text)) expect(text, `${id}.${k}`).toContain('afinação padrão');
       }
     }
   });

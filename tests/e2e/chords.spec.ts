@@ -323,3 +323,16 @@ test.describe('índice /acordes/', () => {
     await expect(page).toHaveURL(/\/acordes\/$/);
   });
 });
+
+test.describe('afinação no link das extensões', () => {
+  for (const [path, tuning, symbol] of [
+    ['acordes/la/11/?afinacao=drop-d', 'drop-d', 'A11'],
+    ['acordes/si/13/?afinacao=7-cordas-padrao', '7-cordas-padrao', 'B13'],
+  ]) {
+    test(`${path} mostra o diagrama e a afinação no seletor`, async ({ page }) => {
+      await page.goto(path!);
+      await expect(page.getByLabel('Afinação')).toHaveValue(tuning!);
+      await expect(page.getByRole('img', { name: new RegExp(`^Diagrama de ${symbol}`) }).first()).toBeVisible();
+    });
+  }
+});

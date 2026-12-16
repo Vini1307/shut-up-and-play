@@ -23,12 +23,14 @@ describe('simplifyQuality', () => {
     expect(simplifyQuality('sus4')).toBe('maior');
     expect(simplifyQuality('aum')).toBe('maior');
     expect(simplifyQuality('9')).toBe('7');
+    expect(simplifyQuality('13')).toBe('7');
+    expect(simplifyQuality('7-sustenido-9')).toBe('7');
     expect(simplifyQuality('m7')).toBe('menor');
     expect(simplifyQuality('m7b5')).toBe('dim');
     expect(simplifyQuality('dim7')).toBe('dim');
   });
   it('não muda o resto', () => {
-    for (const q of ['maior', 'menor', 'dim', '5', '7', '11', '13', '7-sustenido-9'] as const) {
+    for (const q of ['maior', 'menor', 'dim', '5', '7', '11'] as const) {
       expect(simplifyQuality(q)).toBe(q);
     }
   });
@@ -96,7 +98,13 @@ describe('OPEN_SHAPES', () => {
   });
   it('as extensões abertas não são pestana: E9, E7(♯9), E13, A11 e A13', () => {
     for (const s of ['E9', 'E7#9', 'E13', 'A11', 'A13']) expect(isEasyShape(s), s).toBe(true);
-    expect(easyVersion(['E7#9', 'G', 'A'])).toMatchObject({ capo: 0, changed: false, easyCount: 3 });
+    expect(isEasyShape('E7#9')).toBe(true);
+  });
+  it('13 e 7(♯9) viram 7, como o 9, mesmo quando já são abertos', () => {
+    expect(easyVersion(['E9', 'G', 'A'])).toMatchObject({ shapes: ['E7', 'G', 'A'], capo: 0, changed: true, easyCount: 3 });
+    expect(easyVersion(['E7#9', 'G', 'A'])).toMatchObject({ shapes: ['E7', 'G', 'A'], capo: 0, changed: true, easyCount: 3 });
+    expect(easyVersion(['A7#9', 'D', 'E'])).toMatchObject({ shapes: ['A7', 'D', 'E'], capo: 0, changed: true, easyCount: 3 });
+    expect(easyVersion(['A13', 'D', 'E'])!.shapes).toEqual(['A7', 'D', 'E']);
   });
 });
 
