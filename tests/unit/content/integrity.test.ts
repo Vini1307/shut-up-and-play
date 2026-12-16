@@ -360,6 +360,15 @@ describe('integridade do conteúdo', () => {
     const fourth = (q: 'maior' | '7m') => generateVoicings(parseNote('F')!, q, getTuning('padrao')!)[3];
     expect(fourth('maior')).toMatchObject({ frets: [null, null, 3, 2, 1, 1], fingers: [null, null, 4, 3, 1, 2] });
     expect(fourth('7m')).toMatchObject({ frets: [null, null, 3, 2, 1, 0], fingers: [null, null, 3, 2, 1, 0] });
+    // o texto, item por item: um dedo, casa ou corda trocado falha aqui
+    const body = conceptBodies.find((c) => c.id === 'fa-pequeno')!.body;
+    expect(body).toContain('**digitação 4**, na afinação padrão');
+    expect(body).toContain(
+      '**F7M:** dedo 3 na casa 3 da corda 4, dedo 2 na casa 2 da corda 3 e dedo 1 na casa 1 da corda 2. A corda 1 fica solta.',
+    );
+    expect(body).toContain(
+      '**F pequeno:** dedo 4 na casa 3 da corda 4, dedo 3 na casa 2 da corda 3, dedo 1 na casa 1 da corda 2 e dedo 2 na casa 1 da corda 1.',
+    );
   });
 
   it('pestana: os 4 desenhos são a digitação 1 de F, Fm, B♭ e B♭m, e as de Sol, Ré e Dó são as citadas', () => {
