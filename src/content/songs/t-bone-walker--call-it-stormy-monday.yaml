@@ -8,6 +8,8 @@ examples:
   - conceptId: acordes-7-e-9
     section: base de 12 compassos (G9, C9 e D9)
     level: 5
+    # as fontes discordam no compasso 10: treina a troca, e não os 12 compassos
+    training: "troca entre os três acordes da base (G9, C9 e D9)"
 fromPlaylist: false
 searchTerms: [t-bone walker stormy monday, t bone walker, call it stormy monday but tuesday is just as bad]
 progression:

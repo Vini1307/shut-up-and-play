@@ -16,6 +16,8 @@ examples:
   - conceptId: menor-harmonica
     section: verso (Dm–C–B♭–A), com o V maior
     level: 6
+    # o treino usa o exemplo da cadência andaluza, com os mesmos acordes
+    training: false
   - conceptId: cadencia-andaluza
     section: verso (Dm–C–B♭–A)
     level: 6

@@ -28,12 +28,12 @@ const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const { id, level, songs } of CONCEPTS) {
-  test(`conceito ${id}: nível sem link, músicas e nenhum link quebrado`, async ({ page, request }) => {
+  test(`conceito ${id}: o nível dele, músicas e nenhum link quebrado`, async ({ page, request }) => {
     const res = await page.goto(`conceitos/${id}/`);
     expect(res?.status()).toBe(200);
     await expect(page.getByText(`Conceito · nível ${level}`)).toBeVisible();
-    // os níveis 6 e 7 ainda não têm página
-    await expect(page.locator(`a[href*="/trilha/${level}/"]`)).toHaveCount(0);
+    // as escalas japonesas são conceito extra: nenhuma trilha as cita
+    await expect(page.locator(`a[href="${BASE}trilha/${level}/"]`)).toHaveCount(id === 'escalas-japonesas' ? 0 : 1);
     await expect(page.locator('.songs .song-title')).toHaveText(songs);
     const hrefs = await page
       .locator('a[href]:not([href^="http"]):not([href^="#"])')

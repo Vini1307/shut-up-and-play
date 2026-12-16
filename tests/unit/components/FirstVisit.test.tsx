@@ -154,15 +154,29 @@ describe('FirstVisit', () => {
     expect(within(cont).queryByText('Fora')).toBeNull();
   });
 
-  it('todos os critérios cumpridos: texto de concluído', () => {
+  it('todos os critérios cumpridos: parabéns, com o treino e as músicas, sem "em breve"', () => {
     const days = ['2026-01-01', '2026-01-02'];
     const criteria: Record<string, string[]> = {};
     for (const lv of LEVELS) for (const t of lv.tracks) criteria[t.criterion.id] = days;
     seed({ criteria, quizzes: {} });
     render(<FirstVisit levels={LEVELS} songs={SONGS} />);
-    const next = panel('Próximo passo da trilha');
-    expect(within(next).getByText('Você concluiu os níveis 0–2. Os próximos chegam em breve.')).toBeTruthy();
-    expect(within(next).getByRole('link', { name: 'Ver a trilha' }).getAttribute('href')).toMatch(/\/trilha\/$/);
+    const done = panel('Trilha completa');
+    expect(done.textContent).toContain('Parabéns! Você concluiu os 3 níveis da trilha.');
+    expect(within(done).getByRole('link', { name: 'Músicas' }).getAttribute('href')).toMatch(/\/musicas\/$/);
+    expect(within(done).getByRole('link', { name: 'Treino de hoje' }).getAttribute('href')).toMatch(/\/treino\/$/);
+    expect(document.body.textContent).not.toMatch(/em breve/i);
+  });
+
+  it('a última página era um nível já cumprido: "Continuar" leva ao próximo', () => {
+    const days = ['2026-01-01', '2026-01-02'];
+    seed({
+      criteria: Object.fromEntries(LEVELS[0]!.tracks.map((t) => [t.criterion.id, days])),
+      quizzes: {},
+      lastVisited: { path: '/trilha/0/', title: 'Nível 0', at: '2026-01-02T10:00:00Z' },
+    });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const link = within(panel('Continuar de onde parei')).getByRole('link', { name: 'Nível 1: Primeiros acordes' });
+    expect(link.getAttribute('href')).toMatch(/\/trilha\/1\/$/);
   });
 
   it('o acorde do dia muda de um dia para o outro', () => {

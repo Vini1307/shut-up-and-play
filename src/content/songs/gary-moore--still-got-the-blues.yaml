@@ -8,6 +8,8 @@ examples:
   - conceptId: tetrades
     section: intro e começo do verso (C7M, F7M e Bm7(♭5))
     level: 5
+    # só estes três: os dois primeiros acordes da intro mudam em cada fonte
+    training: "só os acordes C7M, F7M e Bm7(♭5) da intro, em batida"
   - conceptId: ii-v-i
     section: intro e começo do verso (fundamentais de quarta em quarta)
     level: 5

@@ -24,7 +24,8 @@ import type { Progress } from '../../../src/stores/progress';
 import { progressUpTo, trainingLevels as levels } from '../fixtures/trainingLevels';
 
 const empty: Progress = { criteria: {}, quizzes: {} };
-const all = progressUpTo({ 'acordes-ritmo': 4, 'riffs-solo': 4, teoria: 4, ouvido: 4 });
+const upTo = (n: number) => progressUpTo({ 'acordes-ritmo': n, 'riffs-solo': n, teoria: n, ouvido: n });
+const all = upTo(7);
 const SIZES: Minutes[] = [15, 30, 60];
 const odd = new Date(2026, 11, 15, 12);
 const even = new Date(2026, 11, 16, 12);
@@ -38,7 +39,7 @@ describe('currentLevel', () => {
     expect(currentLevel([...levels].reverse(), 'riffs-solo', progressUpTo({ 'riffs-solo': 1 }))).toBe(2);
   });
   it('tudo cumprido: o último nível', () => {
-    expect(currentLevel(levels, 'ouvido', all)).toBe(4);
+    expect(currentLevel(levels, 'ouvido', all)).toBe(7);
   });
 });
 
@@ -57,16 +58,35 @@ describe('buildBlocks', () => {
     ]);
   });
 
-  it.each(SIZES)('%i min: progresso vazio fica todo no nível 0; tudo cumprido, no 4', (minutes) => {
+  it.each(SIZES)('%i min: progresso vazio fica todo no nível 0; tudo cumprido, no 7', (minutes) => {
     for (const now of [odd, even]) {
       const first = buildBlocks(minutes, levels, empty, [], now);
       const last = buildBlocks(minutes, levels, all, [], now);
       expect(first.map((b) => b.level)).toEqual(first.map(() => 0));
-      expect(last.map((b) => b.level)).toEqual(last.map(() => 4));
+      expect(last.map((b) => b.level)).toEqual(last.map(() => 7));
       expect(total(first)).toBe(minutes * 60);
       expect(total(last)).toBe(minutes * 60);
       expect(first.at(minutes === 60 ? -2 : -1)?.quizId).toBe('n0-ouvido');
     }
+  });
+
+  it.each([5, 6, 7])('nível %i: exercício, quiz e música são do próprio nível, e os minutos são os de sempre', (level) => {
+    const progress = upTo(level - 1);
+    expect(shape(buildBlocks(15, levels, progress, [], odd))).toEqual([
+      ['aquecimento', 3], ['acordes', 5], ['tecnica', 5], ['ouvido', 2],
+    ]);
+    const blocks = buildBlocks(60, levels, progress, [], odd);
+    expect(shape(blocks)).toEqual([
+      ['aquecimento', 10], ['acordes', 10], ['tecnica', 10], ['musica', 15], ['ouvido', 10], ['fechamento', 5],
+    ]);
+    expect(blocks.map((b) => b.level)).toEqual(blocks.map(() => level));
+    const [warmup, chords, technique, song, ear] = blocks;
+    expect(warmup!.drillId).toMatch(new RegExp(`^n${level}-aquecimento-`));
+    expect(chords!.drillId).toMatch(new RegExp(`^n${level}-acordes-`));
+    expect(chords!.quizId).toBe(`n${level}-teoria`);
+    expect(technique!.drillId).toMatch(new RegExp(`^n${level}-tecnica-`));
+    expect(blockSong(levels, song!)?.section).toBeTruthy();
+    expect(ear!.quizId).toBe(`n${level}-ouvido`);
   });
 
   it('sem música no nível nem antes dele, o tempo dela vai para outro exercício de acordes', () => {
@@ -139,9 +159,9 @@ describe('buildBlocks', () => {
   });
 
   it('60 dias seguidos, em todo nível: treinos completos, sem repetir exercício, e o rodízio passa por todos', () => {
-    for (let lv = -1; lv <= 4; lv++) {
-      const progress = progressUpTo({ 'acordes-ritmo': lv, 'riffs-solo': lv, teoria: lv, ouvido: lv });
-      const expected = Math.min(lv + 1, 4);
+    for (let lv = -1; lv <= 7; lv++) {
+      const progress = upTo(lv);
+      const expected = Math.min(lv + 1, 7);
       for (const minutes of SIZES) {
         const seen = new Set<string>();
         const history: HistoryEntry[] = [];

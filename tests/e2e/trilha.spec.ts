@@ -12,11 +12,11 @@ async function track(page: Page, name: string, ready = 'Consegui hoje') {
 }
 
 test.describe('trilha', () => {
-  test('visão geral: 5 níveis, "Em breve" e clique no nível 0 abre as 4 trilhas', async ({ page }) => {
+  test('visão geral: 8 níveis, sem "Em breve", e clique no nível 0 abre as 4 trilhas', async ({ page }) => {
     await page.goto('trilha/');
-    await expect(page.locator('[data-level-card]')).toHaveCount(5);
-    await expect(page.getByRole('heading', { level: 2, name: 'Em breve' })).toBeVisible();
-    await expect(page.locator('[data-level-soon]')).toHaveCount(3);
+    await expect(page.locator('[data-level-card]')).toHaveCount(8);
+    await expect(page.locator('[data-level-soon]')).toHaveCount(0);
+    await expect(page.getByText(/em breve/i)).toHaveCount(0);
     await page.locator('[data-level-card="0"] a').click();
     await expect(page).toHaveURL(new RegExp(`${BASE}trilha/0/$`));
     for (const name of ['Acordes & Ritmo', 'Riffs & Solo', 'Teoria', 'Ouvido']) {

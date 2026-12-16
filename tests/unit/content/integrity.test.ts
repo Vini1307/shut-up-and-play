@@ -349,7 +349,52 @@ describe('integridade do conteúdo', () => {
         ['creed--one-last-breath', 'intro (D–A–Bm–G)', 'Padrão'],
         ['flow--sign', 'intro (Bm e F♯m)', 'Padrão'],
       ],
+      [
+        ['taeko-onuki--4-00-am', 'acordes do trecho G♭7M–F7–B♭m7, em batida', 'Padrão'],
+        ['t-bone-walker--call-it-stormy-monday', 'troca entre os três acordes da base (G9, C9 e D9)', 'Padrão'],
+        ['eir-aoi--ignite', 'acordes do refrão em batida (F–G–Em–Am)', 'Padrão'],
+        ['alice-in-chains--nutshell', 'acordes do verso em batida (Cadd9, Em7, G e D)', 'Meio tom abaixo (E♭)'],
+        ['jimi-hendrix--purple-haze', 'acordes do verso em batida (E7(♯9)–G–A)', 'Padrão'],
+        ['flow--sign', 'acordes do pré-refrão em batida (G–A–F♯m–Bm)', 'Padrão'],
+        ['red-hot-chili-peppers--snow-hey-oh', 'riff da intro, bem devagar (arpejos de G♯m, E, B e F♯)', 'Padrão'],
+        ['gary-moore--still-got-the-blues', 'só os acordes C7M, F7M e Bm7(♭5) da intro, em batida', 'Padrão'],
+        ['tk-from-ling-tosite-sigure--unravel', 'acordes do refrão em batida, devagar (E♭7M–Fsus4–F–Gm)', 'Padrão'],
+        ['marvin-gaye--whats-going-on', 'acordes do começo do verso em batida (E7M–C♯m7)', 'Padrão'],
+        ['ikimonogakari--blue-bird', 'acordes do refrão em batida, devagar (D7M–C♯7–F♯m–Bm7)', 'Padrão'],
+        ['ikimonogakari--hotarunohikari', 'acordes do refrão em batida (B♭7M–C–Am7–Dm7)', 'Padrão'],
+        ['yoasobi--gunjo', 'primeira frase do refrão em batida, só E♭–F–Dm–Gm', 'Padrão'],
+      ],
+      [
+        ['pantera--cowboys-from-hell', 'riff da intro, bem devagar e com palhetada alternada', 'Padrão'],
+        ['lamb-of-god--laid-to-rest', 'riff da intro, bem devagar (Ré frígio dominante)', 'Drop D'],
+        ['dick-dale--misirlou', 'tema da intro na corda 6, bem devagar', 'Padrão'],
+        ['dire-straits--sultans-of-swing', 'acordes do verso em batida (Dm–C–B♭–A)', 'Padrão'],
+        ['megadeth--symphony-of-destruction', 'riff do verso, com power chords (F5–E5)', 'Padrão'],
+      ],
+      [
+        ['radiohead--creep', 'intro e verso em batida (G–B–C–Cm), um acorde por vez', 'Padrão'],
+        ['alice-in-chains--down-in-a-hole', 'solo em Lá dórico sobre o verso (Am–G–D)', 'Meio tom abaixo (E♭)'],
+        ['grover-washington-jr--just-the-two-of-us', 'introdução e verso em batida (D♭7M–C7–Fm7–E♭m7–A♭7)', 'Padrão'],
+        ['the-temptations--my-girl', 'refrão em batida, em Dó (C–Dm7–F–G) e depois em Ré (D–Em7–G–A)', 'Padrão'],
+        ['alice-in-chains--them-bones', 'riff do verso, devagar e contando até 7', 'Drop C♯ (= Drop D♭)'],
+        ['marvin-gaye--whats-going-on', 'fim do verso, só F♯m7 e B13', 'Padrão'],
+      ],
     ]);
+  });
+
+  it('níveis 5 a 7: todo exemplo de Acordes & Ritmo ou Riffs & Solo diz o que treinar, ou `false`', () => {
+    const missing = [5, 6, 7].flatMap((level) => {
+      const { tracks } = levels.find((l) => l.data.level === level)!.data;
+      const playable = [...tracks['acordes-ritmo'].conceptIds, ...tracks['riffs-solo'].conceptIds];
+      return songs
+        .filter((s) => (s.data as any).verified)
+        .flatMap((s) =>
+          ((s.data as any).examples as any[])
+            .filter((e) => e.level === level && playable.includes(e.conceptId) && e.training === undefined)
+            .map((e) => `${level}: ${s.file} (${e.conceptId})`),
+        );
+    });
+    expect(missing).toEqual([]);
   });
 
   it('nível 0: as semínimas vêm antes das colcheias, como no conceito', () => {

@@ -76,11 +76,10 @@ test.describe('página de uma música', () => {
     await expect(page.getByRole('heading', { name: 'Batida', exact: true })).toHaveCount(0);
   });
 
-  test('nível sem página na trilha aparece sem link, e os acordes com extensão levam às páginas deles', async ({ page }) => {
+  test('o nível 7 leva à página dele, e os acordes com extensão levam às páginas deles', async ({ page }) => {
     await page.goto('musicas/marvin-gaye--whats-going-on/');
     const example = page.locator('section[aria-labelledby="onde-ensina"] [data-concept="extensoes"]');
-    await expect(example).toContainText('nível 7');
-    await expect(example.getByRole('link', { name: 'nível 7' })).toHaveCount(0);
+    await expect(example.getByRole('link', { name: 'nível 7' })).toHaveAttribute('href', `${BASE}trilha/7/`);
     const part = page.locator('section[aria-labelledby="acordes-trecho"]');
     await expect(part.getByRole('link', { name: 'B13', exact: true })).toHaveAttribute('href', `${BASE}acordes/si/13/`);
     await expect(part.locator('ol.chords li')).toHaveCount(4);
@@ -90,7 +89,7 @@ test.describe('página de uma música', () => {
     await page.goto('musicas/grover-washington-jr--just-the-two-of-us/');
     await expect(page.locator('section[aria-labelledby="ficha"]')).toContainText(/fora da playlist/i);
     await expect(page.locator('section[aria-labelledby="ficha"]')).toContainText('Fá menor');
-    await expect(page.locator('[data-concept="marusa"]').getByRole('link')).toHaveAttribute('href', `${BASE}conceitos/marusa/`);
+    await expect(page.locator('[data-concept="marusa"]').getByRole('link', { name: /Marusa/ })).toHaveAttribute('href', `${BASE}conceitos/marusa/`);
     const chords = page.locator('section[aria-labelledby="acordes-trecho"] ol.chords li');
     await expect(chords).toHaveCount(5);
     for (const [i, name] of ['D♭7M', 'C7', 'Fm7', 'E♭m7', 'A♭7'].entries()) {
@@ -152,7 +151,7 @@ test.describe('página de uma música', () => {
   });
 
   // Nenhuma música verificada tem `strum` (nenhuma fonte escrita mostra um padrão de batida) e
-  // a /trilha/0/ ainda é "em breve", sem <Batida>. Quando a primeira música ganhar `strum`, troque
+  // a /trilha/0/ não tem <Batida>. Quando a primeira música ganhar `strum`, troque
   // a rota e remova o skip.
   test.skip('com batida: "Tocar com o metrônomo" liga sem erro e sair da página não dá erro', async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'áudio só verificado no Chrome');

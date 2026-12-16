@@ -9,9 +9,11 @@ export interface LevelProgressProps {
   /** Caminho sem base: quando presente, grava a página como "última visita" ao montar. */
   visitPath?: string;
   visitTitle?: string;
+  /** Texto miúdo e barra fina na mesma linha, para a lista de níveis. */
+  compact?: boolean;
 }
 
-export function LevelProgress({ criteria, visitPath, visitTitle }: LevelProgressProps) {
+export function LevelProgress({ criteria, visitPath, visitTitle, compact = false }: LevelProgressProps) {
   const progress = useStore($progress);
   useEffect(() => {
     if (visitPath) visit(visitPath, visitTitle ?? visitPath);
@@ -19,7 +21,7 @@ export function LevelProgress({ criteria, visitPath, visitTitle }: LevelProgress
   const done = levelDoneCount(criteria, progress);
   const total = criteria.length;
   return (
-    <div className={styles.progress}>
+    <div className={compact ? `${styles.progress} ${styles.compact}` : styles.progress}>
       <p className={styles.text}>
         {done} de {total} critérios cumpridos
       </p>

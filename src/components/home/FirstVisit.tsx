@@ -9,6 +9,7 @@ import {
   type PanelLevel,
   type PanelSong,
 } from '../../lib/homePanel';
+import { trailDoneText } from '../../lib/trail';
 import { url } from '../../lib/url';
 import { $progress, type Progress } from '../../stores/progress';
 import { isFirstVisit } from '../../stores/settings';
@@ -26,7 +27,7 @@ const SHORTCUTS = [
   { href: url('/acordes/'), label: 'Ver todos os acordes', note: 'Diagrama, notas e som de cada acorde.' },
   { href: url('/afinacoes/'), label: 'Afinações', note: 'Padrão, Drop D, meio tom abaixo e outras.' },
   { href: url('/musicas/'), label: 'Músicas', note: 'Busque por música ou artista, em português, japonês ou romaji.' },
-  { href: url('/trilha/'), label: 'Trilha de estudo', note: 'Do primeiro dia aos primeiros riffs.' },
+  { href: url('/trilha/'), label: 'Trilha de estudo', note: '8 níveis, do primeiro acorde ao improviso.' },
   { href: url('/afinador/'), label: 'Afinador', note: 'Para afinar pelo microfone ou de ouvido.' },
   { href: url('/metronomo/'), label: 'Metrônomo', note: 'Para tocar no tempo, com swing e compassos ímpares.' },
   { href: url('/campo-harmonico/'), label: 'Campo harmônico', note: 'Os acordes de cada tom e progressões para tocar em loop.' },
@@ -97,8 +98,6 @@ function ContinueCard({ target }: { target: { path: string; title: string } | nu
 
 function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progress }) {
   const step = nextTrailStep(levels, progress);
-  const nums = levels.map((l) => l.level);
-  const range = nums.length ? `${Math.min(...nums)}–${Math.max(...nums)}` : '';
   const criteria =
     step.kind === 'next'
       ? (levels.find((l) => l.level === step.level)?.tracks ?? []).map((t) => t.criterion)
@@ -106,7 +105,7 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
   return (
     <section className={`${styles.card} ${styles.next}`} aria-labelledby="trilha-titulo">
       <h2 id="trilha-titulo" className={styles.cardTitle}>
-        Próximo passo da trilha
+        {step.kind === 'next' ? 'Próximo passo da trilha' : 'Trilha completa'}
       </h2>
       {step.kind === 'next' ? (
         <>
@@ -124,10 +123,10 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
       ) : (
         <>
           <p className={styles.criterion}>
-            {range ? `Você concluiu os níveis ${range}. ` : 'Você concluiu a trilha. '}Os próximos chegam em breve.
+            {trailDoneText(levels.length)}
           </p>
-          <a className={styles.cardLink} href={url('/trilha/')}>
-            Ver a trilha
+          <a className={styles.cardLink} href={url('/musicas/')}>
+            Músicas
           </a>
         </>
       )}
@@ -195,7 +194,7 @@ export function FirstVisit({ levels, songs }: FirstVisitProps) {
   if (!first) {
     return (
       <div className={styles.panel}>
-        <ContinueCard target={continueTarget(progress)} />
+        <ContinueCard target={continueTarget(progress, levels)} />
         <TrailCard levels={levels} progress={progress} />
         <DayChord className={`${styles.card} ${styles.dayCard}`}>
           <DaySong songs={songs} />

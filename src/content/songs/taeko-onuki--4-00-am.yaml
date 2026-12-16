@@ -8,9 +8,12 @@ examples:
   - conceptId: tetrades
     section: a parte do G♭7M–F7–B♭m7
     level: 5
+    training: "acordes do trecho G♭7M–F7–B♭m7, em batida"
   - conceptId: marusa
     section: a parte do G♭7M–F7–B♭m7, só a primeira metade da progressão
     level: 7
+    # os mesmos acordes já são treino no nível 5, e falta a metade nova da marusa
+    training: false
 fromPlaylist: true
 searchTerms: [4:00 am, 4am, 大貫妙子, おおぬきたえこ, taeko onuki]
 progression:

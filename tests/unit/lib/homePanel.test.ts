@@ -109,8 +109,56 @@ describe('nextTrailStep com os níveis publicados', () => {
     });
   });
 
-  it('com os níveis 0–4 cumpridos, não há próximo passo', () => {
-    expect(nextTrailStep(published, savedFor([0, 1, 2, 3, 4]))).toEqual({ kind: 'done' });
+  it('quem tinha concluído a trilha até o 4 segue no nível 5, em Acordes & Ritmo', () => {
+    expect(nextTrailStep(published, savedFor([0, 1, 2, 3, 4]))).toMatchObject({
+      kind: 'next',
+      level: 5,
+      levelName: 'Tétrades e cor',
+      track: 'acordes-ritmo',
+      done: 0,
+      total: 4,
+      path: '/trilha/5/',
+    });
+  });
+
+  it('vazio começa no 0; no meio do 3, segue no 3 com o que já está feito', () => {
+    expect(nextTrailStep(published, savedFor([]))).toMatchObject({ level: 0, done: 0 });
+    const half = savedFor([0, 1, 2]);
+    half.criteria['n3-acordes-ritmo'] = ['2026-01-01', '2026-01-02'];
+    half.quizzes['n3-teoria'] = [0.8, 0.8];
+    expect(nextTrailStep(published, half)).toMatchObject({ level: 3, track: 'riffs-solo', done: 2 });
+  });
+
+  it('com os 8 níveis cumpridos, não há próximo passo', () => {
+    expect(nextTrailStep(published, savedFor([0, 1, 2, 3, 4, 5, 6, 7]))).toEqual({ kind: 'done' });
+  });
+
+  describe('continuar de onde parei', () => {
+    const at = (p: Progress, path: string, title = 'T'): Progress => ({
+      ...p,
+      lastVisited: { path, title, at: '2026-01-01T00:00:00Z' },
+    });
+    const level5 = { path: '/trilha/5/', title: 'Nível 5: Tétrades e cor' };
+    const upTo4 = savedFor([0, 1, 2, 3, 4]);
+
+    it('a última página é um nível já cumprido: leva ao próximo', () => {
+      expect(continueTarget(at(upTo4, '/trilha/4/'), published)).toEqual(level5);
+      expect(continueTarget(at(savedFor([0]), '/trilha/0/'), published)).toMatchObject({ path: '/trilha/1/' });
+    });
+    it('nível em aberto ou outra página: fica onde parou', () => {
+      for (const path of ['/trilha/5/', '/trilha/6/', '/musicas/lisa--gurenge/', '/conceitos/power-chord/']) {
+        expect(continueTarget(at(upTo4, path), published)).toEqual({ path, title: 'T' });
+      }
+    });
+    it('sem página salva: o próximo nível, se algum já foi cumprido', () => {
+      expect(continueTarget(upTo4, published)).toEqual(level5);
+      expect(continueTarget(savedFor([]), published)).toBeNull();
+    });
+    it('trilha completa: a última página continua valendo', () => {
+      const all = savedFor([0, 1, 2, 3, 4, 5, 6, 7]);
+      expect(continueTarget(at(all, '/trilha/7/'), published)).toEqual({ path: '/trilha/7/', title: 'T' });
+      expect(continueTarget(all, published)).toBeNull();
+    });
   });
 });
 

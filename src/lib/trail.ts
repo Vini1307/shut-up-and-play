@@ -18,6 +18,11 @@ export function levelPath(n: number): string {
   return `/trilha/${n}/`;
 }
 
+/** O que o site diz a quem cumpriu todos os critérios de todos os níveis publicados. */
+export function trailDoneText(levels: number): string {
+  return `Parabéns! Você concluiu os ${levels} níveis da trilha. Agora, mantenha a mão em dia com o treino e escolha músicas novas.`;
+}
+
 /**
  * Caminho da ferramenta de um conceito (`metronomo?bpm=60` → `/metronomo/?bpm=60`), sem a base:
  * o site usa `trailingSlash: 'always'`, então a barra vai antes da query.

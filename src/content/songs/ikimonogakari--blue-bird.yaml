@@ -13,9 +13,12 @@ examples:
   - conceptId: tetrades
     section: refrão (D7M–C♯7–F♯m–Bm7)
     level: 5
+    training: "acordes do refrão em batida, devagar (D7M–C♯7–F♯m–Bm7)"
   - conceptId: marusa
     section: refrão (D7M–C♯7–F♯m), só a primeira metade da progressão
     level: 7
+    # os mesmos acordes já são treino no nível 5, e falta a metade nova da marusa
+    training: false
 fromPlaylist: true
 searchTerms: [blue bird, ぶるーばーど, ブルーバード, いきものがかり, ikimonogakari]
 progression:

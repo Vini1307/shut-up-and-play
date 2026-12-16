@@ -1,10 +1,11 @@
 ---
-// Visão geral da trilha: um cartão por nível publicado (nome, link e progresso) e os
-// níveis seguintes como "Em breve", sem link.
+// Visão geral da trilha: um cartão por nível publicado (nome, link e progresso). Se houver nível
+// ainda não publicado, ele sai em "Em breve", sem link.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { LevelProgress } from '../../components/trail/LevelProgress';
 import { ProgressBackup } from '../../components/trail/ProgressBackup';
+import { TrailDone } from '../../components/trail/TrailDone';
 import { LEVEL_NAMES, levelPath } from '../../lib/trail';
 import { PUBLISHED_LEVELS, TRACK_IDS, type Criterion } from '../../lib/trailProgress';
 import { url } from '../../lib/url';
@@ -38,6 +39,8 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
         toque um pouco: ele é rápido.
       </p>
       <a class="today" href={url('/treino/')}>Montar o treino de hoje</a>
+      {/* só aparece para quem concluiu tudo */}
+      <TrailDone client:only="react" criteria={levels.flatMap((l) => l.criteria)} levels={levels.length} />
     </header>
 
     <section aria-labelledby="niveis">
@@ -50,7 +53,7 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
               <a class="name" href={url(levelPath(l.level))}>
                 {l.name}
               </a>
-              <LevelProgress client:only="react" criteria={l.criteria}>
+              <LevelProgress client:only="react" criteria={l.criteria} compact>
                 <div slot="fallback" class="progress-fallback" aria-hidden="true" />
               </LevelProgress>
             </li>
@@ -69,18 +72,20 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
       <ProgressBackup client:load />
     </section>
 
-    <section aria-labelledby="em-breve">
-      <h2 id="em-breve">Em breve</h2>
-      <ol class="soon">
-        {
-          soon.map((l) => (
-            <li data-level-soon={l.level}>
-              <span class="muted">Nível {l.level}:</span> {l.name}
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+    {
+      soon.length > 0 && (
+        <section aria-labelledby="em-breve">
+          <h2 id="em-breve">Em breve</h2>
+          <ol class="soon">
+            {soon.map((l) => (
+              <li data-level-soon={l.level}>
+                <span class="muted">Nível {l.level}:</span> {l.name}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
   </article>
 </BaseLayout>
 
@@ -122,14 +127,14 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
     list-style: none;
     padding: 0;
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   }
   .card {
     display: grid;
     align-content: start;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-5);
+    gap: 0;
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-l);
     background: var(--surface);
@@ -153,7 +158,7 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
 
   /* espaço da ilha client:only (progresso do localStorage) enquanto carrega */
   .progress-fallback {
-    min-height: 2.75rem;
+    min-height: 1.5rem;
   }
 
   .soon {

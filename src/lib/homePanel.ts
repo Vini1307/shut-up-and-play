@@ -117,8 +117,23 @@ export function nextTrailStep(levels: readonly PanelLevel[], p: Progress): NextS
 
 const SAFE_PATH = /^\/[a-z0-9\-/]*\/$/;
 
-export function continueTarget(p: Progress): { path: string; title: string } | null {
+/**
+ * Para onde o cartão "Continuar" leva: a última página visitada. Se ela é um nível já cumprido, ou
+ * se não há página salva e algum nível já foi cumprido, leva ao próximo nível em aberto.
+ */
+export function continueTarget(
+  p: Progress,
+  levels: readonly PanelLevel[] = [],
+): { path: string; title: string } | null {
+  const step = nextTrailStep(levels, p);
+  const next =
+    step.kind === 'next' && step.level > 0
+      ? { path: step.path, title: `Nível ${step.level}: ${step.levelName}` }
+      : null;
   const v = p.lastVisited;
-  if (!v || typeof v.path !== 'string' || !SAFE_PATH.test(v.path) || v.path.includes('//')) return null;
-  return { path: v.path, title: v.title };
+  if (!v || typeof v.path !== 'string' || !SAFE_PATH.test(v.path) || v.path.includes('//')) return next;
+  const done = levels.some(
+    (l) => levelPath(l.level) === v.path && l.tracks.every((t) => isCriterionDone(t.criterion, p)),
+  );
+  return done && next ? next : { path: v.path, title: v.title };
 }

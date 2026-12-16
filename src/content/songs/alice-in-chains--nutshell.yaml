@@ -11,6 +11,7 @@ examples:
   - conceptId: sus-e-add9
     section: verso (Cadd9, Em7, G e D)
     level: 5
+    training: "acordes do verso em batida (Cadd9, Em7, G e D)"
 fromPlaylist: true
 searchTerms: [alice in chains nutshell]
 sources:

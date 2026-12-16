@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { backupFileName, backupSummary, createBackup, readBackup, type Backup } from '../../../src/lib/backup';
 import { continueTarget } from '../../../src/lib/homePanel';
+import { LEVEL_NAMES } from '../../../src/lib/trail';
+import { TRACK_IDS } from '../../../src/lib/trailProgress';
+import { currentLevel } from '../../../src/lib/training';
 import type { Progress } from '../../../src/stores/progress';
 import { DEFAULT_SETTINGS, type Settings, type ThemeId } from '../../../src/stores/settings';
 import type { Training } from '../../../src/stores/training';
+import { trainingLevels } from '../fixtures/trainingLevels';
 
 const NOW = new Date(2026, 11, 16, 21, 30);
 const settings: Settings = { ...DEFAULT_SETTINGS, leftHanded: true, fontScale: 1.25, tuning: 'drop-d', a4: 442 };
@@ -159,5 +163,44 @@ describe('resumo', () => {
         training: { session: null, history: [day, day], bpm: {} },
       }),
     ).toEqual({ criteria: 0, quizRounds: 0, trainingDays: 1 });
+  });
+});
+
+describe('arquivo salvo quando a trilha ia até o nível 4', () => {
+  // escrito à mão, como saiu do site: ids e formato não podem mudar
+  const OLD = `{
+    "app": "shut-up-and-play", "version": 1, "exportedAt": "2026-12-10T12:00:00.000Z", "theme": "sunburst",
+    "settings": { "leftHanded": false, "reducedMotion": "system", "fontScale": 1, "accidentals": "auto", "labelMode": "dedos", "tuning": "padrao" },
+    "progress": {
+      "criteria": {
+        "n0-acordes-ritmo": ["2026-10-01", "2026-10-02"], "n0-riffs-solo": ["2026-10-01", "2026-10-02"],
+        "n1-acordes-ritmo": ["2026-10-11", "2026-10-12"], "n1-riffs-solo": ["2026-10-11", "2026-10-12"],
+        "n2-acordes-ritmo": ["2026-10-21", "2026-10-22"], "n2-riffs-solo": ["2026-10-21", "2026-10-22"],
+        "n3-acordes-ritmo": ["2026-11-01", "2026-11-02"], "n3-riffs-solo": ["2026-11-01", "2026-11-02"],
+        "n4-acordes-ritmo": ["2026-12-01", "2026-12-02"], "n4-riffs-solo": ["2026-12-01", "2026-12-02"]
+      },
+      "quizzes": {
+        "n0-teoria": [1, 0.9], "n0-ouvido": [0.9, 1], "n1-teoria": [1, 1], "n1-ouvido": [0.5, 0.9, 0.9],
+        "n2-teoria": [0.8, 0.8], "n2-ouvido": [0.8, 0.8], "n3-teoria": [0.8, 0.9], "n3-ouvido": [0.8, 0.8],
+        "n4-teoria": [0.8, 0.8], "n4-ouvido": [0.8, 1]
+      },
+      "lastVisited": { "path": "/trilha/4/", "title": "Nível 4: Pestana e campo harmônico", "at": "2026-12-02T12:00:00.000Z" }
+    },
+    "training": { "history": [{ "date": "2026-12-02", "minutes": 30, "blocks": ["aquecimento", "acordes"] }], "bpm": { "n4-tecnica-pentatonica-tres-tons": 84 } }
+  }`;
+
+  it('abre sem perder nada, e o treino e "Onde parei" seguem no nível 5', () => {
+    const { progress: p, training: t, theme } = opened(OLD);
+    const raw = JSON.parse(OLD);
+    expect(p).toEqual(raw.progress);
+    expect(t).toEqual({ ...raw.training, session: null });
+    expect(theme).toBe('sunburst');
+    for (const track of TRACK_IDS) expect(currentLevel(trainingLevels, track, p), track).toBe(5);
+    const panel = trainingLevels.map((l) => ({
+      level: l.level,
+      name: LEVEL_NAMES[l.level]!,
+      tracks: TRACK_IDS.map((track) => ({ track, criterion: l.criteria[track] })),
+    }));
+    expect(continueTarget(p, panel)).toEqual({ path: '/trilha/5/', title: 'Nível 5: Tétrades e cor' });
   });
 });

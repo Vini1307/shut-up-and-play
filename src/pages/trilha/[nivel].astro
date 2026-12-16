@@ -5,6 +5,7 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { CriterionCheck } from '../../components/trail/CriterionCheck';
 import { LevelProgress } from '../../components/trail/LevelProgress';
+import { TrailDone } from '../../components/trail/TrailDone';
 import { songPath } from '../../lib/songPage';
 import { songDisplayTitle, splitJapaneseTitle, type SongData } from '../../lib/songs';
 import { bluesForLevel, levelPath, songsForLevel } from '../../lib/trail';
@@ -61,6 +62,14 @@ const blues = bluesForLevel(
 const idx = PUBLISHED_LEVELS.indexOf(level as (typeof PUBLISHED_LEVELS)[number]);
 const prev = idx > 0 ? PUBLISHED_LEVELS[idx - 1]! : null;
 const next = idx < PUBLISHED_LEVELS.length - 1 ? PUBLISHED_LEVELS[idx + 1]! : null;
+
+// no último, quem concluiu tudo recebe os parabéns: a ilha precisa dos critérios da trilha inteira
+const allCriteria =
+  next === null
+    ? (await getCollection('levels', (l) => PUBLISHED_LEVELS.some((n) => n === l.data.level))).flatMap((l) =>
+        TRACK_IDS.map((id): Criterion => l.data.tracks[id].criterion),
+      )
+    : [];
 
 // `紅蓮華 - Gurenge`: só a parte em japonês ganha lang="ja"
 const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
@@ -127,6 +136,12 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     </div>
 
     {
+      next === null && (
+        <TrailDone client:only="react" criteria={allCriteria} levels={PUBLISHED_LEVELS.length} />
+      )
+    }
+
+    {
       /* só blues no nível: o bloco "Músicas deste nível" e a frase de vazio ficam de fora */
       (songs.length > 0 || blues.length === 0) && (
         <section aria-labelledby="musicas">
@@ -175,13 +190,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     <nav class="level-nav" aria-label="Níveis da trilha">
       {prev !== null && <a href={url(levelPath(prev))}>← Nível anterior</a>}
       <a href={url('/trilha/')}>Todos os níveis</a>
-      {
-        next !== null ? (
-          <a href={url(levelPath(next))}>Próximo nível →</a>
-        ) : (
-          <p class="muted">Próximos níveis em breve</p>
-        )
-      }
+      {next !== null && <a href={url(levelPath(next))}>Próximo nível →</a>}
     </nav>
   </article>
 </BaseLayout>
@@ -278,8 +287,5 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3) var(--space-5);
-  }
-  .level-nav p {
-    margin: 0;
   }
 </style>

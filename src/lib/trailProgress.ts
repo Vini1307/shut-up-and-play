@@ -17,7 +17,8 @@ export type Criterion =
 /** Dias distintos de prática exigidos para um critério de execução. */
 export const EXEC_DAYS_REQUIRED = 2;
 
-export const PUBLISHED_LEVELS = [0, 1, 2, 3, 4] as const;
+/** Níveis com página. Os de `LEVEL_NAMES` que não estão aqui saem como "Em breve" em /trilha/. */
+export const PUBLISHED_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 export const TRACK_IDS = ['acordes-ritmo', 'riffs-solo', 'teoria', 'ouvido'] as const;
 export type TrackId = (typeof TRACK_IDS)[number];

@@ -52,7 +52,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
 │  │  ├─ circle/                  CircleOfFifths.tsx (o SVG) e CircleTool.tsx (estado e painel)
 │  │  ├─ training/                TrainingTool (telas), TrainingSetup, TrainingRun (timer e metrônomo), TrainingSummary
-│  │  ├─ trail/                   CriterionCheck, LevelProgress, Quiz, TabSnippet, ProgressBackup (salvar e restaurar)
+│  │  ├─ trail/                   CriterionCheck, LevelProgress, TrailDone, Quiz, TabSnippet, ProgressBackup (salvar e restaurar)
 │  │  ├─ settings/                SettingsSheet, ThemeSwitcher, LeftyToggle
 │  │  └─ layout/                  BaseLayout.astro, ThemeScript.astro, BottomNav.astro
 │  ├─ content/
@@ -183,7 +183,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/afinacoes/` e `/afinacoes/[id]/` | Catálogo e página de cada afinação, com músicas | MVP |
 | `/afinador/`, `/metronomo/` | Ferramentas (`?bpm=80&compasso=12-8&swing=60`) | MVP |
 | `/musicas/`, `/musicas/[id]/`, `/artistas/[slug]/` | Lista com busca, página da música, página do artista | MVP |
-| `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2; V1 publica 0–4, ver `PUBLISHED_LEVELS`) | MVP |
+| `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7, com os 8 níveis publicados (`PUBLISHED_LEVELS`). Nível fora da lista sai em "Em breve", sem página nem link. Com tudo cumprido, `TrailDone` dá os parabéns em `/trilha/` e no último nível | MVP |
 | `/conceitos/[id]/` | Página de conceito | MVP |
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
 | `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/` (estado na URL, ex.: `?tom=la&modo=menor`; Dó maior é o padrão e fica sem query), `/transpositor/` | — | V1 |

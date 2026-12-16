@@ -95,11 +95,11 @@ test.describe('página de técnica sem JavaScript', () => {
     await expect(page.getByRole('link', { name: 'Nível 4 da trilha' })).toHaveAttribute('href', `${BASE}trilha/4/`);
   });
 
-  test('nível ainda não publicado aparece só como texto', async ({ page }) => {
+  test('técnica dos níveis novos leva à página do nível', async ({ page }) => {
     await page.goto('tecnicas/batida-funk/');
-    const level = page.locator('[data-level="5"]');
-    await expect(level).toContainText('Nível 5 da trilha');
-    await expect(level.locator('a')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Nível 5 da trilha' })).toHaveAttribute('href', `${BASE}trilha/5/`);
+    await page.goto('tecnicas/tremolo-picking/');
+    await expect(page.getByRole('link', { name: 'Nível 6 da trilha' })).toHaveAttribute('href', `${BASE}trilha/6/`);
   });
 });
 

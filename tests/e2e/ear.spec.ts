@@ -65,7 +65,7 @@ test.describe('sem JavaScript', () => {
     await page.goto(EAR);
     const links = page.locator('[data-trail-links] a');
     const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    expect(hrefs).toEqual([0, 1, 2, 3, 4].map((n) => `${BASE}trilha/${n}/#trilha-ouvido`));
+    expect(hrefs).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((n) => `${BASE}trilha/${n}/#trilha-ouvido`));
     for (const href of hrefs) {
       await page.goto(href!);
       await expect(page.locator('#trilha-ouvido')).toHaveText('Ouvido');
