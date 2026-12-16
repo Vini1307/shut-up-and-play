@@ -80,8 +80,8 @@ expect(find(generateVoicings(n('E'), '7-sustenido-9', padrao), [null, 7, 6, 7, 8
 ### Task 2: Conceitos de tétrades e extensões, e músicas pelo acorde
 
 **Files:**
-- Create: `src/content/concepts/tetrades.mdx`, `acorde-hendrix.mdx`, `extensoes.mdx`; os arquivos em `src/content/songs/` das músicas APROVADAS na seção A de `docs/pesquisa/09-musicas-v2.md`
-- Modify: `src/lib/songs.ts`, `src/pages/acordes/[raiz]/[tipo].astro`, `src/content/chordTypes/{7,7m,m7,m7b5,dim7,9,11,13,7-sustenido-9}.yaml`, `src/content/concepts/acordes-7-e-9.mdx`, e os YAML de música já publicados que ganham exemplo de `tetrades`
+- Create: `src/content/concepts/tetrades.mdx`, `acorde-hendrix.mdx`, `extensoes.mdx`; os arquivos em `src/content/songs/` de Purple Haze, 4:00 A.M., What's Going On e Call It Stormy Monday (seção A de `docs/pesquisa/09-musicas-v2.md`), e o rascunho (`verified: false`) de Remember Summer Days
+- Modify: `src/lib/songs.ts`, `src/pages/acordes/[raiz]/[tipo].astro`, `src/content/chordTypes/{7,7m,m7,m7b5,dim7,9,11,13,7-sustenido-9}.yaml`, `src/content/concepts/acordes-7-e-9.mdx`, `src/content/songs/ikimonogakari--blue-bird.yaml` (exemplo de `tetrades`, nível 5, no refrão) e `src/content/bluesSongs/t-bone-walker--call-it-stormy-monday.yaml` (`songId`)
 - Test: `tests/unit/lib/songs.test.ts`, `tests/unit/content/integrity.test.ts`, `tests/e2e/chords.spec.ts`, `tests/e2e/songs.spec.ts`
 
 **Interfaces:**
@@ -95,7 +95,7 @@ expect(find(generateVoicings(n('E'), '7-sustenido-9', padrao), [null, 7, 6, 7, 8
 
 **Conceitos** (formato de `acordes-7-e-9.mdx`: O que é, Como fazer, Dica, Erro comum; com `<Acorde>`):
 - `tetrades`, nível 5, `tool: acordes/do/7m`: tríade + sétima = 4 notas. As quatro mais usadas (7M, 7, m7, m7(♭5)) lado a lado, com a terça e a sétima de cada uma, e como sair de C para C7M, C7 e Cm7 mudando 1 ou 2 notas. O `°7` em uma frase.
-- `acorde-hendrix`, nível 5, `tool: acordes/mi/7-sustenido-9`: o desenho e por que soa maior e menor ao mesmo tempo. Cita Purple Haze só se ela for aprovada.
+- `acorde-hendrix`, nível 5, `tool: acordes/mi/7-sustenido-9`: o desenho e por que soa maior e menor ao mesmo tempo. Cita Purple Haze: E7(♯9)–G–A no verso.
 - `extensoes`, nível 7, `tool: acordes/la/13`: continuar contando depois da oitava (9 = 2, 11 = 4, 13 = 6), o que fica de fora e por quê, e trocar o 7 por 9 ou 13 num blues.
 - `acordes-7-e-9`: reveja a frase do segundo E9 e ligue `related` a `tetrades` e `extensoes`.
 
