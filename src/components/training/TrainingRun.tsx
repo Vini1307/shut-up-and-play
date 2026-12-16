@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { playNotes, preloadAudio } from '../../audio/engine';
 import { createMetronomeEngine, type MetronomeEngine } from '../../audio/metronome/engine';
 import { parseParams, type MetronomeParams } from '../../audio/metronome/params';
-import { hasBpmPoint } from '../../lib/diary';
 import { toolPath } from '../../lib/trail';
 import { localDay } from '../../lib/trailProgress';
 import {
@@ -22,7 +21,7 @@ import {
 } from '../../lib/training';
 import { url } from '../../lib/url';
 import { keepScreenOn } from '../../lib/wakeLock';
-import { $diary, saveBpmPoint } from '../../stores/diary';
+import { saveBpmPoint } from '../../stores/diary';
 import { $training, saveBpm, saveSession } from '../../stores/training';
 import { Quiz } from '../trail/Quiz';
 import { blockGoal, blockQuiz, blockTitle, clock } from './blockText';
@@ -89,6 +88,10 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
   const blind =
     block.kind === 'aquecimento' && blocks.some((b) => b.kind === 'fechamento') && left <= BLIND_MS && !over;
 
+  /** O exercício e o BPM da tela agora: podem mudar enquanto o áudio carrega. */
+  const shown = useRef({ drillId: drill?.id, bpm });
+  shown.current = { drillId: drill?.id, bpm };
+
   function stopMetronome() {
     metronomeRef.current = false;
     playingRef.current = null;
@@ -104,7 +107,10 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
     engineRef.current ??= createMetronomeEngine();
     const result = await engineRef.current.start(p);
     // só depois de soar: o BPM do diário nunca vem de um metrônomo que não ligou
-    if (result.ok && metronomeRef.current && drill) playingRef.current = { drillId: drill.id, bpm: p.bpm, since: Date.now() };
+    const { drillId, bpm: current } = shown.current;
+    if (result.ok && metronomeRef.current && drillId !== undefined && current !== null) {
+      playingRef.current = { drillId, bpm: current, since: Date.now() };
+    }
     if (result.ok || !metronomeRef.current) return;
     stopMetronome();
     setSoundError(METRONOME_FAILED);
@@ -127,9 +133,12 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
   /** 30 s seguidos tocando o mesmo BPM: o ponto do dia. Falha de gravação não interrompe o treino. */
   function recordPlayed(at: number) {
     const playing = playingRef.current;
-    if (!playing || at - playing.since < DIARY_BPM_MS) return;
-    const point = { date: localDay(new Date(at)), drillId: playing.drillId, bpm: playing.bpm };
-    if (!hasBpmPoint($diary.get(), point)) saveBpmPoint(point);
+    if (!playing) return;
+    // o relógio do aparelho voltou: conta de novo a partir daqui
+    if (at < playing.since) playing.since = at;
+    if (at - playing.since < DIARY_BPM_MS) return;
+    // o dia em que o treino começou, como os minutos e a nota
+    saveBpmPoint({ date: localDay(new Date(session.startedAt)), drillId: playing.drillId, bpm: playing.bpm });
   }
 
   async function chime() {
@@ -172,6 +181,8 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
   useEffect(() => {
     if (!running) return;
     const wake = keepScreenOn();
+    // metrônomo ligado na pausa: os 30 s só valem com o timer andando
+    if (playingRef.current) playingRef.current = { ...playingRef.current, since: Date.now() };
     let savedAt = Date.now();
     const id = setInterval(() => {
       const at = Date.now();

@@ -229,6 +229,30 @@ describe('notas', () => {
     fireEvent.click(button('Salvar nota', today()));
     expect(within(today()).getByRole('alert').textContent).toContain('não deixou gravar');
     expect(field().value).toBe('não pode sumir');
+    fireEvent.click(button('Cancelar', today()));
+    // a nota só existe nesta tela: ela diz isso
+    expect(today().textContent).toContain('não deixou gravar');
+    expect(region('Dias').textContent).toContain('não pode sumir (não gravada)');
+    vi.unstubAllGlobals();
+    fireEvent.click(button(/^Editar/, today()));
+    fireEvent.click(button('Salvar nota', today()));
+    expect(today().textContent).not.toContain('não deixou gravar');
+  });
+
+  it('falha ao apagar: não diz que apagou', () => {
+    $diary.set({ bpm: [], notes: { '2026-12-01': 'antiga' } });
+    mount();
+    watchStorage(() => true);
+    fireEvent.click(button('Apagar nota de 1 de dez.'));
+    fireEvent.click(button('Sim, apagar'));
+    expect(document.activeElement?.textContent).toContain('não deixou apagar');
+    expect(region('Dias').textContent).toContain('antiga');
+    vi.unstubAllGlobals();
+    // era a única nota: a lista some, e o foco não se perde
+    fireEvent.click(button('Apagar nota de 1 de dez.'));
+    fireEvent.click(button('Sim, apagar'));
+    expect(screen.queryByRole('region', { name: 'Dias' })).toBeNull();
+    expect(document.activeElement?.textContent).toBe('Nota de 1 de dez. apagada.');
   });
 
   it('sair da página com uma nota nova no campo: ela é guardada', () => {
@@ -254,5 +278,126 @@ describe('notas', () => {
     type('pela met');
     unmount();
     expect($diary.get().notes).toEqual({ '2026-12-16': 'boa' });
+  });
+});
+
+describe('nota guardada ao sair', () => {
+  const field = () => screen.getAllByRole('textbox')[0] as HTMLTextAreaElement;
+  const type = (value: string) => fireEvent.change(field(), { target: { value } });
+  const hide = () => act(() => void window.dispatchEvent(new Event('pagehide')));
+  const midnight = () =>
+    act(() => {
+      vi.setSystemTime(new Date(2026, 11, 17, 0, 5));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+  it('a meia-noite passou: o rascunho fica no dia em que foi escrito', () => {
+    const { unmount } = mount();
+    type('nota de ontem');
+    midnight();
+    unmount();
+    expect($diary.get().notes).toEqual({ '2026-12-16': 'nota de ontem' });
+  });
+
+  it('a meia-noite passou no meio de uma edição: a nota de ontem não vira a de hoje', () => {
+    $diary.set({ bpm: [], notes: { '2026-12-16': 'original' } });
+    const { unmount } = mount();
+    fireEvent.click(button('Editar nota'));
+    type('original mexida');
+    midnight();
+    unmount();
+    expect($diary.get().notes).toEqual({ '2026-12-16': 'original' });
+  });
+
+  it('outra aba apagou a nota que está em edição: sair não a traz de volta', () => {
+    $diary.set({ bpm: [], notes: { '2026-12-16': 'original' } });
+    const { unmount } = mount();
+    fireEvent.click(button('Editar nota'));
+    act(() => $diary.set({ bpm: [], notes: {} }));
+    unmount();
+    expect($diary.get().notes).toEqual({});
+  });
+
+  it('outra aba gravou sem o evento ter chegado: sair não troca a nota dela', () => {
+    const { unmount } = mount();
+    type('minha');
+    const other = JSON.stringify({ bpm: [], notes: { '2026-12-16': 'da outra aba' } });
+    localStorage.setItem('sup:diary:v1', other);
+    unmount();
+    expect(localStorage.getItem('sup:diary:v1')).toBe(other);
+  });
+
+  it('a nota guardada ao sair foi apagada em outra aba: sair de novo não a traz de volta', () => {
+    mount();
+    type('abc');
+    hide();
+    localStorage.setItem('sup:diary:v1', JSON.stringify({ bpm: [], notes: {} }));
+    hide();
+    expect(JSON.parse(localStorage.getItem('sup:diary:v1')!).notes).toEqual({});
+  });
+
+  it('página oculta, sem pagehide: o rascunho é guardado e continua no campo', () => {
+    mount();
+    type('no celular');
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    visibility.mockRestore();
+    expect(JSON.parse(localStorage.getItem('sup:diary:v1')!).notes).toEqual({ '2026-12-16': 'no celular' });
+    expect(field().value).toBe('no celular');
+  });
+
+  it('longa demais: avisa na tela antes de sair e corta sem partir o emoji', () => {
+    mount();
+    type('a'.repeat(499) + '🎸 fim');
+    expect(document.body.textContent).toContain('Encurte antes de sair: só os primeiros 500 ficam.');
+    hide();
+    expect($diary.get().notes).toEqual({ '2026-12-16': 'a'.repeat(499) });
+  });
+
+  it('voltou pelo botão Voltar e continuou escrevendo: o resto também fica', () => {
+    mount();
+    type('abc');
+    hide();
+    type('abc def');
+    hide();
+    expect($diary.get().notes).toEqual({ '2026-12-16': 'abc def' });
+  });
+});
+
+describe('desenho do gráfico', () => {
+  const y = (s: string, a: string) => [...document.querySelectorAll(s)].map((e) => Number(e.getAttribute(a)));
+
+  it('mais BPM fica mais alto, na proporção, e a meta fica na altura dela', () => {
+    $diary.set({ bpm: [at('2026-12-01', 60), at('2026-12-03', 80), at('2026-12-10', 90)], notes: {} });
+    mount();
+    const [low, mid, high] = y('[data-point]', 'cy') as [number, number, number];
+    expect(low).toBeGreaterThan(mid);
+    expect((low - mid) / (mid - high)).toBeCloseTo(2, 1);
+    expect(y('[data-goal] line', 'y1')[0]).toBe(mid);
+    const line = document.querySelector('[data-line]')!.getAttribute('points')!.split(' ').map((p) => Number(p.split(',')[1]));
+    expect(line).toEqual([low, mid, high]);
+  });
+
+  it('o dia escolhido fica depois do toque e some quando o mouse sai', () => {
+    $diary.set({ bpm: [at('2026-12-01', 60), at('2026-12-10', 90)], notes: {} });
+    mount();
+    const slider = screen.getByRole('slider');
+    const value = () => slider.getAttribute('aria-valuetext');
+    for (const [pointerType, after] of [
+      ['touch', '1 de dez.: 60 BPM'],
+      ['mouse', '10 de dez.: 90 BPM'],
+    ]) {
+      fireEvent.pointerDown(slider, { clientX: 0, pointerType });
+      expect(value()).toBe('1 de dez.: 60 BPM');
+      fireEvent.pointerLeave(slider, { pointerType });
+      expect(value()).toBe(after);
+    }
+  });
+
+  it('com muitos pontos, um dia sozinho entre dois buracos ainda aparece', () => {
+    const run = Array.from({ length: 60 }, (_, i) => at(localDay(new Date(2026, 9, 1 + i, 12)), 60));
+    $diary.set({ bpm: [at('2026-08-01', 50), ...run], notes: {} });
+    mount();
+    expect(document.querySelectorAll('[data-point]')).toHaveLength(1);
   });
 });

@@ -303,7 +303,7 @@ test.describe('salvar e restaurar o progresso', () => {
     const input = section.locator('input[type="file"]');
     await expect(section.locator('astro-island:not([ssr])')).toHaveCount(1);
     await input.setInputFiles(upload);
-    await expect(section.getByText('O arquivo tem 1 critério marcado, 0 rodadas de quiz e 0 dias de treino.')).toBeVisible();
+    await expect(section.getByText(/^O arquivo tem 1 critério marcado, 0 rodadas de quiz e 0 dias de treino/)).toBeVisible();
     await section.getByRole('button', { name: 'Cancelar' }).click();
     expect(await stored(page)).toBe(before);
 
@@ -334,6 +334,35 @@ test.describe('salvar e restaurar o progresso', () => {
     await expect(page.locator('[data-level-card="4"]').getByRole('progressbar')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Restaurar de um arquivo' })).toBeInViewport();
   });
+
+  for (const withDiary of [true, false]) {
+    test(`a 320×640, com diário aqui e arquivo ${withDiary ? 'com' : 'sem'} diário: os dois botões aparecem`, async ({ page }) => {
+      const diary = { bpm: [{ date: '2026-12-10', drillId: 'n0-acordes-colcheias', bpm: 60 }], notes: { '2026-12-10': 'a' } };
+      await page.addInitScript((d) => localStorage.setItem('sup:diary:v1', d), JSON.stringify(diary));
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto('trilha/#progresso');
+      const section = page.locator('#progresso');
+      await expect(section.locator('astro-island:not([ssr])')).toHaveCount(1);
+      const file = {
+        app: 'shut-up-and-play',
+        version: 1,
+        exportedAt: '2026-12-10T12:00:00Z',
+        theme: 'sg-cherry',
+        settings: {},
+        progress: { criteria: {}, quizzes: {} },
+        training: { history: [], bpm: {} },
+        ...(withDiary ? { diary } : {}),
+      };
+      await section
+        .locator('input[type="file"]')
+        .setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+      const nav = page.getByRole('navigation', { name: 'Principal' });
+      await expect(async () => {
+        const cancel = (await section.getByRole('button', { name: 'Cancelar' }).boundingBox())!;
+        expect(cancel.y + cancel.height).toBeLessThanOrEqual((await nav.boundingBox())!.y);
+      }).toPass({ timeout: 3000 });
+    });
+  }
 
   test('a 320 px: prévia e erro cabem na página, com botões de 44 px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });

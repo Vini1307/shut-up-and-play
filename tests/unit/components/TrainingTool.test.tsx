@@ -775,13 +775,62 @@ describe('diário: BPM tocado', () => {
     vi.unstubAllGlobals();
   });
 
-  it('a data é a do momento do registro', async () => {
-    vi.setSystemTime(new Date(2026, 11, 16, 23, 59, 50));
+  it('treino que passa da meia-noite: um ponto só, no dia em que ele começou, como os minutos e a nota', async () => {
+    vi.setSystemTime(new Date(2026, 11, 16, 23, 58));
     mount();
     await start();
     await click('Ligar metrônomo');
-    await wait(40);
-    expect(points()[0]!.date).toBe('2026-12-17');
+    await wait(150);
+    expect(points()).toEqual([{ date: '2026-12-16', drillId: DRILL, bpm: 54 }]);
+  });
+
+  it('BPM mudado enquanto o áudio carrega: vale o que está tocando', async () => {
+    let ready!: (v: { ok: boolean }) => void;
+    engine.start.mockReturnValue(new Promise((r) => (ready = r)));
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await click('3 limpas: +4');
+    await act(async () => ready({ ok: true }));
+    await wait(31);
+    expect(points()).toEqual([{ date: '2026-12-16', drillId: DRILL, bpm: 58 }]);
+  });
+
+  it('desligado enquanto o áudio carrega: nada conta', async () => {
+    let ready!: (v: { ok: boolean }) => void;
+    engine.start.mockReturnValue(new Promise((r) => (ready = r)));
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await click('Desligar metrônomo');
+    await act(async () => ready({ ok: true }));
+    await wait(60);
+    expect(points()).toEqual([]);
+  });
+
+  it('o relógio do aparelho volta 1 h: a conta recomeça dali', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(10);
+    vi.setSystemTime(Date.now() - 3_600_000);
+    await wait(29);
+    expect(points()).toEqual([]);
+    await wait(2);
+    expect(points()).toHaveLength(1);
+  });
+
+  it('metrônomo ligado com o treino pausado: a conta só começa quando o timer anda', async () => {
+    mount();
+    await start();
+    await click('Pausar');
+    await click('Ligar metrônomo');
+    await wait(60);
+    await click('Continuar');
+    await wait(25);
+    expect(points()).toEqual([]);
+    await wait(5);
+    expect(points()).toHaveLength(1);
   });
 
   it('armazenamento cheio: o treino segue e o diário fica na memória', async () => {
@@ -809,6 +858,18 @@ describe('nota do dia no fim do treino', () => {
     expect(screen.getByText('Pestana melhor')).toBeTruthy();
     expect($diary.get().notes).toEqual({ '2026-12-16': 'Pestana melhor' });
     expect(screen.getByRole('link', { name: 'Ver o diário de treino' }).getAttribute('href')).toBe('/shut-up-and-play/diario/');
+  });
+
+  it('encerrado depois da meia-noite: a nota é do dia em que o treino começou', async () => {
+    vi.setSystemTime(new Date(2026, 11, 16, 23, 58));
+    mount();
+    await start();
+    await wait(3 * MIN);
+    await click('Encerrar treino');
+    await click('Encerrar agora');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'tarde' } });
+    await click('Salvar nota');
+    expect($diary.get().notes).toEqual({ '2026-12-16': 'tarde' });
   });
 
   it('é opcional: fechar sem escrever não grava nada', async () => {

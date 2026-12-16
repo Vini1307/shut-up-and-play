@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { NOTE_MAX } from '../../lib/diary';
-import { $diary, saveNote } from '../../stores/diary';
+import { $diary, $unsavedNotes, savedNote, saveNote } from '../../stores/diary';
 import styles from './NoteEditor.module.css';
 
 export interface NoteEditorProps {
@@ -17,6 +17,7 @@ export interface NoteEditorProps {
 
 const NOT_SAVED =
   'O navegador não deixou gravar: o espaço dele está cheio ou bloqueado. Copie o texto antes de sair da página.';
+const NOT_DELETED = 'O navegador não deixou apagar a nota: o espaço dele está cheio ou bloqueado. Tente de novo.';
 /** Perto do limite, o leitor de tela avisa de 10 em 10. */
 const WARN_AT = 50;
 
@@ -29,11 +30,15 @@ function liveCount(left: number): string {
 }
 
 /**
- * A nota de um dia: escrever, editar e apagar. Uma nota nova que ficou no campo é guardada quando a
- * tela sai (treino encerrado, página fechada); uma edição sem salvar não troca a nota que já existe.
+ * A nota de um dia: escrever, editar e apagar.
+ *
+ * Ao sair (página fechada ou oculta, treino encerrado, virada do dia), só uma nota nova é guardada, e
+ * no dia deste editor: quem troca de dia troca de editor, com `key`. Se o dia já tem outra nota, ou se
+ * a que foi guardada assim sumiu, nada é gravado. Uma edição só vale com "Salvar nota".
  */
 export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorProps) {
   const note = useStore($diary).notes[date];
+  const unsaved = useStore($unsavedNotes).includes(date);
   const [draft, setDraft] = useState('');
   const [mode, setMode] = useState<'view' | 'edit' | 'confirm'>('view');
   const [status, setStatus] = useState('');
@@ -56,20 +61,35 @@ export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorPr
     focusNext.current = null;
   });
 
+  /** O campo veio de "Editar nota": sair sem salvar não grava nada. */
+  const editing = useRef(false);
+  /** O que esta tela guardou sozinha, sem "Salvar nota": ainda é o rascunho da pessoa. */
+  const autosaved = useRef<string | undefined>(undefined);
   const leave = useRef(() => {});
   leave.current = () => {
-    if (length > 0 && $diary.get().notes[date] === undefined) saveNote(date, draft);
+    if (editing.current) return;
+    const saved = savedNote(date);
+    if (saved !== autosaved.current || (length === 0 && saved === undefined)) return;
+    saveNote(date, draft);
+    autosaved.current = savedNote(date);
   };
   useEffect(() => {
     const onLeave = () => leave.current();
+    // no celular, a aba em segundo plano pode ser fechada sem `pagehide`
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') onLeave();
+    };
+    document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', onLeave);
     return () => {
+      document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onLeave);
       onLeave();
     };
   }, []);
 
   function edit() {
+    editing.current = true;
     setDraft(note ?? '');
     setMode('edit');
     setStatus('');
@@ -77,6 +97,8 @@ export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorPr
   }
 
   function cancel() {
+    editing.current = false;
+    autosaved.current = undefined;
     setDraft('');
     setError('');
     setMode('view');
@@ -92,6 +114,8 @@ export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorPr
       setMode('edit');
       setError(NOT_SAVED);
     } else {
+      editing.current = false;
+      autosaved.current = undefined;
       setDraft('');
       setError('');
       setMode('view');
@@ -105,9 +129,9 @@ export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorPr
   function remove() {
     setMode('view');
     const gone = saveNote(date, '');
-    setStatus(gone ? 'Nota apagada.' : NOT_SAVED);
+    setStatus(gone ? 'Nota apagada.' : NOT_DELETED);
     focusNext.current = () => statusRef.current;
-    onDeleted?.();
+    if (gone) onDeleted?.();
   }
 
   return (
@@ -133,7 +157,7 @@ export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorPr
             }}
           />
           <p id={`${id}-conta`} className={styles.count}>
-            {length} de {NOTE_MAX} caracteres
+            {length} de {NOTE_MAX} caracteres{length > NOTE_MAX && `. Encurte antes de sair: só os primeiros ${NOTE_MAX} ficam.`}
           </p>
           <div className={styles.row}>
             <button type="button" className={styles.button} onClick={save}>
@@ -149,6 +173,7 @@ export function NoteEditor({ date, label, suffix = '', onDeleted }: NoteEditorPr
       ) : (
         <>
           <p className={styles.text}>{note}</p>
+          {unsaved && <p className={styles.message}>{NOT_SAVED}</p>}
           {mode === 'confirm' ? (
             <div role="group" aria-labelledby={`${id}-apagar`} className={styles.confirm}>
               <p id={`${id}-apagar`}>Apagar esta nota? Não dá para desfazer.</p>

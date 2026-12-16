@@ -162,16 +162,15 @@ function Preview({ backup, onReplace, onCancel }: { backup: Backup; onReplace: (
     <div ref={box} tabIndex={-1} role="group" aria-labelledby={title} className={styles.preview}>
       <h3 id={title}>Substituir o seu progresso?</h3>
       {backup.exportedAt && <p>Arquivo salvo em {new Date(backup.exportedAt).toLocaleDateString('pt-BR')}.</p>}
-      <p className={styles.counts}>O arquivo tem {describe(backupSummary(backup))}.</p>
-      <p className={styles.counts}>Aqui você tem {describe(backupSummary({ progress, training }))}.</p>
-      {backup.diary ? (
-        <p className={styles.counts}>No diário do arquivo: {describeDiary(backupSummary(backup).diary!)}.</p>
-      ) : (
-        hasDiary && <p>Este arquivo não tem diário de treino. O daqui fica como está.</p>
-      )}
-      {(backup.diary || hasDiary) && (
-        <p className={styles.counts}>No diário daqui: {describeDiary(backupSummary({ progress, training, diary }).diary!)}.</p>
-      )}
+      <p className={styles.counts}>
+        O arquivo tem {describe(backupSummary(backup))}
+        {backup.diary && `; no diário, ${describeDiary(backupSummary(backup).diary!)}`}.
+      </p>
+      <p className={styles.counts}>
+        Aqui você tem {describe(backupSummary({ progress, training }))}
+        {backup.diary && `; no diário, ${describeDiary(backupSummary({ progress, training, diary }).diary!)}`}.
+      </p>
+      {!backup.diary && hasDiary && <p>Este arquivo não tem diário de treino. O daqui fica como está.</p>}
       <p>
         {!backup.diary && hasDiary
           ? 'O resto do arquivo entra no lugar do que há aqui'

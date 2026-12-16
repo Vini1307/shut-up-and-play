@@ -103,8 +103,9 @@ const levels: TrainingLevel[] = (await getCollection('levels', (l) => published.
 </ToolPage>
 
 <style>
-  /* espaço da ilha (só existe no cliente): evita que os textos saltem quando ela monta */
-  .island:has(:global(astro-island[ssr])) {
+  /* espaço da ilha (só existe no cliente): evita que os textos saltem. `:empty`, e não `[ssr]`:
+     o atributo sai antes de o React desenhar */
+  .island:has(:global(astro-island:empty)) {
     min-height: 34rem;
   }
   .tap {

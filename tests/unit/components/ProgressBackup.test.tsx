@@ -120,7 +120,6 @@ describe('restaurar', () => {
     const box = await preview();
     expect(within(box).getByText('Este arquivo não tem diário de treino. O daqui fica como está.')).toBeTruthy();
     expect(within(box).getByText('Aqui você tem 1 critério marcado, 1 rodada de quiz e 1 dia de treino.')).toBeTruthy();
-    expect(box.textContent).toContain('No diário daqui: 1 dia com BPM e 1 nota.');
     expect(box.textContent).toContain('O resto do arquivo entra no lugar do que há aqui, junto com o tema e os ajustes.');
     fireEvent.click(button('Substituir pelo arquivo'));
     expect($diary.get()).toEqual(mineDiary);
@@ -136,7 +135,7 @@ describe('restaurar', () => {
       notes: { '2026-12-02': 'a', '2026-12-03': 'b' },
     };
     const box = await preview(JSON.stringify({ ...backup, diary }));
-    expect(box.textContent).toContain('No diário do arquivo: 2 dias com BPM e 2 notas.');
+    expect(box.textContent).toContain('; no diário, 2 dias com BPM e 2 notas.');
     expect(box.textContent).not.toContain('não tem diário');
     fireEvent.click(button('Substituir pelo arquivo'));
     expect($diary.get()).toEqual(diary);
@@ -144,7 +143,7 @@ describe('restaurar', () => {
 
   it('diário do arquivo sem BPM nem notas: diz que está vazio', async () => {
     const box = await preview(JSON.stringify({ ...backup, diary: { bpm: [], notes: {} } }));
-    expect(box.textContent).toContain('No diário do arquivo: nenhum dia com BPM e nenhuma nota.');
+    expect(box.textContent).toContain('; no diário, nenhum dia com BPM e nenhuma nota.');
   });
 
   it('"Cancelar" fecha, devolve o foco e não muda nada', async () => {

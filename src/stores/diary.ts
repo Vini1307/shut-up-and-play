@@ -16,6 +16,12 @@ syncStore($diary, DIARY_KEY, readDiary, writeJSON);
  */
 const latest = () => readJSON(DIARY_KEY, parseDiary, $diary.get());
 
+/** Dias cuja última nota não foi gravada: a tela não a mostra como salva. */
+export const $unsavedNotes = atom<readonly string[]>([]);
+
+/** A nota salva do dia, mesmo que a última gravação de outra aba ainda não tenha chegado aqui. */
+export const savedNote = (date: string): string | undefined => latest().notes[date];
+
 /** Guarda o BPM do exercício no dia, trocando o ponto anterior. Ponto igual ao que já existe não regrava. */
 export function saveBpmPoint(p: BpmPoint): void {
   if (hasBpmPoint($diary.get(), p)) return;
@@ -27,6 +33,15 @@ export function saveBpmPoint(p: BpmPoint): void {
  * a nota vale só enquanto a página está aberta.
  */
 export function saveNote(date: string, text: string): boolean {
-  $diary.set(setNote(latest(), date, text));
-  return readDiary().notes[date] === $diary.get().notes[date];
+  const before = latest();
+  $diary.set(setNote(before, date, text));
+  const ok = readDiary().notes[date] === $diary.get().notes[date];
+  if (!ok && $diary.get().notes[date] === undefined) {
+    // não apagou: a nota continua salva, então continua na tela
+    $diary.set(before);
+    return false;
+  }
+  // gravou: o que estava só na memória foi junto, ou já saiu dela
+  $unsavedNotes.set(ok ? [] : [...new Set([...$unsavedNotes.get(), date])]);
+  return ok;
 }

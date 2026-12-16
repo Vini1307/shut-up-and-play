@@ -4,7 +4,7 @@ import { bpmSeries, bpmSummary, diaryDays, formatDay, splitAtGaps, type DiaryDay
 import { streak, type HistoryEntry } from '../../lib/training';
 import { localDay } from '../../lib/trailProgress';
 import { url } from '../../lib/url';
-import { $diary } from '../../stores/diary';
+import { $diary, $unsavedNotes } from '../../stores/diary';
 import { $training } from '../../stores/training';
 import { BLOCK_LABELS } from '../training/blockText';
 import { BpmChart } from './BpmChart';
@@ -39,6 +39,12 @@ export function Diary({ drills }: DiaryProps) {
   const today = useToday();
   const days = useMemo(() => diaryDays(history, diary, drills), [history, diary, drills]);
   const series = useMemo(() => bpmSeries(diary, drills), [diary, drills]);
+  // fora da lista: com a nota pode ir embora o dia, ou a lista inteira
+  const [deleted, setDeleted] = useState('');
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (deleted) message.current?.focus();
+  }, [deleted]);
 
   return (
     <div className={styles.diary}>
@@ -48,18 +54,23 @@ export function Diary({ drills }: DiaryProps) {
         <>
           {history.length > 0 && <Numbers history={history} />}
           <Bpm series={series} today={today} />
-          <Days days={days} today={today} />
         </>
       )}
+      <p ref={message} tabIndex={-1} role="status" className={deleted ? styles.message : 'visually-hidden'}>
+        {deleted}
+      </p>
+      {days.length > 0 && <Days days={days} today={today} onNoteDeleted={setDeleted} />}
       <section aria-labelledby="nota-de-hoje">
         <h3 id="nota-de-hoje">Nota de hoje, {formatDay(today, today)}</h3>
-        <NoteEditor date={today} label="O que saiu e o que travou?" />
+        <NoteEditor key={today} date={today} label="O que saiu e o que travou?" />
       </section>
       {days.length > 0 && (
-        <p>
-          Tudo isto fica só neste navegador. Para ter uma cópia,{' '}
-          <a className={styles.link} href={url('/trilha/#progresso')}>salve o progresso num arquivo</a>.
-        </p>
+        <div>
+          <p>Tudo isto fica só neste navegador.</p>
+          <a className={styles.link} href={url('/trilha/#progresso')}>
+            Salvar o progresso num arquivo
+          </a>
+        </div>
       )}
     </div>
   );
@@ -201,11 +212,9 @@ function Evolution({ series: { points, level, target }, today }: { series: Serie
   );
 }
 
-function Days({ days, today }: { days: DiaryDay[]; today: string }) {
+function Days({ days, today, onNoteDeleted }: { days: DiaryDay[]; today: string; onNoteDeleted: (message: string) => void }) {
   const [shown, setShown] = useState(FIRST_DAYS);
-  const [deleted, setDeleted] = useState('');
   const list = useRef<HTMLOListElement>(null);
-  const message = useRef<HTMLParagraphElement>(null);
   /** Primeiro dia que o botão trouxe: o foco vai para ele. */
   const firstNew = useRef<number | null>(null);
 
@@ -214,20 +223,19 @@ function Days({ days, today }: { days: DiaryDay[]; today: string }) {
     list.current?.children[firstNew.current]?.querySelector('h4')?.focus();
     firstNew.current = null;
   }, [shown]);
-  useEffect(() => {
-    if (deleted) message.current?.focus();
-  }, [deleted]);
 
   const more = Math.min(MORE_DAYS, days.length - shown);
   return (
     <section aria-labelledby="dias">
       <h3 id="dias">Dias</h3>
-      <p ref={message} tabIndex={-1} role="status" className={deleted ? styles.message : 'visually-hidden'}>
-        {deleted}
-      </p>
       <ol ref={list} className={styles.days} role="list">
         {days.slice(0, shown).map((d) => (
-          <Day key={d.date} day={d} today={today} onNoteDeleted={() => setDeleted(`Nota de ${formatDay(d.date, today)} apagada.`)} />
+          <Day
+            key={d.date}
+            day={d}
+            today={today}
+            onNoteDeleted={() => onNoteDeleted(`Nota de ${formatDay(d.date, today)} apagada.`)}
+          />
         ))}
       </ol>
       {more > 0 && (
@@ -249,6 +257,7 @@ function Days({ days, today }: { days: DiaryDay[]; today: string }) {
 function Day({ day, today, onNoteDeleted }: { day: DiaryDay; today: string; onNoteDeleted: () => void }) {
   const { date, minutes, blocks, bpm, note } = day;
   const when = formatDay(date, today);
+  const unsaved = useStore($unsavedNotes).includes(date);
   return (
     <li className={styles.day}>
       <h4 tabIndex={-1}>
@@ -274,7 +283,10 @@ function Day({ day, today, onNoteDeleted }: { day: DiaryDay; today: string; onNo
       {note !== undefined &&
         (date === today ? (
           // a de hoje se edita na seção dela, logo abaixo
-          <p className={styles.note}>{note}</p>
+          <p className={styles.note}>
+            {note}
+            {unsaved && <span className={styles.level}> (não gravada)</span>}
+          </p>
         ) : (
           <NoteEditor date={date} label={`Nota de ${when}`} suffix={` de ${when}`} onDeleted={onNoteDeleted} />
         ))}

@@ -203,7 +203,7 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 | `$settings` | `sup:settings:v1` | `{ leftHanded: false, reducedMotion: 'system' \| 'on' \| 'off', fontScale: 1 \| 1.125 \| 1.25, accidentals: 'auto', labelMode: 'dedos' \| 'notas' \| 'graus', tuning: 'padrao' }` |
 | `$progress` | `sup:progress:v1` | `{ criteria: Record<criterionId, string[] /* datas ISO */>, quizzes: Record<criterionId, number[]>, lastVisited?: { path, title, at } }` |
 | `$training` | `sup:training:v1` | `{ session: Session \| null, history: { date, minutes, blocks }[] /* 1 por dia, 400 dias */, bpm: Record<drillId, number> }`. É a única cópia da sessão: se outra aba encerra ou troca o treino, a ilha acompanha e não grava de volta |
-| `$diary` | `sup:diary:v1` | `{ bpm: { date, drillId, bpm }[] /* 1 por dia e exercício, 400 dias */, notes: Record<data, string> /* texto puro, até 500 caracteres */ }`. O BPM entra depois de 30 s seguidos com o timer andando e o metrônomo ligado nele |
+| `$diary` | `sup:diary:v1` | `{ bpm: { date, drillId, bpm }[] /* 1 por dia e exercício, 400 dias */, notes: Record<data, string> /* texto puro, até 500 caracteres */ }`. O BPM entra depois de 30 s seguidos com o timer andando e o metrônomo ligado nele, no dia em que o treino começou |
 
 - Toda leitura passa por `readJSON(key, schema, fallback)`, com **try/catch e validação Zod**. Se o `localStorage` estiver bloqueado (aba anônima do Safari), corrompido ou numa versão antiga, o site usa o padrão e não quebra.
 - O `:v1` no nome permite migrar depois.

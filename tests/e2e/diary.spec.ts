@@ -144,6 +144,38 @@ test('links para o diário: treino, trilha e painel da home', async ({ page }) =
   }
 });
 
+test('o desenho acompanha os números: mais BPM fica mais alto, e a meta na altura dela', async ({ page }) => {
+  await seed(page, FIVE);
+  await page.goto('diario/');
+  await expect(page.getByRole('slider')).toBeVisible();
+  const d = await page.locator('.island svg').evaluate((svg) => {
+    const middle = (e: Element) => {
+      const b = e.getBoundingClientRect();
+      return b.top + b.height / 2;
+    };
+    return {
+      points: [...svg.querySelectorAll('[data-point]')].map(middle),
+      goal: middle(svg.querySelector('[data-goal] line')!),
+    };
+  });
+  // BPM 60, 68, 64, 76 e 84; a meta é 80
+  const [a, , , , e] = d.points as [number, number, number, number, number];
+  const at = (bpm: number) => a - ((bpm - 60) / 24) * (a - e);
+  expect(a).toBeGreaterThan(e + 50);
+  [60, 68, 64, 76, 84].forEach((bpm, i) => expect(Math.abs(d.points[i]! - at(bpm))).toBeLessThan(1));
+  expect(Math.abs(d.goal - at(80))).toBeLessThan(1);
+});
+
+test('página oculta no meio da nota: ela está lá ao abrir de novo', async ({ page }) => {
+  await page.goto('diario/');
+  await page.getByRole('textbox').fill('quase perdi');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sup:diary:v1')!).notes)).toEqual({ '2026-12-16': 'quase perdi' });
+});
+
 test.describe('tela de 320 px', () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
