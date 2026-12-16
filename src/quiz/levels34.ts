@@ -5,9 +5,11 @@ import {
   formatDegree,
   getInterval,
   getQuality,
+  getScaleType,
   intervalNote,
   keyAccidentalCount,
   notePt,
+  noteSymbol,
   parseNote,
   scaleNotes,
   spellInKey,
@@ -62,7 +64,7 @@ const sequenceOf = (chords: Chord[]): QuizAudio => ({
 
 type AskedDegree = '♭3' | '4' | '5' | '♭7';
 const ASKED_DEGREES: readonly AskedDegree[] = ['♭3', '4', '5', '♭7'];
-const PENTATONIC_DEGREES = ['1', ...ASKED_DEGREES] as const;
+const PENTATONIC_DEGREES = getScaleType('pentatonica-menor').degrees;
 
 /** Intervalo de cada grau, o nome no enunciado e os intervalos que o iniciante confunde com ele. */
 const DEGREES: Record<AskedDegree, { id: IntervalId; name: string; confused: IntervalId[] }> = {
@@ -101,7 +103,7 @@ export function noteDegreeQuestion(root: Letter, degree: AskedDegree, rng: Rng):
     prompt: `Na pentatônica menor de ${ptWithLetter(tonic)}, que grau é o ${ptWithLetter(note)}?`,
     options: shuffle(rng, [degree, ...others]).map(symbolOption),
     answer: degree,
-    explanation: `As notas são ${joinE(notes.map(notePt))}, e os graus são ${joinE([...PENTATONIC_DEGREES])}. ${notePt(note)} é a ${position + 1}ª nota: grau ${degree}.`,
+    explanation: `As notas são ${joinE(notes.map(notePt))}, e os graus são ${joinE(PENTATONIC_DEGREES)}. ${notePt(note)} é a ${position + 1}ª nota: grau ${degree}.`,
   };
 }
 
@@ -116,12 +118,17 @@ export function bluesChordQuestion(root: Letter, degree: 'IV7' | 'V7', rng: Rng)
   const chords = [...['I7', 'IV7', 'V7'].map((t) => chordIn(t, tonic)), neighbor];
   const count = degree === 'IV7' ? 4 : 5;
   const letters = Array.from({ length: count }, (_, i) => NATURALS[(NATURALS.indexOf(root) + i) % 7]!);
+  const semitones = degree === 'IV7' ? 5 : 7;
+  const ending =
+    chord.root.alt === 0
+      ? `O ${degree} fica ${semitones} semitons acima de ${notePt(tonic)}: ${symbolOf(chord)}.`
+      : `A letra é ${chord.root.letter}; para dar ${semitones} semitons, vira ${noteSymbol(chord.root)}. O ${degree} de ${notePt(tonic)} é ${symbolOf(chord)}.`;
   return {
     id: `n3t-blues-${root}-${degree}`,
     prompt: `Qual é o ${degree} de ${notePt(tonic)}?`,
     options: shuffle(rng, chords.map(symbolOf)).map(symbolOption),
     answer: symbolOf(chord),
-    explanation: `Conte ${count} letras a partir de ${root}: ${letters.join(', ')}. O ${degree} fica ${degree === 'IV7' ? 5 : 7} semitons acima de ${notePt(tonic)}: ${symbolOf(chord)}.`,
+    explanation: `Conte ${count} letras a partir de ${root}: ${letters.join(', ')}. ${ending}`,
   };
 }
 
@@ -169,9 +176,6 @@ const TONICS: readonly SpelledNote[] = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'Bb',
 /** Armaduras só até 3 acidentes. */
 const SIGNATURE_TONICS = TONICS.filter((t) => keyAccidentalCount(t, 'maior') <= 3);
 
-/** Semitons entre cada nota da escala maior e a seguinte. */
-const MAJOR_STEPS = [2, 2, 1, 2, 2, 2, 1] as const;
-
 export function missingNoteQuestion(tonic: SpelledNote, step: Exclude<Step, 1>, rng: Rng): QuizQuestion {
   const scale = scaleNotes(tonic, 'maior');
   const answer = scale[step - 1]!;
@@ -190,13 +194,14 @@ export function missingNoteQuestion(tonic: SpelledNote, step: Exclude<Step, 1>, 
         spellInKey(pc, tonic, 'maior'),
     );
   const previous = scale[step - 2]!;
+  const semitones = pcOf(answerPc - toPitchClass(previous));
   const shown = scale.map((n, i) => (i === step - 1 ? '__' : notePt(n)));
   return {
     id: `n4t-falta-${tonalName(tonic)}-${step}`,
     prompt: `Que nota falta na escala maior de ${notePt(tonic)}? ${shown.join(', ')}`,
     options: shuffle(rng, [answer, ...others]).map(noteOption),
     answer: tonalName(answer),
-    explanation: `A escala maior segue tom, tom, semitom, tom, tom, tom, semitom. ${MAJOR_STEPS[step - 2] === 2 ? '1 tom' : '1 semitom'} acima de ${notePt(previous)} fica ${notePt(answer)}.`,
+    explanation: `A escala maior segue tom, tom, semitom, tom, tom, tom, semitom. ${semitones === 2 ? '1 tom' : '1 semitom'} acima de ${notePt(previous)} fica ${notePt(answer)}.`,
   };
 }
 
@@ -205,10 +210,14 @@ export function degreeChordQuestion(tonic: SpelledNote, step: Step, rng: Rng): Q
   const chord = field[step - 1]!;
   const degree = formatDegree(chord.token);
   const swapped: Chord = { root: chord.root, quality: chord.quality === 'menor' ? 'maior' : 'menor' };
-  const others = shuffle(
+  // O grau escrito já diz o tipo (V maior, vi menor, vii° diminuto): outra opção tem o mesmo tipo,
+  // para não entregar a resposta. O campo só tem um diminuto, então o outro sai do ii, iii ou vi.
+  const rest = shuffle(
     rng,
     field.filter((c) => c.step !== step),
-  ).slice(0, 2);
+  );
+  const twin = rest.find((c) => c.quality === (chord.quality === 'dim' ? 'menor' : chord.quality))!;
+  const others: Chord[] = [{ root: twin.root, quality: chord.quality }, rest.find((c) => c !== twin)!];
   return {
     id: `n4t-acorde-${tonalName(tonic)}-${step}`,
     prompt: `Qual acorde é o ${degree} em ${notePt(tonic)} maior?`,

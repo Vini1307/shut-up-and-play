@@ -29,7 +29,10 @@ const chordPcs = (symbol: string) => {
   return pcs(chordNotes(c.root, c.quality).map(toPitchClass));
 };
 
-/** Som de uma opção de nota ou de acorde, para comparar; `null` nas outras opções. */
+/** Tipos de pergunta cujas opções são notas ou acordes. */
+const SOUNDING = ['n3t-nota', 'n3t-blues', 'n4t-falta', 'n4t-acorde', 'n4t-relativa'];
+
+/** Som de uma opção de nota ou de acorde, para comparar; `null` se não dá para ler. */
 function soundOf(value: string): string | null {
   const note = parseNote(value);
   if (note) return String(toPitchClass(note));
@@ -45,14 +48,13 @@ describe('níveis 3 e 4: propriedades em 200 sementes', () => {
 
   for (const id of ids) {
     it(`${id}: sem opções com o mesmo som, acordes no registro`, () => {
-      let sounding = 0;
       const kinds = new Set<string>();
       for (let seed = 1; seed <= 200; seed++) {
         for (const q of buildQuiz(id, 10, makeRng(seed))) {
-          kinds.add(q.id.split('-').slice(0, 2).join('-'));
-          const sounds = q.options.map((o) => soundOf(o.value));
-          if (sounds[0] !== null) {
-            sounding++;
+          const kind = q.id.split('-').slice(0, 2).join('-');
+          kinds.add(kind);
+          if (SOUNDING.includes(kind)) {
+            const sounds = q.options.map((o) => soundOf(o.value));
             expect(sounds).not.toContain(null);
             expect(new Set(sounds).size, `${q.prompt} ${labels(q).join(' | ')}`).toBe(sounds.length);
           }
@@ -72,7 +74,8 @@ describe('níveis 3 e 4: propriedades em 200 sementes', () => {
         }
       }
       expect(kinds.size).toBe(id.endsWith('teoria') ? 4 : 2);
-      if (id.endsWith('teoria')) expect(sounding).toBeGreaterThan(0);
+      const expected = SOUNDING.filter((k) => k.startsWith(id === 'n3-teoria' ? 'n3t' : id === 'n4-teoria' ? 'n4t' : '-'));
+      expect([...kinds]).toEqual(expect.arrayContaining(expected));
     });
   }
 
@@ -116,6 +119,18 @@ describe('nível 3: teoria', () => {
     expect(labels(q)).toEqual(expect.arrayContaining(['A7', 'D7', 'E7']));
     expect(answerLabel(bluesChordQuestion('E', 'V7', rng))).toBe('B7');
     expect(answerLabel(bluesChordQuestion('F', 'IV7', rng))).toBe('B♭7');
+  });
+
+  it('a explicação liga a letra contada ao acorde com acidente', () => {
+    expect(bluesChordQuestion('B', 'V7', rng).explanation).toBe(
+      'Conte 5 letras a partir de B: B, C, D, E, F. A letra é F; para dar 7 semitons, vira F♯. O V7 de Si é F♯7.',
+    );
+    expect(bluesChordQuestion('F', 'IV7', rng).explanation).toBe(
+      'Conte 4 letras a partir de F: F, G, A, B. A letra é B; para dar 5 semitons, vira B♭. O IV7 de Fá é B♭7.',
+    );
+    expect(bluesChordQuestion('A', 'IV7', rng).explanation).toBe(
+      'Conte 4 letras a partir de A: A, B, C, D. O IV7 fica 5 semitons acima de Lá: D7.',
+    );
   });
 
   it('tamanho do intervalo', () => {
@@ -179,6 +194,22 @@ describe('nível 4: teoria', () => {
     expect(answerLabel(vii)).toBe('Bdim');
     expect(labels(vii)).toContain('Bm');
     expect(vii.prompt).toBe('Qual acorde é o vii° em Dó maior?');
+  });
+
+  it('o tipo de acorde do grau não entrega a resposta: outra opção também é desse tipo', () => {
+    const qualityOf = (symbol: string) => parseChordSymbol(symbol)!.quality;
+    for (const tonic of ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'Bb', 'Eb', 'Ab']) {
+      for (const step of [1, 2, 3, 4, 5, 6, 7] as const) {
+        for (let seed = 1; seed <= 50; seed++) {
+          const q = degreeChordQuestion(n(tonic), step, makeRng(seed));
+          const same = q.options.filter((o) => qualityOf(o.value) === qualityOf(q.answer));
+          expect(same.length, `${q.prompt} ${labels(q).join(' | ')}`).toBeGreaterThanOrEqual(2);
+          expect(new Set(q.options.map((o) => soundOf(o.value))).size).toBe(4);
+          // só a resposta e a versão com a qualidade trocada dividem a fundamental
+          expect(new Set(q.options.map((o) => toPitchClass(parseChordSymbol(o.value)!.root))).size).toBe(3);
+        }
+      }
+    }
   });
 
   it('armadura', () => {
