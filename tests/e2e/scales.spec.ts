@@ -171,7 +171,7 @@ test.describe('preferências salvas antes de abrir a página de escala', () => {
     test(`afinação de 7 cordas em /${path}: sem erro e com o braço certo`, async ({ page }) => {
       const errors = await openWith(page, { tuning: '7-cordas-padrao' }, path);
       await expect(board(page)).toHaveAccessibleName(/7 cordas/);
-      await expect(page.getByLabel('Afinação')).toHaveValue('7-cordas-padrao');
+      await expect(page.getByLabel('Afinação', { exact: true })).toHaveValue('7-cordas-padrao');
       await expect(page).toHaveURL(/\?afinacao=7-cordas-padrao$/);
       expect(errors).toEqual([]);
     });
@@ -188,12 +188,18 @@ test.describe('preferências salvas antes de abrir a página de escala', () => {
   test('canhoto: o braço já abre espelhado, igual ao de depois de trocar de vista', async ({ page }) => {
     const errors = await openWith(page, { leftHanded: true });
     await expect(board(page)).toHaveCount(1);
-    const opened = await board(page).innerHTML();
+    /** Onde cada nota está desenhada: no canhoto, o lado muda. */
+    const drawn = () =>
+      board(page)
+        .locator('g[data-string] text')
+        .evaluateAll((els) => els.map((t) => `${t.getAttribute('x')},${t.getAttribute('y')} ${t.textContent}`));
+    const opened = await drawn();
+    expect(opened.length).toBeGreaterThan(20);
     await page.getByRole('button', { name: 'Desenho 2' }).click();
     await expect(board(page)).toHaveAccessibleName(/desenho 2/);
     await page.getByRole('button', { name: 'Braço inteiro' }).click();
     await expect(board(page)).toHaveAccessibleName(/braço inteiro/);
-    expect(opened).toBe(await board(page).innerHTML());
+    expect(opened).toEqual(await drawn());
     expect(errors).toEqual([]);
   });
 });
