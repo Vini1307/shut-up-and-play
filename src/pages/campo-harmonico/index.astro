@@ -2,8 +2,11 @@
 import { getCollection } from 'astro:content';
 import Acorde from '../../components/chord/Acorde.astro';
 import { HarmonyTool } from '../../components/harmony/HarmonyTool';
+import JaText from '../../components/layout/JaText.astro';
 import ToolPage from '../../components/layout/ToolPage.astro';
 import { presetToState, writeProgressionState, type ProgressionPreset } from '../../lib/progressionState';
+import { songPath } from '../../lib/songPage';
+import { songDisplayTitle, songsForConcept, splitJapaneseTitle } from '../../lib/songs';
 import { url } from '../../lib/url';
 import { formatDegree } from '../../theory';
 
@@ -15,6 +18,7 @@ const presets: ProgressionPreset[] = progressions.map((p) => ({
   bars: p.data.bars,
   defaultTonic: p.data.defaultTonic,
 }));
+const songs = await getCollection('songs');
 // presetToState lança erro no build se algum defaultTonic for inválido
 const items = progressions.map((p, i) => ({
   id: p.id,
@@ -22,6 +26,12 @@ const items = progressions.map((p, i) => ({
   summary: p.data.summary,
   degrees: p.data.bars.map((b) => b.split('_').map(formatDegree).join(' ')).join(' – '),
   href: url('/campo-harmonico/') + writeProgressionState(presetToState(presets[i]!)),
+  conceptHref: p.data.conceptId ? url(`/conceitos/${p.data.conceptId}/`) : null,
+  songs: p.data.conceptId
+    ? songsForConcept(songs, p.data.conceptId)
+        .slice(0, 4)
+        .map(({ id, song }) => ({ href: songPath(id), artist: song.artist, ...splitJapaneseTitle(songDisplayTitle(song)) }))
+    : [],
 }));
 ---
 
@@ -92,13 +102,34 @@ const items = progressions.map((p, i) => ({
       <ul class="progression-list">
         {
           items.map((p) => (
-            <li>
-              <h3>{p.name}</h3>
+            <li data-progression={p.id}>
+              <h3><JaText text={p.name} /></h3>
               <p class="degrees">{p.degrees}</p>
-              <p>{p.summary}</p>
-              <a href={p.href}>
-                Abrir no montador<span class="visually-hidden">: {p.name}</span>
+              <p><JaText text={p.summary} /></p>
+              <a class="action" href={p.href}>
+                Abrir no montador<span class="visually-hidden">: <JaText text={p.name} /></span>
               </a>
+              {p.conceptHref && (
+                <a class="action" href={p.conceptHref}>
+                  Entenda esta progressão<span class="visually-hidden">: <JaText text={p.name} /></span>
+                </a>
+              )}
+              {p.songs.length > 0 && (
+                <div class="songs">
+                  <p id={`musicas-${p.id}`}>Músicas:</p>
+                  <ul aria-labelledby={`musicas-${p.id}`}>
+                    {p.songs.map((s) => (
+                      <li>
+                        <a href={s.href}>
+                          {s.ja !== null && <span lang="ja">{s.ja}</span>}
+                          {s.rest}
+                        </a>
+                        <span class="muted"> · {s.artist}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </li>
           ))
         }
@@ -136,7 +167,7 @@ const items = progressions.map((p, i) => ({
     gap: var(--space-5);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   }
-  .progression-list li {
+  .progression-list > li {
     display: grid;
     gap: var(--space-2);
     align-content: start;
@@ -145,5 +176,20 @@ const items = progressions.map((p, i) => ({
     font-family: var(--font-display);
     font-weight: 800;
     font-size: var(--step-1);
+  }
+  .action {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .songs ul {
+    list-style: none;
+    padding: 0;
+  }
+  .songs a {
+    display: inline-block;
+    min-height: var(--tap);
+    line-height: var(--tap);
   }
 </style>

@@ -3,5 +3,6 @@ mode: maior
 bars: [IV7M, III7, vi7_v7, I7]
 defaultTonic: do
 summary: "A 丸サ進行 (marusa shinkō) é um marco do city pop e do j-pop moderno, e usa o IV7M, o III7 e um compasso dividido entre vi7 e v7. É a mesma ideia de Just the Two of Us; em Dó fica F7M–E7–Am7–Gm7–C7."
-level: 5
+level: 7
 order: 9
+conceptId: marusa

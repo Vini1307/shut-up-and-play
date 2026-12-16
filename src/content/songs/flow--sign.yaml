@@ -11,11 +11,16 @@ examples:
   - conceptId: pestana
     section: intro (Bm e F♯m)
     level: 4
+  - conceptId: royal-road
+    section: pré-refrão (G–A–F♯m–Bm)
+    level: 5
 fromPlaylist: true
 searchTerms: [sign, さいん, サイン, flow sign]
 progression:
   - section: intro
     chords: [D, A, Bm, F#m, G, A, Bm]
+  - section: pré-refrão
+    chords: [G, A, F#m, Bm]
 sources:
   - title: "U-FRET: Sign (FLOW), cifra no tom original"
     url: "https://www.ufret.jp/song.php?data=10910"
@@ -23,5 +28,11 @@ sources:
   - title: "ChordWiki: Sign (FLOW) (Key: D)"
     url: "https://ja.chordwiki.org/wiki/Sign%EF%BC%88FLOW%EF%BC%89"
     kind: cifra
+  - title: "Ultimate Guitar: Sign Chords, ver 2"
+    url: "https://tabs.ultimate-guitar.com/tab/flow/sign-chords-1116638"
+    kind: cifra
+  - title: "Ultimate Guitar: Sign Tab (Tuning: Standard)"
+    url: "https://tabs.ultimate-guitar.com/tab/flow/sign-tabs-939412"
+    kind: tab
 verified: true
-notes: "Ré maior, afinação padrão. A intro D–A–Bm–F♯m–G–A–Bm é igual nas duas cifras e alterna acordes maiores (D, A, G) e menores (Bm, F♯m). Bm e F♯m pedem pestana."
+notes: "Ré maior, afinação padrão. A intro D–A–Bm–F♯m–G–A–Bm é igual no U-FRET e no ChordWiki e alterna acordes maiores (D, A, G) e menores (Bm, F♯m). Bm e F♯m pedem pestana. Logo antes do refrão, o U-FRET e o Ultimate Guitar escrevem G–A–F♯m–Bm; a tab do Ultimate Guitar chama esse trecho de Refrain I e escreve a afinação padrão."

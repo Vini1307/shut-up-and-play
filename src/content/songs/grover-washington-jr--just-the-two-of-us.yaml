@@ -1,0 +1,33 @@
+titleOriginal: Just the Two of Us
+artist: Grover Washington Jr.
+genre: soul
+key: Fm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: marusa
+    section: introdução e verso (D♭7M–C7–Fm7–E♭m7–A♭7)
+    level: 7
+fromPlaylist: false
+searchTerms: [just the two of us, bill withers, grover washington]
+progression:
+  - section: introdução e verso
+    chords: [Dbmaj7, C7, Fm7, Ebm7, Ab7]
+sources:
+  - title: "Wikipedia: Just the Two of Us (in the key of F minor)"
+    url: "https://en.wikipedia.org/wiki/Just_the_Two_of_Us_(Grover_Washington_Jr._song)"
+    kind: wiki
+  - title: "Hooktheory: Just the Two of Us (F minor)"
+    url: "https://www.hooktheory.com/theorytab/view/grover-washington-jr-and-bill-withers/just-the-two-of-us"
+    kind: wiki
+  - title: "Ultimate Guitar: Just The Two Of Us Tab (Standard, capo 1, key Fm)"
+    url: "https://tabs.ultimate-guitar.com/tab/grover-washington-jr-/just-the-two-of-us-tabs-2481543"
+    kind: tab
+  - title: "Ultimate Guitar: Just The Two Of Us Chords (Standard, capo 1)"
+    url: "https://tabs.ultimate-guitar.com/tab/grover-washington-jr-/just-the-two-of-us-chords-663141"
+    kind: cifra
+  - title: "nippon.com: a progressão de Just The Two of Us (em japonês)"
+    url: "https://www.nippon.com/ja/japan-topics/g01096/"
+    kind: artigo
+verified: true
+notes: "Clássico de fora da playlist, cantado por Bill Withers e escolhido porque dá nome à progressão. Fá menor (relativa de Lá♭ maior), afinação padrão. A cifra do Ultimate Guitar usa capo 1 com desenhos de Cmaj7–B7–Em7–Dm7–G7, que soam D♭maj7–C7–Fm7–E♭m7–A♭7. O campo de tom dela diz D♭, mas a Wikipedia, o Hooktheory e a tab do mesmo site dizem Fá menor. A Wikipedia escreve C7(♭9) no lugar do C7. No refrão entra um acorde de passagem entre o Fm7 e o E♭m7, por isso o trecho daqui é a introdução e o verso."

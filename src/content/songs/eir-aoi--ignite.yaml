@@ -10,11 +10,16 @@ examples:
     level: 1
     # o Fmaj7 só vem no nível 3
     training: false
+  - conceptId: royal-road
+    section: refrão (F–G–Em–Am)
+    level: 5
 fromPlaylist: true
 searchTerms: [ignite, いぐないと, イグナイト, eir aoi, 藍井エイル, あおいえいる]
 progression:
   - section: intro
     chords: [Fmaj7, G, Em7, Am]
+  - section: refrão
+    chords: [F, G, Em, Am]
 sources:
   - title: "U-FRET: IGNITE (藍井エイル), cifra no tom original"
     url: "https://www.ufret.jp/song.php?data=17320"
@@ -22,5 +27,8 @@ sources:
   - title: "ChordWiki: IGNITE (Key: Am)"
     url: "https://ja.chordwiki.org/wiki/IGNITE"
     kind: cifra
+  - title: "Ultimate Guitar: Sword Art Online - Ignite Chords, ver 2 (Standard, key Am)"
+    url: "https://tabs.ultimate-guitar.com/tab/misc-cartoons/sword-art-online-ignite-chords-3167021"
+    kind: cifra
 verified: true
-notes: "Lá menor (relativa de Dó maior), afinação padrão. A intro Fmaj7–G–Em7–Am é igual nas duas cifras e cabe em acordes abertos (o Fmaj7 é o desenho xx3210)."
+notes: "Lá menor (relativa de Dó maior), afinação padrão. A intro Fmaj7–G–Em7–Am é igual no U-FRET e no ChordWiki e cabe em acordes abertos (o Fmaj7 é o desenho xx3210). O refrão repete a ideia: o Ultimate Guitar, que escreve a afinação padrão, mostra F–G–Em–Am, e o U-FRET põe a 7ª no F e no Em."

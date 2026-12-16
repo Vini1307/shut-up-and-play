@@ -13,6 +13,9 @@ examples:
   - conceptId: tetrades
     section: refrão (D7M–C♯7–F♯m–Bm7)
     level: 5
+  - conceptId: marusa
+    section: refrão (D7M–C♯7–F♯m), só a primeira metade da progressão
+    level: 7
 fromPlaylist: true
 searchTerms: [blue bird, ぶるーばーど, ブルーバード, いきものがかり, ikimonogakari]
 progression:
@@ -25,5 +28,8 @@ sources:
   - title: "J-Total Music: いきものがかり ブルーバード (Original Key F#m, Capo 2, Play Em)"
     url: "https://music.j-total.net/data/002i/064_ikimonogakari/027.html"
     kind: cifra
+  - title: "Ultimate Guitar: Blue Bird Chords (Standard, capo 2)"
+    url: "https://tabs.ultimate-guitar.com/tab/1479289"
+    kind: cifra
 verified: true
-notes: "Fá♯ menor (relativa de Lá maior), afinação padrão. O J-Total mostra o refrão com capo 2 em desenhos de Mi menor (Cmaj7–B7–Em–Am7), que soa igual a Dmaj7–C♯7–F♯m–Bm7. O U-FRET escreve F♯m7 no lugar do F♯m na maioria das vezes."
+notes: "Fá♯ menor (relativa de Lá maior), afinação padrão. O J-Total mostra o refrão com capo 2 em desenhos de Mi menor (Cmaj7–B7–Em–Am7), que soa igual a Dmaj7–C♯7–F♯m–Bm7. O U-FRET escreve F♯m7 no lugar do F♯m na maioria das vezes. No Ultimate Guitar, que escreve a afinação padrão, Dmaj7–C♯7–F♯m aparece na segunda metade do refrão, também com capo 2. Depois do F♯m a música segue outro caminho: da 丸サ, ela só tem a primeira metade."

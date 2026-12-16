@@ -10,8 +10,14 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: refrão (B♭maj7–C–Am7–Dm7)
     level: 1
+  - conceptId: royal-road
+    section: refrão (B♭7M–C–Am7–Dm7)
+    level: 5
 fromPlaylist: true
 searchTerms: [hotarunohikari, ほたるのひかり, hotaru no hikari, いきものがかり, ikimonogakari]
+progression:
+  - section: refrão
+    chords: [Bbmaj7, C, Am7, Dm7]
 sources:
   - title: "U-FRET: ホタルノヒカリ (いきものがかり), cifra no tom original"
     url: "https://www.ufret.jp/song.php?data=5528"
@@ -19,5 +25,8 @@ sources:
   - title: "J-Total Music: いきものがかり ホタルノヒカリ (Original Key Dm, Capo 5, Play Am)"
     url: "https://music.j-total.net/data/002i/064_ikimonogakari/041.html"
     kind: cifra
+  - title: "Ultimate Guitar: Hotaru No Hikari Chords, ver 2 (Standard, key Dm)"
+    url: "https://tabs.ultimate-guitar.com/tab/misc-cartoons/naruto-shippuden-hotaru-no-hikari-chords-3041238"
+    kind: cifra
 verified: true
-notes: "Ré menor (relativa de Fá maior), afinação padrão. O J-Total mostra a cifra com capo 5 em desenhos de Lá menor (Fmaj7–G–Em7–Am), que soa igual ao B♭maj7–C–Am7–Dm7 do U-FRET. As duas diferem só em detalhes (Dm × Dm7, C × C/B♭), por isso não há progressão copiada."
+notes: "Ré menor (relativa de Fá maior), afinação padrão. O J-Total mostra a cifra com capo 5 em desenhos de Lá menor (Fmaj7–G–Em7–Am), que soa igual ao B♭maj7–C–Am7–Dm7 do U-FRET. O Ultimate Guitar escreve a afinação padrão e mostra o refrão em tríades: B♭–C–Am–Dm. O último acorde é Dm7 no U-FRET e Dm nas outras duas."

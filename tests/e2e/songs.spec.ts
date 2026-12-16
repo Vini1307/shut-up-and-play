@@ -86,6 +86,18 @@ test.describe('página de uma música', () => {
     await expect(part.locator('ol.chords li')).toHaveCount(4);
   });
 
+  test('Just the Two of Us: fora da playlist, em Fá menor, com os 5 acordes da 丸サ', async ({ page }) => {
+    await page.goto('musicas/grover-washington-jr--just-the-two-of-us/');
+    await expect(page.locator('section[aria-labelledby="ficha"]')).toContainText(/fora da playlist/i);
+    await expect(page.locator('section[aria-labelledby="ficha"]')).toContainText('Fá menor');
+    await expect(page.locator('[data-concept="marusa"]').getByRole('link')).toHaveAttribute('href', `${BASE}conceitos/marusa/`);
+    const chords = page.locator('section[aria-labelledby="acordes-trecho"] ol.chords li');
+    await expect(chords).toHaveCount(5);
+    for (const [i, name] of ['D♭7M', 'C7', 'Fm7', 'E♭m7', 'A♭7'].entries()) {
+      await expect(chords.nth(i).getByRole('link', { name, exact: true })).toBeVisible();
+    }
+  });
+
   test('iPhone 15: tocar num acorde de "Acordes do trecho" abre o popover sem navegar', async ({ page }, info) => {
     test.skip(info.project.name !== 'iPhone 15', 'toque só no iPhone');
     await page.goto('musicas/lisa--gurenge/');

@@ -265,6 +265,8 @@ export const progressionSchema = z.object({
   summary: z.string().min(1).max(300),
   level: levelNumber,
   order: z.number().int(),
+  /** Conceito que explica a progressão: o cartão ganha o link e as músicas dele. */
+  conceptId: z.string().min(1).optional(),
 });
 
 /** Texto curto (até 400 caracteres) de uma seção da página de técnica. */

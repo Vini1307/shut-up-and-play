@@ -65,6 +65,89 @@ test.describe('campo harmônico', () => {
   });
 });
 
+test.describe('Royal Road e 丸サ', () => {
+  const card = (page: Page, id: string) => page.locator(`[data-progression="${id}"]`);
+
+  test('o cartão da Royal Road liga à explicação e às músicas; o da 丸サ põe a de fora da playlist no fim', async ({ page }) => {
+    await page.goto('campo-harmonico/');
+    const royal = card(page, 'royal-road');
+    await expect(royal.getByRole('link', { name: /^Entenda esta progressão\s*: Royal road/ })).toHaveAttribute(
+      'href',
+      `${BASE}conceitos/royal-road/`,
+    );
+    const songs = royal.getByRole('list', { name: 'Músicas:' });
+    await expect(songs.getByRole('listitem')).toHaveText([
+      /IGNITE\s+· Eir Aoi/,
+      /Sign\s+· FLOW/,
+      /ホタルノヒカリ - Hotarunohikari\s+· Ikimonogakari/,
+      /群青 - Gunjo\s+· YOASOBI/,
+    ]);
+    await expect(songs.locator('[lang="ja"]')).toHaveText(['ホタルノヒカリ', '群青']);
+    for (const link of await royal.getByRole('link').all()) {
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(card(page, 'marusa').getByRole('listitem').last()).toContainText('Just the Two of Us');
+
+    await songs.getByRole('link', { name: 'IGNITE' }).click();
+    await expect(page).toHaveURL(new RegExp(`${BASE}musicas/eir-aoi--ignite/$`));
+  });
+
+  test('cartão sem conceito não tem link nem "Músicas:"; com conceito e sem música, só o link', async ({ page }) => {
+    await page.goto('campo-harmonico/');
+    for (const id of ['ii-v-i', 'dorico-i-vii-iv']) {
+      await expect(card(page, id).getByRole('link')).toHaveText([/^Abrir no montador/]);
+      await expect(card(page, id).getByText('Músicas:')).toHaveCount(0);
+    }
+    await expect(card(page, 'rock-i-iv-v').getByRole('link', { name: /Entenda/ })).toHaveCount(1);
+    await expect(card(page, 'rock-i-iv-v').getByText('Músicas:')).toHaveCount(0);
+  });
+
+  test('os nomes em japonês têm lang="ja" nos cartões e nos conceitos', async ({ page }) => {
+    for (const [id, name] of [['royal-road', '王道進行'], ['marusa', '丸サ進行']] as const) {
+      await page.goto('campo-harmonico/');
+      await expect(card(page, id).locator('h3 [lang="ja"]')).toHaveText(name);
+      await page.goto(`conceitos/${id}/`);
+      await expect(page.locator('.body [lang="ja"]').first()).toHaveText(name);
+    }
+  });
+
+  for (const [id, chords] of [
+    ['royal-road', ['F7M', 'G7', 'Em7', 'Am7']],
+    ['marusa', ['F7M', 'E7', 'Am7', 'Gm7', 'C7']],
+  ] as const) {
+    test(`"Abrir na ferramenta" de ${id} abre o montador em Dó com ${chords.join(', ')}`, async ({ page }) => {
+      await page.goto(`conceitos/${id}/`);
+      await page.getByRole('link', { name: 'Abrir na ferramenta' }).click();
+      await expect(page.getByTestId('tom')).toHaveText('Dó maior (C)');
+      const bars = page.getByRole('list', { name: 'Compassos' }).getByRole('button', { name: /^Compasso/ });
+      // um botão por acorde: o compasso dividido tem dois
+      await expect(bars).toHaveCount(chords.length);
+      const names = await bars.evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') ?? b.textContent ?? ''));
+      expect(names.join(' ').match(/[A-G]m?7M?/g)).toEqual(chords);
+    });
+  }
+
+  test('sem rolagem lateral a 320 px e sem erro no console', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const route of [
+      'conceitos/royal-road/',
+      'conceitos/marusa/',
+      'campo-harmonico/',
+      'musicas/grover-washington-jr--just-the-two-of-us/',
+    ]) {
+      await page.goto(route);
+      await expect(page.locator('[popover]').first()).toBeAttached();
+      await page.evaluate(() => document.fonts.ready);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(over, route).toBeLessThanOrEqual(0);
+      const cut = await page.locator('.body table').evaluateAll((ts) => ts.filter((t) => t.scrollWidth > t.clientWidth).length);
+      expect(cut, `${route}: tabela cortada`).toBe(0);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('transpositor', () => {
   test('?acordes=G D Em C&semitons=2 mostra A E F♯m D e o capotraste na casa 2', async ({ page }) => {
     await page.goto('transpositor/?acordes=G%20D%20Em%20C&semitons=2');

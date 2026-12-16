@@ -6,11 +6,14 @@ import {
   INTERVALS,
   SCALE_TYPES,
   TUNING_IDS,
+  chordSymbol,
+  degreeToChord,
   generateVoicings,
   keyTonics,
   keySlug,
   parseKeySlug,
   parseNote,
+  relativeKey,
   scaleNotes,
   scaleShapes,
   toPitchClass,
@@ -910,5 +913,93 @@ describe('integridade do conteúdo', () => {
     expect(sum('royal-road')).toContain('王道進行');
     expect(sum('marusa')).toContain('丸サ進行');
     expect(sum('marusa')).toContain('Just the Two of Us');
+  });
+
+  it('conceptId de progressão existe e não é de nível mais alto que o dela', () => {
+    const linked = Object.fromEntries(progressions.flatMap(({ id, data }) => (data.conceptId ? [[id, data.conceptId]] : [])));
+    expect(linked).toEqual({
+      'blues-12': 'blues-12-compassos',
+      marusa: 'marusa',
+      'pop-i-v-vi-iv': 'i-v-vi-iv',
+      'rock-i-iv-v': 'i-iv-v',
+      'royal-road': 'royal-road',
+    });
+    const levelOf = new Map(concepts.map((c) => [c.id, (c.data as any).level as number]));
+    const bad = progressions.filter(({ data }) => data.conceptId && (levelOf.get(data.conceptId) ?? Infinity) > data.level);
+    expect(bad.map((p) => p.id)).toEqual([]);
+  });
+
+  it.each([
+    ['royal-road', 5, 'campo-harmonico?tom=do&modo=maior&p=IV7M-V7-iii7-vi7&bpm=70'],
+    ['marusa', 7, 'campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7_v7-I7&bpm=80'],
+  ])('conceito %s é do nível %i e abre a mesma progressão do cartão', (id, level, tool) => {
+    expect(concepts.find((c) => c.id === id)?.data).toMatchObject({ kind: 'progressao', level, tool });
+    const card = progressions.find((p) => p.id === id)!.data;
+    expect(card.level).toBe(level);
+    expect(new URLSearchParams(tool.split('?')[1]).get('p')).toBe(card.bars.join('-'));
+  });
+
+  /** Os acordes são esses graus no tom maior da música (ou na relativa maior), com a grafia certa? */
+  const matchesDegrees = (key: string, chords: string[], degrees: string[][]) => {
+    const minor = key.endsWith('m');
+    const tonic = parseNote(minor ? key.slice(0, -1) : key)!;
+    const major = minor ? relativeKey({ tonic, mode: 'menor' }).tonic : tonic;
+    return (
+      chords.length === degrees.length &&
+      chords.every((c, i) => degrees[i]!.some((d) => JSON.stringify(degreeToChord(d, major, 'maior')) === JSON.stringify(parseChordSymbol(c))))
+    );
+  };
+  const songsTeaching = (conceptId: string) =>
+    songs
+      .filter(({ data }) => data.examples.some((e: any) => e.conceptId === conceptId))
+      .map(({ file, data }) => ({
+        id: file.replace(/\.yaml$/, ''),
+        key: data.key as string,
+        parts: (data.progression ?? []).map((p: any) => p.chords) as string[][],
+      }));
+
+  it('Royal Road: cada música tem um trecho IV–V–iii–vi no próprio tom', () => {
+    const list = songsTeaching('royal-road');
+    expect(list.map((s) => s.id)).toEqual(['eir-aoi--ignite', 'flow--sign', 'ikimonogakari--hotarunohikari', 'yoasobi--gunjo']);
+    const royal = [['IV', 'IV7M'], ['V', 'V7'], ['iii', 'iii7'], ['vi', 'vi7']];
+    const bad = list.filter(({ key, parts }) => !parts.some((p) => matchesDegrees(key, p, royal)));
+    expect(bad.map((s) => s.id)).toEqual([]);
+  });
+
+  it('丸サ: cada música tem um trecho IV7M–III7–vi, e Just the Two of Us tem os 5 acordes', () => {
+    const list = songsTeaching('marusa');
+    expect(list.map((s) => s.id)).toEqual([
+      'grover-washington-jr--just-the-two-of-us',
+      'ikimonogakari--blue-bird',
+      'taeko-onuki--4-00-am',
+    ]);
+    const half = [['IV7M'], ['III7'], ['vi', 'vi7']];
+    const bad = list.filter(({ key, parts }) => !parts.some((p) => matchesDegrees(key, p.slice(0, 3), half)));
+    expect(bad.map((s) => s.id)).toEqual([]);
+    const { key, parts } = list[0]!;
+    expect(matchesDegrees(key, parts[0]!, [['IV7M'], ['III7'], ['vi7'], ['v7'], ['I7']])).toBe(true);
+  });
+
+  it('os acordes dos textos de Royal Road e 丸サ são os graus nos tons citados', () => {
+    const inTone = (key: string, degrees: string[]) =>
+      degrees.map((d) => {
+        const { root, quality } = degreeToChord(d, parseNote(key)!, 'maior')!;
+        return chordSymbol(root, quality);
+      });
+    const cited = (id: string) =>
+      new Set(
+        [...conceptBodies.find((c) => c.id === id)!.body.matchAll(/<Acorde s="([^"]*)"/g)].map((m) => {
+          const { root, quality } = parseChordSymbol(m[1]!)!;
+          return chordSymbol(root, quality);
+        }),
+      );
+    const royal = ['IV7M', 'V7', 'iii7', 'vi7'];
+    expect([...cited('royal-road')]).toEqual(
+      expect.arrayContaining([...inTone('C', ['I', 'IV', 'V', 'iii', 'vi', ...royal]), ...inTone('D', royal)]),
+    );
+    const marusa = ['IV7M', 'III7', 'vi7', 'v7', 'I7'];
+    expect([...cited('marusa')]).toEqual(
+      expect.arrayContaining([...inTone('C', [...marusa, 'iii7']), ...inTone('Ab', marusa)]),
+    );
   });
 });

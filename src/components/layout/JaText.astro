@@ -1,0 +1,10 @@
+---
+// Texto com kana ou kanji no meio: só esses trechos ganham lang="ja".
+import { splitJapaneseRuns } from '../../lib/songs';
+
+interface Props {
+  text: string;
+}
+---
+
+{splitJapaneseRuns(Astro.props.text).map((r) => (r.ja ? <span lang="ja">{r.text}</span> : r.text))}

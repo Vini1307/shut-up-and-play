@@ -7,7 +7,9 @@ import {
   songDisplayTitle,
   searchLinks,
   songSearchLinks,
+  songsForConcept,
   songsWithQuality,
+  splitJapaneseRuns,
   type SongData,
 } from '../../../src/lib/songs';
 
@@ -150,5 +152,54 @@ describe('songsWithQuality', () => {
     const parts = [{ section: 'verso', chords: ['Am7'] }];
     const list = [entry('z', parts, { artist: 'Zé' }), entry('e', parts, { artist: 'Érica' }), entry('f', parts, { artist: 'Fábio' })];
     expect(ids(songsWithQuality(list, 'm7'))).toEqual(['e', 'f', 'z']);
+  });
+});
+
+describe('songsForConcept', () => {
+  const entry = (id: string, over: Record<string, unknown> = {}) => ({
+    id,
+    data: song({
+      titleOriginal: id,
+      verified: true,
+      examples: [{ conceptId: 'royal-road', section: 'refrão', level: 5 }],
+      sources: [
+        { title: 'A', url: 'https://a.example/x', kind: 'tab' },
+        { title: 'B', url: 'https://b.example/y', kind: 'cifra' },
+      ],
+      ...over,
+    }),
+  });
+  const ids = (list: { id: string }[]) => list.map((x) => x.id);
+
+  it('da playlist primeiro, depois por artista em pt-BR', () => {
+    const list = [
+      entry('fora', { artist: 'Abc', fromPlaylist: false }),
+      entry('z', { artist: 'Zé' }),
+      entry('e', { artist: 'Érica' }),
+      entry('f', { artist: 'Fábio' }),
+    ];
+    expect(ids(songsForConcept(list, 'royal-road'))).toEqual(['e', 'f', 'z', 'fora']);
+  });
+
+  it('ignora rascunho e música de outro conceito', () => {
+    const list = [
+      entry('rascunho', { verified: false }),
+      entry('outro', { examples: [{ conceptId: 'marusa', section: 'verso', level: 7 }] }),
+    ];
+    expect(songsForConcept(list, 'royal-road')).toEqual([]);
+  });
+});
+
+describe('splitJapaneseRuns', () => {
+  it('separa cada trecho em kana ou kanji do resto do texto', () => {
+    expect(splitJapaneseRuns('A 丸サ進行 (marusa shinkō) é')).toEqual([
+      { text: 'A ', ja: false },
+      { text: '丸サ進行', ja: true },
+      { text: ' (marusa shinkō) é', ja: false },
+    ]);
+  });
+  it('texto sem japonês sai inteiro; só japonês também', () => {
+    expect(splitJapaneseRuns('Blues')).toEqual([{ text: 'Blues', ja: false }]);
+    expect(splitJapaneseRuns('群青')).toEqual([{ text: '群青', ja: true }]);
   });
 });

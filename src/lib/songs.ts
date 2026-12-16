@@ -38,6 +38,14 @@ export function splitJapaneseTitle(title: string): { ja: string | null; rest: st
   return cut < 0 ? { ja: title, rest: '' } : { ja: title.slice(0, cut), rest: title.slice(cut) };
 }
 
+/** Corta um texto em trechos, para pôr `lang="ja"` só nos que têm kana ou kanji. */
+export function splitJapaneseRuns(text: string): { text: string; ja: boolean }[] {
+  return text
+    .split(/([぀-ヿ㐀-鿿]+)/)
+    .filter((part) => part !== '')
+    .map((part) => ({ text: part, ja: JAPANESE.test(part) }));
+}
+
 const REPO_ISSUES = 'https://github.com/Vini1307/shut-up-and-play/issues/new';
 
 /** Formulário "Sugerir música". */
@@ -90,6 +98,21 @@ export function songsWithQuality(
       return part ? [{ id, song: data, section: part.section }] : [];
     })
     .sort((a, b) => a.song.artist.localeCompare(b.song.artist, 'pt-BR'));
+}
+
+/** Músicas verificadas com um exemplo do conceito: as da playlist primeiro, depois por artista. */
+export function songsForConcept(
+  songs: { id: string; data: SongData }[],
+  conceptId: string,
+): { id: string; song: SongData }[] {
+  return songs
+    .filter(({ data }) => data.verified && data.examples.some((e) => e.conceptId === conceptId))
+    .map(({ id, data }) => ({ id, song: data }))
+    .sort(
+      (a, b) =>
+        Number(b.song.fromPlaylist) - Number(a.song.fromPlaylist) ||
+        a.song.artist.localeCompare(b.song.artist, 'pt-BR'),
+    );
 }
 
 /** Dificuldade 1–5 a partir do menor nível dos exemplos. */

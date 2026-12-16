@@ -10,8 +10,14 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: abertura (E♭–D–Gm)
     level: 1
+  - conceptId: royal-road
+    section: primeira frase do refrão (E♭–F–Dm–Gm)
+    level: 5
 fromPlaylist: true
 searchTerms: [gunjo, gunjou, ぐんじょう, yoasobi, よあそび, ayase]
+progression:
+  - section: primeira frase do refrão
+    chords: [Eb, F, Dm, Gm]
 sources:
   - title: "U-FRET: 群青 (YOASOBI), cifra no tom original"
     url: "https://www.ufret.jp/song.php?data=69002"
@@ -22,5 +28,8 @@ sources:
   - title: "Hooktheory: Gunjou by YOASOBI (key: B♭ Major em todas as seções)"
     url: "https://www.hooktheory.com/theorytab/view/yoasobi/gunjou"
     kind: wiki
+  - title: "Ultimate Guitar: Gunjou Ultramarine Chords (Standard, capo 3)"
+    url: "https://tabs.ultimate-guitar.com/tab/3474764"
+    kind: cifra
 verified: true
-notes: "Si♭ maior, afinação padrão: o ChordWiki escreve Key: B♭ e o Hooktheory, B♭ Major; o último refrão sobe meio tom (Si maior), como marca o ChordWiki. O U-FRET escreve E♭ como D♯ e B♭ como A♯. Na abertura, as duas fontes passam por E♭, D e Gm (o ChordWiki escreve E♭maj7 e D7)."
+notes: "Si♭ maior, afinação padrão: o ChordWiki escreve Key: B♭ e o Hooktheory, B♭ Major; o último refrão sobe meio tom (Si maior), como marca o ChordWiki. O U-FRET escreve E♭ como D♯ e B♭ como A♯. Na abertura, as duas fontes passam por E♭, D e Gm (o ChordWiki escreve E♭maj7 e D7). No refrão, só a primeira frase é Royal Road: nas seguintes, o Dm vira D ou D7. Entre o F e o Dm há um acorde de passagem, que ficou de fora: E♭ no U-FRET e F7/E♭ no Hooktheory. O Hooktheory escreve E♭maj7, F7 e Dm7; o U-FRET e o Ultimate Guitar mostram tríades. O Ultimate Guitar usa capo 3 com desenhos de C, D, Bm e Em, que soam E♭, F, Dm e Gm."

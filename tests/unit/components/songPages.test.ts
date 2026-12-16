@@ -170,9 +170,9 @@ describe('easyNote', () => {
       easyNote({ capo: 0, shapes: ['F', 'B♭', 'Bm'], original: ['F', 'Bb', 'Bm'], changed: false, easyCount: 0 }),
     ).toBe('Não achamos versão mais fácil: o F, o B♭ e o Bm continuam com pestana.');
   });
-  it('IGNITE: só o Em7 muda; o Fmaj7 aberto fica', () => {
+  it('IGNITE: só o Em7 muda; o Fmaj7 aberto fica, e o F do refrão tem pestana', () => {
     const s = songPageSections(loadSong('eir-aoi--ignite'));
-    expect(easyNote(s.easy!)).toBe('Simplificamos Em7 → Em. Soa parecido, não igual.');
+    expect(easyNote(s.easy!)).toBe('Simplificamos Em7 → Em, mas o F continua com pestana. Soa parecido, não igual.');
   });
   it('FLOW Sign: capotraste, mas o Bm continua com pestana', () => {
     const s = songPageSections(loadSong('flow--sign'));
