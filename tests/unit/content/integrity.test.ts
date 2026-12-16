@@ -383,6 +383,9 @@ describe('integridade do conteúdo', () => {
     expect(voicing('D', 'maior', 3)?.frets).toEqual([null, 5, 7, 7, 7, 5]);
     expect(voicing('C', 'maior', 5)?.frets).toEqual([null, 3, 5, 5, 5, 3]);
     expect(voicing('B', 'menor', 1)?.frets).toEqual([null, 2, 4, 4, 3, 2]);
+    // o texto diz que o site não mostra o Em com pestana na casa 7
+    const em = generateVoicings(parseNote('E')!, 'menor', getTuning('padrao')!).map((v) => v.frets);
+    expect(em).not.toContainEqual([null, 7, 9, 9, 8, 7]);
   });
 
   it('related de conceito aponta para conceitos existentes', () => {
