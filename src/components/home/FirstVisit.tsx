@@ -132,9 +132,14 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
           </a>
         </>
       )}
-      <a className={styles.training} href={url('/treino/')}>
-        Treino de hoje
-      </a>
+      <div className={styles.practice}>
+        <a className={styles.training} href={url('/treino/')}>
+          Treino de hoje
+        </a>
+        <a className={styles.cardLink} href={url('/diario/')}>
+          Diário de treino
+        </a>
+      </div>
     </section>
   );
 }

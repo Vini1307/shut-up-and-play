@@ -2,7 +2,7 @@
 import { blockDrill, blockSong, type Block, type BlockKind, type TrainingLevel } from '../../lib/training';
 import { TRACK_LABELS, type Criterion } from '../../lib/trailProgress';
 
-const BLOCK_LABELS: Record<BlockKind, string> = {
+export const BLOCK_LABELS: Record<BlockKind, string> = {
   aquecimento: 'Aquecimento',
   acordes: TRACK_LABELS['acordes-ritmo'],
   tecnica: 'Técnica',

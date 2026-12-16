@@ -13,6 +13,8 @@ export interface Drill {
   how: string;
   /** Query do metrônomo, sem `?` e com `bpm` (`bpm=80&sub=2&swing=67`). Sem ela, não há metrônomo. */
   metronome?: string | undefined;
+  /** BPM que o critério do nível pede deste mesmo exercício; a linha de meta do diário. */
+  targetBpm?: number | undefined;
   tool?: { label: string; tool: string } | undefined;
   conceptId: string;
 }

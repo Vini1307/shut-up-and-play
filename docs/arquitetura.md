@@ -52,6 +52,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
 │  │  ├─ circle/                  CircleOfFifths.tsx (o SVG) e CircleTool.tsx (estado e painel)
 │  │  ├─ training/                TrainingTool (telas), TrainingSetup, TrainingRun (timer e metrônomo), TrainingSummary
+│  │  ├─ diary/                   Diary (a página), BpmChart (o SVG) e NoteEditor (também no fim do treino)
 │  │  ├─ trail/                   CriterionCheck, LevelProgress, TrailDone, Quiz, TabSnippet, ProgressBackup (salvar e restaurar)
 │  │  ├─ settings/                SettingsSheet, ThemeSwitcher, LeftyToggle
 │  │  └─ layout/                  BaseLayout.astro, ThemeScript.astro, BottomNav.astro
@@ -64,6 +65,8 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ lib/url.ts                  helper de link com base path
 │  ├─ lib/training.ts             treino de hoje: monta os blocos e conduz a sessão (puro)
 │  ├─ lib/trainingSongs.ts        treino de hoje: músicas que dá para tocar em cada nível (build)
+│  ├─ lib/diary.ts                diário: pontos de BPM e notas, com os limites (puro)
+│  ├─ lib/diaryView.ts            diário na tela: datas, séries, escalas do gráfico e lista de dias (puro)
 │  ├─ lib/backup.ts               arquivo de progresso: monta, confere e resume (puro)
 │  ├─ lib/circleParams.ts         `tom` e `modo` do ciclo das quintas na URL
 │  └─ pages/                      rotas (seção 5)
@@ -188,7 +191,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
 | `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/` (estado na URL, ex.: `?tom=la&modo=menor`; Dó maior é o padrão e fica sem query), `/transpositor/` | — | V1 |
 | `/treino/` | Treino de hoje: 15, 30 ou 60 min montados pelo progresso salvo, com timer e metrônomo. O estado fica só no navegador, não na URL. Durante o treino, a ilha põe `data-training` no `<html>` e a página mostra só o bloco | V1 |
-| `/diario/` | — | V2 |
+| `/diario/` | Diário de treino: resumo, gráfico de BPM de um exercício por vez, dias e notas. Tudo sai do navegador; nada na URL | V2 |
 
 Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, `mi` E, `fa` F, `fa-sustenido` F♯, `sol` G, `la-bemol` A♭, `la` A, `si-bemol` B♭, `si` B. Uma grafia canônica por raiz (a mais usada na guitarra). A grafia de cada nota dentro do acorde segue a regra de enarmonia da seção 3.
 
@@ -198,13 +201,14 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 |---|---|---|
 | `$theme` | `sup:theme` | `'sg-cherry'` (padrão) e os outros 5 IDs. Chave separada porque o script inline do `<head>` lê só ela |
 | `$settings` | `sup:settings:v1` | `{ leftHanded: false, reducedMotion: 'system' \| 'on' \| 'off', fontScale: 1 \| 1.125 \| 1.25, accidentals: 'auto', labelMode: 'dedos' \| 'notas' \| 'graus', tuning: 'padrao' }` |
-| `$progress` | `sup:progress:v1` | `{ criteria: Record<criterionId, string[] /* datas ISO */>, quizzes: Record<criterionId, number[]>, lastVisited?: { path, title, at } }` (MVP); diário no V2 |
+| `$progress` | `sup:progress:v1` | `{ criteria: Record<criterionId, string[] /* datas ISO */>, quizzes: Record<criterionId, number[]>, lastVisited?: { path, title, at } }` |
 | `$training` | `sup:training:v1` | `{ session: Session \| null, history: { date, minutes, blocks }[] /* 1 por dia, 400 dias */, bpm: Record<drillId, number> }`. É a única cópia da sessão: se outra aba encerra ou troca o treino, a ilha acompanha e não grava de volta |
+| `$diary` | `sup:diary:v1` | `{ bpm: { date, drillId, bpm }[] /* 1 por dia e exercício, 400 dias */, notes: Record<data, string> /* texto puro, até 500 caracteres */ }`. O BPM entra depois de 30 s seguidos com o timer andando e o metrônomo ligado nele |
 
 - Toda leitura passa por `readJSON(key, schema, fallback)`, com **try/catch e validação Zod**. Se o `localStorage` estiver bloqueado (aba anônima do Safari), corrompido ou numa versão antiga, o site usa o padrão e não quebra.
 - O `:v1` no nome permite migrar depois.
-- As 4 chaves acompanham as outras abas e o botão Voltar (`syncStore`, em `persist.ts`): o valor é relido, nunca gravado de volta. O `ThemeScript` reaplica tema e ajustes no `<html>` nos mesmos casos.
-- **Salvar e restaurar** (seção "Seu progresso" de `/trilha/#progresso`): o arquivo `shut-up-and-play-AAAA-MM-DD.json` leva `{ app, version: 1, exportedAt, theme, settings, progress, training }`, sem a sessão em andamento. `readBackup` recusa arquivo de outro app, com a estrutura quebrada ou de versão futura. `restoreBackup` só roda depois da confirmação e grava as 4 chaves ou nenhuma.
+- As 5 chaves acompanham as outras abas e o botão Voltar (`syncStore`, em `persist.ts`): o valor é relido, nunca gravado de volta. O `ThemeScript` reaplica tema e ajustes no `<html>` nos mesmos casos.
+- **Salvar e restaurar** (seção "Seu progresso" de `/trilha/#progresso`): o arquivo `shut-up-and-play-AAAA-MM-DD.json` leva `{ app, version: 1, exportedAt, theme, settings, progress, training, diary? }`, sem a sessão em andamento. Arquivo antigo, sem `diary`, não mexe no diário daqui. `readBackup` recusa arquivo de outro app, com a estrutura quebrada ou de versão futura. `restoreBackup` só roda depois da confirmação e grava todas as chaves ou nenhuma.
 - "Primeira visita" = não existe nenhuma chave `sup:*`.
 
 ## 7. Temas, fontes e acessibilidade
@@ -212,10 +216,17 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - `src/design/themes.ts` guarda os 6 temas (valores da tabela do PROMPT). Um componente Astro gera o CSS `[data-theme="…"] { --bg: … }`. **O mesmo arquivo alimenta o teste de contraste WCAG AA** (≥ 4,5:1 em text/bg, text/surface, muted/bg, on-primary/primary).
 - `ThemeScript.astro`: script inline no `<head>`, antes de qualquer CSS, que lê `sup:theme` e põe `data-theme` no `<html>` (com try/catch). Reaplicado em `astro:before-swap`.
 - Canhoto: atributo `data-lefty` no `<html>` (aplicado pelo mesmo script) **e** prop do `Fretboard`. A ilustração da home espelha com CSS (`transform: scaleX(-1)`) via `data-lefty`.
-- **Ilhas leem as preferências por `useSettings()`** (`src/components/settings/useSettings.ts`), nunca por `useStore($settings)`: o HTML do servidor sai com os padrões, e hidratar já com as salvas dá erro #418 ou deixa o desenho antigo sem avisar (canhoto). Um teste confere. `$progress` e `$training` só aparecem em ilhas `client:only` ou depois de um clique.
+- **Ilhas leem as preferências por `useSettings()`** (`src/components/settings/useSettings.ts`), nunca por `useStore($settings)`: o HTML do servidor sai com os padrões, e hidratar já com as salvas dá erro #418 ou deixa o desenho antigo sem avisar (canhoto). Um teste confere. `$progress`, `$training` e `$diary` só aparecem em ilhas `client:only` ou depois de um clique.
 - Reduzir animações: `prefers-reduced-motion` **ou** `$settings.reducedMotion === 'on'` → atributo `data-reduced-motion` no `<html>`; CSS e JS consultam só esse atributo.
 - Tamanho de fonte: `--font-scale` no `<html>`.
 - Tônica marcada com **cor e forma** (quadrado arredondado × círculo).
+
+### 7.1 Gráfico de BPM (`BpmChart`)
+
+- SVG próprio, sem biblioteca. Eixo de tempo proporcional às datas; a linha para quando passam mais de 14 dias sem o exercício, para não inventar progresso. Eixo de BPM com no máximo 6 números redondos e pelo menos 20 BPM de altura.
+- **Meta:** `targetBpm` do exercício em `levels/*.yaml`, só quando o exercício é o próprio pedido do critério do nível. Preparação, parte do critério ou dúvida: sem meta. O teste de integridade confere o número no texto do critério e a lista inteira.
+- Cores: linha e pontos em `--text`, meta em `--muted`. `--primary` só preenche o ponto escolhido, que tem contorno em `--text`: no SG Cherry ele dá 2,8:1 sobre `--surface`.
+- O desenho é um `role="slider"` (setas, Home, End, ponteiro e toque escolhem o dia). O resumo em texto e a tabela dizem o mesmo sem ele.
 
 ## 8. Áudio
 
@@ -252,7 +263,7 @@ A pessoa toca a progressão com gestos, pela câmera. Partes: `src/maestro/` (le
 
 ## 10. Fora desta etapa (decidido para depois)
 - Samples reais de guitarra (bloqueado pela licença).
-- PWA, diário, alphaTab, Giscus, contas: conforme o Roadmap do PROMPT.
+- PWA, alphaTab, Giscus, contas: conforme o Roadmap do PROMPT.
 - Importação completa das playlists: o script `import-playlists.ts` gera rascunhos com `verified: false`; cada música é verificada e publicada nas etapas de conteúdo (Músicas, no MVP).
 
 ## Adendo (11/12/2026): ideias aprovadas depois do plano

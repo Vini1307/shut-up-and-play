@@ -1,0 +1,89 @@
+---
+// Diário de treino: a ilha é client:only (tudo sai do que está salvo no navegador). Só os nomes, os
+// níveis e as metas dos exercícios vão para o cliente.
+import { getCollection } from 'astro:content';
+import ToolPage from '../../components/layout/ToolPage.astro';
+// O Astro não inclui no build o CSS dos componentes aninhados numa ilha client:only.
+import '../../components/diary/BpmChart.module.css';
+import '../../components/diary/NoteEditor.module.css';
+import { Diary } from '../../components/diary/Diary';
+import { diaryDrills } from '../../lib/diaryView';
+import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
+
+const published = new Set<number>(PUBLISHED_LEVELS);
+const drills = diaryDrills(
+  (await getCollection('levels', (l) => published.has(l.data.level))).map(({ data }) => ({
+    level: data.level,
+    ...data.training,
+  })),
+);
+---
+
+<ToolPage
+  title="Diário de treino"
+  fullTitle="Diário de treino de guitarra com gráfico de BPM | Shut Up & Play"
+  description="Veja seus dias de treino de guitarra, o BPM de cada exercício num gráfico e as suas notas. Sem cadastro: tudo fica salvo só no seu navegador."
+  heading="Diário de treino"
+  lead="Seus dias de treino, o BPM de cada exercício e as suas notas."
+  current="diario"
+>
+  <div class="island">
+    <Diary client:only="react" drills={drills} />
+  </div>
+  <noscript>
+    <p>O diário precisa de JavaScript para ler o que está salvo no seu navegador.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>No Treino de hoje, ligue o metrônomo do exercício e toque.</li>
+        <li>Com 30 segundos seguidos no mesmo BPM, ele entra no diário. Vale o último BPM do dia.</li>
+        <li>No fim, escreva uma nota curta: o que saiu e o que travou.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Escreva a nota para você ler amanhã. "Troca de Em para G trava no dedo 3" ajuda mais que "treino bom": já diz
+        por onde começar.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <p>
+        BPM é o número de batidas por minuto. O gráfico quase nunca sobe reto: alguns dias rendem menos, e descer o BPM
+        para tocar limpo faz parte do treino.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>Subir o BPM só para a linha subir. Se a nota sai suja, o número é maior, mas você não toca melhor.</p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a class="tap" href={url('/treino/')}>Treino de hoje</a></li>
+        <li><a class="tap" href={url('/trilha/')}>Trilha de estudo</a></li>
+        <li><a class="tap" href={url('/metronomo/')}>Metrônomo</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<style>
+  /* espaço da ilha (só existe no cliente): evita que os textos saltem quando ela monta */
+  .island:has(:global(astro-island[ssr])) {
+    min-height: 34rem;
+  }
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

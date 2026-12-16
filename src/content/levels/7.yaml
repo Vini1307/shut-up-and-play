@@ -75,6 +75,7 @@ training:
       goal: "Marusa em Dó: F7M – E7 – Am7 Gm7 – C7"
       how: "São 4 compassos. O terceiro se divide: dois tempos de Am7 e dois de Gm7. Use o F7M pequeno, do nível 3. No Gm7, faça pestana na casa 3 e ponha o dedo 3 na casa 5 da corda 5. No C7, faça o C aberto e ponha o dedo 4 na casa 3 da corda 3. O montador mostra outros desenhos de F7M e Gm7: fique com estes. Antes, treine só a troca de Am7 para Gm7."
       metronome: bpm=80
+      targetBpm: 80
       tool:
         label: Abrir a marusa em Dó
         tool: campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7_v7-I7&bpm=80
@@ -83,6 +84,7 @@ training:
       goal: "Acorde Em em 7/4, contando até 7"
       how: "Faça o Em com os dedos 1 e 2 na casa 2 das cordas 5 e 4. Conte de 1 a 7 em voz alta. Toque só no tempo 1 por 4 compassos. Depois toque nos 7 tempos, para baixo, com mais força no 1 e no 5. Depois do 7 vem o 1, sem pausa."
       metronome: bpm=80&compasso=7-4
+      targetBpm: 80
       conceptId: compassos-7-4-e-7-8
     - id: n7-acordes-emprestado
       goal: "Acorde emprestado: C – F – Fm – C"

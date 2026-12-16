@@ -63,6 +63,7 @@ training:
       goal: "Shuffle de 12 compassos em Lá"
       how: "Siga a forma: A5 (compassos 1 a 4), D5 (5 e 6), A5 (7 e 8), E5, D5, A5 e E5. No riff 5–6 em A5, toque a corda 5 solta junto com a corda 4, duas colcheias na casa 2 e duas na casa 4; faça o mesmo em D5 com as cordas 4 e 3, e em E5 com as cordas 6 e 5."
       metronome: bpm=80&sub=2&swing=67
+      targetBpm: 80
       tool:
         label: Ver os 12 compassos em Lá
         tool: blues?tom=la&acordes=power
@@ -71,6 +72,7 @@ training:
       goal: "Trocar E5 → A5 → G5 → D5"
       how: "Toque 4 batidas em cada power chord, uma por clique, e faça 4 voltas sem parar. E5 e A5 usam corda solta; G5 sai da casa 3 da corda 6, e D5, da casa 5 da corda 5."
       metronome: bpm=80
+      targetBpm: 80
       tool:
         label: Ver o desenho de E5
         tool: acordes/mi/5
@@ -80,6 +82,7 @@ training:
       goal: "Palm mute na corda 6, só para baixo"
       how: "Encoste a lateral da mão da palheta onde as cordas saem da ponte e toque a corda 6 solta em colcheias. Suba aos poucos até a meta, 1 minuto sem parar a 100 BPM; se o braço travar, baixe o BPM."
       metronome: bpm=70&sub=2
+      targetBpm: 100
       tool:
         label: Ver a técnica de palm mute
         tool: tecnicas/palm-mute

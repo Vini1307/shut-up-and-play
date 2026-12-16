@@ -22,7 +22,11 @@ export function saveBpmPoint(p: BpmPoint): void {
   $diary.set(recordBpm(latest(), p));
 }
 
-/** Guarda a nota do dia; texto vazio apaga. */
-export function saveNote(date: string, text: string): void {
+/**
+ * Guarda a nota do dia; texto vazio apaga. `false` se o navegador não gravou (cheio ou bloqueado):
+ * a nota vale só enquanto a página está aberta.
+ */
+export function saveNote(date: string, text: string): boolean {
   $diary.set(setNote(latest(), date, text));
+  return readDiary().notes[date] === $diary.get().notes[date];
 }

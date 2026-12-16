@@ -1,0 +1,241 @@
+/* Diário de treino. Texto só em --text/--muted sobre --bg/--surface (contraste AA). */
+.diary,
+.diary section {
+  display: grid;
+  /* sem isto a coluna cresce até o maior conteúdo (o nome no seletor) e a página rola para o lado */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.diary {
+  gap: var(--space-7);
+  color: var(--text);
+}
+.diary section {
+  justify-items: start;
+  gap: var(--space-4);
+}
+.diary section > * {
+  min-width: 0;
+}
+
+.diary h3 {
+  font-size: var(--step-3);
+  scroll-margin-top: var(--space-4);
+}
+
+.empty,
+.card {
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.empty {
+  max-width: 44rem;
+}
+@media (min-width: 48rem) {
+  .empty,
+  .card {
+    padding: var(--space-5);
+  }
+}
+
+.start,
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+.start {
+  min-height: calc(var(--tap) + var(--space-2));
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 800;
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .start:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
+}
+
+/* ---------- resumo ---------- */
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* ---------- BPM ---------- */
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 34rem;
+}
+.picker label {
+  font-weight: 600;
+}
+.picker select {
+  width: 100%;
+  min-height: var(--tap);
+  /* o seletor nativo do Safari ignora min-height; a seta é desenhada com dois degradês */
+  appearance: none;
+  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-3);
+  border: 1.5px solid var(--muted);
+  border-radius: var(--radius-m);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--text) 50%) right 1.125rem center / 0.4rem 0.4rem no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--text) 50%) right 0.75rem center / 0.4rem 0.4rem no-repeat,
+    var(--surface);
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  max-width: 64rem;
+}
+.summary {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+.big {
+  font-family: var(--font-display);
+  font-size: var(--step-5);
+  font-weight: 800;
+  line-height: 1;
+}
+.hint {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: var(--tap);
+  font-weight: 600;
+  cursor: pointer;
+}
+.details summary::before {
+  content: '▸';
+  font-size: 1.25em;
+}
+.details[open] summary::before {
+  content: '▾';
+}
+.details summary::-webkit-details-marker {
+  display: none;
+}
+/* 400 dias cabem numa caixa, sem esticar a página */
+.scroll {
+  max-width: 24rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.scroll :is(th, td) {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  text-align: left;
+}
+.scroll :is(th, td):last-child {
+  text-align: right;
+}
+.scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+/* ---------- dias ---------- */
+.days {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 44rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-strong);
+}
+.day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  max-width: none;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+.day h4 {
+  width: fit-content;
+}
+.day h4:focus:not(:focus-visible),
+.message:focus:not(:focus-visible) {
+  outline: none;
+}
+.blocks {
+  color: var(--muted);
+}
+.blocks::before {
+  content: ' · ';
+}
+.bpms {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.level {
+  color: var(--muted);
+}
+.note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--muted);
+  font-weight: 600;
+}
+
+.button {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--text);
+  }
+}

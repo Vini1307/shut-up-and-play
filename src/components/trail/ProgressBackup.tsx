@@ -149,6 +149,7 @@ function Preview({ backup, onReplace, onCancel }: { backup: Backup; onReplace: (
   const progress = useStore($progress);
   const training = useStore($training);
   const diary = useStore($diary);
+  const hasDiary = diary.bpm.length > 0 || Object.keys(diary.notes).length > 0;
   const box = useRef<HTMLDivElement>(null);
   const title = useId();
 
@@ -164,15 +165,18 @@ function Preview({ backup, onReplace, onCancel }: { backup: Backup; onReplace: (
       <p className={styles.counts}>O arquivo tem {describe(backupSummary(backup))}.</p>
       <p className={styles.counts}>Aqui você tem {describe(backupSummary({ progress, training }))}.</p>
       {backup.diary ? (
-        <p className={styles.counts}>Diário do arquivo: {describeDiary(backupSummary(backup).diary!)}.</p>
+        <p className={styles.counts}>No diário do arquivo: {describeDiary(backupSummary(backup).diary!)}.</p>
       ) : (
-        <p>Este arquivo não tem diário: o seu diário daqui fica como está.</p>
+        hasDiary && <p>Este arquivo não tem diário de treino. O daqui fica como está.</p>
       )}
-      {(backup.diary || diary.bpm.length > 0 || Object.keys(diary.notes).length > 0) && (
-        <p className={styles.counts}>Diário daqui: {describeDiary(backupSummary({ progress, training, diary }).diary!)}.</p>
+      {(backup.diary || hasDiary) && (
+        <p className={styles.counts}>No diário daqui: {describeDiary(backupSummary({ progress, training, diary }).diary!)}.</p>
       )}
       <p>
-        O arquivo entra no lugar de tudo o que há aqui, junto com o tema e os ajustes.
+        {!backup.diary && hasDiary
+          ? 'O resto do arquivo entra no lugar do que há aqui'
+          : 'O arquivo entra no lugar de tudo o que há aqui'}
+        , junto com o tema e os ajustes.
         {training.session && ' O treino em andamento também se perde.'}
       </p>
       <div className={styles.row}>

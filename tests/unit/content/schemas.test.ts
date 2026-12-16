@@ -153,6 +153,8 @@ describe('levelSchema', () => {
     expect(withTraining({ ...training, warmup: [] })).toBe(false);
     expect(withTraining({ ...training, chords: [{ ...drill, goal: 'a'.repeat(61) }] })).toBe(false);
     expect(withTraining({ ...training, technique: [{ ...drill, metronomo: 'bpm=60' }] })).toBe(false);
+    expect(withTraining({ ...training, technique: [{ ...drill, targetBpm: 100 }] })).toBe(true);
+    expect(withTraining({ ...training, technique: [{ ...drill, targetBpm: 300 }] })).toBe(false);
   });
 
   describe('tools do critério', () => {

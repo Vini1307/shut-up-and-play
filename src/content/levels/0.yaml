@@ -64,10 +64,12 @@ training:
       goal: 'Colcheias abafadas, contando "1 e 2 e"'
       how: 'Encoste a mão esquerda de leve em todas as cordas, sem apertar. Bata para baixo no número e no "e", contando em voz alta.'
       metronome: bpm=60&sub=2
+      targetBpm: 60
       conceptId: contar-colcheias
   technique:
     - id: n0-tecnica-cromatico-ida-e-volta
       goal: "Cromático da corda 6 à 1 e de volta"
       how: "Faça 1-2-3-4 em cada corda, da 6 até a 1. Na volta, faça 1-2-3-4 de novo em cada corda, da 1 até a 6, sem parar e só para baixo."
       metronome: bpm=60
+      targetBpm: 60
       conceptId: exercicio-cromatico

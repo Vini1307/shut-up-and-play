@@ -1,7 +1,9 @@
 import { useStore } from '@nanostores/react';
 import { pause, streak, withSession, type Session, type TrainingLevel } from '../../lib/training';
-import { TRACK_LABELS } from '../../lib/trailProgress';
+import { localDay, TRACK_LABELS } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
 import { $training } from '../../stores/training';
+import { NoteEditor } from '../diary/NoteEditor';
 import { CriterionCheck } from '../trail/CriterionCheck';
 import styles from './training.module.css';
 
@@ -12,9 +14,9 @@ export interface TrainingSummaryProps {
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Fim do treino, e o bloco de fechamento do de 60 min: minutos, dias seguidos e os critérios. */
+/** Fim do treino, e o bloco de fechamento do de 60 min: minutos, dias seguidos, os critérios e a nota do dia. */
 export function TrainingSummary({ levels, session }: TrainingSummaryProps) {
-  const { history } = useStore($training);
+  const { history, session: open } = useStore($training);
   const now = Date.now();
   const settled = pause(session, now);
   const days = streak(withSession(history, settled, new Date(now)), new Date(now));
@@ -47,6 +49,17 @@ export function TrainingSummary({ levels, session }: TrainingSummaryProps) {
             ),
         )}
       </div>
+      <section className={styles.dayNote} aria-labelledby="nota-do-dia">
+        <h4 id="nota-do-dia">Nota do dia, se quiser</h4>
+        {/* o dia em que o treino começou, como no histórico */}
+        <NoteEditor date={localDay(new Date(session.startedAt))} label="O que saiu e o que travou?" />
+        {/* no bloco de fechamento o treino ainda corre: o link tiraria a pessoa dele */}
+        {!open && (
+          <a className={styles.diaryLink} href={url('/diario/')}>
+            Ver o diário de treino
+          </a>
+        )}
+      </section>
     </div>
   );
 }

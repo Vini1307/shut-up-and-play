@@ -59,6 +59,7 @@ training:
       goal: "Trocar Em → G, 1 batida por tempo"
       how: "Toque 4 batidas em Em e 4 em G, uma por clique. Não pare na hora da troca: a meta são 8 trocas seguidas."
       metronome: bpm=60
+      targetBpm: 60
       tool:
         label: Ver o desenho de G
         tool: acordes/sol/maior
@@ -83,4 +84,5 @@ training:
       goal: "Riff nas cordas graves, em colcheias"
       how: 'Na corda 6, toque solta, solta, casa 3, solta, casa 2, solta, casa 3, solta: uma nota no número e outra no "e". Repita 4 vezes sem parar, ou use um riff que você já sabe.'
       metronome: bpm=60&sub=2
+      targetBpm: 60
       conceptId: riff-cordas-graves

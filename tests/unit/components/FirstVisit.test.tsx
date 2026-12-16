@@ -131,6 +131,13 @@ describe('FirstVisit', () => {
     expect(first!.getAttribute('href')).toMatch(/\/treino\/$/);
   });
 
+  it('visita seguinte: link para o diário ao lado do treino', () => {
+    seed({ criteria: {}, quizzes: {} });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const link = within(panel('Próximo passo da trilha')).getByRole('link', { name: 'Diário de treino' });
+    expect(link.getAttribute('href')).toMatch(/\/diario\/$/);
+  });
+
   it('sem músicas, a linha da música do dia some', () => {
     seed({ criteria: {}, quizzes: {} });
     render(<FirstVisit levels={LEVELS} songs={[]} />);

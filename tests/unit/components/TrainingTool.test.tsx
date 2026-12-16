@@ -796,3 +796,29 @@ describe('diário: BPM tocado', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('nota do dia no fim do treino', () => {
+  it('escreve no fechamento de 60 min, encerra sem salvar, e a nota está no resumo e no diário', async () => {
+    mount();
+    await start('60 min');
+    for (let i = 0; i < 5; i++) await click('Próximo bloco');
+    fireEvent.change(screen.getByRole('textbox', { name: 'O que saiu e o que travou?' }), { target: { value: 'Pestana melhor' } });
+    await wait(5 * MIN + 1);
+    await click('Encerrar treino');
+    expect(screen.getByRole('heading', { name: 'Treino feito' })).toBeTruthy();
+    expect(screen.getByText('Pestana melhor')).toBeTruthy();
+    expect($diary.get().notes).toEqual({ '2026-12-16': 'Pestana melhor' });
+    expect(screen.getByRole('link', { name: 'Ver o diário de treino' }).getAttribute('href')).toBe('/shut-up-and-play/diario/');
+  });
+
+  it('é opcional: fechar sem escrever não grava nada', async () => {
+    mount();
+    await start();
+    await wait(2 * MIN);
+    await click('Encerrar treino');
+    await click('Encerrar agora');
+    expect(screen.getByRole('textbox', { name: 'O que saiu e o que travou?' })).toBeTruthy();
+    await click('Montar outro treino');
+    expect($diary.get().notes).toEqual({});
+  });
+});

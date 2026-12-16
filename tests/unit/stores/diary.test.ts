@@ -101,4 +101,14 @@ describe('$diary', () => {
     m.saveNote('2026-12-16', '');
     expect(saved().notes).toEqual({});
   });
+
+  it('saveNote diz se a nota ficou gravada', async () => {
+    const m = await load();
+    expect(m.saveNote('2026-12-16', '  guardada ')).toBe(true);
+    expect(m.saveNote('2026-12-16', '')).toBe(true);
+    watchStorage(() => true);
+    expect(m.saveNote('2026-12-16', 'não coube')).toBe(false);
+    blockStorage();
+    expect(m.saveNote('2026-12-17', 'bloqueada')).toBe(false);
+  });
 });

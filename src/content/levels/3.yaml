@@ -66,6 +66,7 @@ training:
       goal: "Pentatônica menor de Lá, desenho 1"
       how: "Suba da corda 6 à 1 e volte, entre as casas 5 e 8, duas notas por tempo. Alterne a palhetada: uma para baixo, uma para cima."
       metronome: bpm=80&sub=2
+      targetBpm: 80
       tool:
         label: Ver o desenho da escala
         tool: escalas/la/pentatonica-menor
@@ -75,6 +76,7 @@ training:
       goal: "12 compassos em Lá com A7, D7 e E7"
       how: "Toque um acorde por compasso, em shuffle: A7, D7, A7, A7, D7, D7, A7, A7, E7, D7, A7, E7. A meta são 2 voltas sem parar."
       metronome: bpm=70&sub=2&swing=67
+      targetBpm: 70
       tool:
         label: Ver os 12 compassos em Lá
         tool: blues?tom=la&quick=1

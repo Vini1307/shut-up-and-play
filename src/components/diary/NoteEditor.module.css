@@ -1,0 +1,71 @@
+/* Nota do dia: no diário e no fim do treino. */
+.note {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 44rem;
+}
+.note label {
+  font-weight: 600;
+}
+
+.field {
+  width: 100%;
+  min-height: 6rem;
+  padding: var(--space-3);
+  border: 1.5px solid var(--muted);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+}
+
+.count {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.button {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--text);
+  }
+}
+
+.confirm {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+}
+
+.message {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--muted);
+  font-weight: 600;
+}
+/* o foco chega pelo código */
+.message:focus:not(:focus-visible) {
+  outline: none;
+}

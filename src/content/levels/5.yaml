@@ -77,6 +77,7 @@ training:
       goal: "Royal Road em Ré: G7M – A7 – F♯m7 – Bm7"
       how: "Toque um acorde por compasso. No F♯m7, faça pestana na casa 2 e ponha outro dedo na casa 4 da corda 5. Os outros três são abertos. Antes, confira corda por corda e procure o acorde que trava."
       metronome: bpm=70
+      targetBpm: 70
       tool:
         label: Abrir a Royal Road em Ré
         tool: campo-harmonico?tom=re&modo=maior&p=IV7M-V7-iii7-vi7&bpm=70
@@ -85,6 +86,7 @@ training:
       goal: "1 minuto de semicolcheias abafadas"
       how: "Deite os dedos sobre as cordas, sem apertar, e faça quatro golpes por clique: baixo, cima, baixo, cima. Não pare o braço. Com o ritmo firme, aperte o E9 da casa 7 no primeiro golpe de cada tempo."
       metronome: bpm=80&sub=4
+      targetBpm: 80
       tool:
         label: Ver a tab da batida funk
         tool: tecnicas/batida-funk
@@ -102,6 +104,7 @@ training:
       goal: "5 desenhos da pentatônica, da casa 5 à 17"
       how: "Suba o desenho 1, desça o 2, suba o 3, desça o 4 e suba o 5, em colcheias e sem parar nas trocas. Em cada corda, use o dedo 1 ou 2 na nota de baixo e o 3 ou 4 na de cima. Se uma troca travar, repita só ela, bem devagar."
       metronome: bpm=70&sub=2
+      targetBpm: 70
       tool:
         label: Ver os 5 desenhos
         tool: escalas/la/pentatonica-menor
@@ -110,6 +113,7 @@ training:
       goal: "Arpejos de A7M, A7 e Am7"
       how: "Comece no Lá da corda 6, casa 5. Suba e desça o arpejo de A7M, depois o de A7 e o de Am7, sem sair das casas 4 a 8. Diga o nome do acorde antes de cada um."
       metronome: bpm=70&sub=2
+      targetBpm: 70
       tool:
         label: Ver as notas do A7M
         tool: acordes/la/7m

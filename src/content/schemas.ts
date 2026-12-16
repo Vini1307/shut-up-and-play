@@ -158,6 +158,11 @@ const drillSchema = z.strictObject({
   how: z.string().min(1).max(400),
   /** Query do metrônomo, sem `?` e com `bpm`. Sem ela, o bloco não tem metrônomo. */
   metronome: z.string().startsWith('bpm=').optional(),
+  /**
+   * BPM do critério do nível, só quando o exercício é o próprio pedido do critério: é a linha de meta
+   * do diário. Na dúvida, fica sem. O teste de integridade confere o número no texto do critério.
+   */
+  targetBpm: z.int().min(30).max(250).optional(),
   tool: criterionTool.optional(),
   conceptId: z.string().min(1),
 });

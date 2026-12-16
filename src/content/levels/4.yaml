@@ -65,6 +65,7 @@ training:
       goal: "Escala maior de Sol em 1 posição"
       how: "Suba da corda 6 à 1 e volte, entre as casas 3 e 8, com 3 notas em cada corda. Toque duas notas por tempo e alterne a palhetada."
       metronome: bpm=80&sub=2
+      targetBpm: 80
       tool:
         label: Ver o desenho da escala
         tool: escalas/sol/maior
@@ -74,6 +75,7 @@ training:
       goal: "G – D – Em – C com pestanas"
       how: "Toque um acorde por compasso: G (casa 3, desenho de E), D (casa 5, desenho de A), Em (casa 7, desenho de Am) e C (casa 3, desenho de A). Antes, confira corda por corda: todas as do acorde têm de soar."
       metronome: bpm=70
+      targetBpm: 70
       tool:
         label: Abrir a progressão em Sol
         tool: campo-harmonico?tom=sol&modo=maior&p=I-V-vi-IV&bpm=70
@@ -96,6 +98,7 @@ training:
       goal: "Pentatônica menor em 3 tons: Lá, Mi e Sol"
       how: "Use sempre o desenho 1, com a tônica na corda 6: Lá na casa 5, Mi na casa 12 (ou corda solta) e Sol na casa 3. Suba e desça em colcheias em cada tom."
       metronome: bpm=80&sub=2
+      targetBpm: 80
       tool:
         label: Ver a pentatônica menor de Mi
         tool: escalas/mi/pentatonica-menor

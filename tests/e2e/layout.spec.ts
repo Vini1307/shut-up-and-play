@@ -22,6 +22,7 @@ const ROUTES = [
   'tecnicas/batida-funk/',
   'blues/',
   'treino/',
+  'diario/',
   'afinador/',
   'metronomo/',
   'campo-harmonico/',

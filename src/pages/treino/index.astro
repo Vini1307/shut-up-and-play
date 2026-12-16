@@ -4,6 +4,7 @@
 import { getCollection } from 'astro:content';
 import ToolPage from '../../components/layout/ToolPage.astro';
 // O Astro não inclui no build o CSS dos componentes aninhados numa ilha client:only.
+import '../../components/diary/NoteEditor.module.css';
 import '../../components/quiz/QuizRunner.module.css';
 import '../../components/trail/CriterionCheck.module.css';
 import '../../components/trail/Quiz.module.css';
@@ -91,6 +92,7 @@ const levels: TrainingLevel[] = (await getCollection('levels', (l) => published.
     <section class="see-also" aria-labelledby="veja-tambem">
       <h2 id="veja-tambem">Veja também</h2>
       <ul>
+        <li><a class="tap" href={url('/diario/')}>Diário de treino</a></li>
         <li><a class="tap" href={url('/trilha/')}>Trilha de estudo</a></li>
         <li><a class="tap" href={url('/metronomo/')}>Metrônomo</a></li>
         <li><a class="tap" href={url('/ouvido/')}>Treino de ouvido</a></li>

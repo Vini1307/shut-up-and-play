@@ -281,6 +281,42 @@ describe('integridade do conteúdo', () => {
     expect(bad).toEqual([]);
   });
 
+  it('exercício com meta: o BPM está no texto de um critério do mesmo nível, e só exercício com metrônomo tem meta', () => {
+    const bad = drills.flatMap(({ level, drill }) => {
+      if (drill.targetBpm === undefined) return [];
+      const { tracks } = levels.find((l) => l.data.level === level)!.data as Record<string, any>;
+      const texts = [tracks['acordes-ritmo'].criterion.text, tracks['riffs-solo'].criterion.text];
+      return drill.metronome && texts.some((t) => t.includes(`${drill.targetBpm} BPM`)) ? [] : [drill.id];
+    });
+    expect(bad).toEqual([]);
+    // a lista é curada: só o exercício que é o próprio pedido do critério
+    expect(Object.fromEntries(drills.flatMap(({ drill }) => (drill.targetBpm ? [[drill.id, drill.targetBpm]] : [])))).toEqual({
+      'n0-acordes-colcheias': 60,
+      'n0-tecnica-cromatico-ida-e-volta': 60,
+      'n1-acordes-em-g': 60,
+      'n1-tecnica-riff-graves': 60,
+      'n2-acordes-shuffle': 80,
+      'n2-acordes-power-chords': 80,
+      'n2-tecnica-palm-mute': 100,
+      'n3-aquecimento-pentatonica': 80,
+      'n3-acordes-blues': 70,
+      'n4-aquecimento-escala-maior': 80,
+      'n4-acordes-pestanas': 70,
+      'n4-tecnica-pentatonica-tres-tons': 80,
+      'n5-acordes-royal-road': 70,
+      'n5-acordes-funk': 80,
+      'n5-tecnica-cinco-desenhos': 70,
+      'n5-tecnica-arpejos': 70,
+      'n6-aquecimento-menor-harmonica': 90,
+      'n6-acordes-andaluza': 80,
+      'n6-acordes-chug': 100,
+      'n6-tecnica-tremolo': 120,
+      'n6-tecnica-frigio-dominante': 90,
+      'n7-acordes-marusa': 80,
+      'n7-acordes-sete': 80,
+    });
+  });
+
   it('exercício: as sequências e as casas do texto são as da forma e da escala citadas', () => {
     const how = (id: string) => drills.find((d) => d.drill.id === id)?.drill.how as string;
     const bars = (search: string) => bluesView(readBluesParams(search).options).map((b) => b.symbol);
