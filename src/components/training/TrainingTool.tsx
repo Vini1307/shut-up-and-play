@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { getLoadedTone, preloadSamples } from '../../audio/engine';
+import { getLoadedTone, preloadAudio, preloadSamples } from '../../audio/engine';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { newSession, pause, play, type Block, type Minutes, type Session, type TrainingLevel } from '../../lib/training';
 import { $training, finishSession, resumeSession, saveSession } from '../../stores/training';
@@ -16,11 +16,14 @@ export interface TrainingToolProps {
 type Screen = { kind: 'setup' } | { kind: 'run' } | { kind: 'summary'; session: Session };
 
 /**
- * Libera o áudio no toque da pessoa e baixa as amostras: os sinos tocam minutos depois, fora de
- * qualquer gesto, e no WebKit um `start()` fora do gesto fica pendente.
+ * Libera o áudio no toque da pessoa e baixa as amostras: o aviso de fim de bloco toca minutos
+ * depois, fora de qualquer gesto, e no WebKit um `start()` fora do gesto fica pendente. Sem o Tone
+ * carregado, tenta assim que ele chegar; se não valer, o próximo toque no treino vale.
  */
 function unlockAudio() {
-  void getLoadedTone()?.start().catch(() => {});
+  const start = () => void getLoadedTone()?.start().catch(() => {});
+  if (getLoadedTone()) start();
+  else void preloadAudio().then(start);
   void preloadSamples();
 }
 
@@ -90,7 +93,7 @@ export function TrainingTool({ levels }: TrainingToolProps) {
   return (
     <div ref={root} className={styles.training}>
       {screen.kind === 'run' && session ? (
-        <TrainingRun levels={levels} session={session} onContinue={unlockAudio} onFinish={finish} />
+        <TrainingRun levels={levels} session={session} onTap={unlockAudio} onFinish={finish} />
       ) : screen.kind === 'summary' ? (
         <div className={styles.finish}>
           <h3 tabIndex={-1} className={styles.poster}>

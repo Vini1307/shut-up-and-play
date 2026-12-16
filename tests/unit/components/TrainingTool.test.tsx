@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { playNotes } from '../../../src/audio/engine';
+import { playNotes, preloadAudio } from '../../../src/audio/engine';
 import { TrainingTool } from '../../../src/components/training/TrainingTool';
 import { keepScreenOn } from '../../../src/lib/wakeLock';
 import { $progress, type Progress } from '../../../src/stores/progress';
@@ -13,10 +13,12 @@ const engine = vi.hoisted(() => ({
   stop: vi.fn(),
   onBeat: vi.fn(() => () => {}),
 }));
+/** Tone.js carregado ou não, e quantas vezes o áudio foi liberado. */
+const tone = vi.hoisted(() => ({ loaded: true, start: vi.fn(async () => {}) }));
 vi.mock('../../../src/audio/metronome/engine', () => ({ createMetronomeEngine: () => engine }));
 vi.mock('../../../src/audio/useIdleAudioPreload', () => ({ useIdleAudioPreload: vi.fn() }));
 vi.mock('../../../src/audio/engine', () => ({
-  getLoadedTone: () => null,
+  getLoadedTone: () => (tone.loaded ? tone : null),
   playNotes: vi.fn(async () => ({ ok: true })),
   playChords: vi.fn(async () => ({ ok: true })),
   preloadAudio: vi.fn(async () => {}),
@@ -37,6 +39,9 @@ beforeEach(() => {
   localStorage.clear();
   engine.start.mockReset().mockResolvedValue({ ok: true });
   engine.update.mockClear();
+  tone.loaded = true;
+  tone.start.mockClear();
+  vi.mocked(preloadAudio).mockReset().mockResolvedValue();
   engine.stop.mockClear();
   release.mockClear();
   vi.mocked(playNotes).mockReset().mockResolvedValue({ ok: true });
@@ -58,6 +63,7 @@ const start = async (minutes = '15 min') => {
 const time = () => screen.getByRole('timer').textContent;
 const bpm = () => screen.getByTestId('bpm').textContent;
 const status = () => screen.getByTestId('anuncio').textContent;
+const overNotice = () => screen.getByTestId('fim-do-tempo').textContent;
 const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 /** Relê o armazenamento, como outra aba gravando ou a página abrindo de novo. */
 const reread = () => act(async () => void window.dispatchEvent(new StorageEvent('storage', { key: KEY })));
@@ -101,7 +107,7 @@ describe('escolha', () => {
 });
 
 describe('treino', () => {
-  it('no fim do bloco passa sozinho: desliga o metrônomo, toca os sinos e anuncia uma vez', async () => {
+  it('no fim do bloco passa sozinho: desliga o metrônomo, toca o aviso e anuncia uma vez', async () => {
     mount();
     await start();
     await click('Ligar metrônomo');
@@ -119,7 +125,7 @@ describe('treino', () => {
     expect(time()).toBe('4:55');
   });
 
-  it('ouvido é o último: no fim do tempo espera, avisa, toca uma vez e só então encerra sem perguntar', async () => {
+  it('ouvido é o último: no fim do tempo espera e avisa sem som por cima do quiz; encerra sem perguntar', async () => {
     mount();
     await start();
     for (let i = 0; i < 3; i++) await click('Próximo bloco');
@@ -130,8 +136,8 @@ describe('treino', () => {
     vi.mocked(playNotes).mockClear();
     await wait(2 * MIN + 30);
     expect(time()).toBe('0:00');
-    expect(status()).toContain('O tempo do treino acabou');
-    expect(playNotes).toHaveBeenCalledTimes(1);
+    expect(overNotice()).toContain('O tempo do treino acabou');
+    expect(playNotes).not.toHaveBeenCalled();
     expect(release).toHaveBeenCalled();
     expect(button('Começar rodada')).toBeTruthy();
     await click('Encerrar treino');
@@ -145,7 +151,8 @@ describe('treino', () => {
     expect(button('Começar rodada')).toBeTruthy();
     await wait(9 * MIN);
     expect(screen.getByText('Bloco 2 de 5: Acordes & Ritmo')).toBeTruthy();
-    expect(status()).toContain('O tempo deste bloco acabou');
+    expect(overNotice()).toContain('O tempo deste bloco acabou');
+    expect(playNotes).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
     await click('Próximo bloco');
     expect(screen.getByText('Bloco 3 de 5: Técnica')).toBeTruthy();
@@ -171,6 +178,57 @@ describe('treino', () => {
     await click('Pausar');
     await click('Continuar');
     expect(engine.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('mexer no metrônomo durante a pausa vale mais que o "estava ligado"', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await click('Pausar');
+    await click('Ligar metrônomo');
+    await click('Desligar metrônomo');
+    engine.start.mockClear();
+    await click('Continuar');
+    expect(engine.start).not.toHaveBeenCalled();
+  });
+
+  it('o foco não se perde no fim do tempo: fica no botão principal, que muda de texto', async () => {
+    mount();
+    await start('30 min');
+    await click('Próximo bloco');
+    const main = button('Pausar');
+    main.focus();
+    await wait(8 * MIN);
+    expect(document.activeElement).toBe(main);
+    expect(main.textContent).toBe('Próximo bloco');
+    // o mesmo para quem estava num botão que some
+    await click('Próximo bloco');
+    await wait(7 * MIN);
+    button('Próximo bloco').focus();
+    for (let i = 0; i < 6; i++) await wait(MIN);
+    button('Próximo bloco').focus();
+    await wait(MIN);
+    expect(screen.getByText('Bloco 5 de 5: Ouvido')).toBeTruthy();
+    expect(document.activeElement).toBe(button('Pausar'));
+  });
+
+  it('troca manual: o foco no objetivo já o lê, então o status fica calado', async () => {
+    mount();
+    await start();
+    await wait(3 * MIN);
+    expect(status()).not.toBe('');
+    await click('Próximo bloco');
+    expect(status()).toBe('');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 3 }));
+  });
+
+  it('anuncia o BPM novo', async () => {
+    mount();
+    await start();
+    await click('3 limpas: +4');
+    expect(status()).toBe('58 BPM');
+    await click('Errei 2 seguidas: −10%');
+    expect(status()).toBe('52 BPM');
   });
 
   it('BPM: 3 limpas sobem 4, 2 erros descem 10%, e fica salvo por exercício', async () => {
@@ -217,7 +275,8 @@ describe('treino', () => {
     await wait(7 * MIN + 55);
     expect(screen.queryByText('Agora sem olhar para a mão')).toBeNull();
     await wait(6);
-    expect(screen.getByText('Agora sem olhar para a mão')).toBeTruthy();
+    expect(screen.getAllByText('Agora sem olhar para a mão')).toHaveLength(2); // na tela e no status
+    expect(status()).toBe('Agora sem olhar para a mão');
     await click('Próximo bloco');
     expect(screen.queryByText('Agora sem olhar para a mão')).toBeNull();
   });
@@ -240,13 +299,17 @@ describe('treino', () => {
 });
 
 describe('som que falha', () => {
-  it('sinos: o treino segue e a tela avisa', async () => {
+  it('aviso de fim de bloco: o treino segue e a tela diz; o próximo que toca apaga o recado', async () => {
     vi.mocked(playNotes).mockResolvedValue({ ok: false, reason: 'load-failed' });
     mount();
     await start();
     await wait(3 * MIN + 10);
     expect(screen.getByRole('alert').textContent).toContain('O treino segue');
     expect(time()).toBe('4:50');
+    vi.mocked(playNotes).mockResolvedValue({ ok: true });
+    await wait(5 * MIN);
+    expect(playNotes).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('alert').textContent).toBe('');
   });
 
   it('metrônomo: volta para "Ligar", avisa, e o tempo continua', async () => {
@@ -261,7 +324,40 @@ describe('som que falha', () => {
   });
 });
 
+describe('liberar o áudio no gesto', () => {
+  it('com o Tone carregado, começa no próprio toque', async () => {
+    mount();
+    await start();
+    expect(tone.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem o Tone carregado: libera quando ele chega e de novo no próximo toque no treino', async () => {
+    tone.loaded = false;
+    let arrive = () => {};
+    vi.mocked(preloadAudio).mockReturnValue(new Promise<void>((resolve) => (arrive = resolve)));
+    mount();
+    await start();
+    expect(tone.start).not.toHaveBeenCalled();
+    tone.loaded = true;
+    await act(async () => arrive());
+    expect(tone.start).toHaveBeenCalledTimes(1);
+    await click('3 limpas: +4');
+    expect(tone.start).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('sair e voltar', () => {
+  it('a página some: o metrônomo para, mesmo com o timer pausado', async () => {
+    mount();
+    await start();
+    await click('Pausar');
+    await click('Ligar metrônomo');
+    engine.stop.mockClear();
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(engine.stop).toHaveBeenCalled();
+    expect(button('Ligar metrônomo')).toBeTruthy();
+  });
+
   it('grava a cada 5 s e quando a página some', async () => {
     mount();
     await start();
@@ -363,7 +459,18 @@ describe('encerrar', () => {
     await click('Encerrar agora');
     expect(screen.getByRole('heading', { name: 'Treino feito' })).toBeTruthy();
     expect(screen.getByText('2 minutos')).toBeTruthy();
+    expect(screen.getByText('1 dia de treino')).toBeTruthy();
     expect($training.get().history).toEqual([{ date: '2026-12-16', minutes: 2, blocks: ['aquecimento'] }]);
+  });
+
+  it('bloco do meio com o tempo esgotado também pergunta', async () => {
+    mount();
+    await start('30 min');
+    await click('Próximo bloco');
+    await wait(8 * MIN);
+    await click('Encerrar treino');
+    expect(screen.getByRole('group', { name: /Encerrar o treino agora\?/ })).toBeTruthy();
+    expect($training.get().session).not.toBeNull();
   });
 
   it('sem nenhum bloco na metade, avisa que não conta e volta para a escolha', async () => {

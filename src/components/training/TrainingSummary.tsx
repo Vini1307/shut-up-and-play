@@ -30,7 +30,7 @@ export function TrainingSummary({ levels, session }: TrainingSummaryProps) {
     <div className={styles.summary}>
       <ul className={styles.numbers} role="list">
         <li>{count(Math.round(settled.trainedMs / 60_000), 'minuto', 'minutos')}</li>
-        {days > 0 && <li>{count(days, 'dia seguido', 'dias seguidos')}</li>}
+        {days > 0 && <li>{count(days, 'dia de treino', 'dias seguidos')}</li>}
       </ul>
       <p>Já consegue o que o nível pede? Marque só o que saiu hoje.</p>
       <div className={styles.criteria}>

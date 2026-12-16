@@ -30,24 +30,25 @@ export interface TrainingRunProps {
   levels: TrainingLevel[];
   /** A sessão de `$training`: toda mudança passa por `saveSession`. */
   session: Session;
-  /** Chamado no toque em "Continuar", para liberar o áudio no gesto. */
-  onContinue: () => void;
+  /** Todo toque no treino, antes da ação dele: é a chance de liberar o áudio no gesto. */
+  onTap: () => void;
   onFinish: () => void;
 }
 
 const TICK_MS = 250;
 const SAVE_MS = 5000;
-/** Dois sinos: Mi e Lá, acima da região dos exercícios. */
+/** Dois toques curtos: Mi e Lá, acima da região dos exercícios. */
 const CHIME = [76, 81];
 const CHIME_GAP_MS = 350;
 /** No treino de 60 min, o fim do aquecimento é sem olhar para a mão. */
 const BLIND_MS = 2 * 60_000;
 
-const CHIME_FAILED = 'O aviso de fim de bloco não tocou. O treino segue: acompanhe o tempo pela tela.';
+const CHIME_FAILED = 'Os dois toques curtos do fim do bloco não soaram. O treino segue: acompanhe o tempo pela tela.';
+const BLIND = 'Agora sem olhar para a mão';
 const METRONOME_FAILED = 'O metrônomo não ligou. O treino segue sem ele, ou tente de novo.';
 
 /** Um bloco por vez: objetivo, tempo, pausa e metrônomo em letra enorme; o resto embaixo, menor. */
-export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingRunProps) {
+export function TrainingRun({ levels, session, onTap, onFinish }: TrainingRunProps) {
   const { bpm: savedBpm } = useStore($training);
   const [now, setNow] = useState(() => Date.now());
   const [metronomeOn, setMetronomeOn] = useState(false);
@@ -58,6 +59,8 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
   const metronomeRef = useRef(false);
   /** O metrônomo estava ligado ao pausar. */
   const resumeRef = useRef(false);
+  const runRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLButtonElement>(null);
   const goalRef = useRef<HTMLHeadingElement>(null);
   const endRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
@@ -109,12 +112,19 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
 
   async function chime() {
     const result = await playNotes(CHIME, 'sequence', { gapMs: CHIME_GAP_MS });
-    if (!result.ok) setSoundError(CHIME_FAILED);
+    setSoundError(result.ok ? '' : CHIME_FAILED);
   }
 
-  function announce(s: Session) {
-    setAnnouncement(`${blockTitle(s.blocks, s.index)}. ${blockGoal(levels, s.blocks[s.index]!)}`);
-  }
+  // o tempo acabou com o foco num botão que sumiu: ele vai para o principal
+  const hadFocus = useRef(false);
+  useEffect(() => {
+    if (hadFocus.current && document.activeElement === document.body) mainRef.current?.focus({ preventScroll: true });
+    hadFocus.current = false;
+  }, [index, over]);
+
+  useEffect(() => {
+    if (blind) setAnnouncement(BLIND);
+  }, [blind]);
 
   /** Confere o relógio; a sessão vem sempre do store, nunca de uma cópia desta tela. */
   function beat(at: number) {
@@ -122,10 +132,14 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
     if (!current) return;
     const { session: next, event } = tick(current, at);
     if (event === null) return;
+    hadFocus.current = runRef.current?.contains(document.activeElement) ?? false;
     stopMetronome();
     saveSession(next, at);
-    if (event === 'advance') announce(next);
-    void chime();
+    setAnnouncement(
+      event === 'advance' ? `${blockTitle(next.blocks, next.index)}. ${blockGoal(levels, next.blocks[next.index]!)}` : '',
+    );
+    // no quiz de ouvido, outro som atrapalharia a pergunta
+    if (current.blocks[current.index]!.kind !== 'ouvido') void chime();
   }
   const beatRef = useRef(beat);
   beatRef.current = beat;
@@ -154,11 +168,16 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
     const onHide = () => {
       if (document.visibilityState === 'hidden') saveRunning();
     };
+    // sair da página (fechar, trocar de rota) para o som
+    const onLeave = () => {
+      saveRunning();
+      stopMetronome();
+    };
     document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('pagehide', saveRunning);
+    window.addEventListener('pagehide', onLeave);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('pagehide', saveRunning);
+      window.removeEventListener('pagehide', onLeave);
     };
   }, []);
 
@@ -179,7 +198,6 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
       saveSession(pause(session, at), at);
       return;
     }
-    onContinue();
     saveSession(play(session, at), at);
     if (resumeRef.current && !metronomeRef.current && params) void startMetronome(params);
     resumeRef.current = false;
@@ -190,15 +208,26 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
     stopMetronome();
     // com o tempo do bloco esgotado a sessão está parada: ir para o próximo é seguir treinando
     const next = over ? play(goTo(session, to, at), at) : goTo(session, to, at);
-    if (over) onContinue();
     setNow(at);
     saveSession(next, at);
-    announce(next);
+    // o foco no objetivo já o lê: o status fica calado
+    setAnnouncement('');
     goalRef.current?.focus({ preventScroll: true });
   }
 
+  function changeBpm(next: number) {
+    saveBpm(drill!.id, next);
+    setAnnouncement(`${next} BPM`);
+  }
+
+  function toggleMetronome(p: MetronomeParams) {
+    resumeRef.current = false;
+    if (metronomeRef.current) stopMetronome();
+    else void startMetronome(p);
+  }
+
   function end() {
-    if (over || block.kind === 'fechamento') onFinish();
+    if (block.kind === 'fechamento') onFinish();
     else setConfirming(true);
   }
 
@@ -212,6 +241,11 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
     asked.current = confirming;
   }, [confirming]);
 
+  const main = !over
+    ? { label: running ? 'Pausar' : 'Continuar', action: toggle }
+    : last
+      ? { label: 'Encerrar treino', action: onFinish }
+      : { label: 'Próximo bloco', action: () => go(index + 1) };
   const counts = pause(session, now).done.length > 0;
   const overText = `${last ? 'O tempo do treino acabou.' : 'O tempo deste bloco acabou.'}${quiz ? ' Termine o quiz com calma.' : ''}`;
   const links = [
@@ -221,7 +255,7 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
   ];
 
   return (
-    <div className={styles.run}>
+    <div ref={runRef} className={styles.run} onClickCapture={onTap}>
       <div className={styles.head}>
         <div className={styles.neck} aria-hidden="true">
           {blocks.map((b, i) => (
@@ -245,10 +279,13 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
             <span className={styles.section}>{song.section}</span>
           </p>
         )}
-        {blind && <p className={styles.callout}>Agora sem olhar para a mão</p>}
-        {/* região viva sempre montada: a troca de bloco só se ouve, o fim do tempo também se vê */}
-        <p role="status" data-testid="anuncio" className={over ? styles.callout : 'visually-hidden'}>
-          {over ? overText : announcement}
+        {blind && <p className={styles.callout}>{BLIND}</p>}
+        {/* regiões vivas sempre montadas: o fim do tempo também se vê; o resto já está na tela */}
+        <p role="status" data-testid="fim-do-tempo" className={over ? styles.callout : 'visually-hidden'}>
+          {over && overText}
+        </p>
+        <p role="status" data-testid="anuncio" className="visually-hidden">
+          {announcement}
         </p>
       </div>
 
@@ -257,21 +294,10 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
           <p role="timer" aria-label="Tempo que falta no bloco" className={styles.time}>
             {clock(left)}
           </p>
-          {!over && (
-            <button type="button" className={styles.primary} onClick={toggle}>
-              {running ? 'Pausar' : 'Continuar'}
-            </button>
-          )}
-          {over && !last && (
-            <button type="button" className={styles.primary} onClick={() => go(index + 1)}>
-              Próximo bloco
-            </button>
-          )}
-          {over && last && (
-            <button type="button" className={styles.primary} onClick={onFinish}>
-              Encerrar treino
-            </button>
-          )}
+          {/* um botão só: quando o tempo acaba, o foco continua nele */}
+          <button ref={mainRef} type="button" className={styles.primary} onClick={main.action}>
+            {main.label}
+          </button>
         </div>
 
         {params && (
@@ -287,14 +313,14 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
               className={styles.metronomeToggle}
               data-on={metronomeOn}
               onPointerDown={() => void preloadAudio()}
-              onClick={() => (metronomeRef.current ? stopMetronome() : void startMetronome(params))}
+              onClick={() => toggleMetronome(params)}
             >
               {metronomeOn ? 'Desligar metrônomo' : 'Ligar metrônomo'}
             </button>
-            <button type="button" className={styles.secondary} onClick={() => saveBpm(drill!.id, bpmDown(params.bpm))}>
+            <button type="button" className={styles.secondary} onClick={() => changeBpm(bpmDown(params.bpm))}>
               Errei 2 seguidas: −10%
             </button>
-            <button type="button" className={styles.secondary} onClick={() => saveBpm(drill!.id, bpmUp(params.bpm))}>
+            <button type="button" className={styles.secondary} onClick={() => changeBpm(bpmUp(params.bpm))}>
               3 limpas: +4
             </button>
           </section>
@@ -325,8 +351,8 @@ export function TrainingRun({ levels, session, onContinue, onFinish }: TrainingR
         )}
         {quiz && (
           <section className={styles.quiz}>
-            <h4>{block.kind === 'ouvido' ? 'Quiz de Ouvido' : 'Quiz de Teoria: guarde os 3 minutos finais'}</h4>
-            <p>O nível pede: {quiz.text}</p>
+            <h4>{block.kind === 'ouvido' ? 'Quiz de Ouvido' : 'Nos 3 minutos finais: quiz de Teoria'}</h4>
+            <p>{quiz.text}</p>
             <Quiz
               key={index}
               criterionId={quiz.id}

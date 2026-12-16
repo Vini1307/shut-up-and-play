@@ -43,7 +43,7 @@ test('um treino de 15 minutos inteiro, do começo ao "Treino feito"', async ({ p
   await button(page, 'Encerrar treino').click();
   await expect(page.getByRole('heading', { name: 'Treino feito' })).toBeVisible();
   await expect(page.getByText('15 minutos', { exact: true })).toBeVisible();
-  await expect(page.getByText('1 dia seguido', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 dia de treino', { exact: true })).toBeVisible();
 
   // marcar um critério aqui vale na trilha
   await button(page, 'Consegui hoje').first().click();
@@ -70,9 +70,20 @@ test('recarregar no meio: volta no mesmo bloco, parado, e continua do mesmo temp
   await expect(time(page)).toHaveText(left);
 });
 
-test('metrônomo liga, muda de BPM e desliga na troca de bloco; sair da página não dá erro', async ({ page }, info) => {
+test('metrônomo liga, muda de BPM e desliga na troca de bloco; sair da página para o som', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'áudio só verificado no Chrome');
   const errors = collectErrors(page);
+  // cada clique do metrônomo é um oscilador que começa
+  await page.addInitScript(() => {
+    const w = window as unknown as { clicks: number };
+    w.clicks = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      w.clicks++;
+      return start.apply(this, args);
+    };
+  });
+  const clicks = () => page.evaluate(() => (window as unknown as { clicks: number }).clicks);
   await start(page);
   await expect(page.getByTestId('bpm')).toHaveText('54');
   await button(page, 'Ligar metrônomo').click();
@@ -88,6 +99,16 @@ test('metrônomo liga, muda de BPM e desliga na troca de bloco; sair da página 
   await button(page, 'Ligar metrônomo').click();
   await expect(button(page, 'Desligar metrônomo')).toBeVisible();
 
+  // a página some (como ao ir para o cache do botão Voltar): nenhum clique novo
+  await expect.poll(clicks).toBeGreaterThan(3);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  await expect(button(page, 'Ligar metrônomo')).toBeVisible();
+  const atExit = await clicks();
+  await page.waitForTimeout(2500);
+  expect(await clicks()).toBe(atExit);
+
+  await button(page, 'Ligar metrônomo').click();
+  await expect(button(page, 'Desligar metrônomo')).toBeVisible();
   await page.getByRole('link', { name: 'Shut Up & Play: início' }).click();
   await expect(page.getByRole('link', { name: 'Treino de hoje', exact: true })).toBeVisible();
   // voltar: o som não volta sozinho, e o treino está no mesmo bloco
@@ -126,14 +147,14 @@ test.describe('celular de 390×844', () => {
 
   test('objetivo, tempo, pausa e BPM cabem sem rolar, mesmo com o objetivo mais longo', async ({ page }) => {
     await page.addInitScript(() => {
-      // Acordes & Ritmo no nível 0 (o objetivo mais longo), com o treino começando por ele
+      // o objetivo mais longo de todos os níveis, com o treino começando por ele
       localStorage.setItem(
         'sup:training:v1',
         JSON.stringify({
           session: {
             minutes: 15,
             blocks: [
-              { kind: 'acordes', seconds: 300, level: 0, drillId: 'n0-acordes-colcheias' },
+              { kind: 'tecnica', seconds: 600, level: 4, drillId: 'n4-tecnica-pentatonica-tres-tons' },
               { kind: 'ouvido', seconds: 120, level: 0, quizId: 'n0-ouvido' },
             ],
             index: 0,
@@ -152,7 +173,7 @@ test.describe('celular de 390×844', () => {
     await page.evaluate(() => document.fonts.ready);
     const nav = (await page.getByRole('navigation', { name: 'Principal' }).boundingBox())!;
     for (const part of [
-      page.getByRole('heading', { name: /Colcheias abafadas/ }),
+      page.getByRole('heading', { name: /Pentatônica menor em 3 tons/ }),
       time(page),
       button(page, 'Pausar'),
       page.getByTestId('bpm'),
