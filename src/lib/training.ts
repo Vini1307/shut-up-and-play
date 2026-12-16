@@ -17,13 +17,18 @@ export interface Drill {
   conceptId: string;
 }
 
+export interface TrainingSong extends PanelSong {
+  /** Trecho do nível a treinar, como em `examples` da música. */
+  section: string;
+}
+
 export interface TrainingLevel {
   level: number;
   criteria: Record<TrackId, Criterion>;
   warmup: Drill[];
   chords: Drill[];
   technique: Drill[];
-  songs: PanelSong[];
+  songs: TrainingSong[];
 }
 
 export const BLOCK_KINDS = ['aquecimento', 'acordes', 'tecnica', 'musica', 'ouvido', 'fechamento'] as const;
@@ -138,7 +143,7 @@ export function blockDrill(levels: readonly TrainingLevel[], block: Block): Dril
 }
 
 /** Música do bloco no conteúdo atual; `undefined` se não há ou se saiu do nível. */
-export function blockSong(levels: readonly TrainingLevel[], block: Block): PanelSong | undefined {
+export function blockSong(levels: readonly TrainingLevel[], block: Block): TrainingSong | undefined {
   return levels.find((l) => l.level === block.level)?.songs.find((s) => s.id === block.songId);
 }
 

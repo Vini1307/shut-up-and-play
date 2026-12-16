@@ -25,11 +25,12 @@ export const trainingLevels: TrainingLevel[] = PUBLISHED_LEVELS.map((level) => {
       TRACK_IDS.map((t) => [t, data.tracks[t].criterion]),
     ) as TrainingLevel['criteria'],
     ...data.training,
-    songs: songsForLevel(songs.map((s) => s.data), level).map(({ song }) => ({
+    songs: songsForLevel(songs.map((s) => s.data), level).map(({ song, examples }) => ({
       id: idOf.get(song)!,
       title: songDisplayTitle(song),
       artist: song.artist,
       path: `/musicas/${idOf.get(song)}/`,
+      section: [...new Set(examples.map((e) => e.section))].join(', '),
     })),
   };
 });
