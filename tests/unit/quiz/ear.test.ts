@@ -3,6 +3,7 @@ import { buildEarQuiz, earOptionLabel } from '../../../src/quiz/ear';
 import { makeRng } from '../../../src/quiz/rng';
 import { EAR_PRESETS, earItemIds, type EarMode, type EarOptions, type EarSound } from '../../../src/lib/earTraining';
 import { INTERVALS } from '../../../src/theory';
+import { midisOf } from './audio';
 
 const SOUNDS: EarSound[] = ['subindo', 'descendo', 'juntas'];
 
@@ -34,7 +35,7 @@ describe('buildEarQuiz', () => {
           expect(q.optionAudio![q.answer]).toEqual(q.audio);
           if (o.mode === 'intervalos') {
             const semis = INTERVALS.find((i) => i.id === q.answer)!.semitones;
-            const m = q.audio!.midis;
+            const m = midisOf(q.audio);
             expect(Math.abs(m[1]! - m[0]!)).toBe(semis);
             expect(q.audio!.mode).toBe(o.sound === 'juntas' ? 'together' : 'sequence');
             const low = Math.min(...m);
@@ -43,13 +44,13 @@ describe('buildEarQuiz', () => {
             if (o.sound === 'descendo') expect(m[0]).toBeGreaterThan(m[1]!);
             else expect(m[0]).toBeLessThan(m[1]!);
             // cada opção parte da mesma nota
-            for (const a of Object.values(q.optionAudio!)) expect(a.midis[0]).toBe(m[0]);
+            for (const a of Object.values(q.optionAudio!)) expect(midisOf(a)[0]).toBe(m[0]);
           } else {
             expect(q.audio!.mode).toBe('together');
-            const root = q.audio!.midis[0]!;
+            const root = midisOf(q.audio)[0]!;
             expect(root).toBeGreaterThanOrEqual(48);
             expect(root).toBeLessThanOrEqual(59);
-            for (const a of Object.values(q.optionAudio!)) expect(a.midis[0]).toBe(root);
+            for (const a of Object.values(q.optionAudio!)) expect(midisOf(a)[0]).toBe(root);
           }
         }
         for (let i = 3; i < qs.length; i++) {
@@ -70,10 +71,10 @@ describe('buildEarQuiz', () => {
         const qs = buildEarQuiz({ mode: 'intervalos', items, sound: 'descendo' }, 10, makeRng(seed));
         expect(new Set(qs.map((q) => q.id)).size).toBe(10);
         for (const q of qs) {
-          const [high, low] = q.audio!.midis as [number, number];
+          const [high, low] = midisOf(q.audio) as [number, number];
           expect(low).toBeGreaterThanOrEqual(45);
           expect(low).toBeLessThanOrEqual(60);
-          const all = [q.audio!, ...Object.values(q.optionAudio!)].flatMap((a) => a.midis);
+          const all = [q.audio!, ...Object.values(q.optionAudio!)].flatMap(midisOf);
           expect(Math.min(...all)).toBe(high - widest);
           lowest = Math.min(lowest, ...all);
         }
@@ -87,7 +88,7 @@ describe('buildEarQuiz', () => {
     const find = (item: string, root: number) => {
       for (let seed = 1; seed < 2000; seed++) {
         for (const q of buildEarQuiz({ mode: 'acordes', items: ['maior', 'menor', 'dim', 'aum', '7', '7m', 'm7', 'm7b5'], sound: 'subindo' }, 10, makeRng(seed))) {
-          if (q.answer === item && q.audio!.midis[0] === root) return q.audio!.midis;
+          if (q.answer === item && midisOf(q.audio)[0] === root) return midisOf(q.audio);
         }
       }
       return null;
@@ -99,9 +100,9 @@ describe('buildEarQuiz', () => {
 
   it('descendo ancora as opções na nota aguda', () => {
     const [q] = buildEarQuiz({ mode: 'intervalos', items: ['quinta-justa', 'oitava'], sound: 'descendo' }, 1, makeRng(3));
-    const high = q!.audio!.midis[0]!;
-    expect(q!.optionAudio!['quinta-justa']!.midis).toEqual([high, high - 7]);
-    expect(q!.optionAudio!['oitava']!.midis).toEqual([high, high - 12]);
+    const high = midisOf(q!.audio)[0]!;
+    expect(midisOf(q!.optionAudio!['quinta-justa'])).toEqual([high, high - 7]);
+    expect(midisOf(q!.optionAudio!['oitava'])).toEqual([high, high - 12]);
   });
 
   it('explicações', () => {
@@ -118,7 +119,7 @@ describe('buildEarQuiz', () => {
   it('explicação exata do exemplo (descendo, Lá e Mi)', () => {
     for (let seed = 1; seed < 3000; seed++) {
       const q = buildEarQuiz({ mode: 'intervalos', items: ['quinta-justa', 'oitava'], sound: 'descendo' }, 1, makeRng(seed))[0]!;
-      if (q.answer === 'quinta-justa' && q.audio!.midis[1] === 57) {
+      if (q.answer === 'quinta-justa' && midisOf(q.audio)[1] === 57) {
         expect(q.explanation).toBe('Quinta justa: 7 semitons, de Mi a Lá.');
         return;
       }

@@ -6,6 +6,7 @@ import { buildQuiz } from '../../../src/quiz/generators';
 import { makeRng } from '../../../src/quiz/rng';
 import type { QuizQuestion } from '../../../src/quiz/types';
 import { $progress } from '../../../src/stores/progress';
+import { midisOf } from '../quiz/audio';
 
 // Nada toca no teste: o motor vira um espião.
 vi.mock('../../../src/audio/engine', () => ({
@@ -107,7 +108,7 @@ describe('Quiz', () => {
     vi.mocked(playNotes).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
     render(<Quiz {...props('n0-ouvido')} />);
     await click('Começar rodada');
-    expect(playNotes).toHaveBeenCalledWith(q!.audio!.midis, q!.audio!.mode);
+    expect(playNotes).toHaveBeenCalledWith(midisOf(q!.audio), q!.audio!.mode);
     const option = () => screen.getByRole('button', { name: q!.options[0]!.label }) as HTMLButtonElement;
     expect(option().disabled).toBe(true);
     await act(async () => resolve({ ok: true }));
@@ -130,13 +131,13 @@ describe('Quiz', () => {
     await click('Começar rodada');
     vi.mocked(Date.now).mockReturnValue(SEED + 1);
     const [newQ] = buildQuiz('n0-ouvido', 10, makeRng(SEED + 1));
-    expect(newQ!.audio!.midis).not.toEqual(oldQ!.audio!.midis);
+    expect(midisOf(newQ!.audio)).not.toEqual(midisOf(oldQ!.audio));
     await click('Recomeçar');
     const option = () => screen.getByRole('button', { name: newQ!.options[0]!.label }) as HTMLButtonElement;
     await act(async () => releaseOld({ ok: true }));
     // o que soou foi a pergunta velha: pede de novo, e as opções seguem travadas
     expect(playNotes).toHaveBeenCalledTimes(3);
-    expect(vi.mocked(playNotes).mock.calls[2]).toEqual([newQ!.audio!.midis, newQ!.audio!.mode]);
+    expect(vi.mocked(playNotes).mock.calls[2]).toEqual([midisOf(newQ!.audio), newQ!.audio!.mode]);
     expect(option().disabled).toBe(true);
     await act(async () => releaseNew({ ok: true }));
     expect(option().disabled).toBe(false);

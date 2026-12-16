@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { playNotes, preloadSamples, type PlayResult } from '../../audio/engine';
+import { playChords, playNotes, preloadSamples, type PlayResult } from '../../audio/engine';
 import { playExclusive } from '../../audio/exclusive';
 import { useIdleAudioPreload } from '../../audio/useIdleAudioPreload';
 import { makeRng } from '../../quiz/rng';
@@ -39,9 +39,9 @@ const TIMER_TICK_MS = 100;
 const MAX_KEYS = 9;
 
 /**
- * Última promessa devolvida por `playNotes`, para reconhecer um pedido agrupado com o anterior.
- * Fica no módulo, como a fila do motor: uma rodada nova pode começar (o runner remontado) com o
- * som da rodada descartada ainda carregando.
+ * Última promessa devolvida por `playNotes` ou `playChords` (a fila é uma só), para reconhecer um
+ * pedido agrupado com o anterior. Fica no módulo, como a fila do motor: uma rodada nova pode
+ * começar (o runner remontado) com o som da rodada descartada ainda carregando.
  */
 let lastPlay: Promise<PlayResult> | null = null;
 
@@ -95,7 +95,11 @@ export function QuizRunner({ build, onFinish, preloadAudio = false, status, rend
    * não foram agendadas, então pede de novo antes de liberar as opções.
    */
   function request(spec: QuizAudio, token: number) {
-    const sound = playExclusive(() => playNotes(spec.midis, spec.mode));
+    const sound = playExclusive(() =>
+      spec.mode === 'chords'
+        ? playChords(spec.chords, { gapMs: spec.gapMs })
+        : playNotes(spec.midis, spec.mode),
+    );
     silenceRef.current = sound.silence;
     const p = sound.result;
     const coalesced = p === lastPlay;

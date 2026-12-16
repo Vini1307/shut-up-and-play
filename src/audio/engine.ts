@@ -222,6 +222,27 @@ function scheduleSilenceable(T: ToneModule, synth: Sampler, signal: AbortSignal,
 }
 
 /**
+ * Fila de `playNotes` e `playChords`: um pedido enquanto o anterior ainda carrega recebe a MESMA
+ * promessa e não agenda nada. Dentro de `playExclusive`, o som pode ser calado; calado antes de
+ * carregar, nada é agendado.
+ */
+function requestNotes(
+  schedule: (T: ToneModule, synth: Sampler, signal: AbortSignal | null) => void,
+): Promise<PlayResult> {
+  if (notesInFlight) return notesInFlight;
+  const signal = exclusiveSignal();
+  const p = withSampler((T, synth) => {
+    if (signal?.aborted) return;
+    if (signal) scheduleSilenceable(T, synth, signal, () => schedule(T, synth, signal));
+    else schedule(T, synth, null);
+  }).finally(() => {
+    if (notesInFlight === p) notesInFlight = null;
+  });
+  notesInFlight = p;
+  return p;
+}
+
+/**
  * Toca notas soltas (quiz de ouvido) no mesmo Sampler da batida: em `sequence`, uma a cada
  * `gapMs` (700 ms por padrão); em `together`, todas no mesmo instante. `onNote(i)` roda na tela
  * no instante da i-ésima nota. Nunca rejeita. Como em
@@ -234,32 +255,39 @@ export function playNotes(
   mode: 'sequence' | 'together',
   opts: { gapMs?: number; onNote?: (index: number) => void } = {},
 ): Promise<PlayResult> {
-  if (notesInFlight) return notesInFlight;
   const gapSec = (opts.gapMs ?? NOTES_GAP_MS) / 1000;
-  const signal = exclusiveSignal();
-  const p = withSampler((T, synth) => {
-    if (signal?.aborted) return;
-    const schedule = () => {
-      const t0 = T.now();
-      const draw = opts.onNote ? T.getDraw() : null;
-      midis.forEach((m, i) => {
-        const time = mode === 'sequence' ? t0 + i * gapSec : t0;
-        synth.triggerAttackRelease(midiToFreq(m, 440), NOTE_SECONDS, time, NOTES_VELOCITY);
-        if (draw && opts.onNote) {
-          const cb = opts.onNote;
-          draw.schedule(() => {
-            if (!signal?.aborted) cb(i);
-          }, time);
-        }
-      });
-    };
-    if (signal) scheduleSilenceable(T, synth, signal, schedule);
-    else schedule();
-  }).finally(() => {
-    if (notesInFlight === p) notesInFlight = null;
+  return requestNotes((T, synth, signal) => {
+    const t0 = T.now();
+    const draw = opts.onNote ? T.getDraw() : null;
+    midis.forEach((m, i) => {
+      const time = mode === 'sequence' ? t0 + i * gapSec : t0;
+      synth.triggerAttackRelease(midiToFreq(m, 440), NOTE_SECONDS, time, NOTES_VELOCITY);
+      if (draw && opts.onNote) {
+        const cb = opts.onNote;
+        draw.schedule(() => {
+          if (!signal?.aborted) cb(i);
+        }, time);
+      }
+    });
   });
-  notesInFlight = p;
-  return p;
+}
+
+/**
+ * Toca uma sequência de acordes (quiz de ouvido), um a cada `gapMs`: as notas de cada acorde
+ * atacam juntas e soltam quando o próximo entra; o último soa inteiro. Nunca rejeita. Divide a
+ * fila e o `playExclusive` com `playNotes`.
+ */
+export function playChords(chords: number[][], opts: { gapMs: number }): Promise<PlayResult> {
+  const gapSec = opts.gapMs / 1000;
+  return requestNotes((T, synth) => {
+    const t0 = T.now();
+    chords.forEach((chord, i) => {
+      const seconds = i < chords.length - 1 ? Math.min(NOTE_SECONDS, gapSec) : NOTE_SECONDS;
+      for (const m of chord) {
+        synth.triggerAttackRelease(midiToFreq(m, 440), seconds, t0 + i * gapSec, NOTES_VELOCITY);
+      }
+    });
+  });
 }
 
 /** Palm mute na tab: a nota soa só um instante. */

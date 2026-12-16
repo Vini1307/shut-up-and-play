@@ -5,11 +5,11 @@ import {
   toPitchClass,
   tonalName,
   type Letter,
-  type PitchClass,
-  type SpelledNote,
 } from '../theory/notes';
 import { getTuning } from '../theory/tunings';
+import { LEVEL_34_MAKERS } from './levels34';
 import { pick, randInt, shuffle } from './rng';
+import { NATURALS, natural, numberOptions, pcOf, ptWithLetter, semitonsWord, type Rng } from './shared';
 import type { QuizOption, QuizQuestion } from './types';
 
 export const QUIZ_IDS = [
@@ -19,26 +19,23 @@ export const QUIZ_IDS = [
   'n1-ouvido',
   'n2-teoria',
   'n2-ouvido',
+  'n3-teoria',
+  'n3-ouvido',
+  'n4-teoria',
+  'n4-ouvido',
 ] as const;
 export type QuizId = (typeof QUIZ_IDS)[number];
 
-type Rng = () => number;
 type StringNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
-const NATURALS: readonly Letter[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const STANDARD = getTuning('padrao')!.strings; // índice 0 = corda 6
 const FRET_TIME_LIMIT_MS = 5000;
 
 // ---------- auxiliares ----------
 
-const pcOf = (n: number): PitchClass => ((((n % 12) + 12) % 12) as PitchClass);
-const natural = (letter: Letter): SpelledNote => ({ letter, alt: 0 });
 const sharp = (pc: number) => spellPitchClass(pcOf(pc), 'sharp');
 const flat = (pc: number) => spellPitchClass(pcOf(pc), 'flat');
-/** "Mi (E)" */
-const ptWithLetter = (n: SpelledNote) => `${notePt(n)} (${noteSymbol(n)})`;
 const openMidi = (s: StringNumber) => STANDARD[6 - s]!;
-const semitonsWord = (n: number) => (n === 1 ? '1 semitom' : `${n} semitons`);
 
 /** Rótulo de casa no braço: tecla preta aparece com as duas grafias ("F♯/G♭"). */
 function fretLabel(pc: number): string {
@@ -59,16 +56,6 @@ function noteOptions(rng: Rng, answerPc: number, label: (pc: number) => string):
     rng,
     pcs.map((pc) => ({ value: tonalName(sharp(pc)), label: label(pc) })),
   );
-}
-
-/** Resposta + 3 números vizinhos dentro de [min, max], os mais próximos primeiro. */
-function numberOptions(rng: Rng, answer: number, min: number, max: number): QuizOption[] {
-  const others: number[] = [];
-  for (let n = min; n <= max; n++) if (n !== answer) others.push(n);
-  const near = shuffle(rng, others)
-    .sort((a, b) => Math.abs(a - answer) - Math.abs(b - answer))
-    .slice(0, 3);
-  return shuffle(rng, [answer, ...near]).map((n) => ({ value: String(n), label: String(n) }));
 }
 
 // ---------- Nível 0 ----------
@@ -276,6 +263,7 @@ const MAKERS: Record<QuizId, ((rng: Rng) => QuizQuestion)[]> = {
     (rng) => fifthQuestion(pick(rng, NATURALS), rng),
   ],
   'n2-ouvido': [intervalQuestion],
+  ...LEVEL_34_MAKERS,
 };
 
 const isQuizId = (id: string): id is QuizId => (QUIZ_IDS as readonly string[]).includes(id);

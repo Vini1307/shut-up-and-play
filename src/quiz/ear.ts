@@ -15,6 +15,7 @@ import {
 } from '../theory';
 import { earItemIds, type EarMode, type EarOptions } from '../lib/earTraining';
 import { pick, randInt } from './rng';
+import { joinE, pcOf, semitonsWord } from './shared';
 import type { QuizAudio, QuizQuestion } from './types';
 
 const CHORD_LABELS: Record<string, string> = {
@@ -33,18 +34,13 @@ export function earOptionLabel(mode: EarMode, id: string): string {
   return INTERVALS.find((i) => i.id === id)?.name ?? id;
 }
 
-const pcOf = (midi: number): PitchClass => ((((midi % 12) + 12) % 12) as PitchClass);
-const semitonsWord = (n: number) => (n === 1 ? '1 semitom' : `${n} semitons`);
-
 /** Grafia da nota de partida: a do botão de tom (Mi♭, Lá♭, Si♭, Dó♯, Fá♯). */
 function rootSpelling(pc: PitchClass): SpelledNote {
   return ROOTS.find((r) => toPitchClass(r.note) === pc)?.note ?? spellPitchClass(pc, 'sharp');
 }
 
-const joinE = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
-
 /** Alturas do acorde: classes de altura de `chordNotes` empilhadas para cima da fundamental. */
-function chordMidis(rootMidi: number, root: SpelledNote, id: ChordQualityId): number[] {
+export function chordMidis(rootMidi: number, root: SpelledNote, id: ChordQualityId): number[] {
   const out = [rootMidi];
   for (const n of chordNotes(root, id).slice(1)) {
     let m = out[out.length - 1]! + 1;
@@ -65,7 +61,8 @@ function chordRoot(pc: PitchClass, id: ChordQualityId): SpelledNote {
   );
 }
 
-function intervalQuestion(o: EarOptions, item: string, low: number): QuizQuestion {
+/** Uma pergunta de intervalo: `item` é a resposta e `low`, a nota mais grave. */
+export function earIntervalQuestion(o: EarOptions, item: string, low: number): QuizQuestion {
   const id = item as IntervalId;
   const info = getInterval(id);
   const lowNote = rootSpelling(pcOf(low));
@@ -90,7 +87,8 @@ function intervalQuestion(o: EarOptions, item: string, low: number): QuizQuestio
   };
 }
 
-function chordQuestion(o: EarOptions, item: string, rootMidi: number): QuizQuestion {
+/** Uma pergunta de acorde: `item` é a resposta, tocada a partir de `rootMidi`. */
+export function earChordQuestion(o: EarOptions, item: string, rootMidi: number): QuizQuestion {
   const pc = pcOf(rootMidi);
   const audioFor = (id: string): QuizAudio => ({
     midis: chordMidis(rootMidi, chordRoot(pc, id as ChordQualityId), id as ChordQualityId),
@@ -132,7 +130,7 @@ export function buildEarQuiz(o: EarOptions, count: number, rng: () => number): Q
       if (last3.length === 3 && last3.every((q) => q.answer === item)) continue;
       const lowest = minHigh === null ? min : Math.max(min, minHigh - semitones(item));
       const start = randInt(rng, lowest, max);
-      const q = o.mode === 'intervalos' ? intervalQuestion(opts, item, start) : chordQuestion(opts, item, start);
+      const q = o.mode === 'intervalos' ? earIntervalQuestion(opts, item, start) : earChordQuestion(opts, item, start);
       if (!seen.has(q.id)) made = q;
     }
     if (!made) throw new Error('Sem perguntas novas suficientes.');

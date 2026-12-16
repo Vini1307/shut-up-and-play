@@ -693,6 +693,92 @@ describe('playNotes em playExclusive', () => {
   });
 });
 
+describe('playChords', () => {
+  const A7 = [45, 52, 55, 61];
+  const D7 = [50, 57, 60, 66];
+
+  async function setup(start: () => Promise<void> = async () => {}) {
+    vi.resetModules();
+    const mock = mockTone(start, { now: 10 });
+    const engine = await import('../../../src/audio/engine');
+    const { playExclusive } = await import('../../../src/audio/exclusive');
+    return { ...mock, ...engine, playExclusive };
+  }
+
+  it('um acorde a cada gapMs, notas juntas, e cada acorde solta quando o próximo entra', async () => {
+    const { playChords, attacks } = await setup();
+    expect(await playChords([A7, A7, D7], { gapMs: 1200 })).toEqual({ ok: true });
+    expect(attacks.map((a) => a.freq)).toEqual([...A7, ...A7, ...D7].map((m) => midiToFreq(m, 440)));
+    attacks.forEach((a, i) => {
+      const chord = Math.floor(i / 4);
+      expect(a.time).toBeCloseTo(10 + chord * 1.2);
+      if (chord < 2) expect(a.dur).toBeCloseTo(1.2);
+    });
+    // nenhuma nota soa mais forte que a outra; o último acorde não tem próximo e soa inteiro
+    expect(new Set(attacks.map((a) => a.vel)).size).toBe(1);
+    expect(attacks.at(-1)!.dur).toBe(2.5);
+  });
+
+  it('com espaço maior que a nota, a duração é a da nota', async () => {
+    const { playChords, attacks } = await setup();
+    await playChords([[45], [50]], { gapMs: 4000 });
+    expect(attacks.map((a) => a.dur)).toEqual([2.5, 2.5]);
+  });
+
+  it('divide a fila com playNotes: pedido durante o carregamento recebe a mesma promessa', async () => {
+    let release!: () => void;
+    const { playChords, playNotes, preloadAudio, attacks } = await setup(
+      () => new Promise<void>((r) => (release = r)),
+    );
+    await preloadAudio();
+    const a = playChords([A7, D7], { gapMs: 1200 });
+    expect(playChords([D7], { gapMs: 1200 })).toBe(a);
+    expect(playNotes([60], 'sequence')).toBe(a);
+    release();
+    await a;
+    expect(attacks).toHaveLength(8);
+    const b = playNotes([60], 'sequence');
+    expect(b).not.toBe(a);
+    expect(playChords([A7], { gapMs: 1200 })).toBe(b);
+    release();
+    await b;
+    expect(attacks).toHaveLength(9);
+  });
+
+  it('em playExclusive, calar corta os acordes que faltam', async () => {
+    const { playChords, playExclusive, outputs, buses } = await setup();
+    const sound = playExclusive(() => playChords([A7, D7], { gapMs: 1200 }));
+    await sound.result;
+    // todos os acordes, também os que ainda não começaram, só saem por este bus
+    expect(buses).toHaveLength(1);
+    expect(outputs).toEqual(Array(8).fill(buses[0]));
+    sound.silence();
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledWith(0, 0.03, 9.9);
+  });
+
+  it('calado enquanto carrega, não agenda nada', async () => {
+    let release!: () => void;
+    const { playChords, playExclusive, preloadAudio, attacks } = await setup(
+      () => new Promise<void>((r) => (release = r)),
+    );
+    await preloadAudio();
+    const sound = playExclusive(() => playChords([A7, D7], { gapMs: 1200 }));
+    sound.silence();
+    release();
+    expect(await sound.result).toEqual({ ok: true });
+    expect(attacks).toEqual([]);
+  });
+
+  it('falha de carregamento resolve load-failed, sem rejeitar', async () => {
+    vi.resetModules();
+    vi.doMock('tone', () => {
+      throw new Error('offline');
+    });
+    const { playChords } = await import('../../../src/audio/engine');
+    await expect(playChords([A7], { gapMs: 1200 })).resolves.toEqual(FAILED);
+  });
+});
+
 describe('playSteps', () => {
   const step = (midis: number[], column: number, extra: Partial<TabStep> = {}): TabStep => ({
     midis,

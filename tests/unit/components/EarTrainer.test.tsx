@@ -9,6 +9,7 @@ import { makeRng } from '../../../src/quiz/rng';
 import type { QuizQuestion } from '../../../src/quiz/types';
 import { $progress } from '../../../src/stores/progress';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
+import { midisOf } from '../quiz/audio';
 
 // Nada toca no teste: o motor vira um espião.
 vi.mock('../../../src/audio/engine', () => ({
@@ -107,7 +108,7 @@ describe('EarTrainer: seleção e URL', () => {
     for (const b of group('Conjuntos').getAllByRole('button')) expect(pressed(b)).toBe(false);
     const [q] = expected({ items: ['terca-menor', 'oitava'], sound: 'descendo' });
     await click('Começar rodada');
-    expect(playNotes).toHaveBeenCalledWith(q!.audio!.midis, q!.audio!.mode);
+    expect(playNotes).toHaveBeenCalledWith(midisOf(q!.audio), q!.audio!.mode);
   });
 
   it('URL inválida cai no padrão e é reescrita', () => {
@@ -176,7 +177,7 @@ describe('EarTrainer: rodada', () => {
     expect(playNotes).toHaveBeenCalledTimes(2);
     await act(async () => old.resolve({ ok: true }));
     expect(playNotes).toHaveBeenCalledTimes(3);
-    expect(vi.mocked(playNotes).mock.calls[2]).toEqual([q!.audio!.midis, q!.audio!.mode]);
+    expect(vi.mocked(playNotes).mock.calls[2]).toEqual([midisOf(q!.audio), q!.audio!.mode]);
     expect(option(q!.options[0]!.label).disabled).toBe(true);
     await act(async () => fresh.resolve({ ok: true }));
     expect(option(q!.options[0]!.label).disabled).toBe(false);
@@ -209,10 +210,10 @@ describe('EarTrainer: rodada', () => {
     expect(fireEvent.mouseDown(mine)).toBe(false);
     await press(mine);
     const mineAudio = q!.optionAudio![wrong.value]!;
-    expect(vi.mocked(playNotes).mock.lastCall).toEqual([mineAudio.midis, mineAudio.mode]);
+    expect(vi.mocked(playNotes).mock.lastCall).toEqual([midisOf(mineAudio), mineAudio.mode]);
     await press(right);
     const rightAudio = q!.optionAudio![q!.answer]!;
-    expect(vi.mocked(playNotes).mock.lastCall).toEqual([rightAudio.midis, rightAudio.mode]);
+    expect(vi.mocked(playNotes).mock.lastCall).toEqual([midisOf(rightAudio), rightAudio.mode]);
     expect(playNotes).toHaveBeenCalledTimes(3);
     expect(document.activeElement).toBe(next);
     expect(screen.getByText(`Era ${labelOf(q!, q!.answer)}`)).toBeTruthy();
@@ -243,7 +244,7 @@ describe('EarTrainer: rodada', () => {
     await act(async () => comparison.resolve({ ok: false, reason: 'load-failed' }));
     expect(screen.queryByText(AUDIO_WARNING)).toBeNull();
     expect(option(qs[1]!.options[0]!.label).disabled).toBe(true);
-    expect(vi.mocked(playNotes).mock.lastCall).toEqual([qs[1]!.audio!.midis, qs[1]!.audio!.mode]);
+    expect(vi.mocked(playNotes).mock.lastCall).toEqual([midisOf(qs[1]!.audio), qs[1]!.audio!.mode]);
     await act(async () => second.resolve({ ok: true }));
     expect(option(qs[1]!.options[0]!.label).disabled).toBe(false);
   });
@@ -259,7 +260,7 @@ describe('EarTrainer: rodada', () => {
     await click(/^Ouvir a certa/);
     await act(async () => replay.resolve({ ok: true }));
     const right = q!.optionAudio![q!.answer]!;
-    expect(vi.mocked(playNotes).mock.lastCall).toEqual([right.midis, right.mode]);
+    expect(vi.mocked(playNotes).mock.lastCall).toEqual([midisOf(right), right.mode]);
     expect((screen.getByRole('button', { name: 'Ouvir de novo' }) as HTMLButtonElement).disabled).toBe(false);
   });
 

@@ -3,10 +3,10 @@ export interface QuizOption {
   label: string;
 }
 
-export interface QuizAudio {
-  midis: number[];
-  mode: 'sequence' | 'together';
-}
+/** Notas soltas (uma a uma ou juntas) ou uma sequência de acordes, um a cada `gapMs`. */
+export type QuizAudio =
+  | { midis: number[]; mode: 'sequence' | 'together' }
+  | { chords: number[][]; mode: 'chords'; gapMs: number };
 
 export interface QuizQuestion {
   id: string;

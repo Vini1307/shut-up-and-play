@@ -9,6 +9,7 @@ import {
 } from '../../../src/quiz/generators';
 import { makeRng } from '../../../src/quiz/rng';
 import type { QuizQuestion } from '../../../src/quiz/types';
+import { midisOf } from './audio';
 
 const answerLabel = (q: QuizQuestion) => q.options.find((o) => o.value === q.answer)?.label;
 
@@ -41,7 +42,8 @@ describe('buildQuiz: propriedades em 200 sementes', () => {
           expect(q.explanation.length).toBeGreaterThan(0);
           if (id.endsWith('ouvido')) {
             expect(q.audio).toBeDefined();
-            expect(q.audio!.midis.length).toBeGreaterThanOrEqual(2);
+            const sounds = q.audio!.mode === 'chords' ? q.audio!.chords : q.audio!.midis;
+            expect(sounds.length).toBeGreaterThanOrEqual(2);
           } else {
             expect(q.audio).toBeUndefined();
           }
@@ -66,7 +68,7 @@ describe('buildQuiz: propriedades em 200 sementes', () => {
         }
         if (id === 'n0-ouvido') {
           for (const q of qs) {
-            const [a, b] = q.audio!.midis as [number, number];
+            const [a, b] = midisOf(q.audio) as [number, number];
             expect(q.audio!.mode).toBe('sequence');
             expect(a).not.toBe(b);
             for (const m of [a, b]) {
@@ -81,7 +83,7 @@ describe('buildQuiz: propriedades em 200 sementes', () => {
         }
         if (id === 'n1-ouvido') {
           for (const q of qs) {
-            const m = q.audio!.midis;
+            const m = midisOf(q.audio);
             expect(q.audio!.mode).toBe('together');
             expect(m).toHaveLength(3);
             expect(m[0]).toBeGreaterThanOrEqual(48);
@@ -92,7 +94,7 @@ describe('buildQuiz: propriedades em 200 sementes', () => {
         }
         if (id === 'n2-ouvido') {
           for (const q of qs) {
-            const [a, b] = q.audio!.midis as [number, number];
+            const [a, b] = midisOf(q.audio) as [number, number];
             expect(q.audio!.mode).toBe('sequence');
             expect(q.options).toHaveLength(3);
             const d = b - a;
