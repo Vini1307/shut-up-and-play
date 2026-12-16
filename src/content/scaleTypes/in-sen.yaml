@@ -8,6 +8,7 @@ theory: "Tem 5 notas: 1 ♭2 4 5 ♭7. Em Lá, são A B♭ D E G. É a pentatôn
 commonMistake: "Colocar a terça por hábito. Em Lá, tanto o C quanto o C♯ ficam fora. Sem a terça é que o mistério fica."
 relativeText: "A in-sen é um recorte do frígio. Lá in-sen (A B♭ D E G) é Lá frígio (A B♭ C D E F G) sem o C e sem o F. Ficam o ♭2, que dá a tensão, e o 4 e o 5, que dão apoio."
 conceptIds:
+  - escalas-japonesas
   - pentatonica-menor
   - notas-naturais-e-semitons
 related:

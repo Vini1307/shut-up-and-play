@@ -8,6 +8,7 @@ theory: "Tem 7 notas: 1 2 3 4 5 6 ♭7. Em Sol, são G A B C D E F, todas natura
 commonMistake: "Tocar o 7 da escala maior sobre um acorde com sétima. Em G7, o F♯ briga com o F do acorde. Use o ♭7."
 relativeText: "Sol mixolídio (G A B C D E F) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque o descanso muda: aqui ele é no Sol, com G ou G7 por baixo. A partir do Sol, a sétima é o F, 2 casas abaixo da tônica. Se a música descansa no C, as mesmas notas soam como Dó maior."
 conceptIds:
+  - modos-gregos
   - escala-maior
   - tetrades
   - pentatonica-maior

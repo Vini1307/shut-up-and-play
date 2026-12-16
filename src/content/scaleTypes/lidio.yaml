@@ -8,6 +8,7 @@ theory: "Tem 7 notas: 1 2 3 ♯4 5 6 7. Em Fá, são F G A B C D E, todas natura
 commonMistake: "Tocar o 4 comum por hábito. Aí a escala vira a maior de sempre. Em Fá, confira se a nota é B, e não B♭."
 relativeText: "Fá lídio (F G A B C D E) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque o descanso muda: aqui ele é no Fá, com o acorde F por baixo. A partir do Fá, o B fica a 6 casas, e não a 5. Se a música descansa no C, as mesmas notas soam como Dó maior."
 conceptIds:
+  - modos-gregos
   - escala-maior
   - armaduras-e-relativo
   - notas-naturais-e-semitons

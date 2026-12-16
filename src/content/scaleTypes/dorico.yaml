@@ -8,6 +8,7 @@ theory: "Tem 7 notas: 1 2 ♭3 4 5 6 ♭7. Em Ré, são D E F G A B C, todas nat
 commonMistake: "Usar o 6 sobre um acorde que tem o ♭6. Em Ré, o acorde B♭ pede a menor natural. Se a música tem B♭, o dórico não encaixa ali."
 relativeText: "Ré dórico (D E F G A B C) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque o descanso muda: aqui ele é no Ré, com Dm por baixo. A partir do Ré, a terça é menor (F) e o 6 é maior (B). Com o acorde C por baixo, as mesmas notas voltam a soar como Dó maior."
 conceptIds:
+  - modos-gregos
   - escala-maior
   - armaduras-e-relativo
   - pentatonica-menor

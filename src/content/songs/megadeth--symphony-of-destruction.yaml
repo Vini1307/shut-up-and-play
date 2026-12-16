@@ -1,0 +1,31 @@
+titleOriginal: Symphony of Destruction
+artist: Megadeth
+genre: metal
+key: Em
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: frigio-e-frigio-dominante
+    section: riff do verso (F5–E5, Mi frígio)
+    level: 6
+version: estudio
+fromPlaylist: false
+searchTerms: [megadeth symphony of destruction, countdown to extinction]
+progression:
+  - section: riff do verso
+    chords: [F5, E5]
+sources:
+  - title: "Hooktheory: Symphony Of Destruction (verso em E Phrygian)"
+    url: "https://www.hooktheory.com/theorytab/view/megadeth/symphony-of-destruction"
+    kind: wiki
+  - title: "Bonedo: Symphony of Destruction auf der Gitarre lernen (riff em Mi frígio)"
+    url: "https://www.bonedo.de/artikel/die-besten-gitarrenriffs-in-noten-und-tabs-megadeth-symphony-of-destruction/"
+    kind: licao
+  - title: "Ultimate Guitar: Symphony Of Destruction Chords (Standard)"
+    url: "https://tabs.ultimate-guitar.com/tab/megadeth/symphony-of-destruction-chords-1875068"
+    kind: cifra
+  - title: "Torrins: Symphony of Destruction (em Mi, verso em power chords de F e E)"
+    url: "https://www.torrins.com/guitar-lessons/symphony-of-destruction-7786"
+    kind: licao
+verified: true
+notes: "Clássico de fora da playlist, escolhido para o frígio. Mi, afinação padrão. O riff do verso desce de F5 para E5: o Fá é a ♭2. Entre uma volta e outra aparecem as notas Fá e Sol na corda 6. O refrão sai do frígio e vai para Mi menor."

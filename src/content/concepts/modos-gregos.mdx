@@ -1,0 +1,49 @@
+---
+title: "Modos gregos"
+kind: teoria
+level: 7
+summary: "As mesmas sete notas com outra casa: por que o som muda e qual nota dá a cor."
+tool: "escalas/re/dorico"
+related: [escala-maior, armaduras-e-relativo, campo-harmonico, frigio-e-frigio-dominante, menor-harmonica]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+import { url as siteUrl } from '../../lib/url';
+
+## O que é
+
+A **tônica** é a casa: a nota onde a música descansa. Um **modo** usa as mesmas notas de outra escala, mas com outra casa.
+
+Por que soa diferente? O ouvido mede cada nota pela distância até a casa. Em Dó maior, o Mi está a 4 **semitons** (4 casas) do Dó: terça maior, som aberto. Faça do Ré a casa. A terça agora é o Fá, a 3 semitons: terça menor, som escuro.
+
+Com as notas de Dó maior, há sete modos. A última coluna compara cada um com a escala maior da mesma casa. O número é o **grau**, contado a partir da casa. ♭ é 1 semitom abaixo e ♯, 1 acima.
+
+| Modo | Casa | Muda |
+|---|---|---|
+| Jônio | Dó | nada |
+| Lídio | Fá | ♯4 |
+| Mixolídio | Sol | ♭7 |
+| Dórico | Ré | ♭3 ♭7 |
+| Eólio | Lá | ♭3 ♭6 ♭7 |
+| Frígio | Mi | ♭2 ♭3 ♭6 ♭7 |
+| Lócrio | Si | ♭2 ♭3 ♭5 ♭6 ♭7 |
+
+Jônio é a própria maior, e eólio é a menor natural. Os outros têm uma **nota característica**, a que dá a cor:
+
+- **Som maior:** <a href={siteUrl('/escalas/fa/lidio/')}>lídio</a> (♯4) e <a href={siteUrl('/escalas/sol/mixolidio/')}>mixolídio</a> (♭7).
+- **Som menor:** <a href={siteUrl('/escalas/re/dorico/')}>dórico</a> (6) e <a href={siteUrl('/escalas/mi/frigio/')}>frígio</a> (♭2).
+- **Sem chão:** <a href={siteUrl('/escalas/si/locrio/')}>lócrio</a> (♭5).
+
+## Como fazer
+
+1. Abra o <a href={siteUrl('/campo-harmonico/?tom=re&modo=menor&p=i&bpm=70')}>montador com um Dm parado</a> e aperte Tocar.
+2. Toque Ré dórico por cima e termine no Ré.
+3. Troque só a 6ª nota: Si é dórico, Si♭ é menor natural.
+
+## Dica
+
+Em "Down In A Hole", do Alice In Chains (versão Unplugged), os desenhos são <Acorde s="Am"/>, <Acorde s="G"/> e <Acorde s="D"/>. O D tem Fá♯, a 6ª do dórico de Lá. No refrão de "Let's Go Crazy", do Prince (fora da playlist), em Fá♯, o <Acorde s="C#m7"/> traz o Mi: a ♭7 do mixolídio.
+
+## Erro comum
+
+Tocar Dó maior "começando no Ré" com um <Acorde s="C"/> por baixo. A casa continua no Dó. Quem faz o modo é o descanso, e não a primeira nota.

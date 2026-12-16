@@ -1,4 +1,4 @@
-# Pesquisa 09: músicas dos itens 21 (tétrades e extensões) e 22 (Royal Road e 丸サ)
+# Pesquisa 09: músicas dos itens 21 (tétrades e extensões), 22 (Royal Road e 丸サ) e 23 (modos)
 
 > Data da coleta: 16/12/2026.
 > Regra: uma música só é APROVADA com 2 fontes escritas de sites diferentes, abertas e lidas nesta coleta, que concordem em tom, afinação e acordes do trecho. Trecho de resultado de busca não conta. Nada foi conferido de ouvido. Sem letras: só acordes e nomes de seção.
@@ -314,3 +314,70 @@ IV7M–III7–vim7–vm7–I7.
 2. **ChordWiki e Cifra Club** bloqueiam leitura automática (403). Não contornamos o bloqueio.
 3. **丸サ:** o exemplo é Just the Two of Us, com o aviso "fora da playlist". 丸ノ内サディスティック aparece só em texto, como origem do nome.
 4. **Acorde 11** fica sem música de exemplo.
+
+---
+
+## D. Modos, menor harmônica e frígio dominante (item 23)
+
+Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Tabs lidas pelas casas, sem ouvir nada.
+
+**Não abriram:** Songsterr (403) e Guitar Tricks (403). Não contam como fonte e não contornamos o bloqueio. Hooktheory não tem Laid to Rest (404). As páginas "Official" do UG abrem só a propaganda do Pro; o tom delas aparece na lista de busca do UG.
+
+### D1. Lamb of God – Laid to Rest: APROVADA (frígio dominante)
+
+- **Playlist:** não. **Tom:** Ré. **Afinação:** Drop D. **Trecho:** riff da intro.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Laid To Rest Tab, ver 4](https://tabs.ultimate-guitar.com/tab/lamb-of-god/laid-to-rest-tabs-160943) | tab | vazio; a versão Official aparece na lista de busca do UG com Dm | Drop D (escrita; DADGBe nas duas guitarras) | pedal de Ré; corda 5: 6-5-3; corda 6: 8-5-4, 7-8-7-10-7-8; corda 4: 4-5-4, 8-7-5 |
+| [Chords and Tabs: Laid to Rest](https://www.chords-and-tabs.net/song/name/lamb-of-god-andquot-laid-to-restandquot) | tab | não escreve; pedal de Ré | "All guitars are in drop-D tuning" | as mesmas casas, com 1 troca (corda 5: 5 no lugar de 6, uma vez) |
+| [Line 6: Laid to Rest](https://line6.com/tone-templates-diagrams/mark-morton--laid-to-rest.html) | artigo | não fala | Drop D nas duas guitarras | timbre |
+| [MusicRadar: Lamb Of God's rhythm tricks](https://www.musicradar.com/tuition/guitars/lamb-of-gods-rhythm-tricks-and-riffing-style-626558) | lição | só o estilo | Drop D | Morton gosta do frígio dominante; o exemplo da lição parte de **Embers**, não desta música |
+
+- **Notas:** Ré, Mi♭, Fá♯, Sol, Lá, Si♭ e Dó = Ré frígio dominante, com um Fá de passagem. **O nome da escala é análise nossa das notas;** nenhuma página lida o escreve para esta música.
+- **Divergência:** no fim da frase, três tabs escrevem Lá♭ na corda 6 (casa 6) e a [ver 1 do UG](https://tabs.ultimate-guitar.com/tab/lamb-of-god/laid-to-rest-tabs-131987) escreve Lá (casa 7). O site cita só Ré, Mi♭ e Fá♯.
+- **Compasso 12/8: NÃO CONFIRMADO.** Só o Songsterr dizia isso (pesquisa 07) e ele não abriu. A ver 4 do UG só diz "Moderately Fast 140". O site não cita o compasso.
+
+### D2. Megadeth – Symphony of Destruction: APROVADA (frígio)
+
+- **Playlist:** não. **Tom:** Mi. **Afinação:** padrão. **Trecho:** riff do verso, **F5 – E5**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/megadeth/symphony-of-destruction) | wiki | verso em E Phrygian; refrão em E minor | não fala | F5 – E5, com F e G soltos |
+| [Bonedo](https://www.bonedo.de/artikel/die-besten-gitarrenriffs-in-noten-und-tabs-megadeth-symphony-of-destruction/) | lição | o riff começa "im Modus E phrygisch" | não fala | refrão em E, D e C |
+| [UG: Chords](https://tabs.ultimate-guitar.com/tab/megadeth/symphony-of-destruction-chords-1875068) | cifra | vazio | Standard (escrita) | F5 (1-3) e E5 (0-2); corda 6: 1-3-1 |
+| [Torrins](https://www.torrins.com/guitar-lessons/symphony-of-destruction-7786) | lição | "in the key of E" | não fala | verso com o power chord de F e o de E aberto |
+
+### D3. Alice In Chains – Down In A Hole (Unplugged): APROVADA (dórico)
+
+- **Playlist:** sim, a versão de estúdio (remaster de 2022). A fonte com afinação e tom é da Unplugged, e o site diz isso. **Tom:** desenhos em Am, soa Sol♯/Lá♭ menor. **Afinação:** meio tom abaixo. **Trecho:** intro e verso, **Am – G – D** (i–♭VII–IV).
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Chords 969470](https://tabs.ultimate-guitar.com/tab/alice-in-chains/down-in-a-hole-chords-969470) | cifra | Abm | Half-Step Down | "Acoustic Version from MTV Unplugged"; Am G D |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/alice-in-chains/down-in-a-hole) | wiki | G♯ Dorian | não fala | verso G♯m – F♯ – C♯, os mesmos acordes como soam; não diz a versão |
+| [BigBassTabs](https://bigbasstabs.com/alice_in_chains_bass_tabs/down_in_a_hole.html) | tab de baixo | não fala | "Alice tunes down a half step" | cita o disco Unplugged |
+
+- **Muda a decisão da pesquisa 08**, que deixou a música de fora porque o Cifra Club escrevia B. Si maior é a **relativa** de Sol♯ menor (mesma armadura), e duas fontes de sites diferentes escrevem Sol♯/Lá♭ menor. O Cifra Club não abre mais (403). É o mesmo caso de Gurenge.
+- O GuitarTabsExplorer traz a mesma cifra do UG: não conta.
+- O refrão tem F (Fá natural): o dórico vale só para intro e verso.
+
+### D4. Prince – Let's Go Crazy: APROVADA (mixolídio)
+
+- **Playlist:** não está nos CSV. **Tom:** Fá♯. **Afinação:** padrão. **Trecho:** refrão, **F♯, B e C♯m7**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/prince/lets-go-crazy) | wiki | F♯ Mixolydian | não fala | refrão F♯ – F♯sus4 – Bmaj7 – C♯m7 |
+| [UG: Chords 888205](https://tabs.ultimate-guitar.com/tab/prince/lets-go-crazy-chords-888205) | cifra | F# | Standard | refrão F♯ – B e, no fim, F♯ – C♯m7 (4 vezes) |
+| [Guitar World](https://www.guitarworld.com/features/the-secrets-behind-princes-tone-on-lets-go-crazy) | artigo | não fala | "Strings/Tuning: … Standard" | equipamento |
+| [Guitar.com](https://guitar.com/features/princes-greatest-guitar-moments-ranked/) | artigo | riff em F♯; o do fim em B | não fala | |
+
+- **Divergência:** a ordem dos acordes do refrão muda entre as fontes; por isso o site os chama de "acordes usados". O pré-refrão tem C♯ maior, fora do mixolídio.
+- A lista de busca do UG mostra a versão Official em B: Si maior tem as mesmas notas de Fá♯ mixolídio.
+
+### D5. Sem música
+
+- **Escalas japonesas, lídio e lócrio:** nada pesquisado a fundo; ficam sem exemplo.
+- **Outras candidatas ao frígio, vistas só no Hooktheory:** Would? (a pesquisa 08 já apontava tom divergente), Walk e The Thing That Should Not Be. Não usadas: falta a segunda fonte.

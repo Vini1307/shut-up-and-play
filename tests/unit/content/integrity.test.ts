@@ -14,6 +14,8 @@ import {
   keyTonics,
   keySlug,
   parseKeySlug,
+  neckPositions,
+  notePt,
   noteSymbol,
   parseNote,
   relativeKey,
@@ -329,6 +331,7 @@ describe('integridade do conteúdo', () => {
       [],
       [
         ['nirvana--come-as-you-are', 'riff da intro', 'Um tom abaixo (D padrão)'],
+        ['alice-in-chains--down-in-a-hole', 'intro e verso (Am–G–D)', 'Meio tom abaixo (E♭)'],
         ['audioslave--i-am-the-highway', 'intro (C–G–Dm–Am)', 'Padrão'],
         ['alice-in-chains--nutshell', 'intro e verso (Em7, G, D e C)', 'Meio tom abaixo (E♭)'],
         ['lisa--gurenge', 'frase de abertura, só C–D–Em', 'Padrão'],
@@ -465,6 +468,8 @@ describe('integridade do conteúdo', () => {
     ['escala-blues', 'blues', 'A'],
     ['escala-maior', 'maior', 'G'],
     ['pentatonica-maior', 'pentatonica-maior', 'G'],
+    ['menor-harmonica', 'menor-harmonica', 'A'],
+    ['escalas-japonesas', 'hirajoshi', 'A'],
   ] as [string, ScaleTypeId, string][])('a tab de %s é o desenho 1 de %s em %s, subindo e descendo', (id, type, key) => {
     const tuning = getTuning('padrao')!;
     const tonic = parseNote(key)!;
@@ -1102,5 +1107,176 @@ describe('integridade do conteúdo', () => {
     expect([...cited('marusa')]).toEqual(
       expect.arrayContaining([...inTone('C', [...marusa, 'iii7']), ...inTone('Ab', marusa)]),
     );
+  });
+
+  describe('modos e escalas', () => {
+    const std = getTuning('padrao')!;
+    const body = (id: string) => conceptBodies.find((c) => c.id === id)?.body ?? '';
+    /** Texto corrido: sem tags, negrito nem espaços dobrados. */
+    const plain = (id: string) =>
+      body(id).replace(/<Acorde\s+s="([^"]*)"[^>]*\/>/g, '$1').replace(/<[^>]+>/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+    const note = (n: string) => parseNote(n)!;
+    const names = (root: string, type: ScaleTypeId) => scaleNotes(note(root), type).map(notePt);
+    const degreeNote = (root: string, type: ScaleTypeId, degree: string) =>
+      names(root, type)[SCALE_TYPES.find((t) => t.id === type)!.degrees.indexOf(degree)];
+    const inScale = (symbol: string, root: string, type: ScaleTypeId) => {
+      const pcs = new Set(scaleNotes(note(root), type).map(toPitchClass));
+      const { root: r, quality } = parseChordSymbol(symbol)!;
+      return chordNotes(r, quality).every((n) => pcs.has(toPitchClass(n)));
+    };
+    /** Grau da nota numa corda (6 = grave) e casa; `null` se fica fora da escala. */
+    const degreeAt = (tuningId: 'padrao' | 'drop-d', string: number, fret: number, root: string, type: ScaleTypeId) =>
+      neckPositions(getTuning(tuningId)!, note(root), type, fret, fret).find((p) => p.string === 6 - string)?.degree ?? null;
+
+    it.each([
+      ['menor-harmonica', 'escala', 6, 'escalas/la/menor-harmonica'],
+      ['frigio-e-frigio-dominante', 'escala', 6, 'escalas/mi/frigio-dominante'],
+      ['modos-gregos', 'teoria', 7, 'escalas/re/dorico'],
+      ['escalas-japonesas', 'escala', 7, 'escalas/la/hirajoshi'],
+    ])('conceito %s (%s) é do nível %i e abre %s', (id, kind, level, tool) => {
+      expect(concepts.find((c) => c.id === id)?.data).toMatchObject({ kind, level, tool });
+    });
+
+    it('todo link siteUrl(...) no texto de um conceito leva a uma rota que existe', () => {
+      const links = conceptBodies.flatMap(({ id, body: b }) =>
+        [...b.matchAll(/href=\{siteUrl\('\/([^']+)'\)\}/g)].map((m) => [id, m[1]!.replace(/\/(?=\?|$)/, '')] as const),
+      );
+      expect(links.length).toBeGreaterThan(0);
+      expect(links.flatMap(([id, path]) => (toolProblem(path) ? [`${id}: ${path}`] : []))).toEqual([]);
+      // nenhum href escrito à mão: perderia o caminho base do site
+      expect(conceptBodies.filter(({ body: b }) => /\]\(\/|href="/.test(b)).map((c) => c.id)).toEqual([]);
+    });
+
+    it('cada página de escala nova abre a lista de conceitos pelo que a explica', () => {
+      const first = Object.fromEntries(scaleTypes.map(({ id, data }) => [id, data.conceptIds?.[0]]));
+      expect(first).toMatchObject({
+        'menor-harmonica': 'menor-harmonica',
+        'frigio-dominante': 'frigio-e-frigio-dominante',
+        frigio: 'frigio-e-frigio-dominante',
+        ...Object.fromEntries(['dorico', 'lidio', 'mixolidio', 'locrio'].map((id) => [id, 'modos-gregos'])),
+        ...Object.fromEntries(['hirajoshi', 'in-sen', 'iwato', 'kumoijoshi', 'yo'].map((id) => [id, 'escalas-japonesas'])),
+      });
+    });
+
+    it('menor harmônica: a 7ª, o V maior, a cadência e o salto', () => {
+      const text = plain('menor-harmonica');
+      expect(degreeNote('A', 'menor', '♭7')).toBe('Sol');
+      expect(degreeNote('A', 'menor-harmonica', '7')).toBe('Sol♯');
+      expect(body('menor-harmonica')).toContain('| natural | Sol (♭7) | <Acorde s="Em"/> |');
+      expect(body('menor-harmonica')).toContain('| harmônica | Sol♯ (7) | <Acorde s="E"/> |');
+      expect([inScale('Em', 'A', 'menor'), inScale('E', 'A', 'menor'), inScale('E', 'A', 'menor-harmonica')]).toEqual([true, false, true]);
+      expect(text).toContain('Am, G, F e E');
+      expect(['Am', 'G', 'F'].every((c) => inScale(c, 'A', 'menor'))).toBe(true);
+      expect(inScale('G', 'A', 'menor-harmonica')).toBe(false);
+      const [f, gis] = [scaleNotes(note('A'), 'menor-harmonica')[5]!, scaleNotes(note('A'), 'menor-harmonica')[6]!];
+      expect(toPitchClass(gis) - toPitchClass(f)).toBe(3);
+      expect(text).toContain('salto de 3 casas');
+      // Sultans of Swing: a mesma descida em Ré menor
+      expect(songs.find((s) => s.file.startsWith('dire-straits'))!.data.progression[0].chords).toEqual(['Dm', 'C', 'Bb', 'A']);
+      expect(text).toContain('Dm, C, Bb e A');
+      expect(degreeNote('D', 'menor-harmonica', '7')).toBe('Dó♯');
+      expect(text).toContain('Dó♯');
+      const { from, to } = scaleShapes(std, note('A'), 'menor-harmonica')[0]!.frets;
+      expect(text).toContain(`entre as casas ${from} e ${to}`);
+    });
+
+    it('frígio e frígio dominante: a tabela, as casas e a tab em Mi', () => {
+      const id = 'frigio-e-frigio-dominante';
+      expect(degreeNote('E', 'frigio', '♭2')).toBe('Fá');
+      expect(degreeNote('E', 'frigio-dominante', '♭2')).toBe('Fá');
+      expect(body(id)).toContain(`| Frígio | ${degreeNote('E', 'frigio', '♭3')} (♭3) | <Acorde s="Em"/> |`);
+      expect(body(id)).toContain(`| Frígio dominante | ${degreeNote('E', 'frigio-dominante', '3')} (3) | <Acorde s="E"/> |`);
+      expect([inScale('Em', 'E', 'frigio'), inScale('E', 'E', 'frigio-dominante')]).toEqual([true, true]);
+      expect(names('E', 'frigio').slice(3)).toEqual(names('E', 'frigio-dominante').slice(3));
+      expect(plain(id)).toContain('As outras quatro são iguais: Lá, Si, Dó e Ré.');
+      expect(names('E', 'frigio').slice(3)).toEqual(['Lá', 'Si', 'Dó', 'Ré']);
+      expect([...names('E', 'frigio')].sort()).toEqual([...names('C', 'maior')].sort());
+      expect([...names('E', 'frigio-dominante')].sort()).toEqual([...names('A', 'menor-harmonica')].sort());
+
+      const [src, ...rest] = tabsOf(body(id));
+      expect(rest).toEqual([]);
+      const bars = src!.split('|').map((bar) =>
+        parseTab(bar, 6).flatMap((c) => (c.kind === 'beat' ? c.notes.map((n) => [n.string, n.fret as number] as const) : [])),
+      );
+      expect(bars).toHaveLength(2);
+      expect(bars[0]!.map(([s, f]) => degreeAt('padrao', s, f, 'E', 'frigio'))).toEqual(['1', '♭2', '♭3', '♭2']);
+      expect(bars[1]!.map(([s, f]) => degreeAt('padrao', s, f, 'E', 'frigio-dominante'))).toEqual(['1', '♭2', '3', '♭2']);
+    });
+
+    it('Laid to Rest: as casas citadas são 1, ♭2 e 3 de Ré frígio dominante em Drop D', () => {
+      const text = plain('frigio-e-frigio-dominante');
+      expect(text).toContain('Mi♭ (corda 5, casa 6) e Fá♯ (corda 6, casa 4)');
+      expect(degreeAt('drop-d', 6, 0, 'D', 'frigio-dominante')).toBe('1');
+      expect(degreeAt('drop-d', 5, 6, 'D', 'frigio-dominante')).toBe('♭2');
+      expect(degreeAt('drop-d', 6, 4, 'D', 'frigio-dominante')).toBe('3');
+      const song = songs.find((s) => s.file === 'lamb-of-god--laid-to-rest.yaml')!.data;
+      expect(song).toMatchObject({ tuning: 'drop-d', fromPlaylist: false, verified: true });
+      // nenhuma fonte aberta escreve o compasso
+      expect(JSON.stringify(song) + text).not.toContain('12/8');
+    });
+
+    it('modos gregos: casa, o que muda da maior e nota característica', () => {
+      const c = [...names('C', 'maior')].sort();
+      const major = SCALE_TYPES.find((t) => t.id === 'maior')!.degrees;
+      const rows: [string, string, ScaleTypeId][] = [
+        ['Jônio', 'C', 'maior'],
+        ['Lídio', 'F', 'lidio'],
+        ['Mixolídio', 'G', 'mixolidio'],
+        ['Dórico', 'D', 'dorico'],
+        ['Eólio', 'A', 'menor'],
+        ['Frígio', 'E', 'frigio'],
+        ['Lócrio', 'B', 'locrio'],
+      ];
+      const table = plain('modos-gregos');
+      for (const [name, root, type] of rows) {
+        expect([...names(root, type)].sort(), name).toEqual(c);
+        const t = SCALE_TYPES.find((x) => x.id === type)!;
+        const changes = t.degrees.filter((d, i) => d !== major[i]).join(' ') || 'nada';
+        expect(table, name).toContain(`| ${name} | ${notePt(note(root))} | ${changes} |`);
+        if (t.characteristic) expect(table, name).toContain(`${name.toLowerCase()} (${t.characteristic})`);
+      }
+      // Ré dórico × Ré menor natural: Si × Si♭
+      expect([degreeNote('D', 'dorico', '6'), degreeNote('D', 'menor', '♭6')]).toEqual(['Si', 'Si♭']);
+      expect(table).toContain('Si é dórico, Si♭ é menor natural');
+    });
+
+    it('escalas japonesas: graus e notas em Lá, e os pares colados', () => {
+      const text = body('escalas-japonesas').replace(/<[^>]+>/g, '');
+      for (const type of SCALE_TYPES.filter((t) => t.group === 'japonesas')) {
+        expect(text, type.id).toContain(`| ${type.name} | ${type.degrees.join(' ')} |`);
+        const pcs = scaleNotes(note('A'), type.id).map(toPitchClass);
+        const glued = pcs.filter((p, i) => (pcs[(i + 1) % pcs.length]! - p + 12) % 12 === 1).length;
+        expect(glued > 0, type.id).toBe(type.id !== 'yo');
+      }
+      expect(plain('escalas-japonesas')).toContain('Lá, Si, Dó, Mi e Fá');
+      expect(names('A', 'hirajoshi')).toEqual(['Lá', 'Si', 'Dó', 'Mi', 'Fá']);
+      expect(plain('escalas-japonesas')).toContain('Lá, Dó, Ré, Mi e Sol');
+      expect(names('A', 'pentatonica-menor')).toEqual(['Lá', 'Dó', 'Ré', 'Mi', 'Sol']);
+      const { from, to } = scaleShapes(std, note('A'), 'hirajoshi')[0]!.frets;
+      expect(plain('escalas-japonesas')).toContain(`entre as casas ${from} e ${to}`);
+    });
+
+    it('as músicas de cada conceito são as verificadas, com tom e trecho que cabem na escala', () => {
+      const teaching = (id: string) => songsTeaching(id).map((s) => s.id);
+      expect(teaching('menor-harmonica')).toEqual(['dire-straits--sultans-of-swing']);
+      expect(teaching('frigio-e-frigio-dominante')).toEqual(['lamb-of-god--laid-to-rest', 'megadeth--symphony-of-destruction']);
+      expect(teaching('modos-gregos')).toEqual(['alice-in-chains--down-in-a-hole', 'prince--lets-go-crazy']);
+      expect(teaching('escalas-japonesas')).toEqual([]);
+      const fits = (id: string, root: string, type: ScaleTypeId) => {
+        const { data } = songs.find((s) => s.file === `${id}.yaml`)!;
+        expect(data.verified, id).toBe(true);
+        expect(data.sources.length, id).toBeGreaterThanOrEqual(2);
+        expect(new Set(data.sources.map((s: any) => new URL(s.url).hostname)).size, id).toBeGreaterThanOrEqual(2);
+        const chords = data.progression.flatMap((p: any) => p.chords) as string[];
+        expect(chords.filter((x) => !inScale(x, root, type)), id).toEqual([]);
+      };
+      fits('megadeth--symphony-of-destruction', 'E', 'frigio');
+      fits('alice-in-chains--down-in-a-hole', 'A', 'dorico');
+      fits('prince--lets-go-crazy', 'F#', 'mixolidio');
+      // o acorde que dá a cor: o IV maior no dórico e o v menor no mixolídio
+      expect([inScale('D', 'A', 'menor'), inScale('C#m7', 'F#', 'maior')]).toEqual([false, false]);
+      expect(degreeNote('A', 'dorico', '6')).toBe('Fá♯');
+      expect(degreeNote('F#', 'mixolidio', '♭7')).toBe('Mi');
+    });
   });
 });

@@ -8,6 +8,8 @@ theory: "Tem 7 notas: 1 ♭2 3 4 5 ♭6 ♭7. Em Mi, são E F G♯ A B C D. O 3 
 commonMistake: "Trocar o 3 pelo ♭3 sem perceber. Aí a escala vira o frígio comum. Em Mi, confira se a terça é G♯, e não G."
 relativeText: "Ele é o 5º modo da menor harmônica: as mesmas notas, com outra tônica. Mi frígio dominante (E F G♯ A B C D) e Lá menor harmônica (A B C D E F G♯) são a mesma lista. Com o acorde E por baixo, o descanso é no Mi. Com o Am, é no Lá."
 conceptIds:
+  - frigio-e-frigio-dominante
+  - menor-harmonica
   - triades
   - tetrades
   - notas-naturais-e-semitons

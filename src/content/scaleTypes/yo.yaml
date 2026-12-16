@@ -8,6 +8,7 @@ theory: "Tem 5 notas: 1 2 4 5 6. Em Dó, são C D F G A. É a pentatônica maior
 commonMistake: "Tocar o 3 por hábito. Aí ela vira a pentatônica maior. Em Dó, a nota é F, e não E."
 relativeText: "A yo é um recorte da escala maior. Dó yo (C D F G A) é Dó maior (C D E F G A B) sem o E e sem o B. Ela também tem as notas de Fá pentatônica maior (F G A C D), mas descansa no Dó, e por isso soa diferente."
 conceptIds:
+  - escalas-japonesas
   - pentatonica-maior
   - notas-naturais-e-semitons
 related:

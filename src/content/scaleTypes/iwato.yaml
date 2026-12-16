@@ -8,6 +8,7 @@ theory: "Tem 5 notas: 1 ♭2 4 ♭5 ♭7. Em Si, são B C E F A. O power chord d
 commonMistake: "Tocar B5 como base de Si iwato. A quinta dele é F♯ e briga com o F, o ♭5 da escala, que fica 1 casa antes."
 relativeText: "A iwato é um recorte do lócrio. Si iwato (B C E F A) é Si lócrio (B C D E F G A) sem o D e sem o G. Sobram as notas mais tensas: o ♭2 e o ♭5."
 conceptIds:
+  - escalas-japonesas
   - pentatonica-menor
   - notas-naturais-e-semitons
 related:

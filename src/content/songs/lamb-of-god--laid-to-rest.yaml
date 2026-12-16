@@ -1,0 +1,25 @@
+titleOriginal: Laid to Rest
+artist: Lamb of God
+genre: metal
+key: Dm
+tuning: drop-d
+capo: 0
+examples:
+  - conceptId: frigio-e-frigio-dominante
+    section: riff da intro (Ré frígio dominante)
+    level: 6
+version: estudio
+fromPlaylist: false
+searchTerms: [lamb of god laid to rest, ashes of the wake]
+sources:
+  - title: "Ultimate Guitar: Laid To Rest Tab, ver 4 (Drop D)"
+    url: "https://tabs.ultimate-guitar.com/tab/lamb-of-god/laid-to-rest-tabs-160943"
+    kind: tab
+  - title: "Chords and Tabs: Laid to Rest (as duas guitarras em Drop D)"
+    url: "https://www.chords-and-tabs.net/song/name/lamb-of-god-andquot-laid-to-restandquot"
+    kind: tab
+  - title: "Line 6: Laid to Rest, timbres de Mark Morton e Willie Adler (Drop D)"
+    url: "https://line6.com/tone-templates-diagrams/mark-morton--laid-to-rest.html"
+    kind: artigo
+verified: true
+notes: "Clássico de fora da playlist, escolhido para o frígio dominante. As fontes tratam o tom como Ré menor, mas o riff da intro usa Fá♯, a terça maior, junto com Mi♭, a ♭2: é esse par que dá o som do modo. O nome da escala vem das notas das duas tabs. O Fá natural aparece de passagem, e as tabs divergem nas últimas notas da frase."

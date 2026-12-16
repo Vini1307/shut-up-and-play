@@ -1,0 +1,31 @@
+titleOriginal: "Let's Go Crazy"
+artist: Prince
+genre: rock
+key: "F#"
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: modos-gregos
+    section: refrão (F♯, B e C♯m7, som mixolídio)
+    level: 7
+version: estudio
+fromPlaylist: false
+searchTerms: [prince lets go crazy, purple rain]
+progression:
+  - section: refrão (acordes usados)
+    chords: ["F#", B, "C#m7"]
+sources:
+  - title: "Hooktheory: Let's Go Crazy (F♯ Mixolydian)"
+    url: "https://www.hooktheory.com/theorytab/view/prince/lets-go-crazy"
+    kind: wiki
+  - title: "Ultimate Guitar: Lets Go Crazy Chords (Standard, key F#)"
+    url: "https://tabs.ultimate-guitar.com/tab/prince/lets-go-crazy-chords-888205"
+    kind: cifra
+  - title: "Guitar World: The secrets behind Prince's tone on Let's Go Crazy (afinação padrão)"
+    url: "https://www.guitarworld.com/features/the-secrets-behind-princes-tone-on-lets-go-crazy"
+    kind: artigo
+  - title: "Guitar.com: Prince's greatest guitar moments (riff em F♯)"
+    url: "https://guitar.com/features/princes-greatest-guitar-moments-ranked/"
+    kind: artigo
+verified: true
+notes: "Fora da playlist, escolhida para o mixolídio. Fá♯, afinação padrão. O C♯m7 do refrão tem a nota Mi, a ♭7 de Fá♯: é ela que faz o som mixolídio. Logo antes, no pré-refrão, aparece o C♯ maior, com Mi♯ no lugar do Mi: ali a música sai do modo."

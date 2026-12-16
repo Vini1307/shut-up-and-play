@@ -1,0 +1,31 @@
+titleOriginal: Down In A Hole
+artist: Alice In Chains
+genre: grunge
+key: Am
+tuning: meio-tom-abaixo
+capo: 0
+examples:
+  - conceptId: acordes-abertos
+    section: intro e verso (Am–G–D)
+    level: 1
+  - conceptId: modos-gregos
+    section: intro e verso (Am–G–D, som dórico)
+    level: 7
+version: unplugged
+fromPlaylist: true
+searchTerms: [alice in chains down in a hole, mtv unplugged]
+progression:
+  - section: intro e verso
+    chords: [Am, G, D]
+sources:
+  - title: "Ultimate Guitar: Down In A Hole Chords, MTV Unplugged (Half-Step Down, key Abm)"
+    url: "https://tabs.ultimate-guitar.com/tab/alice-in-chains/down-in-a-hole-chords-969470"
+    kind: cifra
+  - title: "Hooktheory: Down in a Hole (G♯ Dorian)"
+    url: "https://www.hooktheory.com/theorytab/view/alice-in-chains/down-in-a-hole"
+    kind: wiki
+  - title: "BigBassTabs: Down In A Hole (meio tom abaixo)"
+    url: "https://bigbasstabs.com/alice_in_chains_bass_tabs/down_in_a_hole.html"
+    kind: tab
+verified: true
+notes: "Meio tom abaixo (E♭ A♭ D♭ G♭ B♭ E♭). O tom guardado é o dos desenhos (Am); soa em Lá♭ menor, que é o mesmo som de Sol♯ menor. O D é o IV maior: ele tem Fá♯, a 6ª do dórico de Lá. No refrão entra o F, com Fá natural, e o som dórico some. A cifra é da versão acústica do MTV Unplugged; a da playlist é a de estúdio, do disco Dirt."

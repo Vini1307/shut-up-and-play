@@ -8,6 +8,8 @@ theory: "Tem 7 notas: 1 ♭2 ♭3 4 5 ♭6 ♭7. Em Mi, são E F G A B C D, toda
 commonMistake: "Esquecer a tônica e deixar a música descansar no C. As notas são as mesmas, então o ouvido passa a entender Dó maior. Volte sempre ao 1."
 relativeText: "Mi frígio (E F G A B C D) tem as mesmas notas de Dó maior (C D E F G A B). Mas não é só começar no Mi. A música precisa descansar no Mi, com Em ou E5 por baixo. Aí cada nota fica a outra distância do repouso: o F vira o ♭2, a 1 casa da tônica, e o som escurece."
 conceptIds:
+  - frigio-e-frigio-dominante
+  - modos-gregos
   - escala-maior
   - armaduras-e-relativo
   - notas-naturais-e-semitons

@@ -8,6 +8,7 @@ theory: "Tem 7 notas: 1 ♭2 ♭3 4 ♭5 ♭6 ♭7. Em Si, são B C D E F G A, t
 commonMistake: "Tocar B5 como base de Si lócrio. O power chord tem F♯, e a escala tem F. Use só a nota B ou o acorde Bdim."
 relativeText: "Si lócrio (B C D E F G A) tem as mesmas notas de Dó maior (C D E F G A B). O som muda porque a nota central muda: aqui é o Si. A partir dele, o C fica a 1 casa e o F fica a 6, e nada soa firme. É fácil a música escapar para o C e soar como Dó maior."
 conceptIds:
+  - modos-gregos
   - escala-maior
   - triades
   - armaduras-e-relativo

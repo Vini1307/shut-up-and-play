@@ -13,6 +13,9 @@ examples:
     level: 4
     # o nível 4 só ensina arpejo; este riff é de nível 6 (PROMPT.md)
     training: false
+  - conceptId: menor-harmonica
+    section: verso (Dm–C–B♭–A), com o V maior
+    level: 6
 fromPlaylist: true
 searchTerms: [dire straits sultans of swing]
 progression:

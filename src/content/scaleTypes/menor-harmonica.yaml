@@ -8,6 +8,7 @@ theory: "Tem 7 notas: 1 2 ♭3 4 5 ♭6 7. Em Lá, são A B C D E F G♯. O 7 fi
 commonMistake: "Usar o 7 em todo acorde. Sobre o G de Lá menor, o G♯ briga com a fundamental do acorde. Nessa hora, volte ao ♭7 da menor natural."
 relativeText: "Ela tem as mesmas notas do frígio dominante que começa no 5º grau. Lá menor harmônica (A B C D E F G♯) e Mi frígio dominante (E F G♯ A B C D) são a mesma lista. Muda a nota em que a música descansa, e com ela muda o som."
 conceptIds:
+  - menor-harmonica
   - armaduras-e-relativo
   - notas-naturais-e-semitons
   - triades
