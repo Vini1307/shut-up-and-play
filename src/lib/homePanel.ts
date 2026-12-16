@@ -118,22 +118,24 @@ export function nextTrailStep(levels: readonly PanelLevel[], p: Progress): NextS
 const SAFE_PATH = /^\/[a-z0-9\-/]*\/$/;
 
 /**
- * Para onde o cartão "Continuar" leva: a última página visitada. Se ela é um nível já cumprido, ou
- * se não há página salva e algum nível já foi cumprido, leva ao próximo nível em aberto.
+ * Para onde o cartão "Continuar" leva: a última página visitada. Se ela é um nível já cumprido,
+ * leva ao próximo em aberto DEPOIS dele. Sem página salva, ao primeiro em aberto, se não for o 0.
  */
 export function continueTarget(
   p: Progress,
   levels: readonly PanelLevel[] = [],
 ): { path: string; title: string } | null {
-  const step = nextTrailStep(levels, p);
-  const next =
-    step.kind === 'next' && step.level > 0
+  const nextIn = (from: readonly PanelLevel[]) => {
+    const step = nextTrailStep(from, p);
+    return step.kind === 'next' && step.level > 0
       ? { path: step.path, title: `Nível ${step.level}: ${step.levelName}` }
       : null;
+  };
   const v = p.lastVisited;
-  if (!v || typeof v.path !== 'string' || !SAFE_PATH.test(v.path) || v.path.includes('//')) return next;
-  const done = levels.some(
-    (l) => levelPath(l.level) === v.path && l.tracks.every((t) => isCriterionDone(t.criterion, p)),
-  );
-  return done && next ? next : { path: v.path, title: v.title };
+  if (!v || typeof v.path !== 'string' || !SAFE_PATH.test(v.path) || v.path.includes('//')) return nextIn(levels);
+  const page = { path: v.path, title: v.title };
+  const visited = levels.find((l) => levelPath(l.level) === v.path);
+  if (!visited || !visited.tracks.every((t) => isCriterionDone(t.criterion, p))) return page;
+  // só para a frente: quem pulou um nível não volta a ele por aqui
+  return nextIn(levels.filter((l) => l.level > visited.level)) ?? page;
 }

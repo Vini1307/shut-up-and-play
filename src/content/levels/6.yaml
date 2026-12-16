@@ -86,7 +86,7 @@ training:
       conceptId: cadencia-andaluza
     - id: n6-acordes-chug
       goal: "Chug em Drop D com power chord de um dedo"
-      how: "Afine a corda 6 em Ré (Drop D). Toque 3 tempos de corda 6 solta, abafada, com 4 notas por clique. No 4º tempo, solte a palma e deite o dedo 1 nas cordas 6, 5 e 4 e toque duas vezes: casa 3 num compasso, casa 5 no outro. Repita até somar 4 compassos."
+      how: "Afine a corda 6 em Ré (Drop D). Toque 3 tempos de corda 6 solta, abafada, com 4 notas por clique. No 4º tempo, solte a palma e deite o dedo 1 nas cordas 6, 5 e 4 e toque duas vezes: casa 3 num compasso, casa 5 no outro. Repita até somar 4 compassos. No fim, volte a corda 6 para Mi."
       metronome: bpm=100&sub=4
       tool:
         label: Ver o Drop D

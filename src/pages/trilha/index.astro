@@ -39,8 +39,6 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
         toque um pouco: ele é rápido.
       </p>
       <a class="today" href={url('/treino/')}>Montar o treino de hoje</a>
-      {/* só aparece para quem concluiu tudo */}
-      <TrailDone client:only="react" criteria={levels.flatMap((l) => l.criteria)} levels={levels.length} />
     </header>
 
     <section aria-labelledby="niveis">
@@ -61,6 +59,9 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
         }
       </ol>
     </section>
+
+    {/* só aparece para quem concluiu tudo; depois da lista, para ela não pular */}
+    <TrailDone client:only="react" criteria={levels.flatMap((l) => l.criteria)} levels={levels.length} />
 
     {/* `Ajustes` e os níveis levam a #progresso. A ilha sai pronta do servidor: a âncora não pula */}
     <section id="progresso" aria-labelledby="seu-progresso">

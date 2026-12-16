@@ -154,6 +154,17 @@ describe('nextTrailStep com os níveis publicados', () => {
       expect(continueTarget(upTo4, published)).toEqual(level5);
       expect(continueTarget(savedFor([]), published)).toBeNull();
     });
+    it('quem pulou um nível segue para a frente, sem voltar a ele', () => {
+      const skipped = savedFor([0, 1, 2, 3, 4, 5]);
+      delete skipped.quizzes['n1-ouvido'];
+      expect(continueTarget(at(skipped, '/trilha/5/'), published)).toEqual({
+        path: '/trilha/6/',
+        title: 'Nível 6: Peso e escalas exóticas',
+      });
+      // no último nível não há para onde ir: fica nele
+      const end = savedFor([0, 2, 3, 4, 5, 6, 7]);
+      expect(continueTarget(at(end, '/trilha/7/'), published)).toEqual({ path: '/trilha/7/', title: 'T' });
+    });
     it('trilha completa: a última página continua valendo', () => {
       const all = savedFor([0, 1, 2, 3, 4, 5, 6, 7]);
       expect(continueTarget(at(all, '/trilha/7/'), published)).toEqual({ path: '/trilha/7/', title: 'T' });

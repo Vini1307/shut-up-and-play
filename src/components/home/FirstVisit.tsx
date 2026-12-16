@@ -77,7 +77,9 @@ function Preferences({ card = false }: { card?: boolean }) {
   );
 }
 
-function ContinueCard({ target }: { target: { path: string; title: string } | null }) {
+function ContinueCard({ levels, progress }: { levels: PanelLevel[]; progress: Progress }) {
+  const target = continueTarget(progress, levels);
+  const done = nextTrailStep(levels, progress).kind === 'done';
   return (
     <section className={`${styles.card} ${styles.cont}`} aria-labelledby="continuar-titulo">
       <h2 id="continuar-titulo" className={styles.cardTitle}>
@@ -88,8 +90,8 @@ function ContinueCard({ target }: { target: { path: string; title: string } | nu
           {target.title}
         </a>
       ) : (
-        <a className={styles.big} href={url('/trilha/0/')}>
-          Comece pela trilha
+        <a className={styles.big} href={url(done ? '/trilha/' : '/trilha/0/')}>
+          {done ? 'Rever a trilha' : 'Comece pela trilha'}
         </a>
       )}
     </section>
@@ -194,7 +196,7 @@ export function FirstVisit({ levels, songs }: FirstVisitProps) {
   if (!first) {
     return (
       <div className={styles.panel}>
-        <ContinueCard target={continueTarget(progress, levels)} />
+        <ContinueCard levels={levels} progress={progress} />
         <TrailCard levels={levels} progress={progress} />
         <DayChord className={`${styles.card} ${styles.dayCard}`}>
           <DaySong songs={songs} />

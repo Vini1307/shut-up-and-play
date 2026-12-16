@@ -124,7 +124,7 @@ describe('nível 5: teoria', () => {
     expect(answerLabel(tetradDegreeQuestion(n('C'), 1, rng))).toBe('C7M');
     expect(answerLabel(tetradDegreeQuestion(n('C'), 5, rng))).toBe('G7');
     expect(answerLabel(tetradDegreeQuestion(n('C'), 7, rng))).toBe('Bm7(♭5)');
-      });
+  });
 
   it('o tipo do grau não entrega a resposta: outra opção tem o mesmo tipo', () => {
     const quality = (s: string) => parseChordSymbol(s)!.quality;

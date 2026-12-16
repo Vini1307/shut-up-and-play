@@ -397,6 +397,22 @@ describe('integridade do conteúdo', () => {
     expect(missing).toEqual([]);
   });
 
+  it('exercício que troca a afinação manda voltar no fim: a música do treino vem depois', () => {
+    const retuned = drills.filter(({ drill }) => /afine|drop/i.test(`${drill.goal} ${drill.how}`));
+    expect(retuned.map(({ drill }) => drill.id)).toEqual(['n6-acordes-chug']);
+    for (const { drill } of retuned) expect(drill.how, drill.id).toMatch(/No fim, volte a corda 6 para Mi\.$/);
+  });
+
+  it('campo em tétrades: o texto dá as notas com acidente dos dois tons de 4 acidentes do quiz', () => {
+    const text = readFileSync(join(root, 'concepts/campo-em-tetrades.mdx'), 'utf8');
+    for (const [tonic, name] of [['E', 'Mi maior'], ['Ab', 'Lá♭ maior']] as const) {
+      const accidentals = scaleNotes(parseNote(tonic)!, 'maior').filter((x) => x.alt !== 0).map(notePt);
+      expect(accidentals).toHaveLength(4);
+      const cited = text.match(new RegExp(`${name} \\(([^)]+)\\)`))![1]!.split(/, | e /);
+      expect(cited.sort()).toEqual(accidentals.sort());
+    }
+  });
+
   it('nível 0: as semínimas vêm antes das colcheias, como no conceito', () => {
     const chords = drills.filter((d) => d.level === 0 && d.group === 'chords').map((d) => d.drill.id);
     expect(chords).toEqual(['n0-acordes-seminimas', 'n0-acordes-colcheias']);

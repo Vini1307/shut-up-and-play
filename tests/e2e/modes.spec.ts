@@ -45,6 +45,17 @@ for (const { id, level, songs } of CONCEPTS) {
   });
 }
 
+test('modos-gregos: o link de cada modo tem pelo menos 44×44 px', async ({ page }) => {
+  await page.goto('conceitos/modos-gregos/');
+  const links = page.locator('.body li a[href*="/escalas/"]');
+  await expect(links).toHaveCount(5);
+  for (const a of await links.all()) {
+    const box = (await a.boundingBox())!;
+    expect(box.width, (await a.textContent())!).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('a 320 px os conceitos e as músicas cabem, sem tabela cortada e sem erro no console', async ({ page }) => {
   const errors = collectErrors(page);
   await page.setViewportSize({ width: 320, height: 640 });

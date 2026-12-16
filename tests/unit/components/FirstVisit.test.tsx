@@ -167,6 +167,17 @@ describe('FirstVisit', () => {
     expect(document.body.textContent).not.toMatch(/em breve/i);
   });
 
+  it('tudo cumprido e sem página salva: "Rever a trilha", e não "Comece pela trilha"', () => {
+    const days = ['2026-01-01', '2026-01-02'];
+    seed({
+      criteria: Object.fromEntries(LEVELS.flatMap((l) => l.tracks.map((t) => [t.criterion.id, days]))),
+      quizzes: {},
+    });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const link = within(panel('Continuar de onde parei')).getByRole('link', { name: 'Rever a trilha' });
+    expect(link.getAttribute('href')).toMatch(/\/trilha\/$/);
+  });
+
   it('a última página era um nível já cumprido: "Continuar" leva ao próximo', () => {
     const days = ['2026-01-01', '2026-01-02'];
     seed({

@@ -358,7 +358,7 @@ export function characteristicQuestion(mode: Mode, tonic: SpelledNote, rng: Rng)
     ),
     answer: tonalName(answer),
     explanation: `O ${modeName(mode)} de ${notePt(tonic)} é ${namesPt(scale)}. O grau característico é o ${characteristic} (${notePt(answer)}): ${
-      // o lócrio difere da menor natural em duas notas (♭2 e ♭5): a comparação certa é com a maior
+      // o lócrio difere da menor natural em duas notas (♭2 e ♭5): a comparação certa é com os outros modos
       mode === 'locrio' ? 'nenhum outro modo da escala maior tem a 5ª diminuta.' : `é ele que o separa da ${reference}.`
     }`,
   };
