@@ -1,0 +1,44 @@
+---
+title: "Modulação"
+kind: teoria
+level: 7
+summary: "A música muda de tom: tudo sobe junto, e outra nota vira o descanso."
+tool: "campo-harmonico?tom=do&modo=maior&p=IV-V-I-I&bpm=70"
+related: [transposicao-e-capotraste, ouvir-modos-e-modulacao, acordes-emprestados, dominantes-secundarias, pestana, campo-harmonico]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+import { url as siteUrl } from '../../lib/url';
+
+## O que é
+
+**Modular** é mudar de tom no meio da música. A **tônica**, a nota de descanso, passa a ser outra.
+
+No pop, o jeito mais comum fica perto do fim: o último refrão volta meio tom ou 1 tom acima. Os graus são os mesmos, e cada acorde anda a mesma distância.
+
+| Tom | IV – V – I |
+|---|---|
+| Dó | <Acorde s="F"/> <Acorde s="G"/> <Acorde s="C"/> |
+| Ré♭ (meio tom acima) | <Acorde s="G♭"/> <Acorde s="A♭"/> <Acorde s="D♭"/> |
+| Ré (1 tom acima) | <Acorde s="G"/> <Acorde s="A"/> <Acorde s="D"/> |
+
+Não é o mesmo que um acorde emprestado. O emprestado passa, e o descanso continua no lugar. Na modulação, o descanso muda.
+
+## Como fazer
+
+Use só pestanas. No F e no G, a forma é a de Mi; no C, a de Lá.
+
+1. Toque F com a pestana na casa 1, G na casa 3 e C na casa 3.
+2. Suba 1 tom: repita tudo 2 casas acima, nas casas 3, 5 e 5. São G, A e D.
+3. Volte e suba meio tom: 1 casa acima, nas casas 2, 4 e 4.
+4. Avise a troca com o V7 do tom novo. Depois do C, um <Acorde s="A7"/> leva ao D.
+
+Ouça no montador: <a href={siteUrl('/campo-harmonico/?tom=do&modo=maior&p=IV-V-I-I&bpm=70')}>em Dó</a>, <a href={siteUrl('/campo-harmonico/?tom=re-bemol&modo=maior&p=IV-V-I-I&bpm=70')}>em Ré♭</a> e <a href={siteUrl('/campo-harmonico/?tom=re&modo=maior&p=IV-V-I-I&bpm=70')}>em Ré</a>.
+
+## Dica
+
+Em "My Girl", dos Temptations, o refrão é <Acorde s="C"/>, <Acorde s="Dm7"/>, <Acorde s="F"/> e <Acorde s="G"/>. No fim, a música sobe 1 tom: <Acorde s="D"/>, <Acorde s="Em7"/>, <Acorde s="G"/> e <Acorde s="A"/>.
+
+## Erro comum
+
+Subir só alguns acordes. Se um fica para trás, o tom não muda: soa como nota errada. Todos andam o mesmo número de casas.

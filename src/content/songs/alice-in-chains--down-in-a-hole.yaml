@@ -12,6 +12,10 @@ examples:
   - conceptId: modos-gregos
     section: intro e verso (Am–G–D, som dórico)
     level: 7
+  - conceptId: improviso-modal
+    section: intro e verso (Am–G–D), base para solar em Lá dórico
+    level: 7
+    training: "solo em Lá dórico sobre o verso (Am–G–D)"
 version: unplugged
 fromPlaylist: true
 searchTerms: [alice in chains down in a hole, mtv unplugged]

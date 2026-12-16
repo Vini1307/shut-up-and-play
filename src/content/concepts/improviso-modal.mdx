@@ -1,0 +1,42 @@
+---
+title: "Improviso modal"
+kind: tecnica
+level: 7
+summary: "Dois acordes em repetição, uma pentatônica e a nota que mostra o modo."
+tool: "campo-harmonico?tom=re&modo=menor&p=i-IV&bpm=90"
+related: [modos-gregos, mirar-notas-do-acorde, pergunta-e-resposta, pentatonica-menor, pentatonica-maior, pentatonica-em-outros-tons]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+import { Tab } from '../../components/tab/Tab';
+import { url as siteUrl } from '../../lib/url';
+
+## O que é
+
+Um **vamp** é uma base de poucos acordes que se repete. Ele firma a tônica, e aí o modo aparece. No improviso, quem mostra o modo é a **nota característica**:
+
+| Modo | Vamp | Nota |
+|---|---|---|
+| Ré dórico | <Acorde s="Dm"/> <Acorde s="G"/> | Si (6) |
+| Sol mixolídio | <Acorde s="G"/> <Acorde s="F"/> | Fá (♭7) |
+
+O segundo acorde de cada vamp já tem essa nota: o G tem Si, e o F começa em Fá.
+
+## Como fazer
+
+1. Toque devagar a tab abaixo. Ela passa pelo Si nos dois compassos. Use o dedo 1 na casa 10 e o dedo 3 na casa 12.
+2. Abra o <a href={siteUrl('/campo-harmonico/?tom=re&modo=menor&p=i-IV&bpm=90')}>vamp dórico a 90 BPM</a>. Use a pentatônica menor de Ré, entre as casas 10 e 13, e some o Si: casa 12 da corda 2, dedo 3.
+3. Toque o Si uma vez em cada compasso e termine as frases no Ré.
+4. Abra o <a href={siteUrl('/campo-harmonico/?tom=sol&modo=maior&p=I-bVII&bpm=90')}>vamp mixolídio a 90 BPM</a>. Use a pentatônica maior de Sol, entre as casas 2 e 5, e some o Fá: casa 3 da corda 4, dedo 2. Termine no Sol.
+
+<Tab client:visible src="12.4{sd} 10.3{su} 10.2{sd} 12.2{su} | 12.3{sd} 12.2{su} 12.3{sd} 12.4{su}" bpm={60} caption="Ré dórico: um compasso sobre Dm e um sobre G." note="O som mostra as notas e o ritmo." />
+
+A meta do nível é de 2 minutos, ou 45 compassos.
+
+## Dica
+
+Outro vamp dórico é o verso de "Down In A Hole": <Acorde s="Am"/>, <Acorde s="G"/> e <Acorde s="D"/>. Use a pentatônica menor de Lá, a partir da casa 5, e some o Fá♯: casa 7 da corda 2.
+
+## Erro comum
+
+Correr a escala inteira, para cima e para baixo. Toque poucas notas, deixe silêncio e segure a nota característica.

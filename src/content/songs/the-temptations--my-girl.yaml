@@ -1,0 +1,32 @@
+titleOriginal: My Girl
+artist: The Temptations
+genre: soul
+key: C
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: modulacao
+    section: refrão em Dó (C–Dm7–F–G) e, no fim, em Ré (D–Em7–G–A)
+    level: 7
+fromPlaylist: false
+searchTerms: [my girl, temptations, smokey robinson]
+progression:
+  - section: refrão, em Dó
+    chords: [C, Dm7, F, G]
+  - section: último refrão, em Ré
+    chords: [D, Em7, G, A]
+sources:
+  - title: "Jon MacLennan: My Girl Chords (afinação padrão, Dó maior, modula para Ré maior)"
+    url: "https://www.jonmaclennan.com/blog/my-girl-chords"
+    kind: licao
+  - title: "Ultimate Guitar: My Girl Chords (Standard, key C, sobe para D)"
+    url: "https://tabs.ultimate-guitar.com/tab/the-temptations/my-girl-chords-86366"
+    kind: cifra
+  - title: "Hooktheory: My Girl (C major; fim em D major)"
+    url: "https://www.hooktheory.com/theorytab/view/the-temptations/my-girl"
+    kind: wiki
+  - title: "Acousterr: My Girl (E A D G B E, sem capo, C major)"
+    url: "https://www.acousterr.com/tab/my-girl-the-temptations"
+    kind: tab
+verified: true
+notes: "Fora da playlist, escolhida para a modulação. Dó maior, afinação padrão. Depois da parte instrumental, a música sobe 1 tom e vai até o fim em Ré maior. No trecho em Ré, o Hooktheory escreve Em7 e o Ultimate Guitar, Em; o site usa Em7, que é o Dm7 do começo 1 tom acima."

@@ -1,0 +1,35 @@
+titleOriginal: Them Bones
+artist: Alice In Chains
+genre: grunge
+key: C#m
+tuning: drop-c-sustenido
+capo: 0
+examples:
+  - conceptId: compassos-7-4-e-7-8
+    section: riff do verso, em 7/8 (C♯5–D5–D♯5–E5)
+    level: 7
+    training: "riff do verso, devagar e contando até 7"
+version: estudio
+fromPlaylist: false
+searchTerms: [alice in chains them bones, dirt]
+progression:
+  - section: verso
+    chords: ["C#5", D5, "D#5", E5]
+sources:
+  - title: "Ultimate Guitar: Them Bones Chords (C♯m, Drop C♯, verso em 7/8)"
+    url: "https://tabs.ultimate-guitar.com/tab/alice-in-chains/them-bones-chords-2690307"
+    kind: cifra
+  - title: "MusicRadar: o disco Dirt na guitarra (Them Bones em Drop D♭)"
+    url: "https://www.musicradar.com/how-to/alice-in-chains-dirt-guitar-lesson-jerry-cantrell"
+    kind: licao
+  - title: "Hooktheory: Them Bones (C♯ minor)"
+    url: "https://www.hooktheory.com/theorytab/view/alice-in-chains/them-bones"
+    kind: wiki
+  - title: "Ultimate Guitar: Them Bones Tab (D♭ A♭ D♭ G♭ B♭ E♭, 7/8)"
+    url: "https://tabs.ultimate-guitar.com/tab/alice-in-chains/them-bones-tabs-160926"
+    kind: tab
+  - title: "Lick Library: Them Bones (7/8 e riff cromático)"
+    url: "https://www.licklibrary.com/learn/lessons/alice-in-chains/them-bones"
+    kind: licao
+verified: true
+notes: "Fora da playlist, escolhida para o 7/8. Dó♯ menor, em Drop C♯ (igual a Drop D♭): tudo meio tom abaixo, e a corda 6 mais 1 tom. A intro e o verso estão em 7/8, e o refrão, em 4/4. No verso, os power chords são de um dedo nas cordas 6, 5 e 4: soltas, casa 1, casa 2 e casa 3. As tabs escrevem os acordes como no Drop D (D5, E♭5, E5 e F5); aqui estão como soam."

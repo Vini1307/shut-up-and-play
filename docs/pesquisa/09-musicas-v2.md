@@ -507,3 +507,78 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 - **Korn – Blind** (7 cordas): nenhuma fonte lida escreve o tom.
 - **Deftones – My Own Summer:** só o UG abriu; o Hooktheory não tem a música.
 - **Chug em semicolcheias:** nenhuma música com tom e afinação escritos em 2 sites. O conceito fica sem música.
+
+## G. Nível 7 da trilha: empréstimo, modulação, 7/8, dominante secundária e improviso modal
+
+Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi conferido de ouvido. Tom e afinação precisam estar **escritos** em 2 sites diferentes cada um.
+
+**Não abriram:** Wikipedia em parte das páginas (429, pedido automático demais) e Musicnotes (403, anotado em coletas anteriores; não tentado de novo). Não contam como fonte e não contornamos o bloqueio.
+
+Nenhuma das quatro músicas novas está nos CSV das playlists.
+
+### G1. Radiohead – Creep: APROVADA (acorde emprestado)
+
+- **Tom:** Sol maior. **Afinação:** padrão. **Trecho:** intro e verso, **G – B – C – Cm**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG 4169](https://tabs.ultimate-guitar.com/tab/radiohead/creep-chords-4169) | cifra | G (escrito) | Standard (escrita) | G B C Cm |
+| [Acousterr](https://www.acousterr.com/tab/creep-radiohead) | tab | "Key G major" | "Tuning E A D G B E", sem capo | 12 compassos, a 92 BPM |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/radiohead/creep) | wiki | G major | não fala | I – V/vi – IV – iv (G, B, C, Cm) |
+
+- O UG tem outra cifra (51053) em Dó: é uma versão transposta, não usada.
+- O B maior também é de fora do tom, mas não vem de Sol menor. O texto do site diz isso.
+
+### G2. The Temptations – My Girl: APROVADA (modulação de 1 tom)
+
+- **Tom:** Dó maior, com o fim em Ré maior. **Afinação:** padrão. **Trecho:** refrão, **C – Dm7 – F – G**, e depois **D – Em7 – G – A**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [Jon MacLennan](https://www.jonmaclennan.com/blog/my-girl-chords) | lição | "in the key of C major"; "at the end of the song, it modulates up to D major" | "standard tuning", E A D G B E | "all of the chords shift up 2 frets" |
+| [UG 86366](https://tabs.ultimate-guitar.com/tab/the-temptations/my-girl-chords-86366) | cifra | C (escrito); "key change after instrumental part to D" | Standard (escrita) | C Dm7 F G; D Em G A |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/the-temptations/my-girl) | wiki | C major; Outro em D major | não fala | C Dm7 F G; D Em7 G A |
+| [Acousterr](https://www.acousterr.com/tab/my-girl-the-temptations) | tab | "Key C major" | "Tuning E A D G B E", sem capo | 5 compassos da intro |
+
+- **Divergência:** Em no UG e Em7 no Hooktheory. O site usa Em7, o Dm7 do começo 1 tom acima.
+
+### G3. Alice In Chains – Them Bones: APROVADA (7/8)
+
+- **Tom:** Dó♯ menor. **Afinação:** Drop C♯ (igual a Drop D♭). **Trecho:** verso, em 7/8, **C♯5 – D5 – D♯5 – E5** (nas tabs, com os nomes do Drop D: D5, E♭5, E5 e F5).
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG 2690307](https://tabs.ultimate-guitar.com/tab/alice-in-chains/them-bones-chords-2690307) | cifra | C#m (escrito) | no texto: meio tom abaixo e "Drop-C#", C# G# C# F# A# D# | "mostly in 7/8 time, apart from choruses in 4/4"; power chords de um dedo |
+| [MusicRadar](https://www.musicradar.com/how-to/alice-in-chains-dirt-guitar-lesson-jerry-cantrell) | lição | não escreve | "in Drop Db": meio tom abaixo e a corda 6 mais 1 tom | |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/alice-in-chains/them-bones) | wiki | C♯ minor | não fala | |
+| [UG 160926](https://tabs.ultimate-guitar.com/tab/alice-in-chains/them-bones-tabs-160926) | tab | não escreve | Db Ab Db Gb Bb Eb | 7/8; casas 0, 1, 2 e 3 nas cordas 6, 5 e 4 |
+| [Lick Library](https://www.licklibrary.com/learn/lessons/alice-in-chains/them-bones) | lição | escala de Ré menor, pelos desenhos | "drop D", sem dizer o meio tom abaixo | "7/8 time signature", riff cromático |
+
+- O tom vem do UG e do Hooktheory; a afinação, do UG e do MusicRadar. As casas da tab em Drop C♯ dão os acordes no tom escrito.
+- **Divergências:** o campo Tuning das duas páginas do UG diz só "Half-Step Down"; o texto delas corrige para Drop C♯. A Lick Library usa os nomes do Drop D.
+- O Hooktheory escreve 4/4: o site dele não marca o 7/8 nesta música. O compasso vem do UG e da Lick Library.
+
+### G4. Oasis – Don't Look Back in Anger: APROVADA (dominante secundária)
+
+- **Tom:** Dó maior. **Afinação:** padrão. **Trecho:** fim do pré-refrão, **G – E7/G♯ – Am**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [SongNotes](https://songnotes.net/lessons/398) | lição | "Key of C" | "standard tuning" | cita o acorde E/G♯ |
+| [UG 6097](https://tabs.ultimate-guitar.com/tab/oasis/dont-look-back-in-anger-chords-6097) | cifra | C (escrito) | Standard (escrita) | G, E7/G♯, Am |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/oasis/dont-look-back-in-anger) | wiki | C major | não fala | V – V65/vi – vi (G, E7/G♯, Am) |
+
+- **Divergência:** a tab do [Acousterr](https://www.acousterr.com/tab/dont-look-back-in-anger-oasis) diz "Key G major". Não conta como fonte.
+- A gravação está acima do afinador: Lá a 451 Hz na SongNotes e a 455 Hz no UG.
+
+### G5. Alice In Chains – Down In A Hole: exemplo novo (improviso modal)
+
+- Já estava no site (D3), com fontes próprias: o verso Am – G – D é um vamp dórico em Lá.
+
+### G6. Reprovadas
+
+- **Pink Floyd – Money** (7/4): Si menor no UG e na Lick Library, Si dórico no Hooktheory. A afinação só está escrita no UG.
+- **Santana – Oye Como Va** (dórico): o UG diz Am e padrão. Jon MacLennan diz padrão, mas Sol maior. Nas tabs do Acousterr, uma não escreve o tom, e a outra é de acordes em Mi menor.
+- **YOASOBI – 群青** (modulação de meio tom): o ChordWiki, que marca a subida para Si, hoje bloqueia. O Hooktheory escreve Si♭ em todas as seções. Segue no site só como Royal Road.
+- **Taylor Swift – Love Story** (modulação de 1 tom): não foi preciso, com My Girl aprovada. Só li Hooktheory e Acousterr.
+- **7/4 e mirar as notas do acorde:** sem música própria.

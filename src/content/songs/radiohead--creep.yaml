@@ -1,0 +1,28 @@
+titleOriginal: Creep
+artist: Radiohead
+genre: rock
+key: G
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acordes-emprestados
+    section: intro e verso (G–B–C–Cm)
+    level: 7
+    training: "intro e verso em batida (G–B–C–Cm), um acorde por vez"
+fromPlaylist: false
+searchTerms: [radiohead creep]
+progression:
+  - section: intro e verso
+    chords: [G, B, C, Cm]
+sources:
+  - title: "Ultimate Guitar: Creep Chords (Standard, key G)"
+    url: "https://tabs.ultimate-guitar.com/tab/radiohead/creep-chords-4169"
+    kind: cifra
+  - title: "Acousterr: Creep (E A D G B E, sem capo, G major)"
+    url: "https://www.acousterr.com/tab/creep-radiohead"
+    kind: tab
+  - title: "Hooktheory: Creep (G major, I–V/vi–IV–iv)"
+    url: "https://www.hooktheory.com/theorytab/view/radiohead/creep"
+    kind: wiki
+verified: true
+notes: "Fora da playlist, escolhida para o acorde emprestado. Sol maior, afinação padrão. A mesma sequência se repete: G, B, C e Cm. O Cm é o iv, emprestado de Sol menor. O B maior também é de fora do tom, mas não vem de Sol menor: o Hooktheory o escreve como V/vi, a dominante do Em. Ele não resolve no Em: segue para o C."

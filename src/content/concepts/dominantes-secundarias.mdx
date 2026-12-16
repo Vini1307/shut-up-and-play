@@ -1,0 +1,45 @@
+---
+title: "Dominantes secundárias"
+kind: teoria
+level: 7
+summary: "O V7 de um acorde que não é o I: uma nota de fora do tom puxa para ele."
+tool: "campo-harmonico?tom=do&modo=maior&p=I-VI7-ii7-V7&bpm=70"
+related: [ii-v-i, campo-em-tetrades, marusa, acordes-emprestados, mirar-notas-do-acorde, modulacao]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+import { url as siteUrl } from '../../lib/url';
+
+## O que é
+
+Em Dó maior, o <Acorde s="G7"/> é o V7: ele puxa para o C. Outros acordes do tom também podem ganhar um V7 só para eles. Esse V7 é uma **dominante secundária**.
+
+O nome vem do alvo. O V7 do ii é o acorde 7 que puxa para o ii. Em Dó maior:
+
+| Grau | Alvo | V7 dele | De fora |
+|---|---|---|---|
+| ii | <Acorde s="Dm"/> | <Acorde s="A7"/> | Dó♯ |
+| iii | <Acorde s="Em"/> | <Acorde s="B7"/> | Ré♯ e Fá♯ |
+| IV | <Acorde s="F"/> | <Acorde s="C7"/> | Si♭ |
+| V | <Acorde s="G"/> | <Acorde s="D7"/> | Fá♯ |
+| vi | <Acorde s="Am"/> | <Acorde s="E7"/> | Sol♯ |
+
+O vii° fica de fora: é diminuto e não serve de descanso.
+
+## Como fazer
+
+Para achar o V7 do vi em Ré maior:
+
+1. Ache o alvo no campo harmônico. O vi de Ré é <Acorde s="Bm"/>.
+2. Suba uma quinta justa, 7 semitons, a partir da fundamental do alvo. No braço, da corda 6 para a 5, são 2 casas à frente. De Si, chega a Fá♯.
+3. Ponha o 7: <Acorde s="F♯7"/>.
+
+Depois ouça a puxada: toque <Acorde s="C"/>, <Acorde s="A7"/>, <Acorde s="Dm7"/> e <Acorde s="G7"/>. O <a href={siteUrl('/campo-harmonico/?tom=do&modo=maior&p=I-VI7-ii7-V7&bpm=70')}>montador com essa sequência</a> toca junto.
+
+## Dica
+
+Na marusa há duas: o E7 é o V7 do vi, e o C7, o V7 do IV. No fim do pré-refrão de "Don't Look Back in Anger", do Oasis, o <Acorde s="E7"/> leva ao <Acorde s="Am"/>.
+
+## Erro comum
+
+Contar a partir da tônica do tom. O V7 do ii não é o V7 de Dó: conte a quinta a partir do Ré, o alvo.

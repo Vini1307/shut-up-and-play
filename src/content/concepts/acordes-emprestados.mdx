@@ -1,0 +1,40 @@
+---
+title: "Acordes emprestados"
+kind: teoria
+level: 7
+summary: "Um acorde do tom menor aparece no tom maior de mesma tônica e escurece a música por um momento."
+tool: "campo-harmonico?tom=do&modo=maior&p=I-IV-iv-I&bpm=70"
+related: [campo-harmonico, marusa, modulacao, dominantes-secundarias, armaduras-e-relativo, pestana]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+import { url as siteUrl } from '../../lib/url';
+
+## O que é
+
+Todo tom maior tem 7 acordes próprios, o campo harmônico. Às vezes a música pega um acorde do tom **menor de mesma tônica** e logo volta. É um **acorde emprestado**. Dó maior empresta de Dó menor.
+
+Os dois tons têm a mesma tônica, mas três notas mudam: em Dó menor, Mi, Lá e Si viram Mi♭, Lá♭ e Si♭. São elas que dão a cor escura.
+
+Os três mais usados, em Dó maior:
+
+| Grau | Acorde | De fora |
+|---|---|---|
+| iv | <Acorde s="Fm"/> | Lá♭ |
+| ♭VI | <Acorde s="A♭"/> | Lá♭ e Mi♭ |
+| ♭VII | <Acorde s="B♭"/> | Si♭ |
+
+O ♭ antes do número abaixa a fundamental 1 semitom. A 6ª nota de Dó maior é Lá, então o ♭VI começa em Lá♭.
+
+## Como fazer
+
+1. Toque <Acorde s="C"/>, <Acorde s="F"/>, <Acorde s="Fm"/> e C, um por compasso. No F com pestana na casa 1, basta tirar o dedo 2 para virar Fm. O <a href={siteUrl('/campo-harmonico/?tom=do&modo=maior&p=I-IV-iv-I&bpm=70')}>montador com essa sequência</a> toca junto.
+2. Ache os três em outro tom. O iv é o IV com a terça menor. A fundamental do ♭VII fica 2 semitons abaixo da tônica, e a do ♭VI, 4. Em Sol: <Acorde s="Cm"/>, <Acorde s="F"/> e <Acorde s="E♭"/>, todos de Sol menor.
+
+## Dica
+
+"Creep", do Radiohead, repete <Acorde s="G"/>, <Acorde s="B"/>, <Acorde s="C"/> e <Acorde s="Cm"/>. O tom é Sol maior. O Cm é o iv, emprestado de Sol menor. O B também é de fora, mas não vem de Sol menor.
+
+## Erro comum
+
+Procurar o acorde na **relativa**. A relativa de Dó maior é Lá menor, que tem as mesmas notas e não traz nada de fora. O empréstimo vem de Dó menor.

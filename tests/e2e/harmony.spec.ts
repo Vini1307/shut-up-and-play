@@ -102,12 +102,12 @@ test.describe('Royal Road e 丸サ', () => {
     }
   });
 
-  test('as páginas explicam o 7M, e a da 丸サ explica a casa onde a música descansa', async ({ page }) => {
+  test('as páginas explicam o 7M, e a da 丸サ explica a tônica, onde a música descansa', async ({ page }) => {
     for (const id of ['royal-road', 'marusa']) {
       await page.goto(`conceitos/${id}/`);
       await expect(page.locator('.body')).toContainText('1 semitom abaixo da oitava');
     }
-    await expect(page.locator('.body')).toContainText('o C seria a casa, onde a música descansa.');
+    await expect(page.locator('.body')).toContainText('o C seria a tônica, onde a música descansa.');
   });
 
   test('cartão sem conceito não tem link nem "Músicas:"; com conceito e sem música, só o link', async ({ page }) => {

@@ -1,0 +1,27 @@
+titleOriginal: "Don't Look Back in Anger"
+artist: Oasis
+genre: rock
+key: C
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: dominantes-secundarias
+    section: fim do pré-refrão (G–E7–Am)
+    level: 7
+fromPlaylist: false
+searchTerms: [oasis dont look back in anger]
+progression:
+  - section: fim do pré-refrão
+    chords: [G, E7/G#, Am]
+sources:
+  - title: "SongNotes: Don't Look Back in Anger (standard tuning, Key of C)"
+    url: "https://songnotes.net/lessons/398"
+    kind: licao
+  - title: "Ultimate Guitar: Dont Look Back In Anger Chords (Standard, key C)"
+    url: "https://tabs.ultimate-guitar.com/tab/oasis/dont-look-back-in-anger-chords-6097"
+    kind: cifra
+  - title: "Hooktheory: Don't Look Back In Anger (C major; V/vi–vi no pré-refrão)"
+    url: "https://www.hooktheory.com/theorytab/view/oasis/dont-look-back-in-anger"
+    kind: wiki
+verified: true
+notes: "Fora da playlist, escolhida para a dominante secundária. Dó maior, afinação padrão. No fim do pré-refrão, o E7, com Sol♯ no baixo, leva ao Am: é o V7 do vi. No verso, depois do Am, o E vai para o F, e a puxada não se cumpre. A gravação soa um pouco acima do afinador (Lá perto de 451 ou 455 Hz, conforme a fonte): para tocar junto com o disco, ajuste a referência."

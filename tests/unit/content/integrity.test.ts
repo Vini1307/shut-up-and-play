@@ -1581,6 +1581,364 @@ describe('integridade do conteúdo', () => {
     });
   });
 
+  describe('nível 7', () => {
+    const std = getTuning('padrao')!;
+    const level = levels.find((l) => l.data.level === 7)?.data;
+    const body = (id: string) => conceptBodies.find((c) => c.id === id)?.body ?? '';
+    const plain = (id: string) =>
+      body(id).replace(/<Acorde\s+s="([^"]*)"[^>]*\/>/g, '$1').replace(/<[^>]+>/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+    const says = (id: string, parts: string[]) => parts.forEach((p) => expect(plain(id), id).toContain(p));
+    const note = (n: string) => parseNote(n)!;
+    const pc = (n: string) => toPitchClass(note(n));
+    const names = (tonic: string, type: ScaleTypeId) => scaleNotes(note(tonic), type).map(notePt);
+    const drill = (id: string) => drills.find((d) => d.drill.id === id)!.drill;
+    const at = (tonic: string, mode: 'maior' | 'menor', degree: string) => {
+      const c = degreeToChord(degree, note(tonic), mode)!;
+      return chordSymbol(c.root, c.quality);
+    };
+    const tones = (symbol: string) => {
+      const c = parseChordSymbol(symbol)!;
+      return chordNotes(c.root, c.quality);
+    };
+    const tag = (s: string) => `<Acorde s="${s}"/>`;
+    /** Nota de uma corda (6 = grave) e casa, na escala de Dó maior ou com ♯. */
+    const at6 = (string: number, fret: number) => notePt(midiToNote(std.strings[6 - string]! + fret, 'sharp').note);
+    const voicings = (symbol: string) => {
+      const c = parseChordSymbol(symbol)!;
+      return generateVoicings(c.root, c.quality, std);
+    };
+    const opened = (tool: string) => {
+      const { state, canonicalSearch } = readProgressionState(`?${tool.split('?')[1]}`, progressionFallback);
+      expect(canonicalSearch, tool).toBeNull();
+      return `${state.bars
+        .map((b) => b.map((d) => {
+          const c = degreeToChord(d, state.tonic, state.mode)!;
+          return chordSymbol(c.root, c.quality);
+        }).join('–'))
+        .join('–')} @${state.bpm}`;
+    };
+    const barsOf = (id: string) =>
+      tabsOf(body(id))[0]!.split('|').map((b) =>
+        parseTab(b, 6).flatMap((c) => (c.kind === 'beat' ? c.notes.map((n) => [n.string, n.fret as number] as const) : [])),
+      );
+    const marusa = 'campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7_v7-I7&bpm=80';
+    const dorian = 'campo-harmonico?tom=re&modo=menor&p=i-IV&bpm=90';
+    const mixolydian = 'campo-harmonico?tom=sol&modo=maior&p=I-bVII&bpm=90';
+
+    it.each([
+      ['marusa', 'progressao', marusa],
+      ['extensoes', 'teoria', 'acordes/la/13'],
+      ['modos-gregos', 'teoria', 'escalas/re/dorico'],
+      ['acordes-emprestados', 'teoria', 'campo-harmonico?tom=do&modo=maior&p=I-IV-iv-I&bpm=70'],
+      ['modulacao', 'teoria', 'campo-harmonico?tom=do&modo=maior&p=IV-V-I-I&bpm=70'],
+      ['compassos-7-4-e-7-8', 'ritmo', 'metronomo?bpm=80&compasso=7-4'],
+      ['improviso-modal', 'tecnica', dorian],
+      ['mirar-notas-do-acorde', 'tecnica', 'campo-harmonico?tom=do&modo=maior&p=ii7-V7-I7M-I7M&bpm=70'],
+      ['dominantes-secundarias', 'teoria', 'campo-harmonico?tom=do&modo=maior&p=I-VI7-ii7-V7&bpm=70'],
+      ['ouvir-modos-e-modulacao', 'ouvido', 'ouvido?itens=terca-menor,terca-maior,setima-menor,setima-maior'],
+    ])('conceito %s (%s) é do nível 7, está no nível e abre %s', (id, kind, tool) => {
+      expect(concepts.find((c) => c.id === id)?.data).toMatchObject({ level: 7, kind, tool });
+      expect(toolProblem(tool)).toBeNull();
+      expect(Object.values<any>(level?.tracks ?? {}).flatMap((t) => t.conceptIds)).toContain(id);
+    });
+
+    it('critérios: ids, BPM, e os links abrem a marusa em Dó, o 7/4 e os dois vamps', () => {
+      const criteria = Object.values<any>(level!.tracks).map((t) => t.criterion);
+      expect(criteria.map((c) => c.id)).toEqual(['n7-acordes-ritmo', 'n7-riffs-solo', 'n7-teoria', 'n7-ouvido']);
+      expect(criteria.slice(0, 2).map((c) => c.bpm)).toEqual([80, 90]);
+      for (const quiz of criteria.slice(2)) expect(quiz).toMatchObject({ minScore: 0.8, rounds: 2, questions: 10 });
+      const tools = (i: number) => criteria[i].tools.map((t: any) => t.tool);
+      expect(tools(0)).toEqual([marusa, 'metronomo?bpm=80&compasso=7-4']);
+      expect(tools(1)).toEqual([dorian, mixolydian]);
+      expect([marusa, dorian, mixolydian].map(opened)).toEqual(['F7M–E7–Am7–Gm7–C7 @80', 'Dm–G @90', 'G–F @90']);
+      expect(criteria[0].text).toMatch(/F7M–E7–Am7–Gm7–C7.*4 voltas a 80 BPM; .*7\/4.*4 compassos a 80 BPM, com acento no 1\.$/);
+      expect(criteria[1].text).toMatch(/2 minutos.*Dm–G.*G–F.*a 90 BPM.*\(6 no dórico, ♭7 no mixolídio.* em cada compasso\.$/);
+      // o metrônomo do critério acentua só o 1; o 7/8 do site já agrupa em 2 + 2 + 3
+      const accents = (q: string) => parseParams(q).params.accents.join('');
+      expect([accents('bpm=80&compasso=7-4'), accents('bpm=120&compasso=7-8')]).toEqual(['annnnnn', 'ananann']);
+    });
+
+    it('"casa" é só o traste, e nada de fora do tom aparece sem nome', () => {
+      const text = JSON.stringify(level) + JSON.stringify(chordTypes) + conceptBodies.filter((c) => (c.data as any).level === 7)
+        .map((c) => JSON.stringify(c.data) + body(c.id)).join();
+      expect(text).not.toMatch(/(em|pra|para|acorde de|seria a|longe de) casa\b(?! \d)/i);
+    });
+
+    it('treino: dedos, casas e acordes do texto são os do motor', () => {
+      const shape = scaleShapes(std, note('A'), 'dorico')[0]!;
+      const warm = drill('n7-aquecimento-dorico').how;
+      expect(warm).toContain(`entre as casas ${shape.frets.from} e ${shape.frets.to}`);
+      const sixth = shape.positions.filter((p) => p.degree === '6').map((p) => `casa ${p.fret} da corda ${6 - p.string}`);
+      expect(sixth).toEqual(['casa 9 da corda 5', 'casa 7 da corda 2']);
+      for (const s of sixth) expect(warm).toContain(s);
+      expect(names('A', 'dorico')[5]).toBe('Fá♯');
+      const first = (s: number) => shape.positions.filter((p) => 6 - p.string === s)[0]!.fret;
+      expect([6, 5, 4, 3, 2, 1].map(first)).toEqual([5, 5, 5, 5, 7, 7]);
+      expect(warm).toContain('Nas cordas 2 e 1, a mão sobe 2 casas');
+
+      expect(drill('n7-acordes-marusa')).toMatchObject({ metronome: 'bpm=80', goal: 'Marusa em Dó: F7M – E7 – Am7 Gm7 – C7' });
+      expect(voicings('Gm7').map((v) => v.frets)).toContainEqual([3, 5, 3, 3, 3, 3]);
+      expect(drill('n7-acordes-marusa').how).toContain('pestana na casa 3 e ponha o dedo 3 na casa 5 da corda 5');
+      const [c, c7] = [voicings('C')[0]!, voicings('C7')[0]!];
+      expect([c.frets, c.fingers]).toEqual([[null, 3, 2, 0, 1, 0], [null, 3, 2, 0, 1, 0]]);
+      expect([c7.frets, c7.fingers]).toEqual([[null, 3, 2, 3, 1, 0], [null, 3, 2, 4, 1, 0]]);
+      expect(drill('n7-acordes-marusa').how).toContain('faça o C aberto e ponha o dedo 4 na casa 3 da corda 3');
+
+      expect(drill('n7-acordes-sete').metronome).toBe('bpm=80&compasso=7-4');
+      expect(drill('n7-acordes-sete').how).toContain('mais força no 1 e no 5');
+      expect(drill('n7-acordes-sete').how).toContain('dedos 1 e 2 na casa 2 das cordas 5 e 4');
+      expect(voicings('Em')[0]).toMatchObject({ frets: [0, 2, 2, 0, 0, 0], fingers: [0, 1, 2, 0, 0, 0] });
+
+      const borrowed = drill('n7-acordes-emprestado');
+      expect(opened(borrowed.tool.tool)).toBe('C–F–Fm–C @70');
+      const [f, fm] = [voicings('F')[0]!, voicings('Fm')[0]!];
+      expect(f).toMatchObject({ frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] });
+      expect(fm.frets).toEqual([1, 3, 3, 1, 1, 1]);
+      expect(borrowed.how).toContain('dedo 2 na casa 2 da corda 3');
+      expect([at6(3, 2), notePt(tones('Fm')[1]!)]).toEqual(['Lá', 'Lá♭']);
+      expect(borrowed.how).toContain('o Lá vira Lá♭');
+
+      const solo = drill('n7-tecnica-dorico').how;
+      const box = scaleShapes(std, note('D'), 'pentatonica-menor')[0]!.frets;
+      expect(solo).toContain(`pentatônica menor de Ré, entre as casas ${box.from} e ${box.to}`);
+      expect(at6(2, 12)).toBe('Si');
+      expect(solo).toContain('termine as frases no Ré');
+      expect(drill('n7-tecnica-mixolidio').how).toContain('termine as frases no Sol');
+      expect(solo).toContain('o Si: casa 12 da corda 2, dedo 3');
+      const major = scaleShapes(std, note('G'), 'pentatonica-maior')[0]!.frets;
+      expect(drill('n7-tecnica-mixolidio').how).toContain(`pentatônica maior de Sol, entre as casas ${major.from} e ${major.to}`);
+      expect(at6(4, 3)).toBe('Fá');
+      expect(drill('n7-tecnica-mixolidio').how).toContain('o Fá: casa 3 da corda 4, dedo 2');
+      expect([drill('n7-tecnica-dorico').tool.tool, drill('n7-tecnica-mixolidio').tool.tool]).toEqual([dorian, mixolydian]);
+      expect([drill('n7-tecnica-dorico').goal, drill('n7-tecnica-mixolidio').goal].join()).toMatch(/Dm – G.*G – F/);
+      const aim = drill('n7-tecnica-mirar').how;
+      expect([at6(2, 6), at6(3, 4), at6(2, 5)]).toEqual(['Fá', 'Si', 'Mi']);
+      expect(aim).toContain('Fá (corda 2, casa 6, dedo 3) no Dm7, Si (corda 3, casa 4, dedo 1) no G7 e Mi (corda 2, casa 5, dedo 2) no C7M');
+    });
+
+    it('modos: descer os semitons do texto acha a escala maior, para toda tônica', () => {
+      const down: [ScaleTypeId, number][] = [['dorico', 2], ['frigio', 4], ['lidio', 5], ['mixolidio', 7], ['locrio', -1]];
+      for (const [type, n] of down) {
+        for (const { note: tonic } of ROOTS) {
+          const major = ROOTS.find((r) => toPitchClass(r.note) === (toPitchClass(tonic) - n + 12) % 12)!.note;
+          const set = (t: SpelledNote, s: ScaleTypeId) => scaleNotes(t, s).map(toPitchClass).sort();
+          expect(set(major, 'maior'), `${type} ${notePt(tonic)}`).toEqual(set(tonic, type));
+        }
+      }
+      expect([...names('A', 'dorico')].sort()).toEqual([...names('G', 'maior')].sort());
+      expect([names('A', 'maior')[6], names('A', 'mixolidio')[6]]).toEqual(['Sol♯', 'Sol']);
+      says('modos-gregos', [
+        'desça estes semitons: dórico 2, frígio 4, lídio 5, mixolídio 7. No lócrio, suba 1. Lá dórico tem as notas de Sol maior',
+        'Si é dórico, Si♭ é menor natural',
+        'Em Lá maior, a 7ª é Sol♯. Em Lá mixolídio, vira Sol.',
+        'De Dó a Mi são 4 semitons',
+        'a terça é Fá, a 3 semitons',
+      ]);
+    });
+
+    it('emprestados: os três graus em Dó e em Sol, a nota de fora e a distância, em todo tom do quiz', () => {
+      const id = 'acordes-emprestados';
+      const major = new Set(names('C', 'maior'));
+      for (const [degree, label] of [['iv', 'iv'], ['bVI', '♭VI'], ['bVII', '♭VII']] as const) {
+        const s = at('C', 'maior', degree);
+        const out = tones(s).map(notePt).filter((n) => !major.has(n)).join(' e ');
+        expect(body(id)).toContain(`| ${label} | ${tag(s)} | ${out} |`);
+        for (const t of ['C', 'G', 'D', 'A', 'E', 'F']) {
+          const c = degreeToChord(degree, note(t), 'maior')!;
+          const field = (mode: 'maior' | 'menor') =>
+            diatonicChords(note(t), mode, 'triades').map((x) => chordSymbol(x.root, x.quality));
+          expect([field('menor').includes(chordSymbol(c.root, c.quality)), field('maior').includes(chordSymbol(c.root, c.quality))]).toEqual([true, false]);
+          if (degree !== 'iv') expect((pc(t) - toPitchClass(c.root) + 12) % 12).toBe(degree === 'bVII' ? 2 : 4);
+        }
+      }
+      const moved = names('C', 'maior').flatMap((n, i) => (names('C', 'menor')[i] === n ? [] : [[n, names('C', 'menor')[i]]]));
+      expect(moved).toEqual([['Mi', 'Mi♭'], ['Lá', 'Lá♭'], ['Si', 'Si♭']]);
+      expect(['iv', 'bVII', 'bVI'].map((d) => at('G', 'maior', d))).toEqual(['Cm', 'F', 'E♭']);
+      says(id, [
+        'Dó maior empresta de Dó menor',
+        'em Dó menor, Mi, Lá e Si viram Mi♭, Lá♭ e Si♭',
+        'do ♭VII fica 2 semitons abaixo da tônica, e a do ♭VI, 4. Em Sol: Cm, F e E♭',
+        'A 6ª nota de Dó maior é Lá, então o ♭VI começa em Lá♭',
+        'basta tirar o dedo 2 para virar Fm',
+        'O Cm é o iv, emprestado de Sol menor',
+        'A relativa de Dó maior é Lá menor',
+      ]);
+      const creep = songs.find((s) => s.file === 'radiohead--creep.yaml')!.data;
+      expect(creep.progression[0].chords).toEqual(['G', 'B', 'C', 'Cm']);
+      says(id, ['repete G, B, C e Cm. O tom é Sol maior']);
+      expect(diatonicChords(note('G'), 'menor', 'triades').map((c) => chordSymbol(c.root, c.quality))).not.toContain('B');
+    });
+
+    it('modulação: IV–V–I nos três tons e as casas das pestanas', () => {
+      const id = 'modulacao';
+      const cadence = (t: string) => ['IV', 'V', 'I'].map((d) => at(t, 'maior', d));
+      for (const [t, label] of [['C', 'Dó'], ['Db', 'Ré♭ (meio tom acima)'], ['D', 'Ré (1 tom acima)']] as const)
+        expect(body(id)).toContain(`| ${label} | ${cadence(t).map(tag).join(' ')} |`);
+      // forma de Mi no IV e no V, forma de Lá no I
+      const barre = (symbol: string, form: 'E' | 'A') => (toPitchClass(parseChordSymbol(symbol)!.root) - pc(form) + 12) % 12;
+      const frets = (t: string) => cadence(t).map((s, i) => barre(s, i < 2 ? 'E' : 'A'));
+      expect([frets('C'), frets('D'), frets('Db')]).toEqual([[1, 3, 3], [3, 5, 5], [2, 4, 4]]);
+      says(id, [
+        'F com a pestana na casa 1, G na casa 3 e C na casa 3',
+        '2 casas acima, nas casas 3, 5 e 5. São G, A e D',
+        '1 casa acima, nas casas 2, 4 e 4',
+        'um A7 leva ao D',
+        'No F e no G, a forma é a de Mi; no C, a de Lá',
+      ]);
+      expect(at('D', 'maior', 'V7')).toBe('A7');
+      const girl = songs.find((s) => s.file === 'the-temptations--my-girl.yaml')!.data;
+      const [before, after] = girl.progression.map((p: any) => p.chords) as [string[], string[]];
+      expect(after.map((s) => parseChordSymbol(s)!.quality)).toEqual(before.map((s) => parseChordSymbol(s)!.quality));
+      after.forEach((s, i) =>
+        expect((toPitchClass(parseChordSymbol(s)!.root) - toPitchClass(parseChordSymbol(before[i]!)!.root) + 12) % 12).toBe(2));
+      says(id, [`o refrão é ${before.slice(0, 3).join(', ')} e ${before[3]}. No fim, a música sobe 1 tom: ${after.slice(0, 3).join(', ')} e ${after[3]}`]);
+    });
+
+    it('7/4 e 7/8: grupos, acentos do metrônomo, a tab de 7 tempos e o verso de Them Bones', () => {
+      const id = 'compassos-7-4-e-7-8';
+      expect(body(id)).toContain('| 7/4 | 4 + 3 | **1** 2 3 4 **5** 6 7 |');
+      expect(body(id)).toContain('| 7/8 | 2 + 2 + 3 | **1** 2 **3** 4 **5** 6 7 |');
+      says(id, ['O clique forte marca o 1', 'cada clique é uma colcheia, e o clique forte cai no 1, no 3 e no 5', 'dedo 1 na casa 3 e o dedo 3 na casa 5']);
+      const bars = barsOf(id);
+      expect(bars.map((b) => b.length)).toEqual([7, 7]);
+      expect(bars[0]!.map(([s, f]) => at6(s, f))).toEqual(['Mi', 'Mi', 'Sol', 'Mi', 'Lá', 'Sol', 'Mi']);
+      const dropCs = getTuning('drop-c-sustenido')!;
+      const bones = songs.find((s) => s.file === 'alice-in-chains--them-bones.yaml')!.data;
+      const frets = (bones.progression[0].chords as string[]).map((s) => {
+        const v = generateVoicings(parseChordSymbol(s)!.root, '5', dropCs)[0]!;
+        expect(new Set(v.frets.slice(0, 3)).size).toBe(1);
+        return v.frets[0];
+      });
+      expect(frets).toEqual([0, 1, 2, 3]);
+      says(id, ['cordas 6, 5 e 4 soltas e depois nas casas 1, 2 e 3', 'intro e verso em 7/8 e refrão em 4/4']);
+    });
+
+    it('improviso modal: a nota característica está nos vamps, nas casas citadas e em todo compasso da tab', () => {
+      const id = 'improviso-modal';
+      const deg = (t: string, type: ScaleTypeId, d: string) => names(t, type)[SCALE_TYPES.find((x) => x.id === type)!.degrees.indexOf(d)]!;
+      expect(body(id)).toContain(`| Ré dórico | ${tag('Dm')} ${tag('G')} | ${deg('D', 'dorico', '6')} (6) |`);
+      expect(body(id)).toContain(`| Sol mixolídio | ${tag('G')} ${tag('F')} | ${deg('G', 'mixolidio', '♭7')} (♭7) |`);
+      expect(tones('G').map(notePt)).toContain('Si');
+      expect(notePt(tones('F')[0]!)).toBe('Fá');
+      const bars = barsOf(id);
+      const heard = bars.map((b) => b.map(([s, f]) => at6(s, f)));
+      expect(heard).toEqual([['Ré', 'Fá', 'Lá', 'Si'], ['Sol', 'Si', 'Sol', 'Ré']]);
+      expect(heard.flat().filter((n) => !names('D', 'dorico').includes(n))).toEqual([]);
+      expect(new Set(bars.flat().map(([, f]) => f))).toEqual(new Set([10, 12]));
+      const span = (t: string, type: ScaleTypeId) => Object.values(scaleShapes(std, note(t), type)[0]!.frets).join(' e ');
+      says(id, [
+        'dedo 1 na casa 10 e o dedo 3 na casa 12',
+        `pentatônica menor de Ré, entre as casas ${span('D', 'pentatonica-menor')}, e some o Si: casa 12 da corda 2`,
+        `pentatônica maior de Sol, entre as casas ${span('G', 'pentatonica-maior')}, e some o Fá: casa 3 da corda 4`,
+        'o G tem Si, e o F começa em Fá',
+        'termine as frases no Ré',
+        'Termine no Sol',
+        '2 minutos, ou 45 compassos',
+        'é o verso de "Down In A Hole": Am, G e D',
+        'some o Fá♯: casa 7 da corda 2',
+      ]);
+      expect((2 * 90) / 4).toBe(45);
+      expect([at6(2, 12), at6(4, 3), at6(2, 7)]).toEqual(['Si', 'Fá', 'Fá♯']);
+      expect(deg('A', 'dorico', '6')).toBe('Fá♯');
+    });
+
+    it('mirar: terças e sétimas do ii–V–I, e a tab com a terça no tempo 1', () => {
+      const id = 'mirar-notas-do-acorde';
+      const chords = ['Dm7', 'G7', 'C7M'];
+      const semis = (a: SpelledNote, b: SpelledNote) => (toPitchClass(b) - toPitchClass(a) + 12) % 12;
+      for (const s of chords) {
+        const [r, third, , seventh] = tones(s);
+        expect(body(id)).toContain(`| ${tag(s)} | ${notePt(third!)} | ${notePt(seventh!)} |`);
+        expect(semis(r!, third!)).toBe(s === 'Dm7' ? 3 : 4);
+      }
+      for (const [a, b] of [['Dm7', 'G7'], ['G7', 'C7M']] as const) expect(semis(tones(b)[1]!, tones(a)[3]!)).toBe(1);
+      const bars = barsOf(id);
+      expect(bars).toHaveLength(3);
+      bars.forEach((b, i) => {
+        const heard = b.map(([s, f]) => at6(s, f));
+        const allowed = tones(chords[i]!).map(notePt);
+        expect(heard[0]).toBe(allowed[1]);
+        expect(heard.filter((n) => !allowed.includes(n)), chords[i]).toEqual([]);
+      });
+      expect(bars.flat().every(([, f]) => f >= 4 && f <= 7)).toBe(true);
+      expect([notePt(tones('E7')[1]!), notePt(tones('Am7')[0]!)]).toEqual(['Sol♯', 'Lá']);
+      says(id, [
+        'Ela fica 4 semitons acima da fundamental no acorde maior e 3 no menor',
+        'Dó vira Si, e Fá vira Mi',
+        'dedo 1 na casa 4, dedo 2 na 5, dedo 3 na 6 e dedo 4 na 7',
+        'mire o Sol♯ no E7',
+        'sobe 1 semitom até o Lá do Am7',
+      ]);
+    });
+
+    it('dominantes secundárias: a tabela em Dó, a conta em Ré e a regra da quinta em todo tom do quiz', () => {
+      const id = 'dominantes-secundarias';
+      const major = new Set(names('C', 'maior'));
+      const field = (t: string) => diatonicChords(note(t), 'maior', 'triades');
+      const v7 = (target: SpelledNote) => ROOTS.find((r) => toPitchClass(r.note) === (toPitchClass(target) + 7) % 12)!.note;
+      for (const step of [2, 3, 4, 5, 6]) {
+        const c = field('C')[step - 1]!;
+        const dom = chordSymbol(v7(c.root), '7');
+        const out = tones(dom).map(notePt).filter((n) => !major.has(n)).join(' e ');
+        expect(body(id)).toContain(`| ${c.token} | ${tag(chordSymbol(c.root, c.quality))} | ${tag(dom)} | ${out} |`);
+      }
+      const vi = field('D')[5]!;
+      expect([chordSymbol(vi.root, vi.quality), chordSymbol(note('F#'), '7')]).toEqual(['Bm', 'F♯7']);
+      expect((pc('B') + 7) % 12).toBe(pc('F#'));
+      says(id, [
+        'O vi de Ré é Bm',
+        'Suba uma quinta justa, 7 semitons, a partir da fundamental do alvo. No braço, da corda 6 para a 5, são 2 casas à frente. De Si, chega a Fá♯',
+        'Ponha o 7: F♯7',
+        'toque C, A7, Dm7 e G7',
+        'o E7 é o V7 do vi, e o C7, o V7 do IV',
+        'o E7 leva ao Am',
+        'conte a quinta a partir do Ré, o alvo',
+      ]);
+      expect(opened('campo-harmonico?tom=do&modo=maior&p=I-VI7-ii7-V7&bpm=70')).toBe('C–A7–Dm7–G7 @70');
+      const oasis = songs.find((s) => s.file === 'oasis--dont-look-back-in-anger.yaml')!.data;
+      expect(oasis.progression[0].chords).toEqual(['G', 'E7/G#', 'Am']);
+    });
+
+    it('ouvir modos: a 3ª e a 7ª em Dó decidem, e a pestana mostra meio tom e 1 tom', () => {
+      const id = 'ouvir-modos-e-modulacao';
+      for (const [label, type] of [['Maior', 'maior'], ['Mixolídio', 'mixolidio'], ['Dórico', 'dorico']] as const) {
+        const s = names('C', type);
+        expect(body(id)).toContain(`| ${label} | ${s[2]} | ${s[6]} |`);
+        expect(body(id)).toContain(`siteUrl('/escalas/do/${type}/')`);
+      }
+      says(id, [
+        'A 3ª nota é escura? Então é dórico',
+        'Então é maior: a 7ª fica 1 semitom abaixo da tônica de cima. Se o último passo é de 1 tom, é mixolídio',
+        'Meio tom é 1 casa; 1 tom são 2',
+        'Colado é meio tom',
+        'na casa 1, depois na casa 2 (meio tom) ou na casa 3 (1 tom)',
+        'Compare IV com IV, ou I com I',
+      ]);
+    });
+
+    it('as músicas do nível: 2 sites ou mais, tom, afinação e o trecho do treino', () => {
+      const teaching = (id: string) => songsTeaching(id).map((s) => s.id);
+      expect(teaching('acordes-emprestados')).toEqual(['radiohead--creep']);
+      expect(teaching('modulacao')).toEqual(['the-temptations--my-girl']);
+      expect(teaching('compassos-7-4-e-7-8')).toEqual(['alice-in-chains--them-bones']);
+      expect(teaching('improviso-modal')).toEqual(['alice-in-chains--down-in-a-hole']);
+      expect(teaching('dominantes-secundarias')).toEqual(['oasis--dont-look-back-in-anger']);
+      expect(teaching('mirar-notas-do-acorde')).toEqual([]);
+      const added: [string, string, string][] = [
+        ['radiohead--creep', 'G', 'padrao'],
+        ['the-temptations--my-girl', 'C', 'padrao'],
+        ['alice-in-chains--them-bones', 'C#m', 'drop-c-sustenido'],
+        ['oasis--dont-look-back-in-anger', 'C', 'padrao'],
+      ];
+      for (const [id, key, tuning] of added) {
+        const { data } = songs.find((s) => s.file === `${id}.yaml`)!;
+        expect(data, id).toMatchObject({ key, tuning, capo: 0, fromPlaylist: false, verified: true });
+        expect(new Set(data.sources.map((s: any) => new URL(s.url).hostname)).size, id).toBeGreaterThanOrEqual(3);
+        for (const e of data.examples) expect(e.level, id).toBe(7);
+      }
+    });
+  });
+
   describe('modos e escalas', () => {
     const std = getTuning('padrao')!;
     const body = (id: string) => conceptBodies.find((c) => c.id === id)?.body ?? '';
@@ -1706,7 +2064,7 @@ describe('integridade do conteúdo', () => {
         const t = SCALE_TYPES.find((x) => x.id === type)!;
         const changes = t.degrees.filter((d, i) => d !== major[i]).join(' ') || 'nada';
         expect(table, name).toContain(`| ${name} | ${notePt(note(root))} | ${changes} |`);
-        if (t.characteristic) expect(table, name).toContain(`${name.toLowerCase()} (${t.characteristic})`);
+        if (t.characteristic) expect(table, name).toContain(`${name.toLowerCase()} (${t.characteristic}`);
       }
       // Ré dórico × Ré menor natural: Si × Si♭
       expect([degreeNote('D', 'dorico', '6'), degreeNote('D', 'menor', '♭6')]).toEqual(['Si', 'Si♭']);
