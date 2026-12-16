@@ -53,6 +53,8 @@ export interface CircleSector {
   labels: string[];
   /** Grau no campo harmônico do tom escolhido, ou `null` fora dele. */
   degree: string | null;
+  /** Raiz do acorde na grafia do tom escolhido, ou `null` fora do campo; pode diferir de `key.tonic`. */
+  chordRoot: SpelledNote | null;
   /** Tom que o clique escolhe. */
   key: KeyRef;
 }
@@ -76,12 +78,13 @@ export function circleSectors(selected: KeyRef): CircleSector[] {
           mode,
           labels: [chordSymbol(chord.key.tonic, mode)],
           degree: chord.degree,
+          chordRoot: chord.key.tonic,
           key: exists ? chord.key : standard,
         };
       }
       const labels =
         position === ENHARMONIC_POSITION ? ENHARMONIC_LABELS[mode] : [chordSymbol(standard.tonic, mode)];
-      return { position, mode, labels, degree: null, key: standard };
+      return { position, mode, labels, degree: null, chordRoot: null, key: standard };
     }),
   );
 }

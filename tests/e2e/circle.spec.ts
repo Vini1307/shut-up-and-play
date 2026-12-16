@@ -74,11 +74,10 @@ test.describe('ciclo das quintas', () => {
         .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) * 1000);
       if (reducedMotion === 'reduce') {
         expect(ms).toBeLessThan(1);
-        expect(await drawnAngle(page)).toBe(300);
       } else {
         expect(ms).toBeGreaterThan(100);
-        await expect.poll(() => drawnAngle(page)).toBe(300);
       }
+      await expect.poll(() => drawnAngle(page)).toBe(300);
     });
   }
 

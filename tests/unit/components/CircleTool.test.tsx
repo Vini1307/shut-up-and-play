@@ -111,6 +111,26 @@ describe('CircleTool', () => {
     }
   });
 
+  it('de Fá, a seta → fecha a volta e vai para Dó', () => {
+    visit('?tom=fa');
+    render(<CircleTool />);
+    checked()[0]!.focus();
+    arrow('ArrowRight');
+    expect(checkedName()).toMatch(/^Dó maior/);
+    expect(document.activeElement).toBe(checked()[0]);
+    expect(angle()).toBe('rotate(0deg)');
+    expect(window.location.search).toBe('');
+  });
+
+  it('em Sol♭ maior, os vizinhos aparecem em bemol, no rótulo e no nome', () => {
+    visit('?tom=sol-bemol');
+    render(<CircleTool />);
+    const chords = radios().filter((r) => r.getAttribute('data-chord') === 'true');
+    const shown = chords.map((r) => [...r.querySelectorAll('text')].map((t) => t.textContent).join(' '));
+    expect(shown.sort()).toEqual(['A♭m ii', 'B♭m iii', 'C♭ IV', 'D♭ V', 'E♭m vi', 'G♭ I']);
+    expect(radio(/grau IV$/).getAttribute('aria-label')).toBe('Dó♭ maior, 7 bemóis, grau IV');
+  });
+
   it('atalhos do navegador com Alt passam direto', () => {
     render(<CircleTool />);
     checked()[0]!.focus();

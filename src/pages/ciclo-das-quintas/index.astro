@@ -15,10 +15,10 @@ import { url } from '../../lib/url';
   lead="Os 12 tons em círculo: veja os sustenidos e bemóis, a relativa e os acordes de cada um."
   current="ciclo-das-quintas"
 >
-  <CircleTool client:load />
   <noscript>
-    <p>O ciclo está parado em Dó maior: a página precisa de JavaScript para trocar de tom.</p>
+    <p class="no-js">O ciclo está parado em Dó maior: a página precisa de JavaScript para trocar de tom.</p>
   </noscript>
+  <CircleTool client:load />
 
   <Fragment slot="guide">
     <section aria-labelledby="como-usar">
@@ -82,3 +82,9 @@ import { url } from '../../lib/url';
     </section>
   </Fragment>
 </ToolPage>
+
+<style>
+  .no-js {
+    margin-bottom: var(--space-5);
+  }
+</style>

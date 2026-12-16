@@ -111,6 +111,18 @@ describe('circleSectors', () => {
     expect(sector(key('Ab', 'menor'), 4, 'maior')).toMatchObject({ labels: ['F♭'], degree: 'VI', key: key('E') });
   });
 
+  it('chordRoot é a raiz do acorde, na grafia do rótulo, ou null fora do campo', () => {
+    expect(sector(key('C#'), 8, 'maior').chordRoot).toEqual(parseNote('G#'));
+    expect(sector(key('C'), 0, 'menor').chordRoot).toEqual(parseNote('A'));
+    expect(sector(key('C'), 6, 'maior').chordRoot).toBeNull();
+    for (const k of ALL_KEYS) {
+      for (const s of circleSectors(k)) {
+        const label = s.chordRoot && chordSymbol(s.chordRoot, s.mode);
+        expect(label, name(k)).toBe(s.degree ? s.labels[0] : null);
+      }
+    }
+  });
+
   it('em todo tom: 6 graus que batem com diatonicChords, e todo clique dá um tom válido da posição', () => {
     for (const k of ALL_KEYS) {
       const sectors = circleSectors(k);

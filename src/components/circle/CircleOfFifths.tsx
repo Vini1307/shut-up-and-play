@@ -2,11 +2,10 @@ import { useRef, type KeyboardEvent } from 'react';
 import {
   alternateTonic,
   chordNamePt,
-  chordSymbol,
   circlePosition,
   circleSectors,
   keySignature,
-  parseNote,
+  notePt,
   type CircleSector,
   type KeyRef,
 } from '../../theory';
@@ -33,15 +32,14 @@ function centerLabel(key: KeyRef): string {
   return notes.length === 0 ? '0' : `${notes.length}${notes[0]!.alt > 0 ? '♯' : '♭'}`;
 }
 
-function sectorName({ key, labels, degree }: CircleSector): string {
+function sectorName({ key, labels, degree, chordRoot }: CircleSector): string {
   const name = (k: KeyRef) => chordNamePt(k.tonic, k.mode);
   const parts = [name(key), accidentalCountPt(key)];
   if (labels.length > 1) {
     const other: KeyRef = { tonic: alternateTonic(key.tonic, key.mode)!, mode: key.mode };
     parts.push(`ou ${name(other)}`, accidentalCountPt(other));
-  } else if (labels[0] !== chordSymbol(key.tonic, key.mode)) {
+  } else if (chordRoot && notePt(chordRoot) !== notePt(key.tonic)) {
     // acorde sem tom próprio (Sol♯ maior teria 8 sustenidos): o nome diz também aonde o clique leva
-    const chordRoot = parseNote(labels[0]!.replace(/m$/, ''))!;
     parts[0] = `${chordNamePt(chordRoot, key.mode)} (${name(key)})`;
   }
   if (degree) parts.push(`grau ${degree}`);

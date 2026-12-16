@@ -34,7 +34,7 @@ const PROGRESSIONS: Record<Mode, { bars: string; why: string }[]> = {
     { bars: 'I-V-vi-IV', why: 'Os mesmos três, mais a relativa menor.' },
     {
       bars: 'ii7-V7-I7M-I7M',
-      why: 'Cada raiz fica uma quinta abaixo da anterior: é o ciclo no sentido anti-horário.',
+      why: 'Do ii ao I, cada raiz fica uma quinta abaixo da anterior: é o ciclo no sentido anti-horário.',
     },
   ],
   menor: [

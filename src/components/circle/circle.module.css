@@ -31,6 +31,15 @@
   text-anchor: middle;
 }
 
+/* ao lado do painel, o ciclo acompanha a leitura; numa janela baixa ele encolhe para caber inteiro */
+@media (min-width: 64rem) {
+  .circle {
+    position: sticky;
+    top: var(--space-5);
+    max-width: min(30rem, 100vh - 2 * var(--space-5));
+  }
+}
+
 /* o ciclo e os rótulos giram juntos, em sentidos opostos: mesma duração e mesma curva
    (com movimento reduzido, global.css zera a duração) */
 .turn {
