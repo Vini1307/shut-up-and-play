@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia das guitarras</title>
+<style>
+/*FONTE*/
+/*TEMAS*/
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+  h1, h2, h3 { font-family: "Big Shoulders Display", "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; margin: 0; line-height: .86; text-wrap: balance; }
+  button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--text) 28%, transparent); background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--text); }
+  button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .tocar { background: var(--primary); color: var(--on); border-color: var(--primary); }
+  button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .palco { position: relative; overflow: hidden; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; background: var(--bg); transition: background-color .7s; isolation: isolate; }
+  .holofote { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 42% 62% at 70% 58%, var(--luz), transparent 72%); opacity: .55; }
+  .texto { padding: 48px 0 48px clamp(20px, 6vw, 88px); }
+  .texto h1 { font-size: clamp(72px, 12vw, 176px); min-height: 1.72em; display: flex; align-items: flex-end; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .acoes { margin-top: 16px; }
+
+  .cena { height: 100svh; min-height: 600px; position: relative; perspective: 1400px; pointer-events: none; }
+  .mao { position: absolute; inset: 0; display: grid; place-content: center; transition: transform .7s cubic-bezier(.6, 0, .2, 1); transform-style: preserve-3d; }
+  .canhoto .mao { transform: rotateY(180deg); }
+  /* Desenhada no dobro (--q) e reduzida: sem isso o navegador borra a camada em 3D. Durante o
+     morph --q volta a 1, para não pesar no celular. */
+  .inclina { --q: 2; }
+  .inclina.morfando { --q: 1; }
+  .inclina { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(1 / var(--q))); }
+  .guitarra { position: relative; height: calc(var(--q) * min(104svh, 1040px)); aspect-ratio: 480 / 900; transform: rotate(14deg); }
+  .guitarra svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .reflexo { transform: translate(var(--bx, 0px), var(--by, 0px)); }
+
+  .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+  .fila figure { margin: 0; background: var(--bg); color: var(--text); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 28px 0 24px; }
+  .fila img { display: block; height: clamp(400px, 44vw, 640px); max-width: none; aspect-ratio: 480 / 900; }
+  .canhoto .fila img { transform: scaleX(-1); }
+  .fila figcaption { font: 800 26px/1 "Big Shoulders Display", "Arial Narrow", sans-serif; text-transform: uppercase; }
+
+  @media (max-width: 760px) {
+    .palco { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .texto { display: contents; }
+    .texto h1 { order: 1; min-height: 0; font-size: clamp(60px, 19vw, 96px); padding: 24px 20px 0; }
+    .cena { order: 2; height: 62svh; min-height: 460px; }
+    .guitarra { height: calc(var(--q) * max(62svh, 460px)); transform: rotate(10deg); }
+    .grupo { order: 3; margin: 0; padding: 12px 20px 0; }
+    .temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .temas button { padding: 8px 4px; font-size: 14px; }
+    .acoes { order: 4; padding-bottom: 28px; }
+    .acoes button { flex: 1 1 auto; padding: 8px 10px; font-size: 14px; }
+    .holofote { background: radial-gradient(ellipse 80% 45% at 50% 40%, var(--luz), transparent 72%); }
+    .fila { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fila img { height: 350px; }
+  }
+  .reduzido *, .reduzido { transition: none !important; }
+</style>
+</head>
+<body>
+<main class="palco" id="palco">
+  <div class="holofote"></div>
+  <div class="texto">
+    <h1 id="nome" aria-live="polite"></h1>
+    <div class="grupo temas" id="temas" role="group" aria-label="Tema"></div>
+    <div class="grupo acoes">
+      <button class="tocar" id="tocar">Tocar</button>
+      <button id="canhoto" aria-pressed="false">Canhoto</button>
+      <button id="reduzir" aria-pressed="false">Reduzir animações</button>
+    </div>
+  </div>
+  <div class="cena"><div class="mao"><div class="inclina" id="inclina"><div class="guitarra" id="guitarra"></div></div></div></div>
+</main>
+<section class="fila" aria-label="Todas as guitarras">
+<!--FILA-->
+</section>
+<!--SVGS-->
+<script>
+const IDS = /*IDS*/[];
+const NOMES = /*NOMES*/{};
+const raiz = document.documentElement;
+const $ = (id) => document.getElementById(id);
+const guitarra = $('guitarra');
+const reduzido = () => raiz.classList.contains('reduzido');
+const DURACAO = 750;
+
+// Cada guitarra vira 3 SVGs empilhados (parada, cordas, brilho): vibrar as cordas ou mover o
+// brilho não obriga o navegador a redesenhar o corpo, que tem os filtros.
+const PARTES = { parada: ['cordas', 'brilho'], cordas: ['corpo', 'escudo', 'braco', 'headstock', 'captadores', 'ponte', 'ferragens', 'brilho'], brilho: ['corpo', 'escudo', 'braco', 'headstock', 'captadores', 'ponte', 'ferragens', 'cordas'] };
+let serie = 0;
+function criar(id) {
+  const caixa = document.createElement('div');
+  for (const [parte, fora] of Object.entries(PARTES)) {
+    const p = `g${++serie}-`;
+    const molde = document.createElement('template');
+    molde.innerHTML = $('svg-' + id).textContent
+      .replace(/ id="/g, ` id="${p}`).replace(/url\(#/g, `url(#${p}`).replace(/href="#/g, `href="#${p}`);
+    const svg = molde.content.firstElementChild;
+    for (const camada of fora) svg.querySelector(`#${p}${camada}`).remove();
+    if (parte !== 'parada') { svg.setAttribute('aria-hidden', 'true'); svg.removeAttribute('role'); }
+    caixa.append(svg);
+  }
+  const acha = (nome) => [...caixa.querySelectorAll('path')].filter((e) => e.id.replace(/^g\d+-/, '') === nome);
+  return { id, caixa, corpo: acha('contorno'), cabeca: acha('contorno-headstock'), cordas: [...caixa.querySelectorAll('.corda')],
+    pecas: [...caixa.querySelectorAll('g')].filter((e) => /-(pinos|escudo|captadores|ponte|ferragens)$/.test(e.id)) };
+}
+
+const numeros = (d) => d.match(/-?[\d.]+/g).map(Number);
+function escrever(modelo, valores) {
+  let i = 0;
+  return modelo.replace(/-?[\d.]+/g, () => valores[i++].toFixed(1));
+}
+const FORMAS = {};
+for (const id of IDS) {
+  const g = criar(id);
+  const corpo = g.corpo[0].getAttribute('d'), cabeca = g.cabeca[0].getAttribute('d');
+  FORMAS[id] = { corpo, cabeca, nCorpo: numeros(corpo), nCabeca: numeros(cabeca) };
+}
+
+let atual = null;
+let forma = null; // números do contorno na tela agora, mesmo no meio de um morph
+let quadroMorph = 0;
+const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function desenhar(g, f, id) {
+  const corpo = escrever(FORMAS[id].corpo, f.corpo), cabeca = escrever(FORMAS[id].cabeca, f.cabeca);
+  for (const e of g.corpo) e.setAttribute('d', corpo);
+  for (const e of g.cabeca) e.setAttribute('d', cabeca);
+}
+function trocar(id) {
+  if (atual?.id === id) return;
+  cancelAnimationFrame(quadroMorph);
+  pararCordas();
+  const alvo = { corpo: FORMAS[id].nCorpo, cabeca: FORMAS[id].nCabeca };
+  const sai = atual;
+  const entra = criar(id);
+  while (guitarra.children.length > 1) guitarra.firstElementChild.remove();
+  if (sai) sai.caixa.style.opacity = 1;
+  guitarra.append(entra.caixa);
+  atual = entra;
+  raiz.dataset.tema = id;
+  $('nome').textContent = NOMES[id];
+  for (const b of $('temas').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+  if (!sai || reduzido()) { sai?.caixa.remove(); forma = alvo; $('inclina').classList.remove('morfando'); return; }
+
+  $('inclina').classList.add('morfando');
+  const partida = forma;
+  const inicio = performance.now();
+  const passo = (agora) => {
+    const t = Math.min(1, Math.max(0, (agora - inicio) / DURACAO));
+    const e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+    forma = { corpo: mistura(partida.corpo, alvo.corpo, e), cabeca: mistura(partida.cabeca, alvo.cabeca, e) };
+    desenhar(sai, forma, id);
+    desenhar(entra, forma, id);
+    for (const e of sai.pecas) e.style.opacity = Math.max(0, 1 - t / .4);
+    entra.caixa.style.opacity = Math.min(1, Math.max(0, (t - .15) / .6));
+    if (t < 1) quadroMorph = requestAnimationFrame(passo);
+    else { sai.caixa.remove(); forma = alvo; $('inclina').classList.remove('morfando'); }
+  };
+  passo(inicio);
+}
+
+// Cordas: só o ponto de controle do trecho pestana–ponte se mexe.
+let quadroCordas = 0;
+let paradas = [];
+function pararCordas() {
+  cancelAnimationFrame(quadroCordas);
+  for (const [c, d] of paradas) { c.setAttribute('d', d); c.style.stroke = ''; }
+  paradas = [];
+}
+function tocar() {
+  pararCordas();
+  const calmo = reduzido();
+  const cordas = atual.cordas.map((c) => {
+    const d = c.getAttribute('d');
+    const [, antes, x, depois] = d.match(/^(.*Q)([\d.]+)( .*)$/);
+    paradas.push([c, d]);
+    return { c, antes, x: +x, depois };
+  });
+  const inicio = performance.now();
+  const passo = (agora) => {
+    let viva = false;
+    cordas.forEach(({ c, antes, x, depois }, i) => {
+      const t = (agora - inicio) / 1000 - i * (calmo ? .16 : .075);
+      const fim = calmo ? .5 : 2.6;
+      if (t < fim) viva = true;
+      if (t < 0) return;
+      const forca = t < fim ? Math.exp(-t * 1.9) : 0;
+      c.style.stroke = t < (calmo ? .4 : .3) ? 'var(--corda)' : '';
+      if (!calmo) c.setAttribute('d', antes + (x + Math.sin(t * (62 + i * 9)) * (11 - i * 1.1) * forca).toFixed(2) + depois);
+    });
+    if (viva) quadroCordas = requestAnimationFrame(passo); else pararCordas();
+  };
+  quadroCordas = requestAnimationFrame(passo);
+}
+
+// Inclinação e brilho: mouse no computador, vaivém lento no celular.
+const comMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const alvoP = { x: 0, y: 0 }, p = { x: 0, y: 0 };
+let visivel = true, quadroP = 0;
+function mover(agora) {
+  quadroP = 0;
+  if (reduzido() || !visivel) return;
+  if (!comMouse) { alvoP.x = Math.sin(agora / 2600) * .8; alvoP.y = Math.sin(agora / 3700) * .6; }
+  p.x += (alvoP.x - p.x) * .08; p.y += (alvoP.y - p.y) * .08;
+  const s = $('inclina').style;
+  s.setProperty('--ry', `${(p.x * 9).toFixed(2)}deg`);
+  s.setProperty('--rx', `${(-p.y * 5).toFixed(2)}deg`);
+  s.setProperty('--bx', `${(p.x * 130).toFixed(1)}px`);
+  s.setProperty('--by', `${(p.y * 60).toFixed(1)}px`);
+  if (!comMouse || Math.abs(alvoP.x - p.x) + Math.abs(alvoP.y - p.y) > .002) acordar();
+}
+const acordar = () => { quadroP ||= requestAnimationFrame(mover); };
+if (comMouse) {
+  $('palco').addEventListener('pointermove', (e) => {
+    const r = $('palco').getBoundingClientRect();
+    const lado = raiz.classList.contains('canhoto') ? -1 : 1;
+    alvoP.x = ((e.clientX - r.left) / r.width * 2 - 1) * lado;
+    alvoP.y = (e.clientY - r.top) / r.height * 2 - 1;
+    acordar();
+  });
+  $('palco').addEventListener('pointerleave', () => { alvoP.x = alvoP.y = 0; acordar(); });
+}
+new IntersectionObserver(([e]) => { visivel = e.isIntersecting; acordar(); }).observe($('palco'));
+
+function reduzir(liga) {
+  raiz.classList.toggle('reduzido', liga);
+  $('reduzir').setAttribute('aria-pressed', liga);
+  if (liga) { pararCordas(); $('inclina').removeAttribute('style'); p.x = p.y = 0; } else acordar();
+}
+for (const id of IDS) {
+  const b = document.createElement('button');
+  b.dataset.id = id; b.textContent = NOMES[id];
+  b.onclick = () => trocar(id);
+  $('temas').append(b);
+}
+$('tocar').onclick = tocar;
+$('canhoto').onclick = () => $('canhoto').setAttribute('aria-pressed', raiz.classList.toggle('canhoto'));
+$('reduzir').onclick = () => reduzir(!reduzido());
+reduzir(matchMedia('(prefers-reduced-motion: reduce)').matches);
+trocar(IDS[0]);
+</script>
+</body>
+</html>
