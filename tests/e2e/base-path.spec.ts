@@ -253,8 +253,9 @@ test('blues: /blues/ responde 200, links e ilhas com o base', async ({ page }) =
   for (const u of islands.filter((v): v is string => v !== null)) expect(u).toMatch(new RegExp(`^${BASE}`));
 });
 
-test('ciclo, ouvido e treinador de notas: respondem 200, links e ilhas com o base e sem 404', async ({ page, request }) => {
+test('treino, ciclo, ouvido e treinador de notas: respondem 200, links e ilhas com o base e sem 404', async ({ page, request }) => {
   for (const [route, island] of [
+    ['treino/', 'TrainingTool'],
     ['ciclo-das-quintas/', 'CircleTool'],
     ['ouvido/', 'EarTrainer'],
     ['treinador-de-notas/', 'NoteTrainer'],

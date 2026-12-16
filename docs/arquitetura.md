@@ -48,6 +48,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  ├─ fretboard/Fretboard.tsx  ÚNICO componente de braço (diagrama vertical e braço horizontal)
 │  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
 │  │  ├─ circle/                  CircleOfFifths.tsx (o SVG) e CircleTool.tsx (estado e painel)
+│  │  ├─ training/                TrainingTool (telas), TrainingSetup, TrainingRun (timer e metrônomo), TrainingSummary
 │  │  ├─ settings/                SettingsSheet, ThemeSwitcher, LeftyToggle
 │  │  └─ layout/                  BaseLayout.astro, ThemeScript.astro, BottomNav.astro
 │  ├─ content/
@@ -57,6 +58,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  │  └─ levels/*.yaml            um nível da trilha por arquivo (0–7)
 │  ├─ content.config.ts           liga os esquemas às coleções
 │  ├─ lib/url.ts                  helper de link com base path
+│  ├─ lib/training.ts             treino de hoje: monta os blocos e conduz a sessão (puro)
 │  ├─ lib/circleParams.ts         `tom` e `modo` do ciclo das quintas na URL
 │  └─ pages/                      rotas (seção 5)
 ├─ scripts/import-playlists.ts    CSV + 04-titulos → rascunhos de música (verified: false)
@@ -178,7 +180,8 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/trilha/`, `/trilha/[nivel]/` | Trilha 0–7 (MVP publica 0–2; V1 publica 0–4, ver `PUBLISHED_LEVELS`) | MVP |
 | `/conceitos/[id]/` | Página de conceito | MVP |
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
-| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/` (estado na URL, ex.: `?tom=la&modo=menor`; Dó maior é o padrão e fica sem query), `/transpositor/`, `/treino/` | — | V1 |
+| `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/` (estado na URL, ex.: `?tom=la&modo=menor`; Dó maior é o padrão e fica sem query), `/transpositor/` | — | V1 |
+| `/treino/` | Treino de hoje: 15, 30 ou 60 min montados pelo progresso salvo, com timer e metrônomo. O estado fica só no navegador, não na URL. Durante o treino, a ilha põe `data-training` no `<html>` e a página mostra só o bloco | V1 |
 | `/diario/` | — | V2 |
 
 Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, `mi` E, `fa` F, `fa-sustenido` F♯, `sol` G, `la-bemol` A♭, `la` A, `si-bemol` B♭, `si` B. Uma grafia canônica por raiz (a mais usada na guitarra). A grafia de cada nota dentro do acorde segue a regra de enarmonia da seção 3.
@@ -190,6 +193,7 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 | `$theme` | `sup:theme` | `'sg-cherry'` (padrão) e os outros 5 IDs. Chave separada porque o script inline do `<head>` lê só ela |
 | `$settings` | `sup:settings:v1` | `{ leftHanded: false, reducedMotion: 'system' \| 'on' \| 'off', fontScale: 1 \| 1.125 \| 1.25, accidentals: 'auto', labelMode: 'dedos' \| 'notas' \| 'graus', tuning: 'padrao' }` |
 | `$progress` | `sup:progress:v1` | `{ criteria: Record<criterionId, string[] /* datas ISO */>, quizzes: Record<criterionId, number[]>, lastVisited?: { path, title, at } }` (MVP); diário no V2 |
+| `$training` | `sup:training:v1` | `{ session: Session \| null, history: { date, minutes, blocks }[] /* 1 por dia, 400 dias */, bpm: Record<drillId, number> }`. É a única cópia da sessão: se outra aba encerra ou troca o treino, a ilha acompanha e não grava de volta |
 
 - Toda leitura passa por `readJSON(key, schema, fallback)`, com **try/catch e validação Zod**. Se o `localStorage` estiver bloqueado (aba anônima do Safari), corrompido ou numa versão antiga, o site usa o padrão e não quebra.
 - O `:v1` no nome permite migrar depois. Exportar/importar (V1) é só serializar essas chaves.

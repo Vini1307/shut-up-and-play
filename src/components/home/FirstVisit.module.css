@@ -170,6 +170,26 @@
   font-weight: 600;
 }
 
+.training {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: calc(var(--tap) + var(--space-1));
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.training:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+}
+
 .song {
   display: grid;
   gap: var(--space-1);

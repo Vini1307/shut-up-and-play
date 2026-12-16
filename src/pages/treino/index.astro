@@ -1,0 +1,146 @@
+---
+// Treino de hoje: a ilha é client:only (os blocos saem do progresso salvo no navegador). Durante o
+// treino, ela põe `data-training` no <html> e a página esconde o cabeçalho e os textos.
+import { getCollection } from 'astro:content';
+import ToolPage from '../../components/layout/ToolPage.astro';
+// O Astro não inclui no build o CSS dos componentes aninhados numa ilha client:only.
+import '../../components/quiz/QuizRunner.module.css';
+import '../../components/trail/CriterionCheck.module.css';
+import '../../components/trail/Quiz.module.css';
+import { TrainingTool } from '../../components/training/TrainingTool';
+import { songDisplayTitle } from '../../lib/songs';
+import { songsForLevel } from '../../lib/trail';
+import type { TrainingLevel } from '../../lib/training';
+import { PUBLISHED_LEVELS } from '../../lib/trailProgress';
+import { url } from '../../lib/url';
+
+const songEntries = await getCollection('songs');
+const idOf = new Map(songEntries.map((s) => [s.data, s.id]));
+const songsData = songEntries.map((s) => s.data);
+
+const published = new Set<number>(PUBLISHED_LEVELS);
+const levels: TrainingLevel[] = (await getCollection('levels', (l) => published.has(l.data.level)))
+  .map(({ data }) => ({
+    level: data.level,
+    criteria: {
+      'acordes-ritmo': data.tracks['acordes-ritmo'].criterion,
+      'riffs-solo': data.tracks['riffs-solo'].criterion,
+      teoria: data.tracks.teoria.criterion,
+      ouvido: data.tracks.ouvido.criterion,
+    },
+    ...data.training,
+    songs: songsForLevel(songsData, data.level).map(({ song, examples }) => ({
+      id: idOf.get(song)!,
+      title: songDisplayTitle(song),
+      artist: song.artist,
+      path: `/musicas/${idOf.get(song)}/`,
+      section: [...new Set(examples.map((e) => e.section))].join(', '),
+    })),
+  }))
+  .sort((a, b) => a.level - b.level);
+---
+
+<ToolPage
+  title="Treino de hoje"
+  fullTitle="Treino de guitarra de 15, 30 ou 60 minutos para iniciantes | Shut Up & Play"
+  description="Escolha 15, 30 ou 60 minutos e receba um treino de guitarra montado para o seu nível, com timer e metrônomo: aquecimento, acordes, técnica, música e ouvido."
+  heading="Treino de hoje"
+  lead="Diga quanto tempo você tem. O treino sai montado para o seu nível, com timer e metrônomo."
+  current="treino"
+>
+  <div class="island">
+    <TrainingTool client:only="react" levels={levels} />
+  </div>
+  <noscript>
+    <p>O treino precisa de JavaScript para montar os blocos e contar o tempo.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <p><strong>Tocar não é treinar.</strong> Treinar é trabalhar no que ainda não sai.</p>
+      <ol>
+        <li>Escolha o tempo e toque em Começar. Deixe o celular onde dê para ver de longe.</li>
+        <li>Cada bloco tem um objetivo só. Quando o tempo acaba, tocam dois sinos e vem o próximo.</li>
+        <li>Nos blocos com quiz, o treino espera você terminar.</li>
+        <li>Precisou sair? Seu treino de hoje fica salvo neste navegador, no ponto em que parou.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Acertou 3 vezes seguidas, limpo? Suba 4 BPM. Errou 2 seguidas? Desça 10%. Os dois botões fazem a conta, e o BPM
+        de cada exercício fica salvo para a próxima vez.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <p>
+        Blocos curtos funcionam porque a atenção cansa antes da mão. Com um objetivo por vez, você percebe o erro na
+        hora e corrige.
+      </p>
+      <p>
+        Dias seguidos valem mais que um dia longo: entre um treino e outro, o cérebro fixa o movimento. 15 minutos
+        hoje e 15 amanhã rendem mais que 30 de uma vez.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Subir o BPM com a nota ainda suja. Você acaba treinando o erro, só que mais rápido. Primeiro limpo, depois
+        rápido.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a class="tap" href={url('/trilha/')}>Trilha de estudo</a></li>
+        <li><a class="tap" href={url('/metronomo/')}>Metrônomo</a></li>
+        <li><a class="tap" href={url('/ouvido/')}>Treino de ouvido</a></li>
+        <li><a class="tap" href={url('/musicas/')}>Músicas</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<style>
+  /* espaço da ilha (só existe no cliente): evita que os textos saltem quando ela monta */
+  .island:has(:global(astro-island[ssr])) {
+    min-height: 34rem;
+  }
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>
+
+<style is:global>
+  /* treinando, só o treino: o título fica para o leitor de tela, e o resto sai */
+  [data-training='so-treino'] .tool-page .intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-training='so-treino'] .tool-page :is(.lead, .tool-switch, .guide, .mistake, .see-also) {
+    display: none;
+  }
+  [data-training='so-treino'] .site-main {
+    padding-top: var(--space-4);
+  }
+  @media (max-width: 47.99rem) {
+    [data-training='aberto'] .tool-page :is(.lead, .tool-switch) {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    [data-training='so-treino'] .site-main {
+      padding-top: var(--space-6);
+    }
+  }
+</style>

@@ -121,6 +121,16 @@ describe('FirstVisit', () => {
     expect(within(link).getByText('Armaduras, relativas e acordes vizinhos de cada tom.')).toBeTruthy();
   });
 
+  it('visita seguinte: "Treino de hoje" no cartão da trilha e em primeiro nas ferramentas', () => {
+    seed({ criteria: {}, quizzes: {} });
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    const button = within(panel('Próximo passo da trilha')).getByRole('link', { name: 'Treino de hoje' });
+    expect(button.getAttribute('href')).toMatch(/\/treino\/$/);
+    const [first] = within(panel('Ferramentas')).getAllByRole('link');
+    expect(first!.textContent).toContain('Treino de hoje');
+    expect(first!.getAttribute('href')).toMatch(/\/treino\/$/);
+  });
+
   it('sem músicas, a linha da música do dia some', () => {
     seed({ criteria: {}, quizzes: {} });
     render(<FirstVisit levels={LEVELS} songs={[]} />);
@@ -152,7 +162,7 @@ describe('FirstVisit', () => {
     render(<FirstVisit levels={LEVELS} songs={SONGS} />);
     const next = panel('Próximo passo da trilha');
     expect(within(next).getByText('Você concluiu os níveis 0–2. Os próximos chegam em breve.')).toBeTruthy();
-    expect(within(next).getByRole('link').getAttribute('href')).toMatch(/\/trilha\/$/);
+    expect(within(next).getByRole('link', { name: 'Ver a trilha' }).getAttribute('href')).toMatch(/\/trilha\/$/);
   });
 
   it('o acorde do dia muda de um dia para o outro', () => {

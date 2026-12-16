@@ -22,6 +22,7 @@ import styles from './FirstVisit.module.css';
 const PADRAO = getTuning('padrao')!;
 
 const SHORTCUTS = [
+  { href: url('/treino/'), label: 'Treino de hoje', note: '15, 30 ou 60 minutos no seu nível, com timer e metrônomo.' },
   { href: url('/acordes/'), label: 'Ver todos os acordes', note: 'Diagrama, notas e som de cada acorde.' },
   { href: url('/afinacoes/'), label: 'Afinações', note: 'Padrão, Drop D, meio tom abaixo e outras.' },
   { href: url('/musicas/'), label: 'Músicas', note: 'Busque por música ou artista, em português, japonês ou romaji.' },
@@ -130,6 +131,9 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
           </a>
         </>
       )}
+      <a className={styles.training} href={url('/treino/')}>
+        Treino de hoje
+      </a>
     </section>
   );
 }

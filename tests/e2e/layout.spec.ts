@@ -18,6 +18,7 @@ const ROUTES = [
   'tecnicas/palm-mute/',
   'tecnicas/batida-funk/',
   'blues/',
+  'treino/',
   'afinador/',
   'metronomo/',
   'campo-harmonico/',

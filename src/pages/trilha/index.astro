@@ -36,6 +36,7 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
         critério para avançar. Quando cumprir os 4, siga para o próximo nível. Comece pelo nível 0, mesmo que já
         toque um pouco: ele é rápido.
       </p>
+      <a class="today" href={url('/treino/')}>Montar o treino de hoje</a>
     </header>
 
     <section aria-labelledby="niveis">
@@ -83,6 +84,14 @@ const soon = LEVEL_NAMES.map((name, level) => ({ level, name })).filter((l) => !
   }
   .lead {
     max-width: 44rem;
+  }
+
+  .today {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--tap);
+    font-weight: 600;
   }
 
   section {
