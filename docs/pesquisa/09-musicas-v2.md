@@ -454,18 +454,18 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 
 ### F1. Pantera – Cowboys from Hell: APROVADA (palhetada rápida e pinch harmonic)
 
-- **Playlist:** sim. **Tom:** Mi menor. **Afinação:** padrão. **Trecho:** riff da intro; riff com pinch harmonics.
+- **Playlist:** sim. **Tom:** Mi menor. **Afinação:** padrão. **Trecho:** riff da intro; riff depois do solo, com pinch harmonics.
 
 | Fonte | Tipo | Tom | Afinação | Trecho |
 |---|---|---|---|---|
 | [Lick Library: música](https://www.licklibrary.com/learn/lessons/pantera/cowboys-from-hell) | lição | notas da escala de Mi menor | "rooted in the E Standard tuning" | |
 | [MusicRadar](https://www.musicradar.com/artists/no-pro-tools-no-tricks-or-whistles-we-as-a-band-helped-change-the-production-of-heavy-metal-records-with-one-song-pantera-reinvented-their-sound-to-become-one-of-the-most-influential-metal-bands-of-all-time) | artigo | escala blues de Mi menor | "in standard tuning" | riff por volta da casa 12 e depois na posição aberta |
 | [UG 5905456](https://tabs.ultimate-guitar.com/tab/pantera/cowboys-from-hell-tabs-5905456) | tab | campo "E" | E A D G B E; manda descer 1/4 de tom para tocar junto com o disco | intro e riff |
-| [Lick Library: curso](https://www.licklibrary.com/learn/lessons/pantera/pantera-cowboys-from-hell) | lição | "E Dorian" | não fala | palhetada alternada, palm mute e pinch harmonics |
+| [Lick Library: curso](https://www.licklibrary.com/learn/lessons/pantera/pantera-cowboys-from-hell) | lição | não escreve | não fala | palhetada alternada, palm mute e pinch harmonics |
 | [Guitar World](https://www.guitarworld.com/lessons/how-to-play-pantera-cowboys-from-hell) | lição | escala blues de Mi menor | não fala | riff |
 
-- Os pinch harmonics também estão marcados em duas tabs do UG (174710 e 5253), no riff em Mi.
-- **Divergências:** a tab 150846 do UG diz Drop D; todas as outras lidas dizem padrão. O campo "E" do UG e o "E Dorian" do curso têm a mesma tônica.
+- Os pinch harmonics estão marcados em duas tabs do UG: [174710](https://tabs.ultimate-guitar.com/tab/pantera/cowboys-from-hell-tabs-174710) ("Pinch harmonics", no riff depois do solo e no final) e [5253](https://tabs.ultimate-guitar.com/tab/pantera/cowboys-from-hell-tabs-5253) ("A.H.", no final). As duas marcam corda 4 casa 5 e corda 3 casa 2.
+- **Divergências:** nenhuma de afinação. A tab 150846 do UG tem "Drop D", mas na parte de "Primal Concrete Sledge". O campo "E" do UG não diz maior nem menor; Lick Library, MusicRadar e Guitar World escrevem Mi menor.
 
 ### F2. Dick Dale – Misirlou: APROVADA (tremolo picking)
 
@@ -481,23 +481,24 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi c
 
 ### F3. System Of A Down – Toxicity: APROVADA (Drop C)
 
-- **Playlist:** sim. **Tom:** Dó menor. **Afinação:** Drop C. **Trecho:** intro, **C5 – E♭5**.
+- **Playlist:** sim. **Tom:** Dó menor. **Afinação:** Drop C. **Trecho:** intro, **C5 – E♭5**, e fim da intro, **A♭5 – G5**.
 
 | Fonte | Tipo | Tom | Afinação | Trecho |
 |---|---|---|---|---|
-| [UG 2919](https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-tabs-2919) | tab | não escreve | Drop C, C G C F A D | corda 5 casa 5 com corda 4 casa 7; depois 8 e 10 (C5 e E♭5) |
+| [UG 2919](https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-tabs-2919) | tab | não escreve | Drop C, C G C F A D | corda 5 casa 5 com corda 4 casa 7; depois 8 e 10 (C5 e E♭5). No fim, cordas 6, 5 e 4 na casa 8 e na casa 7 (A♭5 e G5) |
 | [Lick Library](https://www.licklibrary.com/learn/lessons/system-of-a-down/toxicity) | lição | não escreve | "Drop C Tuning" | |
 | [Guitar Gear Finder](https://guitargearfinder.com/guides/drop-c-tuning/) | artigo | não escreve | o álbum inteiro em Drop C | |
-| [Hooktheory](https://www.hooktheory.com/theorytab/view/system-of-a-down/toxicity) | wiki | Dó menor | não fala | intro C5, E♭5 |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/system-of-a-down/toxicity) | wiki | Dó menor | não fala | intro C5, E♭5 e, no fim, A♭5, G5 |
 | [UG 799316](https://tabs.ultimate-guitar.com/tab/system-of-a-down/toxicity-chords-799316) | cifra | Cm (escrito) | Standard: cifra de acordes, não a afinação do disco | Cm, E♭, B♭ |
 
 - Nenhuma fonte traz sozinha tom e afinação: o tom vem de Hooktheory e UG; o Drop C, de UG, Lick Library e Guitar Gear Finder. As casas da tab em Drop C dão os acordes do tom escrito, o que liga os dois.
+- **Divergência de afinação:** o [GuitarZone](https://guitarzone.pages.dev/guitar-cover/system-of-a-down-toxicity/) escreve "Eb Standard", com Dó menor. Os três sites do quadro e o [GuitarTabsExplorer](https://www.guitartabsexplorer.com/system-of-a-down/toxicity-tab) ("CGCFAD") escrevem Drop C, e as casas da tab 2919 dão C5 e E♭5 em Drop C.
 - **Divergência antiga:** a pesquisa 08 anotou que o tom divergia entre o UG e o Cifra Club. O Cifra Club hoje bloqueia e não foi relido.
 - Outra cifra do UG (1008226) usa Am com capotraste na casa 3, que soa Dó menor.
 
 ### F4. Dire Straits – Sultans of Swing: exemplo novo (andaluza)
 
-- Já estava no site, com fontes próprias. O verso Dm–C–B♭–A é a cadência andaluza em Ré menor. O [Hooktheory](https://www.hooktheory.com/theorytab/view/dire-straits/sultans-of-swing) confirma Ré menor e os quatro acordes.
+- Já estava no site, com fontes próprias. O verso Dm–C–B♭–A é a cadência andaluza em Ré menor. O [Hooktheory](https://www.hooktheory.com/theorytab/view/dire-straits/sultans-of-swing) confirma Ré menor e os quatro acordes. A [Acousterr](https://www.acousterr.com/tab/sultans-of-swing-dire-straits) escreve "Tuning: E A D G B E" e "No capo" (não escreve o tom): é a 2ª fonte de afinação, já que o Cifra Club hoje dá 403.
 
 ### F5. Reprovadas
 

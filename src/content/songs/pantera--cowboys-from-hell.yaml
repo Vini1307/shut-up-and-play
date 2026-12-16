@@ -10,9 +10,9 @@ examples:
     level: 6
     training: riff da intro, bem devagar e com palhetada alternada
   - conceptId: pinch-harmonic
-    section: riff com pinch harmonics
+    section: riff depois do solo, com pinch harmonics
     level: 6
-    training: só as notas com pinch harmonic do riff, uma de cada vez
+    training: "pinch harmonics do riff depois do solo: corda 4, casa 5, e corda 3, casa 2"
 version: estudio
 fromPlaylist: true
 searchTerms: [pantera cowboys from hell, dimebag darrell]
@@ -29,5 +29,8 @@ sources:
   - title: "Lick Library: curso Cowboys From Hell (palhetada alternada e pinch harmonics)"
     url: "https://www.licklibrary.com/learn/lessons/pantera/pantera-cowboys-from-hell"
     kind: licao
+  - title: "Ultimate Guitar: Cowboys From Hell Tab, versão 3 (pinch harmonics marcados)"
+    url: "https://tabs.ultimate-guitar.com/tab/pantera/cowboys-from-hell-tabs-174710"
+    kind: tab
 verified: true
-notes: "Mi menor, afinação padrão. A gravação soa um pouco mais grave: uma das tabs manda descer um quarto de tom para tocar junto. O riff da intro usa a escala blues de Mi, por volta da casa 12, e pede palhetada alternada com palm mute."
+notes: "Mi menor, afinação padrão. A gravação soa um pouco mais grave: uma das tabs manda descer um quarto de tom para tocar junto. O riff da intro usa a escala blues de Mi, por volta da casa 12, e pede palhetada alternada com palm mute. Os pinch harmonics estão no riff que entra depois do solo e volta no fim da música."

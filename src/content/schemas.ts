@@ -131,7 +131,7 @@ const execCriterion = z.object({
   id: z.string().min(1),
   text: z.string().min(1),
   bpm: z.number().positive().optional(),
-  tools: z.array(criterionTool).min(1).max(3).optional(),
+  tools: z.array(criterionTool).min(1).max(4).optional(),
   kind: z.literal('execucao'),
 });
 

@@ -1409,7 +1409,7 @@ describe('integridade do conteúdo', () => {
       for (const quiz of criteria.slice(2)) expect(quiz).toMatchObject({ minScore: 0.8, rounds: 2, questions: 10 });
       const tools = (i: number) => criteria[i].tools.map((t: any) => t.tool);
       expect(tools(0)).toEqual(['metronomo?bpm=100&sub=4', andalusian, 'afinacoes/drop-d']);
-      expect(tools(1)).toEqual(['metronomo?bpm=120&sub=4', 'metronomo?bpm=90&sub=2', 'escalas/la/menor-harmonica']);
+      expect(tools(1)).toEqual(['metronomo?bpm=120&sub=4', 'metronomo?bpm=90&sub=2', 'escalas/la/menor-harmonica', 'escalas/mi/frigio-dominante']);
       expect(criteria[0].text).toMatch(/4 compassos a 100 BPM.*4 voltas a 80 BPM/);
       expect(criteria[1].text).toMatch(/30 segundos em semicolcheias a 120 BPM.*colcheias a 90 BPM/);
       const { bpm, chords } = opened(andalusian);
@@ -1546,6 +1546,112 @@ describe('integridade do conteúdo', () => {
       expect([at(5), at(6), at(7)]).toEqual(['Lá', 'Si♭', 'Si']);
       expect(plain(id)).toContain('2ª menor: 1 semitom. Na corda 6, da casa 5 para a 6 (Lá e Si♭)');
       expect(plain(id)).toContain('2ª maior: 2 semitons. Na corda 6, da casa 5 para a 7 (Lá e Si)');
+    });
+
+    it('nível 6: as frases do texto, e não só o motor', () => {
+      const says = (id: string, parts: string[]) => parts.forEach((p) => expect(plain(id), id).toContain(p));
+      says('chug-em-semicolcheias', [
+        'só a corda 6 desce, de Mi para Ré',
+        'Faça 3 tempos de chug. No 4º, levante a palma e deite o dedo 1 nas cordas 6, 5 e 4.',
+        'A casa 3 dá F5. A casa 5 dá G5.',
+        'Suba de 5 em 5 BPM, até 100.',
+      ]);
+      says('afinacoes-graves', [
+        'a corda 6 fica 1 tom mais grave',
+        'um dedo deitado nas cordas 6, 5 e 4',
+        'desça só a corda 6, de Mi para Ré',
+        'No Drop C e no Drop B, todas as cordas descem',
+        'No Drop D, só a corda 6 muda. No Drop C e no Drop B, mudam as seis.',
+      ]);
+      says('cadencia-andaluza', [
+        'Os outros três são maiores',
+        'parta da tônica e desça 2 casas',
+        'o E tem o Sol♯, que fica a 1 casa do Lá',
+        'toque junto, a 80 BPM',
+        'casas 5, 3, 1 e solta, na afinação padrão',
+        'O último acorde é maior.',
+      ]);
+      says('palhetada-alternada-rapida', [
+        'são 4 notas por clique',
+        'Use os dedos 1, 3 e 4.',
+        'A meta do nível é 120 BPM na mesma nota, por 30 segundos: 15 compassos.',
+      ]);
+      expect(body('palhetada-alternada-rapida')).toContain('caption="Corda 1, casas 5, 7, 8 e 7:');
+      says('pinch-harmonic', ['a lateral do polegar raspa nela logo em seguida', 'Palhete para baixo']);
+      expect(body('pinch-harmonic')).toContain('caption="Corda 3, casa 7:');
+      says('ouvir-escalas-menores', [
+        'O primeiro passo é colado? Então é frígio.',
+        'o último passo é colado? Então é menor harmônica. Antes dele há um salto largo, de 3 casas.',
+        'Nenhum dos dois? É a menor natural.',
+        '(Lá e Si♭). Soa colada',
+      ]);
+      says('menor-harmonica', [
+        'a 7ª sobe 1 semitom',
+        'Dedos: 1, 3 e 4 nas cordas 6, 5 e 2; 1, 2 e 4 nas outras.',
+      ]);
+      says('frigio-e-frigio-dominante', [
+        'O frígio de Mi tem as notas de Dó maior. O dominante tem as de Lá menor harmônica',
+        'a terça do frígio fica a 3 semitons da tônica, e a do dominante, a 4',
+      ]);
+      for (const t of ['C', 'D', 'E', 'F', 'G', 'A', 'B'])
+        expect(
+          (['frigio', 'frigio-dominante'] as const).map((s) => (toPitchClass(scaleNotes(note(t), s)[2]!) - toPitchClass(note(t)) + 12) % 12),
+          t,
+        ).toEqual([3, 4]);
+    });
+
+    it('nível 6: critérios e treino dizem o que a §2.3 pede', () => {
+      const [chords, riffs, theory] = Object.values<any>(level!.tracks).map((t) => t.criterion.text);
+      expect(chords).toBe(
+        'Chug em semicolcheias com palm mute em Drop D, alternando com power chord de um dedo, 4 compassos a 100 BPM; cadência andaluza (Am–G–F–E), 1 acorde por compasso, 4 voltas a 80 BPM.',
+      );
+      expect(riffs).toBe(
+        'Tremolo picking (palhetada alternada) em uma nota, 30 segundos em semicolcheias a 120 BPM; menor harmônica e frígio dominante em 1 posição, em colcheias a 90 BPM.',
+      );
+      expect(theory).toContain('de qual menor harmônica vem o frígio dominante de Mi?');
+      const metronomes = drills.filter((d) => d.level === 6).map((d) => [d.drill.id, d.drill.metronome]);
+      expect(Object.fromEntries(metronomes)).toEqual({
+        'n6-aquecimento-menor-harmonica': 'bpm=90&sub=2',
+        'n6-acordes-andaluza': 'bpm=80',
+        'n6-acordes-chug': 'bpm=100&sub=4',
+        'n6-tecnica-tremolo': 'bpm=120&sub=4',
+        'n6-tecnica-frigio-dominante': 'bpm=90&sub=2',
+        'n6-tecnica-pinch': 'bpm=60',
+      });
+      // a casa do dedo 1 em cada corda é a primeira do desenho
+      const first = new Map<number, number>();
+      for (const p of scaleShapes(std, note('A'), 'menor-harmonica')[0]!.positions)
+        first.set(6 - p.string, Math.min(first.get(6 - p.string) ?? 99, p.fret));
+      expect([6, 5, 4, 3, 2, 1].map((s) => first.get(s))).toEqual([5, 5, 6, 5, 6, 7]);
+      expect(how('n6-aquecimento-menor-harmonica')).toContain('5 nas cordas 6, 5 e 3; 6 nas cordas 4 e 2; 7 na corda 1');
+      expect(how('n6-aquecimento-menor-harmonica')).toContain('Nas cordas 6, 5 e 2, use os dedos 1, 3 e 4. Nas cordas 4, 3 e 1, use 1, 2 e 4.');
+      expect(how('n6-acordes-andaluza')).toContain('O último é E maior, e não Em');
+      expect(how('n6-acordes-chug')).toMatch(/corda 6 em Ré .*Toque 3 tempos .*No 4º tempo.*dedo 1 nas cordas 6, 5 e 4/);
+      expect(how('n6-tecnica-tremolo')).toContain('Toque 4 notas por clique');
+      expect(how('n6-tecnica-frigio-dominante')).toMatch(/^Na afinação padrão.*dedo 1 na casa 1, até o dedo 4 na casa 4\. A casa 5 é do dedo 4; na corda 1, o dedo 3 faz a casa 4\. Volte até o Mi da corda 6/);
+      expect(how('n6-tecnica-pinch')).toContain('uma por clique');
+      expect(drills.find((d) => d.drill.id === 'n6-tecnica-pinch')!.drill.goal).toBe('Pinch harmonic na casa 7 da corda 3');
+    });
+
+    it('nível 6: o texto das músicas bate com os campos e com as casas da fonte', () => {
+      const song = (f: string) => songs.find((s) => s.file === `${f}.yaml`)!.data;
+      const tox = song('system-of-a-down--toxicity');
+      const c = getTuning('drop-c')!;
+      expect(tox.notes).toMatch(/^Dó menor, em Drop C\./);
+      expect(tox.notes).toContain('corda 5 na casa 5 com corda 4 na casa 7');
+      expect(tox.notes).toContain('A♭5 na casa 8 e G5 na casa 7');
+      expect(tox.progression[1].chords).toEqual(['Ab5', 'G5']);
+      for (const [symbol, fret] of [['A♭5', 8], ['G5', 7]] as const) {
+        expect(tox.examples[0].section).toContain(symbol);
+        expect(generateVoicings(parseChordSymbol(symbol)!.root, '5', c).map((v) => v.frets)).toContainEqual([fret, fret, fret, null, null, null]);
+      }
+      expect(tox.sources.find((s: any) => s.url.includes('hooktheory')).title).toContain('C minor, intro C5–E♭5');
+      const cowboys = song('pantera--cowboys-from-hell');
+      expect(cowboys.notes).toMatch(/^Mi menor, afinação padrão\./);
+      expect(cowboys.notes).toContain('por volta da casa 12');
+      expect(cowboys.examples.find((e: any) => e.conceptId === 'pinch-harmonic').training).toContain('corda 4, casa 5, e corda 3, casa 2');
+      expect(song('dick-dale--misirlou').notes).toContain('Tom de Mi, afinação padrão. O tema fica quase todo na corda 6');
+      expect(song('dire-straits--sultans-of-swing').examples.find((e: any) => e.conceptId === 'cadencia-andaluza').training).toContain('(Dm–C–B♭–A)');
     });
 
     it('as músicas novas do nível: 2 sites ou mais, e o trecho na afinação citada', () => {

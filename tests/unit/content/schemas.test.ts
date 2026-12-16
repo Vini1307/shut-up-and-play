@@ -171,15 +171,15 @@ describe('levelSchema', () => {
     const exec = { id: 'c', text: 't', kind: 'execucao' as const };
     const tool = { label: 'Metrônomo', tool: 'metronomo?bpm=80' };
 
-    it('aceita de 1 a 3 itens', () => {
-      for (const n of [1, 2, 3]) {
+    it('aceita de 1 a 4 itens', () => {
+      for (const n of [1, 2, 3, 4]) {
         expect(withCriterion({ ...exec, tools: Array(n).fill(tool) }).success).toBe(true);
       }
     });
 
-    it('recusa lista vazia, 4 itens ou item sem label ou tool', () => {
+    it('recusa lista vazia, 5 itens ou item sem label ou tool', () => {
       expect(withCriterion({ ...exec, tools: [] }).success).toBe(false);
-      expect(withCriterion({ ...exec, tools: Array(4).fill(tool) }).success).toBe(false);
+      expect(withCriterion({ ...exec, tools: Array(5).fill(tool) }).success).toBe(false);
       expect(withCriterion({ ...exec, tools: [{ label: '', tool: 'x' }] }).success).toBe(false);
       expect(withCriterion({ ...exec, tools: [{ label: 'x', tool: '' }] }).success).toBe(false);
     });
