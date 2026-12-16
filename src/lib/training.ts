@@ -148,13 +148,17 @@ const clampBpm = (bpm: number) => Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round
 
 /** 3 vezes limpas. */
 export const bpmUp = (bpm: number): number => clampBpm(bpm + 4);
-/** 2 erros seguidos, e o aquecimento: 10% abaixo. */
+/** 2 erros seguidos, e o começo do aquecimento: 10% abaixo. */
 export const bpmDown = (bpm: number): number => clampBpm(bpm * 0.9);
 
-/** BPM em que o bloco começa; `null` sem metrônomo. */
+/**
+ * BPM em que o bloco começa; `null` sem metrônomo. O salvo vale como está: os exercícios de
+ * aquecimento só saem no aquecimento, então o BPM salvo deles já é de aquecimento.
+ */
 export function startBpm(drill: Drill, kind: BlockKind, savedBpm: number | undefined): number | null {
   if (drill.metronome === undefined) return null;
-  const bpm = savedBpm ?? parseParams(drill.metronome).params.bpm;
+  if (savedBpm !== undefined) return clampBpm(savedBpm);
+  const { bpm } = parseParams(drill.metronome).params;
   return kind === 'aquecimento' ? bpmDown(bpm) : clampBpm(bpm);
 }
 

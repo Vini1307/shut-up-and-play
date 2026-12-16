@@ -103,17 +103,17 @@ const readTraining = () => readJSON(TRAINING_KEY, parseTraining, DEFAULT_TRAININ
 
 export const $training = atom<Training>(readTraining());
 
-/** Valor que acaba de chegar de outra aba: já está gravado, não se grava de volta. */
-let fromOtherTab: Training | null = null;
+/** Valor que acaba de ser relido do armazenamento: já está gravado, não se grava de volta. */
+let reread: Training | null = null;
 
 $training.listen((v) => {
-  if (v !== fromOtherTab) writeJSON(TRAINING_KEY, v);
+  if (v !== reread) writeJSON(TRAINING_KEY, v);
 });
 
 onKeyChange(TRAINING_KEY, () => {
-  fromOtherTab = readTraining();
-  $training.set(fromOtherTab);
-  fromOtherTab = null;
+  reread = readTraining();
+  $training.set(reread);
+  reread = null;
 });
 
 /**

@@ -46,7 +46,8 @@ export function writeJSON(key: string, value: unknown): void {
 }
 
 /**
- * Avisa quando outra aba muda a chave (ou apaga tudo). O evento `storage` não sai na aba que gravou.
+ * Avisa quando a chave pode ter mudado fora desta página: outra aba gravou (ou apagou tudo), ou a
+ * página voltou do cache do botão Voltar, onde o evento `storage` não chega.
  * Devolve a função que desliga.
  */
 export function onKeyChange(key: string, cb: () => void): () => void {
@@ -54,8 +55,15 @@ export function onKeyChange(key: string, cb: () => void): () => void {
   const listener = (e: StorageEvent) => {
     if (e.key === key || e.key === null) cb();
   };
+  const onShow = (e: PageTransitionEvent) => {
+    if (e.persisted) cb();
+  };
   window.addEventListener('storage', listener);
-  return () => window.removeEventListener('storage', listener);
+  window.addEventListener('pageshow', onShow);
+  return () => {
+    window.removeEventListener('storage', listener);
+    window.removeEventListener('pageshow', onShow);
+  };
 }
 
 /** Lê uma string crua e valida contra uma lista permitida. */

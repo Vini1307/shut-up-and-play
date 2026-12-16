@@ -217,4 +217,18 @@ describe('duas abas', () => {
     expect(now.quizzes).toEqual({ 'n0-ouvido': [1] });
     expect(now.criteria['n0-riffs-solo']).toHaveLength(1);
   });
+
+  it('voltar com o botão Voltar relê tudo sem gravar, e a próxima ação mantém o que a outra página salvou', async () => {
+    const t = await load();
+    const p = await import('../../../src/stores/progress');
+    localStorage.setItem(KEY, JSON.stringify({ bpm: { a: 70 } }));
+    localStorage.setItem('sup:progress:v1', JSON.stringify({ quizzes: { q: [0.9] } }));
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    expect(setItem).not.toHaveBeenCalled();
+    t.saveBpm('b', 90);
+    p.markCriterionToday('c');
+    expect(saved().bpm).toEqual({ a: 70, b: 90 });
+    expect(JSON.parse(localStorage.getItem('sup:progress:v1')!).quizzes).toEqual({ q: [0.9] });
+  });
 });

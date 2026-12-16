@@ -151,11 +151,12 @@ describe('BPM', () => {
     expect(bpmUp(248)).toBe(250);
     expect(bpmDown(32)).toBe(30);
   });
-  it('começa no salvo ou no do conteúdo; no aquecimento, 10% abaixo; sem metrônomo, null', () => {
+  it('começa no salvo, como está; sem ele, no do conteúdo, 10% abaixo no aquecimento; sem metrônomo, null', () => {
     expect(startBpm(drill, 'acordes', undefined)).toBe(80);
     expect(startBpm(drill, 'acordes', 92)).toBe(92);
     expect(startBpm(drill, 'aquecimento', undefined)).toBe(72);
-    expect(startBpm(drill, 'aquecimento', 100)).toBe(90);
+    // o salvo já é de aquecimento: baixar de novo faria o BPM cair a cada treino
+    expect(startBpm(drill, 'aquecimento', 76)).toBe(76);
     const { metronome: _m, ...silent } = drill;
     expect(startBpm(silent, 'acordes', 92)).toBeNull();
   });

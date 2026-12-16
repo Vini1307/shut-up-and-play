@@ -77,4 +77,18 @@ describe('persist', () => {
     fire('sup:x');
     expect(cb).toHaveBeenCalledTimes(2);
   });
+
+  it('onKeyChange avisa quando a página volta do cache do botão Voltar, e só aí', async () => {
+    const { onKeyChange } = await import('../../../src/stores/persist');
+    const cb = vi.fn();
+    const off = onKeyChange('sup:x', cb);
+    const show = (persisted: boolean) => window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }));
+    show(false);
+    expect(cb).not.toHaveBeenCalled();
+    show(true);
+    expect(cb).toHaveBeenCalledTimes(1);
+    off();
+    show(true);
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
 });

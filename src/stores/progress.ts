@@ -56,17 +56,17 @@ const readProgress = () => readJSON(PROGRESS_KEY, parseProgress, DEFAULT_PROGRES
 
 export const $progress = atom<Progress>(readProgress());
 
-/** Valor que acaba de chegar de outra aba: já está gravado, não se grava de volta. */
-let fromOtherTab: Progress | null = null;
+/** Valor que acaba de ser relido do armazenamento: já está gravado, não se grava de volta. */
+let reread: Progress | null = null;
 
 $progress.listen((v) => {
-  if (v !== fromOtherTab) writeJSON(PROGRESS_KEY, v);
+  if (v !== reread) writeJSON(PROGRESS_KEY, v);
 });
 
 onKeyChange(PROGRESS_KEY, () => {
-  fromOtherTab = readProgress();
-  $progress.set(fromOtherTab);
-  fromOtherTab = null;
+  reread = readProgress();
+  $progress.set(reread);
+  reread = null;
 });
 
 export function markCriterionToday(id: string): void {
