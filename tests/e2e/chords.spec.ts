@@ -77,10 +77,12 @@ test.describe('página de acorde', () => {
     await expect(part.getByRole('link', { name: 'D7M', exact: true }).first()).toBeVisible();
   });
 
-  test('a lista segue o acorde, não o conceito: m7(♭5) não tem música e não mostra a seção', async ({ page }) => {
-    await page.goto('acordes/si/m7b5/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Bm7(♭5)');
+  test('a lista segue o acorde, não o conceito: °7 não tem música e não mostra a seção', async ({ page }) => {
+    await page.goto('acordes/si/dim7/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('B°7');
     await expect(page.locator('#musicas')).toHaveCount(0);
+    await page.goto('acordes/si/m7b5/');
+    await expect(page.locator('[data-song="gary-moore--still-got-the-blues"]')).toBeVisible();
     await page.goto('acordes/mi/7-sustenido-9/');
     await expect(page.locator('section[aria-labelledby="musicas"] li')).toHaveCount(1);
     await expect(page.locator('[data-song="jimi-hendrix--purple-haze"]')).toContainText('verso');

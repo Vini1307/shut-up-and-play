@@ -1,0 +1,116 @@
+level: 5
+name: Tétrades e cor
+tracks:
+  acordes-ritmo:
+    items:
+      - "Tétrades: 7M, 7, m7 e m7(♭5)"
+      - Royal Road com sétimas
+      - Acordes sus2, sus4 e add9
+      - Acorde de 9ª e acorde Hendrix, 7(♯9)
+      - Semicolcheias abafadas (funk)
+    conceptIds: [tetrades, royal-road, sus-e-add9, acordes-7-e-9, acorde-hendrix, semicolcheias-funk]
+    criterion:
+      id: n5-acordes-ritmo
+      text: "Royal Road em Ré com tétrades (G7M–A7–F♯m7–Bm7), 1 acorde por compasso, 4 voltas a 70 BPM; 1 minuto de semicolcheias abafadas, como no funk, a 80 BPM."
+      bpm: 70
+      tools:
+        - label: Abrir a Royal Road em Ré a 70 BPM
+          tool: campo-harmonico?tom=re&modo=maior&p=IV7M-V7-iii7-vi7&bpm=70
+        - label: Abrir metrônomo a 70 BPM
+          tool: metronomo?bpm=70
+        - label: Abrir metrônomo em semicolcheias a 80 BPM
+          tool: metronomo?bpm=80&sub=4
+      kind: execucao
+  riffs-solo:
+    items:
+      - 5 desenhos da pentatônica ligados
+      - "CAGED: as 5 formas de acorde"
+      - Arpejos de tétrades em 1 posição
+    conceptIds: [ligar-a-pentatonica, arpejos-de-tetrades]
+    criterion:
+      id: n5-riffs-solo
+      text: "Ligar os 5 desenhos da pentatônica de Lá menor, da casa 5 à 17, em colcheias a 70 BPM; arpejos de 7M, m7 e 7 em 1 posição a 70 BPM."
+      bpm: 70
+      tools:
+        - label: Abrir metrônomo em colcheias a 70 BPM
+          tool: metronomo?bpm=70&sub=2
+        - label: Ver os 5 desenhos da pentatônica
+          tool: escalas/la/pentatonica-menor
+      kind: execucao
+  teoria:
+    items:
+      - Notas das tétrades
+      - Campo harmônico em tétrades
+      - "CAGED: qual forma em qual casa"
+      - ii–V–I e o ciclo das quintas como motor
+    conceptIds: [tetrades, campo-em-tetrades, ligar-a-pentatonica, ii-v-i]
+    criterion:
+      id: n5-teoria
+      text: "Perguntas como \"quais notas formam C7M?\", \"qual acorde é o IV de Ré em tétrades?\" e \"com a pestana na casa 3, qual forma do CAGED toca Dó?\"."
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10
+  ouvido:
+    items:
+      - "Tétrades: 7M, 7, m7 e m7(♭5)"
+    conceptIds: [ouvir-tetrades]
+    criterion:
+      id: n5-ouvido
+      text: "Distinguir as 4 tétrades: 7M, 7, m7 e m7(♭5)."
+      kind: quiz
+      minScore: 0.8
+      rounds: 2
+      questions: 10
+training:
+  warmup:
+    - id: n5-aquecimento-desenhos-1-e-2
+      goal: "Pentatônica de Lá menor: desenhos 1 e 2"
+      how: "Suba o desenho 1, entre as casas 5 e 8. Na corda 1, passe da casa 8 para a 10 e desça o desenho 2, entre as casas 7 e 10. Toque em colcheias, com palhetada alternada."
+      metronome: bpm=70&sub=2
+      tool:
+        label: Ver os desenhos da pentatônica
+        tool: escalas/la/pentatonica-menor
+      conceptId: ligar-a-pentatonica
+  chords:
+    - id: n5-acordes-royal-road
+      goal: "Royal Road em Ré: G7M – A7 – F♯m7 – Bm7"
+      how: "Toque um acorde por compasso. No F♯m7, faça pestana na casa 2 e ponha outro dedo na casa 4 da corda 5. Os outros três são abertos. Antes, confira corda por corda e procure o acorde que trava."
+      metronome: bpm=70
+      tool:
+        label: Abrir a Royal Road em Ré
+        tool: campo-harmonico?tom=re&modo=maior&p=IV7M-V7-iii7-vi7&bpm=70
+      conceptId: royal-road
+    - id: n5-acordes-funk
+      goal: "1 minuto de semicolcheias abafadas"
+      how: "Encoste os dedos nas cordas sem apertar e faça quatro golpes por clique: baixo, cima, baixo, cima. Não pare o braço. Com o ritmo firme, aperte o E9 da casa 7 no primeiro golpe de cada tempo."
+      metronome: bpm=80&sub=4
+      tool:
+        label: Ver a tab da batida funk
+        tool: tecnicas/batida-funk
+      conceptId: semicolcheias-funk
+    - id: n5-acordes-sus
+      goal: "D, Dsus4 e Dsus2"
+      how: "Toque D, Dsus4, D e Dsus2, um por compasso, e só a corda 1 muda: casa 2 no D, casa 3 no Dsus4 e solta no Dsus2. Não toque as cordas 6 e 5."
+      metronome: bpm=70
+      tool:
+        label: Ver o Dsus4
+        tool: acordes/re/sus4
+      conceptId: sus-e-add9
+  technique:
+    - id: n5-tecnica-cinco-desenhos
+      goal: "5 desenhos da pentatônica, da casa 5 à 17"
+      how: "Suba o desenho 1, desça o 2, suba o 3, desça o 4 e suba o 5, em colcheias e sem parar nas trocas. Se uma troca travar, repita só ela, bem devagar."
+      metronome: bpm=70&sub=2
+      tool:
+        label: Ver os 5 desenhos
+        tool: escalas/la/pentatonica-menor
+      conceptId: ligar-a-pentatonica
+    - id: n5-tecnica-arpejos
+      goal: "Arpejos de A7M, A7 e Am7"
+      how: "Comece no Lá da corda 6, casa 5. Suba e desça o arpejo de A7M, depois o de A7 e o de Am7, sem sair das casas 4 a 8. Diga o nome do acorde antes de cada um."
+      metronome: bpm=70&sub=2
+      tool:
+        label: Ver as notas do A7M
+        tool: acordes/la/7m
+      conceptId: arpejos-de-tetrades

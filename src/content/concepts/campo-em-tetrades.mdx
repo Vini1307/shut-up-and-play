@@ -1,0 +1,44 @@
+---
+title: "Campo harmônico em tétrades"
+kind: teoria
+level: 5
+summary: "Os 7 acordes do tom maior com a sétima, e o único que é dominante."
+tool: "campo-harmonico?tom=do&modo=maior&p=I7M-ii7-iii7-IV7M-V7-vi7-vii7b5-I7M&bpm=70"
+related: [campo-harmonico, tetrades, royal-road, ii-v-i, armaduras-e-relativo]
+---
+
+import Acorde from '../../components/chord/Acorde.astro';
+
+## O que é
+
+No campo harmônico, cada nota da escala maior ganha um acorde de três notas. Some a sétima, também tirada da escala, e os 7 acordes viram **tétrades**. Em Dó maior:
+
+| Grau | Tipo | Acorde |
+|---|---|---|
+| I | 7M | <Acorde s="C7M"/> |
+| ii | m7 | <Acorde s="Dm7"/> |
+| iii | m7 | <Acorde s="Em7"/> |
+| IV | 7M | <Acorde s="F7M"/> |
+| V | 7 | <Acorde s="G7"/> |
+| vi | m7 | <Acorde s="Am7"/> |
+| vii | m7(♭5) | <Acorde s="Bm7(♭5)"/> |
+
+A ordem dos tipos é a mesma em todo tom maior. O I e o IV são 7M. O ii, o iii e o vi são m7. O V é o único 7, o **dominante**. O vii é m7(♭5), também chamado de **meio-diminuto**.
+
+## Como fazer
+
+Para achar um acorde em outro tom:
+
+1. Escreva a escala. Em Ré: Ré, Mi, Fá♯, Sol, Lá, Si, Dó♯.
+2. Conte até o grau. O IV é a 4ª nota, Sol.
+3. Ponha o tipo do grau. O IV é 7M: <Acorde s="G7M"/>.
+
+Do mesmo jeito, em Ré o V é <Acorde s="A7"/>, o iii é <Acorde s="F#m7"/> e o vi é <Acorde s="Bm7"/>. Junte os quatro e você tem a Royal Road deste nível: G7M, A7, F♯m7 e Bm7.
+
+## Dica
+
+Achou um 7 sozinho num tom maior? Ele costuma ser o V, e o tom fica uma quinta abaixo. O <Acorde s="D7"/> aponta para Sol.
+
+## Erro comum
+
+Pôr 7M no V. Em Dó, a sétima do G é Fá, e não Fá♯, porque a escala de Dó não tem Fá♯. O acorde certo é <Acorde s="G7"/>, e não <Acorde s="G7M"/>.

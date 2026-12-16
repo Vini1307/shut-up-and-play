@@ -8,6 +8,9 @@ examples:
   - conceptId: acordes-abertos
     section: intro e verso (Em7, G, D e C)
     level: 1
+  - conceptId: sus-e-add9
+    section: verso (Cadd9, Em7, G e D)
+    level: 5
 fromPlaylist: true
 searchTerms: [alice in chains nutshell]
 sources:
@@ -17,5 +20,8 @@ sources:
   - title: "Cifra Club: Nutshell (Tom: Ebm com forma de Em, 1/2 tom abaixo)"
     url: "https://www.cifraclub.com.br/alice-in-chains/nutshell/"
     kind: cifra
+  - title: "Hooktheory: Nutshell (Ré♯ menor, como soa: add9 no primeiro acorde do verso)"
+    url: "https://www.hooktheory.com/theorytab/view/alice-in-chains/nutshell"
+    kind: wiki
 verified: true
 notes: "Meio tom abaixo (E♭ A♭ D♭ G♭ B♭ E♭). O tom guardado é o dos desenhos (Em); soa em Mi♭ menor. As duas cifras usam só acordes abertos (Em7, G ou D, Cadd9/C9), mas escrevem a ordem de jeitos diferentes; por isso não há progressão copiada."

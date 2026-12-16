@@ -5,6 +5,7 @@ howTo: Comece por Dsus2 e Asus2 abertos. Toque D, depois Dsus2 e volte para D. E
 tip: Não tem terça. Por isso combina com músicas em tom maior ou menor, ou seja, com acorde de casa maior ou menor.
 theory: "Tem três notas. A raiz é a nota que dá nome ao acorde. A segunda maior fica 2 casas acima da raiz e ocupa o lugar da terça. A quinta justa fica 7 casas acima. Fórmula: 1, 2 e 5."
 commonMistake: Confundir com add9. O add9 mantém a terça. O sus2 troca a terça pela segunda.
+conceptIds: [sus-e-add9]
 related:
   - sus4
   - add9

@@ -382,3 +382,62 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Tabs lidas
 
 - **Escalas japonesas, lídio e lócrio:** nada pesquisado a fundo; ficam sem exemplo.
 - **Outras candidatas ao frígio, vistas só no Hooktheory:** Would? (a pesquisa 08 já apontava tom divergente), Walk e The Thing That Should Not Be. Não usadas: falta a segunda fonte.
+
+---
+
+## E. Nível 5 da trilha: tétrades, funk, sus e arpejo
+
+Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Nada foi conferido de ouvido.
+
+**Não abriram:** ChordWiki, e-chords, JustinGuitar (página e fórum) e Musicnotes, todos com 403. Hooktheory não tem Snow (404). Não contam como fonte e não contornamos o bloqueio.
+
+### E1. Gary Moore – Still Got the Blues: APROVADA (tétrades e ii–V–I)
+
+- **Playlist:** sim. **Tom:** Lá menor. **Afinação:** padrão. **Trecho:** intro e começo do verso, **C7M – F7M – Bm7(♭5) – E – Am**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Chords, ver 3](https://tabs.ultimate-guitar.com/tab/gary-moore/still-got-the-blues-chords-1248942) | cifra | Am (escrito) | Standard (escrita) | Dm7, Dm7/G, Cmaj7, Fmaj7, Bm7b5, E, Am |
+| [GuitarTabsExplorer](https://www.guitartabsexplorer.com/moore-gary/still-got-the-blues-chords) | cifra | não escreve | não escreve; as casas dos desenhos são da padrão | Dm7, F/G, Cmaj7, Fmaj7, Bm7b5, E, Am |
+| [Guitar World: In Deep](https://www.guitarworld.com/lessons/deep-blues-feeling) | lição | a progressão "cycle of fourths" da música, com exemplo "in the key of Am" | não fala | não lista os acordes |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/gary-moore/still-got-the-blues) | wiki | Dó maior (a relativa) | não fala | Dm, G7sus4, Cmaj7, Fmaj7, B°, E, Am |
+
+- **Divergências:** o 2º acorde tem Sol no baixo em todas, mas cada uma o escreve de um jeito; por isso a lista do site começa no C7M. O V é E, e não E7. O Hooktheory escreve B° (tríade), e as duas cifras, Bm7(♭5).
+- A [ver 1 do UG](https://tabs.ultimate-guitar.com/tab/gary-moore/still-got-the-blues-chords-76853) traz a mesma cifra do GuitarTabsExplorer: não soma. A lista de busca do UG mostra a ver 5 em Dm: é o primeiro acorde, não o tom.
+
+### E2. Prince – Kiss: APROVADA só para as semicolcheias e o acorde da intro
+
+- **Playlist:** não está nos CSV. **Tom:** Lá. **Afinação:** padrão. **Trecho:** acorde da intro, em semicolcheias.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Kiss Chords](https://tabs.ultimate-guitar.com/tab/prince/kiss-chords-322671) | cifra | A (escrito) | Standard (escrita) | E7sus2 = xx-12-11-12-12; A5, D5, E5 |
+| [UG: Kiss Tab, ver 2](https://tabs.ultimate-guitar.com/tab/prince/kiss-tabs-1755840) | tab | campo vazio | E A D G B E (escrita) | o mesmo desenho, marcado em semicolcheias, 112 BPM |
+| [Andy Guitar](https://www.andyguitar.co.uk/videos/prince-kiss) | lição | "12 bar blues in the key of A" | não fala | "The intro chord is an E9 chord" |
+| [MusicRadar: 4 Prince chords](https://www.musicradar.com/how-to/prince-guitar-chords) | lição | não fala | não fala; os intervalos (♭7, 9, 5 e 1, do grave ao agudo) dão as casas acima na padrão | "E9", o acorde da abertura |
+| [Fundamental Changes](https://www.fundamental-changes.com/http-www-fundamental-changes-com-prince-guitar-riffs/) | lição | Lá, ao falar da ponte | não fala | "Fret the E7sus2 chord and strum it using 1/16th notes" |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/prince/kiss) | wiki | Lá maior | não fala | escreve D6/9 na intro |
+
+- **Divergências:** a [Wikipedia](https://en.wikipedia.org/wiki/Kiss_(Prince_song)) escreve Lá menor (dórico); a tônica é a mesma. Os acordes do verso mudam (A5 e D5 ou A7 e D7): o site não os lista. A afinação só está escrita no UG; nas outras, é implícita.
+- A Fundamental Changes cita um acorde Hendrix na ponte. Nenhuma outra fonte lida o confirma, e o site não o cita nesta música.
+
+### E3. Red Hot Chili Peppers – Snow (Hey Oh): APROVADA (arpejo de tríades)
+
+- **Playlist:** sim. **Tom:** Sol♯ menor. **Afinação:** padrão. **Trecho:** riff da intro, **G♯m – E – B – F♯**.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [Applied Guitar Theory](https://appliedguitartheory.com/lessons/snow-riff-red-hot-chili-peppers/) | lição | "in the key of G#m" | não fala | G#m, E, B, F#, uma tríade para cada |
+| [UG: Chords](https://tabs.ultimate-guitar.com/tab/red-hot-chili-peppers/snow-hey-oh-chords-497382) | cifra | Abm (escrito) | Standard, capo 4 | Em, C, G, D; +4 = G♯m, E, B, F♯ |
+| [UG: Tab](https://tabs.ultimate-guitar.com/tab/red-hot-chili-peppers/snow-hey-oh-tabs-360889) | tab | campo "Ebm" | Standard | as casas formam as quatro tríades |
+| [Wikipedia](https://en.wikipedia.org/wiki/Snow_(Hey_Oh)) | wiki | Sol♯ menor, 105 BPM | não fala | |
+| [GuitarTabsExplorer: intro](https://www.guitartabsexplorer.com/red-hot-chili-peppers/snow-hey-oh-intro) | tab | não escreve | "Tuning : Standard" | só para a afinação; a tab é uma versão simplificada |
+| [Guitar.com](https://guitar.com/guides/essential-guide/red-hot-chili-peppers-10-greatest-guitar-moments-ranked/) | artigo | não fala | não fala | "arpeggiating simple triads" |
+
+- **Divergência:** várias tabs do UG têm o campo Key em "Ebm". As casas delas são as de G♯m, e a versão Official aparece como G#m na lista de busca. O campo está errado. Corrige a pesquisa 03, que escrevia Mi♭ menor.
+- São **tríades**, não tétrades: o texto do site diz "arpejos de três notas".
+
+### E4. Exemplos novos em músicas que já estavam no site: sus e add9
+
+- **Alice In Chains – Nutshell (add9): APROVADA.** [UG](https://tabs.ultimate-guitar.com/tab/alice-in-chains/nutshell-chords-127561): Em, Half-Step Down, verso Cadd9, Em7, G, D. [Hooktheory](https://www.hooktheory.com/theorytab/view/alice-in-chains/nutshell): Ré♯ menor, verso B(add9), D#m7, F#, C#, que são os mesmos acordes meio tom abaixo. [BigBassTabs](https://bigbasstabs.com/alice_in_chains_bass_tabs/nutshell.html): "Tune down 1/2 step".
+- **TK – unravel (sus4): APROVADA.** [U-FRET](https://www.ufret.jp/song.php?data=14589): E♭maj7, Fsus4, F, Gm. [Hooktheory](https://www.hooktheory.com/theorytab/view/tk/unravel): G minor, refrão Ebmaj7, Fsus4, F, Gm7. [Wikipedia](https://en.wikipedia.org/wiki/Unravel_(TK_song)): Sol menor. Afinação: Standard escrita no [UG, tab em Gm](https://tabs.ultimate-guitar.com/tab/misc-cartoons/tokyo-ghoul-unravel-tabs-1746861), que usa capo 3; implícita no U-FRET.

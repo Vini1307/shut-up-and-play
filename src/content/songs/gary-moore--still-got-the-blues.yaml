@@ -1,0 +1,33 @@
+titleOriginal: Still Got the Blues
+artist: Gary Moore
+genre: blues
+key: Am
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: tetrades
+    section: intro e começo do verso (C7M, F7M e Bm7(♭5))
+    level: 5
+  - conceptId: ii-v-i
+    section: intro e começo do verso (fundamentais de quarta em quarta)
+    level: 5
+fromPlaylist: true
+searchTerms: [gary moore still got the blues, still got the blues for you]
+progression:
+  - section: intro, do 3º acorde em diante
+    chords: [Cmaj7, Fmaj7, Bm7b5, E, Am]
+sources:
+  - title: "Ultimate Guitar: Still Got The Blues Chords, ver 3 (Standard, key Am)"
+    url: "https://tabs.ultimate-guitar.com/tab/gary-moore/still-got-the-blues-chords-1248942"
+    kind: cifra
+  - title: "GuitarTabsExplorer: Still Got The Blues (cifra com os desenhos)"
+    url: "https://www.guitartabsexplorer.com/moore-gary/still-got-the-blues-chords"
+    kind: cifra
+  - title: "Guitar World: In Deep, Blues With a Feeling (ciclo de quartas em Am)"
+    url: "https://www.guitarworld.com/lessons/deep-blues-feeling"
+    kind: licao
+  - title: "Hooktheory: Still Got The Blues (Dó maior, a relativa)"
+    url: "https://www.hooktheory.com/theorytab/view/gary-moore/still-got-the-blues"
+    kind: wiki
+verified: true
+notes: "Lá menor, afinação padrão. O Hooktheory escreve Dó maior, que é a relativa: mesmas notas. A intro começa em Dm7 e passa por um acorde com Sol no baixo, que cada cifra escreve de um jeito (Dm7/G, F/G ou G7sus4). Por isso a lista de acordes começa no C7M."

@@ -1,0 +1,31 @@
+titleOriginal: Snow (Hey Oh)
+artist: Red Hot Chili Peppers
+genre: rock
+key: G#m
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: arpejos-de-tetrades
+    section: riff da intro (arpejos de três notas em G♯m, E, B e F♯)
+    level: 5
+    training: riff da intro, bem devagar (arpejos de G♯m, E, B e F♯)
+fromPlaylist: true
+searchTerms: [red hot chili peppers snow, rhcp snow, hey oh, john frusciante]
+progression:
+  - section: intro
+    chords: ["G#m", E, B, "F#"]
+sources:
+  - title: "Applied Guitar Theory: Snow riff (G#m, E, B e F#, com as tríades)"
+    url: "https://appliedguitartheory.com/lessons/snow-riff-red-hot-chili-peppers/"
+    kind: licao
+  - title: "Ultimate Guitar: Snow Hey Oh Chords (Standard, key Abm, capo 4)"
+    url: "https://tabs.ultimate-guitar.com/tab/red-hot-chili-peppers/snow-hey-oh-chords-497382"
+    kind: cifra
+  - title: "Wikipedia: Snow (Hey Oh) (Sol♯ menor)"
+    url: "https://en.wikipedia.org/wiki/Snow_(Hey_Oh)"
+    kind: wiki
+  - title: "GuitarTabsExplorer: Snow (Hey Oh) intro (Tuning: Standard)"
+    url: "https://www.guitartabsexplorer.com/red-hot-chili-peppers/snow-hey-oh-intro"
+    kind: tab
+verified: true
+notes: "Sol♯ menor, afinação padrão. O Ultimate Guitar escreve Lá♭ menor, o mesmo som, com desenhos de Em e capotraste na casa 4. O riff usa tríades, e não tétrades, com hammer-on e pull-off no meio. É rápido: comece muito abaixo do andamento da gravação."

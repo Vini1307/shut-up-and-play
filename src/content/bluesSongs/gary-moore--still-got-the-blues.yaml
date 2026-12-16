@@ -11,4 +11,6 @@ sources:
     url: "https://www.guitartabsexplorer.com/moore-gary/still-got-the-blues-crd"
   - title: "Blues Guitar Unleashed: Circle of 4ths"
     url: "https://bluesguitarunleashed.com/circle-of-4ths"
+songId: "gary-moore--still-got-the-blues"
+conceptIds: [ii-v-i, tetrades]
 order: 10

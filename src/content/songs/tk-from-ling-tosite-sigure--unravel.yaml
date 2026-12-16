@@ -8,6 +8,9 @@ examples:
   - conceptId: acorde-maior-e-menor
     section: refrão (E♭maj7–Fsus4–F–Gm)
     level: 1
+  - conceptId: sus-e-add9
+    section: refrão (E♭maj7–Fsus4–F–Gm)
+    level: 5
 fromPlaylist: true
 searchTerms: [unravel, あんらべる, アンラベル, tk, 凛として時雨, りんとしてしぐれ, tokyo ghoul]
 sources:
@@ -17,5 +20,8 @@ sources:
   - title: "ChordWiki: unravel (Key: Gm)"
     url: "https://ja.chordwiki.org/wiki/unravel"
     kind: cifra
+  - title: "Hooktheory: Unravel (G minor, refrão com Fsus4)"
+    url: "https://www.hooktheory.com/theorytab/view/tk/unravel"
+    kind: wiki
 verified: true
 notes: "Sol menor, afinação padrão. O trecho E♭maj7–Fsus4–F–Gm aparece nas duas cifras (o ChordWiki escreve Gm7 e emenda um Dm7), por isso não há progressão copiada."
