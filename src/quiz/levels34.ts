@@ -32,16 +32,16 @@ const CHORD_GAP_MS = 1200;
 
 // ---------- auxiliares ----------
 
-const noteOption = (n: SpelledNote): QuizOption => ({ value: tonalName(n), label: ptWithLetter(n) });
-const symbolOption = (symbol: string): QuizOption => ({ value: symbol, label: symbol });
+export const noteOption = (n: SpelledNote): QuizOption => ({ value: tonalName(n), label: ptWithLetter(n) });
+export const symbolOption = (symbol: string): QuizOption => ({ value: symbol, label: symbol });
 
-interface Chord {
+export interface Chord {
   root: SpelledNote;
   quality: ChordQualityId;
 }
 
-const symbolOf = (c: Chord) => chordSymbol(c.root, c.quality);
-const chordIn = (token: string, tonic: SpelledNote): Chord => degreeToChord(token, tonic, 'maior')!;
+export const symbolOf = (c: Chord) => chordSymbol(c.root, c.quality);
+export const chordIn = (token: string, tonic: SpelledNote): Chord => degreeToChord(token, tonic, 'maior')!;
 
 /**
  * Alturas de um acorde da sequência: fundamental entre MIDI 41 e 52 e a 3ª uma oitava acima, como
@@ -53,7 +53,7 @@ function chordSound({ root, quality }: Chord): number[] {
   return [bass!, ...rest, third! + 12];
 }
 
-const sequenceOf = (chords: Chord[]): QuizAudio => ({
+export const sequenceOf = (chords: Chord[]): QuizAudio => ({
   chords: chords.map(chordSound),
   mode: 'chords',
   gapMs: CHORD_GAP_MS,

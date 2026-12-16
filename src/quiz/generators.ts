@@ -8,6 +8,7 @@ import {
 } from '../theory/notes';
 import { getTuning } from '../theory/tunings';
 import { LEVEL_34_MAKERS } from './levels34';
+import { LEVEL_567_MAKERS } from './levels567';
 import { pick, randInt, shuffle } from './rng';
 import { NATURALS, natural, numberOptions, pcOf, ptWithLetter, semitonsWord, type Rng } from './shared';
 import type { QuizOption, QuizQuestion } from './types';
@@ -23,6 +24,12 @@ export const QUIZ_IDS = [
   'n3-ouvido',
   'n4-teoria',
   'n4-ouvido',
+  'n5-teoria',
+  'n5-ouvido',
+  'n6-teoria',
+  'n6-ouvido',
+  'n7-teoria',
+  'n7-ouvido',
 ] as const;
 export type QuizId = (typeof QUIZ_IDS)[number];
 
@@ -264,6 +271,7 @@ const MAKERS: Record<QuizId, ((rng: Rng) => QuizQuestion)[]> = {
   ],
   'n2-ouvido': [intervalQuestion],
   ...LEVEL_34_MAKERS,
+  ...LEVEL_567_MAKERS,
 };
 
 const isQuizId = (id: string): id is QuizId => (QUIZ_IDS as readonly string[]).includes(id);
