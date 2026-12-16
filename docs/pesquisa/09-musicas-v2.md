@@ -1,0 +1,316 @@
+# Pesquisa 09: músicas dos itens 21 (tétrades e extensões) e 22 (Royal Road e 丸サ)
+
+> Data da coleta: 16/12/2026.
+> Regra: uma música só é APROVADA com 2 fontes escritas de sites diferentes, abertas e lidas nesta coleta, que concordem em tom, afinação e acordes do trecho. Trecho de resultado de busca não conta. Nada foi conferido de ouvido. Sem letras: só acordes e nomes de seção.
+
+## Como as páginas foram abertas
+
+| Site | Como | O que mostra |
+|---|---|---|
+| Ultimate Guitar (UG) | Download (HTTP), bloco de dados da página | Campos Tuning, Key e Capo (às vezes vazios) e os acordes |
+| U-FRET | Download (HTTP), só a sequência de acordes | Cifra no tom original. **Não escreve tom nem afinação** e não dá nome às seções |
+| J-Total | Download (HTTP) | "Original Key / Capo / Play". Não escreve afinação nem nome de seção |
+| Hooktheory | Download (HTTP) | Tom por escrito e acordes por seção. Não fala de afinação |
+| Wikipedia, nippon.com, Guitar World, Jon MacLennan, Sonic Junction | Download (HTTP) | Texto do artigo ou da lição |
+| **ChordWiki, Cifra Club, e-chords, Fender** | **Não abriram** (HTTP 403 no download; ChordWiki e Cifra Club também no WebFetch) | **Não contam como fonte aqui.** Não usei o Chrome do usuário para passar do bloqueio |
+| Songsterr | A busca respondeu 429; uma página aberta não mostrou tom nem afinação | Não usado |
+
+Três avisos que valem para todas:
+
+- **"Padrão implícita"** = a cifra não fala de afinação nem pede outra; o site assume a padrão.
+- **Tom "pelos acordes"** = a página não escreve o tom; ele vem de onde as frases começam e terminam.
+- O **GuitarTabsExplorer** de Remember Summer Days traz a mesma cifra do UG (3383891, em desenhos de Dó), e a página do Chordie de What's Going On traz a mesma do UG (1083340). Não contam como segunda fonte. A pesquisa 05 usava o GuitarTabsExplorer para a Anri: **trocar pelo UG**, que informa o capo 4.
+
+Tipos que o site desenha: maior, m, dim, +, 5, 7, 7M, m7, m7(♭5), °7, sus2, sus4, add9, 9, 11, 13, 7(♯9).
+
+---
+
+## A. Tétrades e extensões (item 21)
+
+### A1. Jimi Hendrix – Purple Haze: APROVADA
+
+- **Playlist:** não está nos CSV.
+- **Tom:** Mi (E). **Afinação:** padrão. **Capo:** 0.
+- **Trecho:** verso, **E7(♯9) – G – A**. Todos os tipos são desenháveis.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Purple Haze Chords (ver 2)](https://tabs.ultimate-guitar.com/tab/jimi-hendrix/purple-haze-chords-2570529) | cifra | Key E (escrito) | Standard (escrita) | E7+9 G A, repetido |
+| [UG: Purple Haze Chords (ver 1)](https://tabs.ultimate-guitar.com/tab/jimi-hendrix/purple-haze-chords-1821465) | cifra | campo vazio | Standard (escrita) | [Verse] E7♯9 G A |
+| [Jon MacLennan: Purple Haze guitar lesson](https://www.jonmaclennan.com/blog/purple-haze-guitar-lesson) | lição | "in the key of E" | escreve que Hendrix **não** baixou a afinação nesta música: E-A-D-G-B-E | E7♯9, G e A: I, ♭III e IV |
+| [Hooktheory: Purple Haze](https://www.hooktheory.com/theorytab/view/jimi-hendrix/purple-haze) | wiki | E Dorian | não fala | Verse: E7(♯9) – G – A, 3 vezes |
+| [Wikipedia: Purple Haze](https://en.wikipedia.org/wiki/Purple_Haze) | wiki | não escreve | não fala | verso com só três acordes: E7♯9, G e A |
+
+**Divergência:** a [tab mais votada do UG](https://tabs.ultimate-guitar.com/tab/jimi-hendrix/purple-haze-tabs-11715) tem Key "Ebm" com Tuning "Standard". As casas dela são as de Mi (0-7-6-7-8 = E7♯9), então o campo contradiz a própria tab. Não usar. Nenhuma fonte lida diz que a versão de estúdio está meio tom abaixo.
+
+**Motivo:** quatro sites concordam no trecho; tom e afinação estão escritos no UG e na lição.
+
+### A2. Taeko Onuki – 4:00 A.M.: APROVADA no G♭7M–F7–B♭m7; REPROVADA no D♭9
+
+- **Título:** 4:00 A.M. (ocidental). **Playlist:** sim.
+- **Tom:** Si♭ menor, **pelos acordes** nas duas fontes. **Afinação:** padrão (escrita no UG; implícita no U-FRET). **Capo:** 0.
+- **Trecho aprovado:** **G♭7M – F7 – B♭m7**. Todos desenháveis.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [U-FRET: 4:00A.M. / 大貫妙子](https://www.ufret.jp/song.php?data=120762) | cifra | pelos acordes: abre e fecha em B♭m, F7–B♭m7 é V–i | implícita | G♭maj7 F7 B♭m7; na outra parte, B♭m/A♭ **D♭9** … E♭m9 A♭6 |
+| [UG: 4 00 Am Chords](https://tabs.ultimate-guitar.com/tab/taeko-onuki/4-00-am-chords-3630752) | cifra | campo vazio; pelos acordes, B♭m | Standard | Gbmaj7 F7 Bbm7; na outra parte, Bbm7 **Db7** … Ebm7 Ab7 |
+
+- **Nome da seção:** o UG põe o G♭maj7–F7–B♭m7 dentro de [Verse] e chama de [Chorus] a parte do D♭. O U-FRET não dá nome. Escrever "a parte do G♭7M–F7–B♭m7" em vez de afirmar "refrão".
+- A segunda linha também diverge: U-FRET repete F7, UG escreve Fm7. Usar só a primeira.
+- **D♭9:** só o U-FRET tem a 9ª; o UG escreve D♭7. Reprovado.
+- Nenhuma das duas escreve o tom. A pesquisa 08 leu "Key: B♭m" no ChordWiki em 12/12, mas a página não abriu hoje.
+
+### A3. Anri – Remember Summer Days: RASCUNHO (tom não escrito; ver Decisões)
+
+- **Título:** ocidental. **Playlist:** sim.
+- **Tom:** Mi maior, **pelos acordes** nas duas fontes. **Afinação:** padrão (escrita no UG; implícita no U-FRET). **Capo:** 0 no tom real; o UG usa capo 4 com desenhos de Dó (Dó + 4 semitons = Mi).
+- **Trecho recomendado (7M e m7), solo de sax:** **Bm – A7M – Bm – A7M – G♯m7**, seguido de **F♯m – B – E7M – C♯m – F♯m – B**. Todos desenháveis.
+- **Alternativa, pré-refrão:** A7M – F♯m – G♯m – C♯m – F♯m – B – E.
+
+| Fonte | Tipo | Tom | Afinação / capo | Solo de sax | Pré-refrão |
+|---|---|---|---|---|---|
+| [U-FRET: Remember Summer Days / 杏里](https://www.ufret.jp/song.php?data=31143) | cifra | pelos acordes: E | implícita / 0 | Bm, Amaj7, Bm, Amaj7 G♯m7, F♯m B Emaj7 C♯m F♯m B (bloco sem letra; a seção não tem nome) | Amaj7 F♯m G♯m C♯m F♯m B E |
+| [UG: Remember Summer Days Chords](https://tabs.ultimate-guitar.com/tab/anri/remember-summer-days-chords-3383891) | cifra | pelos acordes: C com capo 4 = E | Standard / capo 4 | [Saxophone Solo] Gm Fmaj7 Gm Fmaj7 Em7, Dm G Cmaj7 Am Dm G | Fmaj7 Dm Em Am Dm G C |
+
+- **Conta (+4):** Gm→Bm, Fmaj7→Amaj7, Em7→G♯m7, Dm→F♯m, G→B, Cmaj7→Emaj7, Am→C♯m.
+- **9ªs:** as duas mostram F♯m9 e Emaj9 na introdução (Dm9 e Cmaj9, +4). Estão confirmadas, mas **m9 e 7M9 não são desenháveis**; por isso o trecho é outro.
+- **m7(♭5):** D♯m7(♭5) aparece nas duas no verso (Bm7-5, +4). Serve de exemplo extra, mas o acorde anterior da frase diverge (Faug no U-FRET, Emaj7 no UG).
+- A [outra cifra do UG](https://tabs.ultimate-guitar.com/tab/anri/remember-summer-days-chords-5194170) está em Mi sem capo, com mais tétrades (Amaj7 F♯m7 G♯m7 C♯m7 F♯m7 B7 Emaj7). É o mesmo site: não soma como fonte independente, e no solo de sax ela diverge.
+- **Ressalva:** nenhuma fonte lida escreve o tom.
+
+### A4. Acordes 13 e 11
+
+#### Marvin Gaye – What's Going On (acorde 13): APROVADA
+
+- **Playlist:** não está nos CSV.
+- **Tom:** Mi maior. **Afinação:** padrão. **Capo:** 0.
+- **Trecho:** fim do verso, **F♯m7 – A/B – B13**, depois de E7M – C♯m7 (2 vezes).
+
+| Fonte | Tipo | Tom | Afinação | Verso |
+|---|---|---|---|---|
+| [Hooktheory: What's Going On](https://www.hooktheory.com/theorytab/view/marvin-gaye/whats-going-on) | wiki | E major (escrito) | não fala | Emaj7 – C♯m7 (2x), F♯m7 – A/B – B13; graus ii7 – V11 – V13 |
+| [UG: Whats Going On Chords (ver 4)](https://tabs.ultimate-guitar.com/tab/marvin-gaye/whats-going-on-chords-1083340) | cifra | campo vazio; pelos acordes, E | Standard | [Verse 1] Emaj7 C♯m7 (2x), F♯m7, A/B B13 |
+
+- **Divergências:** a [ver 1 do UG](https://tabs.ultimate-guitar.com/tab/marvin-gaye/whats-going-on-chords-125164) está em Ré e o autor se diz "simplista"; +2 semitons dá E7M, C♯m7, F♯m7 e B13. A [ver 2](https://tabs.ultimate-guitar.com/tab/marvin-gaye/whats-going-on-chords-455499) escreve F♯m11 e B9sus4. O [artigo do Ethan Hein](https://ethanhein.substack.com/p/the-form-and-structure-of-whats-going) confirma "key of E major" e Emaj7–C♯m7, mas resume o V como B7sus4, sem o 13.
+- **Desenho:** A/B é acorde com baixo, fora da lista. Desenhar só E7M, C♯m7, F♯m7 e B13, e citar o A/B em texto.
+
+#### Acorde 11: SEM EXEMPLO
+
+- **What's Going On:** o Hooktheory classifica o A/B como V11, mas o símbolo nas duas fontes é **A/B**, não B11. Não vale como "B11 escrito em duas fontes".
+- **Allman Brothers – Stormy Monday:** só Jon MacLennan escreve D11; UG e Ethan Hein escrevem Am7 no mesmo lugar.
+
+#### Outros candidatos ao 13, reprovados
+
+- **Chic – Good Times:** UG escreve A13; Hooktheory escreve A6; a lição do Guitar Control escreve DM7.
+- **Allman Brothers – Stormy Monday:** Ethan Hein escreve G13 e C13; UG e MacLennan escrevem G7/G9 e C9.
+
+### A5. Ikimonogakari – ブルーバード (Blue Bird), refrão: APROVADA
+
+- **Playlist:** sim.
+- **Tom:** Fá♯ menor. **Afinação:** padrão (escrita no UG; implícita nas japonesas). **Capo:** 0 no tom real.
+- **Trecho:** refrão, frase com **D7M – C♯7 – F♯m – Bm7**. Todos desenháveis.
+
+| Fonte | Tipo | Tom | Afinação / capo | Trecho |
+|---|---|---|---|---|
+| [J-Total: ブルーバード](https://music.j-total.net/data/002i/064_ikimonogakari/027.html) | cifra | "Original Key：F#m / Capo：2 / Play：Em" | implícita / 2 | CM7 B7 Em Am7; +2 = D7M C♯7 F♯m Bm7 |
+| [U-FRET: ブルーバード](https://www.ufret.jp/song.php?data=1367) | cifra | pelos acordes | implícita / 0 | Dmaj7 C♯7 F♯m7, Bm7 |
+| [UG: Blue Bird Chords](https://tabs.ultimate-guitar.com/tab/1479289) | cifra | campo vazio | Standard / 2 | [Chorus] Cmaj7 B7 Em na 2ª metade; +2 = D7M C♯7 F♯m |
+
+- **Atenção à frase:** na **primeira** frase do refrão as fontes divergem no 2º acorde (J-Total C♯7, U-FRET C♯m7, UG com capo 2 escreve D = E). O D7M–C♯7–F♯m é comum às três a partir da segunda frase; seguido de Bm7, está no J-Total e no U-FRET. Escrever "refrão", sem dizer "primeira frase".
+- O terceiro acorde é F♯m no J-Total e, na maioria das vezes, F♯m7 no U-FRET.
+
+### A6. T-Bone Walker – Call It Stormy Monday (But Tuesday Is Just as Bad): APROVADA
+
+- **Playlist:** não está nos CSV. **Versão:** gravação de 1947.
+- **Tom:** Sol. **Afinação:** padrão. **Capo:** 0.
+- **Trecho:** a base de 12 compassos com **G9, C9 e D9**. Todos desenháveis.
+
+O que cada fonte do YAML atual diz por escrito:
+
+| Fonte | Tipo | Tom | Afinação | Acordes |
+|---|---|---|---|---|
+| [Wikipedia: Call It Stormy Monday](https://en.wikipedia.org/wiki/Call_It_Stormy_Monday_(But_Tuesday_Is_Just_as_Bad)) | wiki | **sim**: "key of G", 12/8, 66 bpm | não | **não dá símbolos**; diz só que é um blues de 12 compassos e cita a figura de acorde de 9ª como marca do T-Bone |
+| [Guitar World: Kirk Fletcher](https://www.guitarworld.com/lessons/kirk-fletcher-t-bone-walker) | lição | **sim**: "in the key of G" | não | **em parte**: G9–F9–E♭9–D9 na introdução e G9 no começo da forma. O texto não cita C9 (a tab é imagem, que não li) |
+| [Jon MacLennan: Stormy Monday](https://www.jonmaclennan.com/blog/stormy-monday-guitar-lesson) | lição | **sim**: "Walker's version… in the key of G" | não | **sim**: 12 compassos em G7/C7/D7 e a troca por **G9, C9 e D9** |
+| [Sonic Junction: Duke Robillard](https://sonicjunction.com/lessons/t-bone-walker-stormy-monday-chords) (leva a `/duke-robillard/t-bone-walker-stormy-monday-chords`) | lição | **não escreve** "em Sol"; sai dos acordes | não escreve; as casas dos desenhos batem com a padrão | **sim**, compasso a compasso |
+
+Fonte a **acrescentar**, porque nenhuma das quatro escreve a afinação:
+
+- [UG: Stormy Monday Chords (T-Bone Walker)](https://tabs.ultimate-guitar.com/tab/t-bone-walker/stormy-monday-chords-5084599), cifra: Key G, Tuning Standard. Mostra G7, C7 e D7, sem as 9ªs: serve só para tom e afinação.
+
+**Os 12 compassos (Sonic Junction):** G9 | C9 | G9 | G9 | C9 | C9 | G9 | G9 | D9 | D9 | G9 C9 | G9 D9.
+
+**Divergências:**
+
+- No compasso 10, MacLennan escreve a volta ao IV (C7) e Robillard repete D9. Escolher uma forma e citar a fonte, ou mostrar só os três acordes.
+- A página do Robillard tem a legenda "T Bone Walker Playing Stormy Monday in G# (one fret higher than the lesson)", junto de um vídeo. A página não diz qual gravação é. Para 1947, Wikipedia e MacLennan escrevem Sol.
+
+---
+
+## B. Royal Road (item 22)
+
+IV–V–iii–vi. As cifras escrevem o V como **tríade** em quase todas: não escrever V7 onde a fonte não traz.
+
+### B1. Ikimonogakari – ホタルノヒカリ (Hotarunohikari): APROVADA
+
+- **Playlist:** sim. **Tom:** Ré menor (Fá maior). **Afinação:** padrão (escrita no UG; implícita nas japonesas). **Capo:** 0 no tom real.
+- **Seção:** **refrão** (e também a abertura).
+- **Acordes:** **B♭7M – C – Am7 – Dm7**.
+
+| Fonte | Tipo | Tom | Afinação / capo | Trecho |
+|---|---|---|---|---|
+| [J-Total: ホタルノヒカリ](https://music.j-total.net/data/002i/064_ikimonogakari/041.html) | cifra | "Original Key：Dm / Capo：5 / Play：Am" | implícita / 5 | FM7 G Em7 Am; +5 = B♭7M C Am7 Dm |
+| [U-FRET: ホタルノヒカリ](https://www.ufret.jp/song.php?data=5528) | cifra | pelos acordes | implícita / 0 | B♭maj7 C Am7 Dm7 |
+| [UG: Hotaru No Hikari Chords (ver 2)](https://tabs.ultimate-guitar.com/tab/misc-cartoons/naruto-shippuden-hotaru-no-hikari-chords-3041238) | cifra | Key Dm | Standard / 0 | [Chorus] B♭ C Am Dm |
+
+O último acorde é Dm no J-Total e no UG, e Dm7 no U-FRET. Na abertura, U-FRET e UG escrevem C/B♭; preferir o refrão.
+
+### B2. Eir Aoi – IGNITE: APROVADA em tríades
+
+- **Playlist:** sim. **Tom:** Lá menor (Dó maior). **Afinação:** padrão (escrita no UG; implícita no U-FRET). **Capo:** 0.
+- **Seção:** **refrão** (e a abertura).
+- **Acordes:** **F – G – Em – Am**. Com tétrades, F7M – G – Em7 – Am.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Sword Art Online - Ignite (ver 2)](https://tabs.ultimate-guitar.com/tab/misc-cartoons/sword-art-online-ignite-chords-3167021) | cifra | Key Am | Standard | [Chorus 1] F G Em Am |
+| [U-FRET: IGNITE / 藍井エイル](https://www.ufret.jp/song.php?data=17320) | cifra | pelos acordes | implícita | Fmaj7 G Em7 Am |
+
+As 7ªs estão só no U-FRET entre as páginas abertas hoje. A pesquisa 08 leu FM7 G Em7 Am no ChordWiki em 12/12. Pela regra desta coleta, o que está confirmado é a forma em tríades.
+
+### B3. YOASOBI – 群青 (Gunjo): APROVADA
+
+- **Playlist:** sim. **Tom:** Si♭ maior (o último refrão sobe para Si no U-FRET). **Afinação:** padrão (escrita no UG; implícita no U-FRET). **Capo:** 0 no tom real.
+- **Seção:** **refrão**, primeira frase.
+- **Acordes:** **E♭7M – F – Dm7 – Gm**. Há um E♭ ou F7/E♭ de passagem entre o F e o Dm.
+
+| Fonte | Tipo | Tom | Afinação / capo | Trecho |
+|---|---|---|---|---|
+| [Hooktheory: GUNJOU](https://www.hooktheory.com/theorytab/view/yoasobi/gunjou) | wiki | B♭ major (escrito) | não fala | Chorus: Ebmaj7 – F7 – F7/Eb – Dm7 – Gm |
+| [U-FRET: 群青](https://www.ufret.jp/song.php?data=69002) | cifra | pelos acordes | implícita / 0 | D♯ F D♯ Dm Gm (D♯ = E♭) |
+| [UG: Gunjou Ultramarine Chords](https://tabs.ultimate-guitar.com/tab/3474764) | cifra | campo vazio | Standard / 3 | [Chorus] C D Bm Em; +3 = E♭ F Dm Gm |
+
+- Só a **primeira** frase é Royal Road; nas seguintes o iii vira D maior ou D7 (III7).
+- As 7ªs (E♭7M, F7, Dm7) vêm do Hooktheory; U-FRET e UG mostram tríades. A forma segura é **E♭ – F – Dm – Gm**.
+- A cifra [3906992 do UG](https://tabs.ultimate-guitar.com/tab/3906992) (Key B♭) é da versão **ao vivo**; não usar como fonte da gravação de estúdio.
+
+### B4. FLOW – Sign: APROVADA
+
+- **Playlist:** sim. **Tom:** Ré maior, **pelos acordes**. **Afinação:** padrão (escrita na tab do UG; implícita no U-FRET). **Capo:** 0.
+- **Seção:** **pré-refrão** (a tab do UG chama de [Refrain I], antes do [Chorus I]).
+- **Acordes:** **G – A – F♯m – Bm** – Em – G – A.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [U-FRET: Sign / FLOW](https://www.ufret.jp/song.php?data=10910) | cifra | pelos acordes: versos e refrões começam em D | implícita | G A, F♯m Bm, Em G A (logo antes do refrão) |
+| [UG: Sign Chords (ver 2)](https://tabs.ultimate-guitar.com/tab/flow/sign-chords-1116638) | cifra | campo vazio | campo vazio | G, A, F♯m, Bm, Em G A |
+| [UG: Sign Tab (SogeKingU)](https://tabs.ultimate-guitar.com/tab/flow/sign-tabs-939412) | tab | campo vazio | "Tuning: Standard" | [Refrain I] G5 A5 F♯5 B5 E5 G5 A |
+
+- **Ressalva:** nenhuma página lida hoje escreve o tom. A pesquisa 08 leu "Key: D" no ChordWiki em 12/12. Na lista de busca do UG, a tab oficial aparece com Key Bm (a relativa); não abri essa tab, que é paga.
+- A [ver 1 do UG](https://tabs.ultimate-guitar.com/tab/flow/sign-chords-932287) está em Fá. Não usar.
+
+### B5. Ikimonogakari – ブルーバード, Bメロ (pré-refrão): REPROVADA como Royal Road
+
+| Fonte | 2º acorde | Trecho no tom real |
+|---|---|---|
+| [U-FRET](https://www.ufret.jp/song.php?data=1367) | V | Dmaj7 – **E/D** – C♯m7 – F♯m7 |
+| [UG](https://tabs.ultimate-guitar.com/tab/1479289) (capo 2) | V | [Pre-Chorus] Dadd9 – **E** – C♯m7 – F♯m7 |
+| [J-Total](https://music.j-total.net/data/002i/064_ikimonogakari/027.html) (capo 2) | diminuto | D7M – **D°** – C♯m7 – F♯m |
+
+**Motivo:** duas fontes têm o V, mas a única que escreve o tom põe um diminuto no lugar dele. Na dúvida, fora; há quatro exemplos sem esse problema. Usar Blue Bird só no A5.
+
+---
+
+## C. 丸サ (item 22)
+
+IV7M–III7–vim7–vm7–I7.
+
+### C1. Grover Washington Jr. feat. Bill Withers – Just the Two of Us: APROVADA
+
+- **Playlist:** não está nos CSV.
+- **Tom:** Fá menor (relativa de Lá♭ maior). **Afinação:** padrão. **Capo:** 0 no tom real; o UG usa capo 1 com desenhos de Mi menor.
+- **Seção:** **introdução e verso**.
+- **Acordes:** **D♭7M – C7 – Fm7 – E♭m7 – A♭7**. Todos desenháveis.
+
+| Fonte | Tipo | Tom | Afinação / capo | Trecho |
+|---|---|---|---|---|
+| [Wikipedia: Just the Two of Us (Grover Washington Jr. song)](https://en.wikipedia.org/wiki/Just_the_Two_of_Us_(Grover_Washington_Jr._song)) | wiki | "in the key of F minor" | não fala | introdução e verso: D♭maj7 – C7♭9 – Fm7 – E♭m7 A♭7 |
+| [Hooktheory](https://www.hooktheory.com/theorytab/view/grover-washington-jr-and-bill-withers/just-the-two-of-us) | wiki | F minor (escrito) | não fala | Intro e Verse: Dbmaj7 – C7 – Fm7 – Ebm7 – Ab7 |
+| [UG: Just The Two Of Us Chords](https://tabs.ultimate-guitar.com/tab/grover-washington-jr-/just-the-two-of-us-chords-663141) | cifra | Key **Db** (diverge) | Standard / 1 | Cmaj7 B7 Em7 Dm7 G7; +1 = D♭7M C7 Fm7 E♭m7 A♭7 |
+| [nippon.com](https://www.nippon.com/ja/japan-topics/g01096/) | artigo | não escreve | não fala | D♭maj7, C7, Fm7, E♭m7, A♭7 |
+
+- **Divergência de tom:** o campo Key do UG diz D♭, mas os acordes são os mesmos. Wikipedia e Hooktheory escrevem Fá menor, e a [tab do UG 2481543](https://tabs.ultimate-guitar.com/tab/grover-washington-jr-/just-the-two-of-us-tabs-2481543) também diz Fm (capo 1, Standard). Vale Fá menor.
+- **Graus:** IV7M–III7–vim7–vm7–I7 conta a partir da relativa, Lá♭ maior. Em Fá menor os mesmos acordes são ♭VI7M–V7–i7–♭vii7–♭III7. Explicar isso na página.
+- **Refrão:** entra um acorde de passagem entre Fm7 e E♭m7 (Em7 na Wikipedia e no UG, Em6 no Hooktheory). Preferir introdução ou verso.
+- A Wikipedia escreve C7♭9; usar C7, que está nas outras três.
+
+### C2. ZUTOMAYO – 勘冴えて悔しいわ (Kan Saete Kuyashiiwa): REPROVADA (manter `verified: false`)
+
+- **Playlist:** sim.
+
+| Fonte | Tipo | Tom | Afinação | Trecho com o título |
+|---|---|---|---|---|
+| [U-FRET](https://www.ufret.jp/song.php?data=52174) | cifra | não escreve | implícita | A♯ A7 Dm F, A♯ A7 Dm Cm7 F (A♯ = B♭) |
+| [UG: Kansaete Kuyashiiwa](https://tabs.ultimate-guitar.com/tab/3953346) | cifra | Key **B♭** | Standard | [Chorus] começa em Bbmaj7 Adim Ddim F; depois Bbmaj7 **Am** Dm7 F |
+
+**Motivo:** achei uma segunda fonte com tom escrito, mas ela **piora** o caso: diz B♭ (o ChordWiki, na pesquisa 08, diz F) e no refrão traz Am, não A7. O III7 não fica confirmado. O Hooktheory continua sem a música (404), e a página do Songsterr que abri não mostrou tom nem acordes.
+
+### C3. Yasuha – フライディ・チャイナタウン (Fly-Day Chinatown): REPROVADA (manter `verified: false`)
+
+- **Playlist:** sim.
+
+| Fonte | Tipo | Tom | Afinação | Refrão |
+|---|---|---|---|---|
+| [U-FRET](https://www.ufret.jp/song.php?data=32382) | cifra | não escreve; abre em F♯m | implícita | Dmaj7 **C♯7** F♯m **Em7 A7** |
+| [Hooktheory: Flyday Chinatown](https://www.hooktheory.com/theorytab/view/yasuha/flyday-chinatown) | wiki | F♯ minor | não fala | Dmaj7 **C♯m7** F♯m7 **E6 A6** |
+| [UG: Flyday Chinatown Chords](https://tabs.ultimate-guitar.com/tab/yasuha/flyday-chinatown-chords-2304357) | cifra | Key **D** | Standard | [Chorus] D **C♯m** F♯m **A** |
+| [UG: Flyday Chinatown Tab (ver 2)](https://tabs.ultimate-guitar.com/tab/yasuha/flyday-chinatown-tabs-3610469) | tab | Key F♯m | Standard | só a introdução, sem cifra |
+
+**Motivo:** o tom F♯m ganhou apoio (Hooktheory e duas tabs do UG), mas os **acordes** que definem o 丸サ divergem: só o U-FRET, entre as páginas lidas, tem C♯7 e Em7–A7. Hooktheory e UG escrevem o iii menor e não têm o vm7. A pesquisa 05 dizia "progressão inequívoca no U-FRET"; com as outras fontes, não dá para publicar.
+
+### C4. 椎名林檎 (Sheena Ringo) – 丸ノ内サディスティック (Marunouchi Sadistic): REPROVADA como exemplo com tom; pode ser citada em texto
+
+- **Grafia:** a Wikipedia JA usa 丸ノ内; U-FRET e nippon.com usam 丸の内. "Marunouchi Sadistic" é o título da Wikipedia EN; não confirmei romaji em fonte oficial.
+- **Playlist:** não está nos CSV (há outras músicas dela).
+- **Acordes:** **A♭7M – G7 – Cm7 – E♭7**. Afinação: padrão implícita no U-FRET.
+
+| Fonte | Tipo | Tom | Trecho |
+|---|---|---|---|
+| [U-FRET: 丸の内サディスティック](https://www.ufret.jp/song.php?data=1057) | cifra | não escreve | A♭maj7 G7 Cm7 E♭7 na introdução, no refrão e nos interlúdios |
+| [nippon.com: o 「Just The Two of Us」コード進行](https://www.nippon.com/ja/japan-topics/g01096/) | artigo | não escreve | "A♭maj7、G7、Cm7、E♭7", quatro acordes, no Aメロ e no refrão |
+| [Wikipedia EN: Marunouchi Sadistic](https://en.wikipedia.org/wiki/Marunouchi_Sadistic) | wiki | não escreve | graus III7–vi7–v7–I7 (com o v7, que as outras duas não têm) |
+| [UG ver 1](https://tabs.ultimate-guitar.com/tab/910582) | cifra | campo vazio | Ab, G7 ou **Gm7** (mistura), Cm7, Eb |
+
+- **Motivo:** os quatro acordes batem em duas fontes, mas **nenhuma página lida escreve o tom**, e o loop cabe em Mi♭ maior e em Dó menor. É o mesmo problema que deixou as duas músicas acima em rascunho.
+- **Não tem o vm7:** o nippon.com diz que a música usa só quatro acordes. O ciclo completo de cinco é o de Just the Two of Us. Não escrever que 丸ノ内サディスティック tem B♭m7.
+- **O que dá para publicar:** em texto, que ela dá nome à progressão ([Wikipedia JA](https://ja.wikipedia.org/wiki/丸サ進行) e nippon.com) e que usa A♭7M–G7–Cm7–E♭7 (U-FRET e nippon.com), sem cravar o tom.
+
+---
+
+## Resumo
+
+| Item | Música | Tom | Veredito |
+|---|---|---|---|
+| A1 | Purple Haze, verso | E | APROVADA |
+| A2 | 4:00 A.M., G♭7M–F7–B♭m7 | B♭m (pelos acordes) | APROVADA; D♭9 REPROVADA |
+| A3 | Remember Summer Days, solo de sax | E (pelos acordes) | RASCUNHO |
+| A4 | What's Going On, B13 no verso | E | APROVADA; acorde 11 sem exemplo |
+| A5 | ブルーバード, refrão | F♯m | APROVADA |
+| A6 | Call It Stormy Monday | G | APROVADA |
+| B1 | ホタルノヒカリ, refrão | Dm | APROVADA |
+| B2 | IGNITE, refrão | Am | APROVADA (tríades) |
+| B3 | 群青, 1ª frase do refrão | B♭ | APROVADA |
+| B4 | Sign, pré-refrão | D (pelos acordes) | APROVADA |
+| B5 | ブルーバード, Bメロ | F♯m | REPROVADA |
+| C1 | Just the Two of Us, introdução e verso | Fm | APROVADA |
+| C2 | 勘冴えて悔しいわ | diverge (B♭ × F) | REPROVADA |
+| C3 | フライディ・チャイナタウン | F♯m, com divergência | REPROVADA |
+| C4 | 丸ノ内サディスティック | não escrito | REPROVADA como exemplo; citável em texto |
+
+## Decisões (16/12/2026)
+
+1. **O tom precisa estar escrito em pelo menos uma fonte lida.** 4:00 A.M. (ChordWiki "Key: B♭m") e Sign (ChordWiki "Key: D") passam, com a leitura de 12/12 registrada na pesquisa 08. **Remember Summer Days fica em rascunho** (`verified: false`) até aparecer uma fonte com o tom escrito.
+2. **ChordWiki e Cifra Club** bloqueiam leitura automática (403). Não contornamos o bloqueio.
+3. **丸サ:** o exemplo é Just the Two of Us, com o aviso "fora da playlist". 丸ノ内サディスティック aparece só em texto, como origem do nome.
+4. **Acorde 11** fica sem música de exemplo.
