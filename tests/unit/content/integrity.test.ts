@@ -331,7 +331,7 @@ describe('integridade do conteúdo', () => {
       [],
       [
         ['nirvana--come-as-you-are', 'riff da intro', 'Um tom abaixo (D padrão)'],
-        ['alice-in-chains--down-in-a-hole', 'intro e verso (Am–G–D)', 'Meio tom abaixo (E♭)'],
+        ['alice-in-chains--down-in-a-hole', 'acordes do verso em batida (Am–G–D)', 'Meio tom abaixo (E♭)'],
         ['audioslave--i-am-the-highway', 'intro (C–G–Dm–Am)', 'Padrão'],
         ['alice-in-chains--nutshell', 'intro e verso (Em7, G, D e C)', 'Meio tom abaixo (E♭)'],
         ['lisa--gurenge', 'frase de abertura, só C–D–Em', 'Padrão'],
@@ -827,6 +827,7 @@ describe('integridade do conteúdo', () => {
           SCALE_TYPES.map((t) => [scaleTitle(r.note, t.id), symbols(scaleTonic(r.note, t.id), t.id)] as const),
         ),
       );
+      const found = new Map<string, number>();
       for (const { id, data } of scaleTypes) {
         // "Lá menor" quer dizer menor natural
         for (const [, name, notes] of textOf(data).matchAll(/([A-ZÀ-Ú][^().,:]*?) \(([A-G][♯♭]?(?: [A-G][♯♭]?)+)\)/gu)) {
@@ -835,8 +836,11 @@ describe('integridade do conteúdo', () => {
             .sort((a, b) => b.length - a.length)[0];
           expect(title, `${id}: ${name}`).toBeDefined();
           expect(notes, `${id}: ${name}`).toBe(byTitle.get(title!));
+          found.set(id, (found.get(id) ?? 0) + 1);
         }
       }
+      // sem isto, uma regex que parasse de casar passaria vazia
+      expect(fresh.map((t) => t.id).filter((id) => !found.get(id))).toEqual([]);
     });
 
     it.each(fresh)('$id: graus, notas do exemplo, comparação e casas do desenho 1', ({ id, data }) => {
@@ -853,9 +857,10 @@ describe('integridade do conteúdo', () => {
         const frets = shape.positions.filter((p) => p.string === s).map((p) => p.fret);
         return Math.max(...frets) - Math.min(...frets) === 4;
       }).length;
-      if (/Duas cordas pedem abertura de 5 casas/.test(data.howTo)) expect(wide).toBe(2);
-      if (/A corda Sol pede abertura de 5 casas/.test(data.howTo)) expect(wide).toBe(1);
-      if (/um dedo por casa dá conta/.test(data.howTo)) expect(wide).toBe(0);
+      // quantas cordas abrem 5 casas: as japonesas sempre dizem
+      const phrases = ['um dedo por casa dá conta', 'A corda Sol pede abertura de 5 casas', 'Duas cordas pedem abertura de 5 casas'];
+      const said = phrases.filter((p) => (data.howTo as string).includes(p));
+      expect(said).toEqual(type.group === 'japonesas' ? [phrases[wide]] : []);
     });
 
     it.each([
@@ -897,6 +902,18 @@ describe('integridade do conteúdo', () => {
       expect(low('frigio', 'E').slice(0, 2)).toEqual([0, 1]);
       const gString = scaleShapes(std, parseNote('A')!, 'in-sen')[0]!.positions.filter((p) => p.string === 3);
       expect(gString.map((p) => p.fret)).toEqual([3, 7]);
+    });
+
+    it('"casa" é só o traste, nunca a tônica', () => {
+      const tonicAsHome = /(é a|outra|do Ré a|até a|d?a mesma|perde a|colada na|acorde da|como|volta para|para|[Aa]) casa(?= continua|[:.,]|$)/mu;
+      const texts = [
+        ...scaleTypes.map(({ id, data }) => [id, textOf(data)]),
+        ...['modos-gregos', 'frigio-e-frigio-dominante', 'menor-harmonica', 'escalas-japonesas'].map((id) => {
+          const { data } = concepts.find((c) => c.id === id)!;
+          return [id, `${(data as any).summary}\n${conceptBodies.find((c) => c.id === id)!.body}`];
+        }),
+      ];
+      expect(texts.flatMap(([id, text]) => (tonicAsHome.test(text!) ? [`${id}: ${tonicAsHome.exec(text!)![0]}`] : []))).toEqual([]);
     });
 
     it('a menor e a maior contam os nomes gregos, e nenhum texto novo cita música', () => {
@@ -1215,7 +1232,7 @@ describe('integridade do conteúdo', () => {
       expect(JSON.stringify(song) + text).not.toContain('12/8');
     });
 
-    it('modos gregos: casa, o que muda da maior e nota característica', () => {
+    it('modos gregos: tônica, o que muda da maior e nota característica', () => {
       const c = [...names('C', 'maior')].sort();
       const major = SCALE_TYPES.find((t) => t.id === 'maior')!.degrees;
       const rows: [string, string, ScaleTypeId][] = [
@@ -1228,6 +1245,7 @@ describe('integridade do conteúdo', () => {
         ['Lócrio', 'B', 'locrio'],
       ];
       const table = plain('modos-gregos');
+      expect(table).toContain('| Modo | Tônica | Muda |');
       for (const [name, root, type] of rows) {
         expect([...names(root, type)].sort(), name).toEqual(c);
         const t = SCALE_TYPES.find((x) => x.id === type)!;

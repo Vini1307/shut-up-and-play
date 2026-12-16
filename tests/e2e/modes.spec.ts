@@ -98,11 +98,29 @@ test('a página da escala leva ao conceito que a explica', async ({ page }) => {
   }
 });
 
-test('escalas japonesas: os links da tabela têm 44 px de altura', async ({ page }) => {
-  await page.goto('conceitos/escalas-japonesas/');
-  const links = page.locator('.body td > a');
-  await expect(links).toHaveCount(5);
-  for (const h of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) {
-    expect(h).toBeGreaterThanOrEqual(44);
-  }
-});
+for (const [id, selector, count] of [
+  ['escalas-japonesas', 'td > a', 5],
+  ['modos-gregos', 'li > a', 6],
+] as const) {
+  test(`${id}: os links do texto (${selector}) têm 44 px de altura`, async ({ page }) => {
+    await page.goto(`conceitos/${id}/`);
+    const links = page.locator(`.body ${selector}`);
+    await expect(links).toHaveCount(count);
+    for (const h of await links.evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) {
+      expect(h).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
+for (const id of ['menor-harmonica', 'frigio-e-frigio-dominante', 'escalas-japonesas']) {
+  test(`${id}: "Ouvir" na tab acende a coluna e não dá erro`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto(`conceitos/${id}/`);
+    const listen = page.getByRole('button', { name: /^Ouvir: / });
+    await listen.scrollIntoViewIfNeeded();
+    await expect(page.locator('astro-island[component-export="Tab"]:not([ssr])')).toBeAttached();
+    await listen.click();
+    await expect(page.locator('.body [data-col][data-active]')).toHaveCount(1, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+}

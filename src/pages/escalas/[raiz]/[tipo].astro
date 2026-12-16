@@ -5,7 +5,7 @@ import { getEntry } from 'astro:content';
 import Acorde from '../../../components/chord/Acorde.astro';
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import { ScaleExplorer } from '../../../components/scale/ScaleExplorer';
-import { sameSoundTitle, scalePath, scaleStaticPaths, scaleTitle } from '../../../lib/scaleRoutes';
+import { sameSoundTitle, scaleName, scalePath, scaleStaticPaths, scaleTitle } from '../../../lib/scaleRoutes';
 import { url } from '../../../lib/url';
 import {
   ROOTS,
@@ -15,6 +15,7 @@ import {
   noteSymbol,
   parentScale,
   relativeScale,
+  sameSpelling,
   scaleChords,
   scaleNotes,
   scaleTonic,
@@ -33,7 +34,7 @@ interface Props {
 
 const { rootSlug, type } = Astro.props;
 const root = ROOTS.find((r) => r.slug === rootSlug)!.note;
-// a grafia da escala: a enarmônica quando a da URL pediria dobrados (la-bemol → Sol♯ frígio)
+// a grafia da escala: a enarmônica quando ela tem menos ♯ e ♭ que a da URL (la-bemol → Sol♯ frígio)
 const tonic = scaleTonic(root, type);
 
 const text = await getEntry('scaleTypes', type);
@@ -49,25 +50,24 @@ const chords = scaleChords(tonic, type);
 const characteristicNote = characteristic && notes[degrees.indexOf(characteristic)];
 const comparison = compareScales(tonic, type);
 const compared = comparison && {
-  name: scaleTitle(tonic, comparison.base),
+  // na tônica desta página, mesmo que a da escala de base seja escrita de outro jeito
+  name: scaleName(tonic, comparison.base),
   changes: comparison.changes.map((c) => `o ${c.from} vira ${c.to} (${noteSymbol(c.note)})`).join(' e '),
 };
 
 const fullTitle = `Escala ${name} na guitarra: notas, desenhos e som | Shut Up & Play`;
 const description = `${name} na guitarra: as notas (${notes.join(' ')}), os desenhos no braço e o som. ${t.personality}`;
 
-// relativa: link estático para a página canônica (a tônica já vem na grafia de ROOTS).
-// Sem relativa (blues e japonesas), a seção conta de qual escala, na mesma tônica, ela vem.
+// relativa: link estático para a página canônica, com o título que ela tem lá. Sem relativa
+// (blues e japonesas), a seção conta de qual escala, na mesma tônica, ela vem.
 const parent = parentScale(type);
-const rel = relativeScale(tonic, type);
-const relative = parent
-  ? { name: scaleTitle(root, parent), href: scalePath(rootSlug, parent) }
-  : rel
-    ? {
-        name: scaleTitle(rel.tonic, rel.type),
-        href: scalePath(ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(rel.tonic))!.slug, rel.type),
-      }
-    : null;
+const rel = parent ? { tonic: scaleTonic(root, parent), type: parent } : relativeScale(tonic, type);
+const relative = rel && {
+  name: scaleTitle(rel.tonic, rel.type),
+  href: scalePath(ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(rel.tonic))!.slug, rel.type),
+  // onde as duas são escritas em famílias diferentes (Mi♭ menor × Fá♯ maior), a página avisa
+  otherNames: sameSpelling({ tonic, type }, rel) ? null : scaleNotes(rel.tonic, rel.type).map(noteSymbol).join(' '),
+};
 
 // veja também: os tipos relacionados na mesma tônica e os conceitos
 const related = t.related.map((id) => ({ name: scaleTitle(root, id), href: scalePath(rootSlug, id) }));
@@ -87,7 +87,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
       {
         sameSound && (
           <p data-testid="mesmo-som">
-            {`É o mesmo som de ${sameSound}. Aqui ela é escrita a partir de ${notePt(tonic)} para nenhuma nota precisar de dois ${tonic.alt > 0 ? 'bemóis' : 'sustenidos'}.`}
+            {`É o mesmo som de ${sameSound}. Aqui ela é escrita a partir de ${notePt(tonic)} para ter menos ♯ e ♭.`}
           </p>
         )
       }
@@ -151,6 +151,13 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
             <a class="relative" href={relative.href} data-relative>
               {relative.name}
             </a>
+          </p>
+        )
+      }
+      {
+        relative?.otherNames && (
+          <p data-testid="outros-nomes">
+            {`${parent ? 'As notas em comum' : 'As notas'} soam iguais, com outros nomes. Em ${relative.name}, as notas são ${relative.otherNames}.`}
           </p>
         )
       }

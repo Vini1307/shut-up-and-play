@@ -41,17 +41,22 @@ const TITLE_SUFFIX: Record<ScaleTypeId, string> = {
   yo: 'yo',
 };
 
+/** Nome da escala com a tônica escrita como foi dada. */
+export function scaleName(tonic: SpelledNote, type: ScaleTypeId): string {
+  return `${notePt(tonic)} ${TITLE_SUFFIX[type]}`;
+}
+
 /**
  * Nome da escala com a tônica, como no título da página: "Lá pentatônica menor", "Fá♯ menor
  * natural". A tônica sai na grafia de `scaleTonic` ("Sol♯ frígio" na página `la-bemol`).
  */
 export function scaleTitle(root: SpelledNote, type: ScaleTypeId): string {
-  return `${notePt(scaleTonic(root, type))} ${TITLE_SUFFIX[type]}`;
+  return scaleName(scaleTonic(root, type), type);
 }
 
 /** Quando a escala é escrita na enarmônica, o nome pela tônica da URL: "Lá♭ frígio". Senão, `null`. */
 export function sameSoundTitle(root: SpelledNote, type: ScaleTypeId): string | null {
-  const name = `${notePt(root)} ${TITLE_SUFFIX[type]}`;
+  const name = scaleName(root, type);
   return name === scaleTitle(root, type) ? null : name;
 }
 

@@ -140,7 +140,10 @@ test.describe('escalas a 320 px', () => {
       await page.goto(route);
       await waitForExplorer(page);
       const all = page.locator('main details');
-      for (const summary of await all.locator('summary').all()) await summary.click();
+      // um deles ("Mais escalas") já vem aberto nas páginas das escalas novas
+      for (const d of await all.all()) {
+        if (!(await d.evaluate((el: HTMLDetailsElement) => el.open))) await d.locator('summary').click();
+      }
       const m = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         small: [...document.querySelectorAll('main details button, main summary, [data-scale-grid] a')]
@@ -176,7 +179,14 @@ test.describe('índice /escalas/', () => {
     await expect(grid.getByRole('heading', { level: 4 }).first()).toHaveText('Pentatônica menor');
     const link = grid.getByRole('link', { name: 'Mi frígio dominante' });
     await expect(link).toBeHidden();
-    await grid.getByRole('heading', { name: 'Menor harmônica e frígio' }).click();
+    // o título de cada grupo fica fora do resumo, para ser achado por título
+    await expect(grid.getByRole('heading', { level: 3 })).toHaveText([
+      'Primeiras escalas',
+      'Menor harmônica e frígio',
+      'Modos gregos',
+      'Escalas japonesas',
+    ]);
+    await grid.getByRole('region', { name: 'Menor harmônica e frígio' }).getByText('Ver as 3 escalas').click();
     await link.click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi frígio dominante');
   });
@@ -197,7 +207,7 @@ test.describe('modos, menor harmônica e japonesas', () => {
     await page.getByRole('button', { name: 'Ouvir a escala' }).click();
     await expect(board(page).locator('[data-active]')).toHaveCount(1, { timeout: 15_000 });
 
-    await page.getByText('Mais escalas (atual: Frígio dominante)').click();
+    await expect(page.getByText('Mais escalas (atual: Frígio dominante)')).toBeVisible();
     await page.getByRole('button', { name: 'Menor harmônica', exact: true }).click();
     await expect(page).toHaveURL(/escalas\/mi\/menor-harmonica\/\?afinacao=drop-d$/);
     await waitForExplorer(page);
@@ -228,6 +238,35 @@ test.describe('modos e japonesas sem JavaScript', () => {
     await expect(
       page.getByRole('region', { name: 'Mesmas notas, outra tônica' }).getByRole('link', { name: 'Mi maior' }),
     ).toHaveAttribute('href', `${BASE}escalas/mi/maior/`);
+  });
+
+  test('Dó♯ maior é escrita como Ré♭ maior; a relativa fica em bemóis', async ({ page }) => {
+    await page.goto('escalas/do-sustenido/maior/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ré♭ maior');
+    await expect(page.getByTestId('mesmo-som')).toHaveText(
+      'É o mesmo som de Dó♯ maior. Aqui ela é escrita a partir de Ré♭ para ter menos ♯ e ♭.',
+    );
+    await expect(page.getByTestId('notas')).toHaveText('D♭ E♭ F G♭ A♭ B♭ C');
+    await expect(page.getByTestId('outros-nomes')).toHaveCount(0);
+    await page.locator('a[data-relative]').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Si♭ menor natural');
+  });
+
+  test('onde a outra página usa outros nomes de nota, o texto avisa', async ({ page }) => {
+    for (const [route, link, text] of [
+      ['mi-bemol/menor', 'Fá♯ maior', 'As notas soam iguais, com outros nomes. Em Fá♯ maior, as notas são F♯ G♯ A♯ B C♯ D♯ E♯.'],
+      ['do-sustenido/yo', 'Ré♭ maior', 'As notas em comum soam iguais, com outros nomes. Em Ré♭ maior, as notas são D♭ E♭ F G♭ A♭ B♭ C.'],
+    ]) {
+      await page.goto(`escalas/${route}/`);
+      await expect(page.locator('a[data-relative]')).toHaveText(link!);
+      await expect(page.getByTestId('outros-nomes')).toHaveText(text!);
+    }
+  });
+
+  test('Lá♭ dórico compara com a menor na mesma tônica da página', async ({ page }) => {
+    await page.goto('escalas/la-bemol/dorico/');
+    await expect(page.getByText('Comparando com a escala Lá♭ menor natural')).toBeVisible();
+    await expect(page.getByTestId('comparacao')).toHaveText('o ♭6 vira 6 (F)');
   });
 
   test('Mi hirajoshi: de onde vem e os acordes que cabem', async ({ page }) => {

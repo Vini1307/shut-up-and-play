@@ -58,32 +58,37 @@ const groups = SCALE_GROUPS.map((g) => ({ ...g, about: ABOUT[g.id], rows: g.type
         {
           groups.map((g) => {
             const first = g.id === 'primeiras';
-            const Group = first ? 'div' : 'details';
-            const Heading = first ? 'div' : 'summary';
+            const Body = first ? 'div' : 'details';
             return (
-              <Group class="group" data-group={g.id}>
-                <Heading class="group-head">
-                  <h3>{g.name}</h3>
-                </Heading>
-                <div class="group-body">
-                  <p class="about">{g.about}</p>
-                  {g.rows.map((row) => (
-                    <div class="row">
-                      <h4 id={`tipo-${row.id}`}>{row.name}</h4>
-                      <ul aria-labelledby={`tipo-${row.id}`}>
-                        {row.links.map((l) => (
-                          <li>
-                            <a href={l.href}>
-                              {l.pt}
-                              <span class="visually-hidden">{l.rest}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </Group>
+              <section class="group" data-group={g.id} aria-labelledby={`grupo-${g.id}`}>
+                {/* fora do <summary>: lá dentro o leitor de tela perde o título */}
+                <h3 id={`grupo-${g.id}`}>{g.name}</h3>
+                <p class="about">{g.about}</p>
+                <Body>
+                  {!first && (
+                    <summary>
+                      Ver as {g.rows.length} escalas<span class="visually-hidden">: {g.name}</span>
+                    </summary>
+                  )}
+                  <div class="group-body">
+                    {g.rows.map((row) => (
+                      <div class="row">
+                        <h4 id={`tipo-${row.id}`}>{row.name}</h4>
+                        <ul aria-labelledby={`tipo-${row.id}`}>
+                          {row.links.map((l) => (
+                            <li>
+                              <a href={l.href}>
+                                {l.pt}
+                                <span class="visually-hidden">{l.rest}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </Body>
+              </section>
             );
           })
         }
@@ -118,22 +123,26 @@ const groups = SCALE_GROUPS.map((g) => ({ ...g, about: ABOUT[g.id], rows: g.type
     display: grid;
     gap: var(--space-5);
   }
+  .group {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .group + .group {
+    border-top: 1.5px solid var(--border-strong);
+    padding-top: var(--space-3);
+  }
   .group-body {
     padding-top: var(--space-3);
   }
   .group h3 {
-    display: inline;
     font-size: var(--step-2);
   }
-  /* grupos fechados: o resumo é o alvo de toque */
-  summary.group-head {
+  .group summary {
+    width: fit-content;
     min-height: var(--tap);
     padding-block: var(--space-2);
+    font-weight: 600;
     cursor: pointer;
-  }
-  details.group {
-    border-top: 1.5px solid var(--border-strong);
-    padding-top: var(--space-2);
   }
   .about {
     max-width: var(--measure);

@@ -1,10 +1,10 @@
 title: "Kumoijoshi"
 personality: "É uma escala japonesa de 5 notas com duas vizinhas coladas: 1 com ♭2 e 5 com ♭6."
-sound: "Soa triste, antiga e solene. As duas notas abaixadas puxam para a tônica e para o 5."
+sound: "Soa triste, antiga e solene. Não tem terça, então não dá para dizer se ela é maior ou menor."
 whenToUse: "Em melodias lentas e introduções com clima japonês. Em Mi, combina com E5, F e Am."
 howTo: "Comece pelo desenho 1: são 2 notas por corda. Em Lá, na afinação padrão, ele fica entre as casas 3 e 7. Duas cordas pedem abertura de 5 casas. Use os dedos 1 e 4 nelas."
 tip: "Desça do ♭6 para o 5 e do ♭2 para o 1. Essas duas descidas de 1 casa são o coração da escala."
-theory: "Tem 5 notas: 1 ♭2 4 5 ♭6. Em Mi, são E F A B C. Tem as mesmas notas da hirajoshi que começa no 4. O nome varia: outros livros e sites dão o nome kumoijoshi a outra lista de notas. Aqui vale esta."
+theory: "Tem 5 notas: 1 ♭2 4 5 ♭6. Em Mi, são E F A B C. O nome varia: outros livros e sites dão o nome kumoijoshi a outra lista de notas. Aqui vale esta."
 commonMistake: "Confundir com a hirajoshi. Na mesma tônica, elas dividem o 1, o 5 e o ♭6. A hirajoshi tem 2 e ♭3. A kumoijoshi tem ♭2 e 4."
 relativeText: "A kumoijoshi é um recorte do frígio. Mi kumoijoshi (E F A B C) é Mi frígio (E F G A B C D) sem o G e sem o D. Ela também tem as notas de Lá hirajoshi (A B C E F), mas descansa no Mi, e por isso soa diferente."
 conceptIds:

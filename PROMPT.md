@@ -219,7 +219,7 @@ Legenda: ✅ confirmado (duas fontes) · ⚠️ usar só o que está indicado / 
 | Riff simples nas cordas graves (iniciante) | Nirvana – Come As You Are (1 tom abaixo: D G C F A D) | 1 | ✅ |
 | Acordes abertos E/A com variações sus | Pearl Jam – Black (verso) | 1 | ✅ |
 | Acordes abertos + arpejo add9 | Audioslave – I Am the Highway (intro) | 1 | ✅ |
-| i–♭VII–IV (som dórico), meio tom abaixo | Alice In Chains – Down In A Hole (dizer a versão: *Dirt* ou Unplugged) | 2 | ✅ |
+| i–♭VII–IV (som dórico), meio tom abaixo | Alice In Chains – Down In A Hole (dizer a versão: *Dirt* ou Unplugged) | 1 (acordes em batida) e 7 (dórico) | ✅ |
 | Drop D com cordas soltas soando | Foo Fighters – Everlong | 2 | ✅ |
 | Drop D♭ + power chords de uma corda | Nirvana – Heart-Shaped Box | 2 | ✅ |
 | D padrão + palm mute (groove/thrash) | Sepultura – Territory (riff 3) | 2 | ⚠️ (tremolo não confirmado; usar só para palm mute) |
@@ -239,7 +239,7 @@ Legenda: ✅ confirmado (duas fontes) · ⚠️ usar só o que está indicado / 
 | Cadência andaluza (Dm–C–B♭–A) + dedilhado sem palheta | Dire Straits – Sultans of Swing | 6 | ✅ |
 | Drop C | System Of A Down – Chop Suey!, Toxicity, Aerials | 6 (opcional no 2) | ✅ |
 | Acorde meio tom abaixo da tônica (Gm ↔ F♯) | System Of A Down – Chop Suey! (verso) | 6 | ✅ (como exemplo de frígio dominante, SOAD caiu ❌) |
-| **Frígio dominante** (♭2 + terça maior sobre pedal de Ré: Ré, Mi♭, Fá♯, Sol, Lá, Si♭, Dó) + Drop D | **Fora da playlist**: Lamb of God – Laid to Rest (riff da intro, 12/8) | 6 | ✅ (notas iguais em duas transcrições, Songsterr "Rhythm Guitar" e outra tab; Drop D em Songsterr, UG oficial e Line 6. Ver `07` §5) |
+| **Frígio dominante** (♭2 + terça maior sobre pedal de Ré: Ré, Mi♭, Fá♯, Sol, Lá, Si♭, Dó) + Drop D | **Fora da playlist**: Lamb of God – Laid to Rest (riff da intro; compasso 12/8 não confirmado) | 6 | ✅ (notas iguais em duas transcrições, Songsterr "Rhythm Guitar" e outra tab; Drop D em Songsterr, UG oficial e Line 6. Ver `07` §5) |
 | Drop C♯ no nu metal + enarmonia C♯/D♭ | Deftones – My Own Summer (Shove It) | 6 | ✅ |
 | Drop B | Slipknot – Duality | 6 | ✅ |
 | Drop A (exige cordas grossas) | Slipknot – Psychosocial | 6 | ⚠️ (UG e Songsterr dizem Drop A, Guitar World/ESP dizem Drop B; **não usar como exemplo de Drop B**) |

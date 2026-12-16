@@ -11,7 +11,7 @@ const [FIRST, ...MORE] = SCALE_GROUPS;
 
 /**
  * Tônica (as 12 de ROOTS) e tipo, como botões com `aria-pressed`. As primeiras escalas ficam à
- * vista; os outros grupos, dentro de "Mais escalas", que diz qual deles está aberto na página.
+ * vista; os outros grupos, dentro de "Mais escalas", que já vem aberto na página de uma delas.
  */
 export function ScalePicker({ rootSlug, type, onChange }: ScalePickerProps) {
   const current = MORE.flatMap((g) => g.types).find((t) => t.id === type);
@@ -46,7 +46,7 @@ export function ScalePicker({ rootSlug, type, onChange }: ScalePickerProps) {
       <div className={styles.types} role="group" aria-label="Tipo de escala">
         {typeButtons(FIRST!.types)}
       </div>
-      <details className={styles.more}>
+      <details className={styles.more} open={current !== undefined}>
         <summary className={styles.moreSummary} data-current={current ? '' : undefined}>
           {current ? `Mais escalas (atual: ${current.name})` : 'Mais escalas'}
         </summary>

@@ -39,7 +39,7 @@ Os nomes das escalas japonesas variam entre as fontes. O texto diz isso em uma f
 
 ## Decisões
 
-- **Grafia:** se a tônica de `ROOTS` gera dobrado bemol (ex.: Ré♭ frígio), a escala é escrita na enarmônica com ♯ (Dó♯ frígio). O slug continua `re-bemol` e a página diz "o mesmo som de Ré♭ …". Vale para todos os tipos, inclusive Ré♭ menor natural, que já existe.
+- **Grafia:** a tônica é escrita na enarmônica com menos ♯ e ♭; no empate fica a de `ROOTS`. Ex.: Lá♭ frígio vira Sol♯ frígio e Dó♯ maior vira Ré♭ maior. O slug continua o de `ROOTS` (`la-bemol`, `do-sustenido`) e a página diz "o mesmo som de Lá♭ …". Vale para todos os tipos, inclusive os já publicados.
 - **Relativa:** modos apontam para a maior com as mesmas notas; `menor-harmonica` ↔ `frigio-dominante`. Japonesas: sem relativa; a seção conta de qual escala ela é um recorte.
 - **Acordes:** 7 notas = tríade em cada grau, com ♭/♯ no grau, `°` e `+`. Japonesas = tríades maiores e menores e power chords cujas notas estão todas na escala.
 - **Índice `/escalas/`:** grupos "Primeiras escalas", "Menor harmônica e frígio", "Modos gregos" e "Escalas japonesas"; seletor com `<optgroup>` ou o equivalente do componente atual.
@@ -78,8 +78,8 @@ function compareScales(tonic: SpelledNote, type: ScaleTypeId): { base: ScaleType
 **Files:** Create `src/content/concepts/{menor-harmonica,frigio-e-frigio-dominante,modos-gregos,escalas-japonesas}.mdx`, `src/content/songs/lamb-of-god--laid-to-rest.yaml`; Modify YAMLs das escalas (`conceptIds`), `docs/pesquisa/09-musicas-v2.md`.
 
 - `menor-harmonica` (nível 6, T25): o que muda da menor natural (♭7 → 7), por que o V vira maior, cadência andaluza. Exemplo: Sultans of Swing (Dm–C–B♭–A), já na coleção.
-- `frigio-e-frigio-dominante` (6, T26): ♭2 como assinatura; a terça separa os dois; relação com a menor harmônica. Exemplo: Laid to Rest, riff da intro em 12/8, Drop D, Ré frígio dominante, **fora da playlist** (`docs/pesquisa/07-verificacao-navegador.md` §5).
-- `modos-gregos` (7, T27): mesmas notas, outra casa; nota característica; maior, menor e lócrio agrupados por som; tabela comparando com a maior.
+- `frigio-e-frigio-dominante` (6, T26): ♭2 como assinatura; a terça separa os dois; relação com a menor harmônica. Exemplo: Laid to Rest, riff da intro (compasso 12/8 não confirmado: só o Songsterr dizia, e ele não abriu), Drop D, Ré frígio dominante, **fora da playlist** (`docs/pesquisa/07-verificacao-navegador.md` §5).
+- `modos-gregos` (7, T27): mesmas notas, outra tônica; nota característica; maior, menor e lócrio agrupados por som; tabela comparando com a maior.
 - `escalas-japonesas` (7): as cinco, com o aviso de que os nomes variam.
 - Músicas para dórico, mixolídio e frígio: só se houver 2 fontes abertas e lidas. Sem isso, o conceito fica sem música e o registro vai para a pesquisa 09.
 

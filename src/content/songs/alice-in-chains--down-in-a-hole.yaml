@@ -8,6 +8,7 @@ examples:
   - conceptId: acordes-abertos
     section: intro e verso (Am–G–D)
     level: 1
+    training: "acordes do verso em batida (Am–G–D)"
   - conceptId: modos-gregos
     section: intro e verso (Am–G–D, som dórico)
     level: 7

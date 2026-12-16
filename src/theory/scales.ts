@@ -1,7 +1,7 @@
 import { Note, Scale } from 'tonal';
 import { ROOTS, chordSymbol, type ChordQualityId } from './chords';
 import { diatonicChords, formatDegree } from './keys';
-import { parseNote, spellPitchClass, toPitchClass, tonalName, type SpelledNote } from './notes';
+import { noteSymbol, parseNote, spellPitchClass, toPitchClass, tonalName, type SpelledNote } from './notes';
 import type { Tuning } from './tunings';
 
 export type ScaleTypeId =
@@ -115,13 +115,26 @@ export function scaleNotes(tonic: SpelledNote, type: ScaleTypeId): SpelledNote[]
 }
 
 /**
- * Tônica como a escala é escrita: a própria, ou a enarmônica quando a própria pediria dobrado
- * bemol ou sustenido (A♭ frígio → G♯ frígio). Só a grafia muda; slugs e links seguem `ROOTS`.
+ * Tônica como a escala é escrita: a grafia com menos ♯ e ♭ nas notas (C♯ maior → D♭ maior, A♭
+ * menor → G♯ menor), como `preferredTonic`. No empate fica a própria (a de `ROOTS`). Só a grafia
+ * muda; slugs e links seguem `ROOTS`.
  */
 export function scaleTonic(root: SpelledNote, type: ScaleTypeId): SpelledNote {
   const pc = toPitchClass(root);
+  const count = (t: SpelledNote) => scaleNotes(t, type).reduce((sum, n) => sum + Math.abs(n.alt), 0);
   const spellings = [root, spellPitchClass(pc, 'sharp'), spellPitchClass(pc, 'flat')];
-  return spellings.find((t) => scaleNotes(t, type).every((n) => Math.abs(n.alt) < 2)) ?? root;
+  return spellings.reduce((best, t) => (count(t) < count(best) ? t : best));
+}
+
+interface SpelledScale {
+  tonic: SpelledNote;
+  type: ScaleTypeId;
+}
+
+/** As notas em comum têm o mesmo nome nas duas? E♭ menor e F♯ maior soam iguais, mas não têm. */
+export function sameSpelling(a: SpelledScale, b: SpelledScale): boolean {
+  const symbols = new Map(scaleNotes(b.tonic, b.type).map((n) => [toPitchClass(n), noteSymbol(n)]));
+  return scaleNotes(a.tonic, a.type).every((n) => (symbols.get(toPitchClass(n)) ?? noteSymbol(n)) === noteSymbol(n));
 }
 
 export interface ScaleComparison {
@@ -256,7 +269,7 @@ const RELATIVE: Partial<Record<ScaleTypeId, [type: ScaleTypeId, semitones: numbe
 export function relativeScale(
   tonic: SpelledNote,
   type: ScaleTypeId,
-): { tonic: SpelledNote; type: ScaleTypeId } | null {
+): SpelledScale | null {
   const relative = RELATIVE[type];
   if (!relative) return null;
   const [relType, semitones] = relative;

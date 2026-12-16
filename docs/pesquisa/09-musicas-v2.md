@@ -347,6 +347,7 @@ Coleta de 16/12/2026, por download (HTTP), com a mesma regra do topo. Tabs lidas
 | [Hooktheory](https://www.hooktheory.com/theorytab/view/megadeth/symphony-of-destruction) | wiki | verso em E Phrygian; refrão em E minor | não fala | F5 – E5, com F e G soltos |
 | [Bonedo](https://www.bonedo.de/artikel/die-besten-gitarrenriffs-in-noten-und-tabs-megadeth-symphony-of-destruction/) | lição | o riff começa "im Modus E phrygisch" | não fala | refrão em E, D e C |
 | [UG: Chords](https://tabs.ultimate-guitar.com/tab/megadeth/symphony-of-destruction-chords-1875068) | cifra | vazio | Standard (escrita) | F5 (1-3) e E5 (0-2); corda 6: 1-3-1 |
+| [Chords and Tabs: Symphony of Destruction](https://www.chords-and-tabs.net/song/name/megadeth-symphony-of-destruction-5) | tab | não escreve | "Tuning Standard - (E A D G B E)" | o mesmo riff: F5 (1-3) e E5 (0-2); corda 6: 1-3-1 |
 | [Torrins](https://www.torrins.com/guitar-lessons/symphony-of-destruction-7786) | lição | "in the key of E" | não fala | verso com o power chord de F e o de E aberto |
 
 ### D3. Alice In Chains – Down In A Hole (Unplugged): APROVADA (dórico)

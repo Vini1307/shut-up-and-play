@@ -13,7 +13,9 @@ import {
   parentScale,
   parseChordSymbol,
   parseNote,
+  preferredTonic,
   relativeScale,
+  sameSpelling,
   scaleChords,
   scaleNotes,
   scaleShapes,
@@ -104,22 +106,45 @@ describe('SCALE_TYPES', () => {
 
 describe('scaleTonic', () => {
   const spelled = (s: string, type: ScaleTypeId) => noteSymbol(scaleTonic(n(s), type));
-  it('troca para a enarmônica só quando a grafia pede dobrado acidente', () => {
+  it('escolhe a grafia com menos acidentes', () => {
     expect(spelled('Db', 'frigio')).toBe('C♯');
     expect(syms(scaleNotes(scaleTonic(n('Db'), 'frigio'), 'frigio'))).toBe('C♯ D E F♯ G♯ A B');
     expect(spelled('Db', 'menor')).toBe('C♯');
     expect(spelled('Ab', 'frigio')).toBe('G♯');
     expect(spelled('Eb', 'locrio')).toBe('D♯');
     expect(spelled('C#', 'lidio')).toBe('D♭');
-    expect(spelled('Eb', 'frigio')).toBe('E♭');
+    expect(spelled('C#', 'maior')).toBe('D♭');
+    expect(spelled('Ab', 'menor')).toBe('G♯');
+    expect(spelled('Ab', 'blues')).toBe('G♯');
+    expect(spelled('Eb', 'frigio')).toBe('D♯');
     expect(spelled('A', 'frigio')).toBe('A');
   });
-  it('as páginas que já existiam não mudam de nome', () => {
+  it('no empate fica a grafia de ROOTS', () => {
+    expect(spelled('F#', 'maior')).toBe('F♯'); // 6 ♯ contra 6 ♭
+    expect(spelled('Eb', 'menor')).toBe('E♭');
+    expect(spelled('C#', 'yo')).toBe('C♯'); // 5 ♯ contra 5 ♭
+  });
+  it('maior e menor são escritas como no ciclo das quintas e no montador (preferredTonic)', () => {
     for (const r of ROOTS) {
-      for (const type of ['maior', 'menor', 'pentatonica-menor', 'pentatonica-maior', 'blues'] as const) {
-        expect(scaleTonic(r.note, type)).toEqual(r.note);
+      for (const mode of ['maior', 'menor'] as const) {
+        expect(scaleTonic(r.note, mode), `${r.slug} ${mode}`).toEqual(preferredTonic(toPitchClass(r.note), mode));
       }
     }
+  });
+  it('nas primeiras escalas, só 5 páginas trocam a tônica da URL', () => {
+    const changed = ROOTS.flatMap((r) =>
+      (['pentatonica-menor', 'pentatonica-maior', 'blues', 'maior', 'menor'] as const).flatMap((type) => {
+        const tonic = noteSymbol(scaleTonic(r.note, type));
+        return tonic === noteSymbol(r.note) ? [] : [`${r.slug}/${type}: ${tonic}`];
+      }),
+    );
+    expect(changed).toEqual([
+      'do-sustenido/pentatonica-maior: D♭',
+      'do-sustenido/maior: D♭',
+      'la-bemol/pentatonica-menor: G♯',
+      'la-bemol/blues: G♯',
+      'la-bemol/menor: G♯',
+    ]);
   });
   it('nenhum dobrado acidente nas notas e acordes (12 × 17)', () => {
     for (const r of ROOTS) {
@@ -336,15 +361,17 @@ describe('relativeScale', () => {
     expect(rel('C', 'pentatonica-maior')).toBe('A pentatonica-menor');
     expect(rel('F#', 'menor')).toBe('A maior');
   });
-  it('a tônica relativa usa a grafia canônica de ROOTS (página existente)', () => {
+  it('a tônica relativa usa a grafia da página de destino', () => {
     expect(rel('C#', 'maior')).toBe('B♭ menor');
+    expect(rel('F', 'menor')).toBe('A♭ maior');
     expect(rel('Ab', 'menor')).toBe('B maior');
     expect(rel('Eb', 'menor')).toBe('F♯ maior');
     expect(rel('C#', 'pentatonica-maior')).toBe('B♭ pentatonica-menor');
     for (const r of ROOTS) {
       for (const type of ['maior', 'menor', 'pentatonica-maior', 'pentatonica-menor'] as const) {
-        const t = relativeScale(r.note, type)!.tonic;
-        expect(ROOTS.some((x) => x.note.letter === t.letter && x.note.alt === t.alt)).toBe(true);
+        const t = relativeScale(r.note, type)!;
+        const page = ROOTS.find((x) => toPitchClass(x.note) === toPitchClass(t.tonic))!;
+        expect(t.tonic).toEqual(scaleTonic(page.note, t.type));
       }
     }
   });
@@ -391,6 +418,41 @@ describe('parentScale', () => {
     for (const type of TYPE_IDS) {
       expect([relativeScale(n('A'), type), parentScale(type)].filter(Boolean), type).toHaveLength(1);
     }
+  });
+});
+
+describe('sameSpelling: a escala e a do link escrevem igual as notas em comum', () => {
+  const differs = (other: (r: SpelledNote, type: ScaleTypeId) => { tonic: SpelledNote; type: ScaleTypeId } | null) =>
+    ROOTS.flatMap((r) =>
+      TYPE_IDS.flatMap((type) => {
+        const tonic = scaleTonic(r.note, type);
+        const o = other(r.note, type);
+        if (!o || sameSpelling({ tonic, type }, o)) return [];
+        return [`${noteSymbol(tonic)} ${type} × ${noteSymbol(o.tonic)} ${o.type}`];
+      }),
+    );
+  it('vê a diferença e aceita um recorte', () => {
+    expect(sameSpelling({ tonic: n('Eb'), type: 'menor' }, { tonic: n('F#'), type: 'maior' })).toBe(false);
+    expect(sameSpelling({ tonic: n('E'), type: 'hirajoshi' }, { tonic: n('E'), type: 'menor' })).toBe(true);
+  });
+  it('relativa: só estas exceções, todas ligadas a Fá♯/Sol♭ maior (6 ♯ ou 6 ♭)', () => {
+    expect(differs((r, type) => relativeScale(r, type))).toEqual([
+      'E♭ pentatonica-menor × F♯ pentatonica-maior',
+      'E♭ menor × F♯ maior',
+      'F locrio × F♯ maior',
+      'F♯ pentatonica-maior × E♭ pentatonica-menor',
+      'F♯ maior × E♭ menor',
+      'A♭ dorico × F♯ maior',
+      'B♭ frigio × F♯ maior',
+    ]);
+  });
+  it('escala de origem: só estas exceções', () => {
+    expect(
+      differs((r, type) => {
+        const parent = parentScale(type);
+        return parent && { tonic: scaleTonic(r, parent), type: parent };
+      }),
+    ).toEqual(['C♯ yo × D♭ maior']);
   });
 });
 

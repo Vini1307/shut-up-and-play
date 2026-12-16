@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CircleTool } from '../../../src/components/circle/CircleTool';
 import { circleSearch } from '../../../src/lib/circleParams';
 import { readProgressionState, type ProgressionState } from '../../../src/lib/progressionState';
+import { scaleTitle } from '../../../src/lib/scaleRoutes';
 import { DEFAULT_SETTINGS, $settings } from '../../../src/stores/settings';
 import { ROOTS, keyTonics, notePt, parseNote, toPitchClass } from '../../../src/theory';
 
@@ -207,6 +208,6 @@ describe('CircleTool', () => {
     const root = ROOTS.find((r) => toPitchClass(r.note) === toPitchClass(tonic))!;
     const scale = screen.getByRole('link', { name: /^Ver a escala de / });
     expect(scale.getAttribute('href')).toMatch(new RegExp(`/escalas/${root.slug}/${mode}/$`));
-    expect(scale.textContent).toContain(`${notePt(root.note)} ${mode}`);
+    expect(scale.textContent).toBe(`Ver a escala de ${scaleTitle(root.note, mode)}`);
   });
 });

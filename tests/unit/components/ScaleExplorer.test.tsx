@@ -313,7 +313,18 @@ describe('ScaleExplorer', () => {
     }
   });
 
-  it('"Mais escalas" fecha os grupos novos, diz qual está aberta e troca de tipo mantendo a afinação', () => {
+  it('"Mais escalas" vem fechado nas primeiras escalas e continua como o visitante deixar', () => {
+    const { container, rerender } = render(<ScaleExplorer rootSlug="mi" type="blues" />);
+    expect(container.querySelector('details')!.open).toBe(false);
+    rerender(<ScaleExplorer rootSlug="mi" type="iwato" />);
+    const details = container.querySelector('details')!;
+    expect(details.open).toBe(true);
+    details.open = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Desenho 1' }));
+    expect(details.open).toBe(false);
+  });
+
+  it('"Mais escalas" já vem aberto numa das escalas dele, diz qual é e troca de tipo mantendo a afinação', () => {
     const assign = vi.fn();
     const original = window.location.assign;
     Object.defineProperty(window.location, 'assign', { value: assign, configurable: true });
@@ -321,7 +332,7 @@ describe('ScaleExplorer', () => {
       visit('?afinacao=drop-d');
       const { container } = render(<ScaleExplorer rootSlug="mi" type="frigio-dominante" />);
       const details = container.querySelector('details')!;
-      expect(details.open).toBe(false);
+      expect(details.open).toBe(true);
       expect(details.querySelector('summary')!.textContent).toBe('Mais escalas (atual: Frígio dominante)');
       const first = screen.getByRole('group', { name: 'Tipo de escala' });
       expect([...first.querySelectorAll('button')].map((b) => b.textContent)).toEqual([

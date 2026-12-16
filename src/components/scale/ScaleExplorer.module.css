@@ -55,7 +55,7 @@
   }
 }
 
-/* "Mais escalas": fechado, para o braço não descer na tela de quem está começando */
+/* "Mais escalas": fechado nas primeiras escalas, para o braço não descer na tela de quem começa */
 .moreSummary {
   width: fit-content;
   max-width: 100%;

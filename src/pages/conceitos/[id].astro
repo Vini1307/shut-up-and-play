@@ -195,8 +195,9 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     border-bottom: 1px solid var(--border);
     text-align: center;
   }
-  /* link sozinho na célula: área de toque inteira */
-  .body :global(td > a) {
+  /* link na célula ou no item da lista: área de toque inteira */
+  .body :global(td > a),
+  .body :global(li > a) {
     display: inline-block;
     min-height: var(--tap);
     line-height: var(--tap);

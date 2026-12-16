@@ -5,6 +5,7 @@ import {
   resolveTuningParam,
   sameSoundTitle,
   scaleFromSlugs,
+  scaleName,
   scalePath,
   scaleStaticPaths,
   scaleTitle,
@@ -100,16 +101,22 @@ describe('scaleTitle', () => {
     expect(scaleTitle(note('la'), 'menor-harmonica')).toBe('Lá menor harmônica');
     expect(scaleTitle(note('mi'), 'in-sen')).toBe('Mi in-sen');
   });
-  it('escreve a tônica sem dobrado acidente; o slug continua o de ROOTS', () => {
+  it('escreve a tônica com menos acidentes; o slug continua o de ROOTS', () => {
+    expect(scaleTitle(note('do-sustenido'), 'maior')).toBe('Ré♭ maior');
+    expect(scaleTitle(note('la-bemol'), 'menor')).toBe('Sol♯ menor natural');
     expect(scaleTitle(note('la-bemol'), 'frigio')).toBe('Sol♯ frígio');
     expect(scaleTitle(note('do-sustenido'), 'lidio')).toBe('Ré♭ lídio');
     const s = scaleFromSlugs('la-bemol', 'frigio')!;
     expect(noteSymbol(s.tonic)).toBe('G♯');
     expect(s.rootSlug).toBe('la-bemol');
   });
+  it('scaleName: a tônica como foi dada, para comparar na mesma grafia da página', () => {
+    expect(scaleName(note('la-bemol'), 'menor')).toBe('Lá♭ menor natural');
+  });
   it('sameSoundTitle: o nome pela tônica da URL, só quando a grafia muda', () => {
     expect(sameSoundTitle(note('la-bemol'), 'frigio')).toBe('Lá♭ frígio');
     expect(sameSoundTitle(note('do-sustenido'), 'lidio')).toBe('Dó♯ lídio');
+    expect(sameSoundTitle(note('do-sustenido'), 'maior')).toBe('Dó♯ maior');
     expect(sameSoundTitle(note('mi'), 'frigio')).toBeNull();
   });
 });
