@@ -9,3 +9,4 @@ export * from './transpose';
 export * from './easy';
 export * from './scales';
 export * from './intervals';
+export * from './circle';

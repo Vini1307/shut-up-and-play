@@ -1,0 +1,165 @@
+/*
+ * Ciclo das quintas. Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre
+ * --primary. Acorde do tom nunca é só cor: o grau vem escrito sob o nome.
+ * No SVG as medidas são do viewBox (256 de lado): 12px aqui são 12 px no ciclo de 256 px.
+ */
+.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+@media (min-width: 64rem) {
+  .tool {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-7);
+  }
+}
+
+/* ---------- ciclo ---------- */
+.circle {
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-weight: 800;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.circle text {
+  text-anchor: middle;
+}
+
+/* o ciclo e os rótulos giram juntos, em sentidos opostos: mesma duração e mesma curva
+   (com movimento reduzido, global.css zera a duração) */
+.turn {
+  transform-origin: 0 0;
+}
+.turn[data-animate='true'] {
+  transition: transform calc(var(--dur) * 2) var(--ease-out);
+}
+
+.sector {
+  cursor: pointer;
+  fill: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+}
+.sector[data-chord='true'] {
+  fill: var(--text);
+}
+.sector[aria-checked='true'] {
+  fill: var(--on-primary);
+}
+
+.shape {
+  fill: var(--bg);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.sector[data-chord='true'] .shape {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.sector[aria-checked='true'] .shape {
+  fill: var(--primary);
+  stroke: var(--primary);
+}
+@media (hover: hover) {
+  .sector[aria-checked='false']:hover .shape {
+    stroke: var(--text);
+  }
+}
+
+/* foco: traço grosso por dentro do setor, para o vizinho não cobrir */
+.sector:focus-visible {
+  outline: none;
+}
+.focus {
+  fill: none;
+  stroke: none;
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+.sector:focus-visible .focus {
+  stroke: currentcolor;
+  color: var(--text);
+}
+.sector[aria-checked='true']:focus-visible .focus {
+  color: var(--on-primary);
+}
+
+.name {
+  font-size: 18px;
+}
+.degree {
+  font-size: 13px;
+}
+[data-ring='menor'] .name {
+  font-size: 13px;
+}
+[data-ring='menor'] .degree {
+  font-size: 12px;
+}
+.center {
+  font-size: 34px;
+  fill: var(--text);
+}
+
+/* ---------- painel ---------- */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-5);
+}
+.keyName {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-3);
+  line-height: 1.1;
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+}
+.title {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.button {
+  composes: pickButton from '../scale/ScaleExplorer.module.css';
+}
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--text);
+  }
+}
+
+.progressions {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.why {
+  color: var(--muted);
+}
