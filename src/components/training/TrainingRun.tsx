@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { playNotes, preloadAudio } from '../../audio/engine';
 import { createMetronomeEngine, type MetronomeEngine } from '../../audio/metronome/engine';
 import { parseParams, type MetronomeParams } from '../../audio/metronome/params';
+import { hasBpmPoint } from '../../lib/diary';
 import { toolPath } from '../../lib/trail';
+import { localDay } from '../../lib/trailProgress';
 import {
   blockDrill,
   blockElapsed,
@@ -20,6 +22,7 @@ import {
 } from '../../lib/training';
 import { url } from '../../lib/url';
 import { keepScreenOn } from '../../lib/wakeLock';
+import { $diary, saveBpmPoint } from '../../stores/diary';
 import { $training, saveBpm, saveSession } from '../../stores/training';
 import { Quiz } from '../trail/Quiz';
 import { blockGoal, blockQuiz, blockTitle, clock } from './blockText';
@@ -39,6 +42,8 @@ export interface TrainingRunProps {
 
 const TICK_MS = 250;
 const SAVE_MS = 5000;
+/** Tempo seguido com o metrônomo tocando no mesmo BPM para o diário guardar esse BPM. */
+const DIARY_BPM_MS = 30_000;
 /** Dois toques curtos: Mi e Lá, acima da região dos exercícios. */
 const CHIME = [76, 81];
 const CHIME_GAP_MS = 350;
@@ -61,6 +66,8 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
   const metronomeRef = useRef(false);
   /** O metrônomo estava ligado ao pausar. */
   const resumeRef = useRef(false);
+  /** O metrônomo está de fato tocando neste BPM, deste exercício, desde `since` (relógio de parede). */
+  const playingRef = useRef<{ drillId: string; bpm: number; since: number } | null>(null);
   const runRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLButtonElement>(null);
   const goalRef = useRef<HTMLHeadingElement>(null);
@@ -84,6 +91,7 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
 
   function stopMetronome() {
     metronomeRef.current = false;
+    playingRef.current = null;
     engineRef.current?.stop();
     setMetronomeOn(false);
   }
@@ -95,6 +103,8 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
     setMetronomeOn(true);
     engineRef.current ??= createMetronomeEngine();
     const result = await engineRef.current.start(p);
+    // só depois de soar: o BPM do diário nunca vem de um metrônomo que não ligou
+    if (result.ok && metronomeRef.current && drill) playingRef.current = { drillId: drill.id, bpm: p.bpm, since: Date.now() };
     if (result.ok || !metronomeRef.current) return;
     stopMetronome();
     setSoundError(METRONOME_FAILED);
@@ -110,7 +120,17 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
 
   useEffect(() => {
     if (metronomeRef.current && params) engineRef.current?.update(params);
+    // BPM novo: a conta recomeça
+    if (playingRef.current && params) playingRef.current = { ...playingRef.current, bpm: params.bpm, since: Date.now() };
   }, [bpm]);
+
+  /** 30 s seguidos tocando o mesmo BPM: o ponto do dia. Falha de gravação não interrompe o treino. */
+  function recordPlayed(at: number) {
+    const playing = playingRef.current;
+    if (!playing || at - playing.since < DIARY_BPM_MS) return;
+    const point = { date: localDay(new Date(at)), drillId: playing.drillId, bpm: playing.bpm };
+    if (!hasBpmPoint($diary.get(), point)) saveBpmPoint(point);
+  }
 
   async function chime() {
     const result = await playNotes(CHIME, 'sequence', { gapMs: CHIME_GAP_MS });
@@ -145,6 +165,8 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
   }
   const beatRef = useRef(beat);
   beatRef.current = beat;
+  const recordPlayedRef = useRef(recordPlayed);
+  recordPlayedRef.current = recordPlayed;
 
   // com o timer andando: relógio, gravação a cada 5 s e tela acesa; parou (aqui ou em outra aba), tudo para
   useEffect(() => {
@@ -154,6 +176,7 @@ export function TrainingRun({ levels, session, onTap, canResume, onFinish }: Tra
     const id = setInterval(() => {
       const at = Date.now();
       beatRef.current(at);
+      recordPlayedRef.current(at);
       setNow(at);
       if (at - savedAt < SAVE_MS) return;
       savedAt = at;

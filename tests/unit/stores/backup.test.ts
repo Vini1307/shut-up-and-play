@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBackup } from '../../../src/lib/backup';
 import { $progress, type Progress } from '../../../src/stores/progress';
 import { $settings, $theme, DEFAULT_SETTINGS, type ThemeId } from '../../../src/stores/settings';
+import { $diary } from '../../../src/stores/diary';
 import { $training } from '../../../src/stores/training';
 import { watchStorage } from '../fixtures/storage';
 import { currentBackup, restoreBackup } from '../../../src/stores/backup';
@@ -17,6 +18,8 @@ const file = createBackup(
   },
   new Date(),
 );
+const myDiary = { bpm: [{ date: '2026-12-01', drillId: 'a', bpm: 60 }], notes: { '2026-12-01': 'minha' } };
+const fileDiary = { bpm: [{ date: '2026-12-02', drillId: 'x', bpm: 90 }], notes: {} };
 const saved = () => Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)]));
 
 beforeEach(() => {
@@ -24,6 +27,7 @@ beforeEach(() => {
   $settings.set({ ...DEFAULT_SETTINGS });
   $training.set({ session: null, history: [], bpm: {} });
   $progress.set(mine);
+  $diary.set(myDiary);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -32,15 +36,16 @@ afterEach(() => {
 });
 
 describe('restoreBackup', () => {
-  it('grava as 4 chaves e atualiza os stores', () => {
+  it('grava as 4 chaves, deixa o diário como estava e atualiza os stores', () => {
     expect(restoreBackup(file)).toBe(true);
     expect(saved()).toEqual({
+      'sup:diary:v1': JSON.stringify(myDiary),
       'sup:theme': 'seafoam',
       'sup:settings:v1': JSON.stringify(file.settings),
       'sup:progress:v1': JSON.stringify(file.progress),
       'sup:training:v1': JSON.stringify(file.training),
     });
-    expect(currentBackup(new Date(file.exportedAt))).toEqual(file);
+    expect(currentBackup(new Date(file.exportedAt))).toEqual({ ...file, diary: myDiary });
   });
 
   it.each([1, 2, 3, 4])('armazenamento cheio na %sª gravação: tudo volta ao que era', (failAt) => {
@@ -58,5 +63,37 @@ describe('restoreBackup', () => {
     vi.stubGlobal('localStorage', undefined);
     expect(restoreBackup(file)).toBe(false);
     expect($progress.get()).toBe(mine);
+  });
+});
+
+describe('diário na restauração', () => {
+  it('currentBackup leva o diário do navegador', () => {
+    expect(currentBackup(new Date()).diary).toEqual(myDiary);
+  });
+
+  it('arquivo sem diário: o diário daqui fica, na memória e no armazenamento', () => {
+    localStorage.setItem('sup:diary:v1', JSON.stringify(myDiary));
+    expect(restoreBackup(file)).toBe(true);
+    expect($diary.get()).toEqual(myDiary);
+    expect(JSON.parse(localStorage.getItem('sup:diary:v1')!)).toEqual(myDiary);
+  });
+
+  it('arquivo com diário: troca tudo junto, e volta igual', () => {
+    const withDiary = { ...file, diary: fileDiary };
+    expect(restoreBackup(withDiary)).toBe(true);
+    expect($diary.get()).toEqual(fileDiary);
+    expect(Object.keys(saved())).toContain('sup:diary:v1');
+    expect(currentBackup(new Date(file.exportedAt))).toEqual(withDiary);
+  });
+
+  it.each([1, 2, 3, 4, 5])('armazenamento cheio na %sª gravação: o diário também volta ao que era', (failAt) => {
+    localStorage.removeItem('sup:theme');
+    localStorage.setItem('sup:diary:v1', JSON.stringify(myDiary));
+    const before = saved();
+    watchStorage((nth) => nth === failAt);
+    expect(restoreBackup({ ...file, diary: fileDiary })).toBe(false);
+    vi.unstubAllGlobals();
+    expect(saved()).toEqual(before);
+    expect($diary.get()).toBe(myDiary);
   });
 });

@@ -4,7 +4,9 @@ import { playNotes, preloadAudio } from '../../../src/audio/engine';
 import { TrainingTool } from '../../../src/components/training/TrainingTool';
 import { keepScreenOn } from '../../../src/lib/wakeLock';
 import { $progress, type Progress } from '../../../src/stores/progress';
+import { $diary } from '../../../src/stores/diary';
 import { $training, DEFAULT_TRAINING } from '../../../src/stores/training';
+import { watchStorage } from '../fixtures/storage';
 import { progressUpTo, trainingLevels } from '../fixtures/trainingLevels';
 
 const engine = vi.hoisted(() => ({
@@ -36,6 +38,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 11, 16, 12) });
   $progress.set(EMPTY);
   $training.set(DEFAULT_TRAINING);
+  $diary.set({ bpm: [], notes: {} });
   localStorage.clear();
   engine.start.mockReset().mockResolvedValue({ ok: true });
   engine.update.mockClear();
@@ -654,5 +657,142 @@ describe('encerrar', () => {
     await click('Encerrar treino');
     expect(screen.getByRole('heading', { name: 'Treino feito' })).toBeTruthy();
     expect($training.get().history[0]).toMatchObject({ minutes: 5, blocks: ['fechamento'] });
+  });
+});
+
+describe('diário: BPM tocado', () => {
+  const DRILL = 'n0-aquecimento-cromatico';
+  const points = () => $diary.get().bpm;
+  const diaryWrites = (set: ReturnType<typeof watchStorage>) => set.mock.calls.filter(([k]) => k === 'sup:diary:v1');
+
+  it('30 s com o metrônomo tocando registram o BPM do dia; 29 s não', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(29);
+    expect(points()).toEqual([]);
+    await wait(1);
+    expect(points()).toEqual([{ date: '2026-12-16', drillId: DRILL, bpm: 54 }]);
+    expect(JSON.parse(localStorage.getItem('sup:diary:v1')!).bpm).toEqual(points());
+  });
+
+  it('sem metrônomo, ou com ele desligado, nada é registrado', async () => {
+    mount();
+    await start();
+    await wait(90);
+    await click('Ligar metrônomo');
+    await wait(20);
+    await click('Desligar metrônomo');
+    await wait(60);
+    expect(points()).toEqual([]);
+  });
+
+  it('metrônomo que não ligou não conta', async () => {
+    engine.start.mockResolvedValue({ ok: false });
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(60);
+    expect(points()).toEqual([]);
+  });
+
+  it('mudar o BPM zera a conta, e o ponto é o BPM novo', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(25);
+    await click('3 limpas: +4');
+    await wait(25);
+    expect(points()).toEqual([]);
+    await wait(5);
+    expect(points()).toEqual([{ date: '2026-12-16', drillId: DRILL, bpm: 58 }]);
+  });
+
+  it('pausar zera a conta; continuar religa o metrônomo e conta de novo', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(25);
+    await click('Pausar');
+    await wait(120);
+    await click('Continuar');
+    await wait(25);
+    expect(points()).toEqual([]);
+    await wait(5);
+    expect(points()).toHaveLength(1);
+  });
+
+  it('desligar e ligar o metrônomo zera a conta', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(25);
+    await click('Desligar metrônomo');
+    await click('Ligar metrônomo');
+    await wait(25);
+    expect(points()).toEqual([]);
+  });
+
+  it('trocar de bloco zera a conta', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(25);
+    await click('Próximo bloco');
+    await click('Ligar metrônomo');
+    await wait(25);
+    expect(points()).toEqual([]);
+    await wait(5);
+    expect(points().map((p) => p.drillId)).not.toContain(DRILL);
+    expect(points()).toHaveLength(1);
+  });
+
+  it('o relógio manda, não a contagem de ticks: aba em segundo plano atrasa o intervalo', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    // um único salto de 40 s: o setInterval "perdeu" dezenas de ticks
+    await act(async () => {
+      vi.setSystemTime(Date.now() + 40_000);
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(points()).toHaveLength(1);
+  });
+
+  it('depois dos 30 s não regrava a cada tick, e um BPM novo troca o ponto do dia', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(31);
+    const set = watchStorage();
+    await wait(60);
+    expect(diaryWrites(set)).toHaveLength(0);
+    expect(points()).toHaveLength(1);
+    await click('3 limpas: +4');
+    await wait(31);
+    expect(points()).toEqual([{ date: '2026-12-16', drillId: DRILL, bpm: 58 }]);
+    expect(diaryWrites(set)).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('a data é a do momento do registro', async () => {
+    vi.setSystemTime(new Date(2026, 11, 16, 23, 59, 50));
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    await wait(40);
+    expect(points()[0]!.date).toBe('2026-12-17');
+  });
+
+  it('armazenamento cheio: o treino segue e o diário fica na memória', async () => {
+    mount();
+    await start();
+    await click('Ligar metrônomo');
+    watchStorage((n) => n > 0);
+    await wait(40);
+    expect(points()).toHaveLength(1);
+    expect(time()).toBe('2:20');
+    expect(button('Desligar metrônomo')).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 });

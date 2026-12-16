@@ -9,6 +9,7 @@ import {
   type BackupSummary,
 } from '../../lib/backup';
 import { currentBackup, restoreBackup } from '../../stores/backup';
+import { $diary } from '../../stores/diary';
 import { $progress } from '../../stores/progress';
 import { $training } from '../../stores/training';
 import { applyTheme, updateSettings } from '../settings/actions';
@@ -41,6 +42,13 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 function describe({ criteria, quizRounds, trainingDays }: BackupSummary): string {
   const quiz = count(quizRounds, 'rodada de quiz', 'rodadas de quiz');
   return `${count(criteria, 'critério marcado', 'critérios marcados')}, ${quiz} e ${count(trainingDays, 'dia de treino', 'dias de treino')}`;
+}
+
+const plural = (n: number, one: string, many: string, none: string) =>
+  n === 0 ? none : n === 1 ? `1 ${one}` : `${n} ${many}`;
+
+function describeDiary({ bpmDays, notes }: { bpmDays: number; notes: number }): string {
+  return `${plural(bpmDays, 'dia com BPM', 'dias com BPM', 'nenhum dia com BPM')} e ${plural(notes, 'nota', 'notas', 'nenhuma nota')}`;
 }
 
 function download() {
@@ -140,6 +148,7 @@ export function ProgressBackup() {
 function Preview({ backup, onReplace, onCancel }: { backup: Backup; onReplace: () => void; onCancel: () => void }) {
   const progress = useStore($progress);
   const training = useStore($training);
+  const diary = useStore($diary);
   const box = useRef<HTMLDivElement>(null);
   const title = useId();
 
@@ -154,6 +163,14 @@ function Preview({ backup, onReplace, onCancel }: { backup: Backup; onReplace: (
       {backup.exportedAt && <p>Arquivo salvo em {new Date(backup.exportedAt).toLocaleDateString('pt-BR')}.</p>}
       <p className={styles.counts}>O arquivo tem {describe(backupSummary(backup))}.</p>
       <p className={styles.counts}>Aqui você tem {describe(backupSummary({ progress, training }))}.</p>
+      {backup.diary ? (
+        <p className={styles.counts}>Diário do arquivo: {describeDiary(backupSummary(backup).diary!)}.</p>
+      ) : (
+        <p>Este arquivo não tem diário: o seu diário daqui fica como está.</p>
+      )}
+      {(backup.diary || diary.bpm.length > 0 || Object.keys(diary.notes).length > 0) && (
+        <p className={styles.counts}>Diário daqui: {describeDiary(backupSummary({ progress, training, diary }).diary!)}.</p>
+      )}
       <p>
         O arquivo entra no lugar de tudo o que há aqui, junto com o tema e os ajustes.
         {training.session && ' O treino em andamento também se perde.'}

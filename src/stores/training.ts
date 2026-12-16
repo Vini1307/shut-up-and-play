@@ -14,6 +14,7 @@ import {
   type Session,
   type TrainingLevel,
 } from '../lib/training';
+import { isDay } from '../lib/diary';
 import { isRecord, readJSON, syncStore, writeJSON } from './persist';
 
 export const TRAINING_KEY = 'sup:training:v1';
@@ -33,13 +34,6 @@ const isOptionalString = (v: unknown): v is string | undefined => v === undefine
 const isKind = (v: unknown): v is BlockKind => (BLOCK_KINDS as readonly unknown[]).includes(v);
 const isKinds = (v: unknown): v is BlockKind[] => Array.isArray(v) && v.every(isKind);
 const isBpm = (v: unknown): v is number => isAmount(v) && v >= MIN_BPM && v <= MAX_BPM;
-
-/** `YYYY-MM-DD` de um dia que existe. */
-function isDay(v: unknown): v is string {
-  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
-  const d = new Date(`${v}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
-}
 
 function parseBlock(v: unknown): Block | null {
   if (!isRecord(v)) return null;

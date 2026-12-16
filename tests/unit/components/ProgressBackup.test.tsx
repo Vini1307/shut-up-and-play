@@ -6,6 +6,7 @@ import { backupFileName, createBackup, type Backup } from '../../../src/lib/back
 import { newSession } from '../../../src/lib/training';
 import { url } from '../../../src/lib/url';
 import { currentBackup } from '../../../src/stores/backup';
+import { $diary } from '../../../src/stores/diary';
 import { $progress, type Progress } from '../../../src/stores/progress';
 import { $settings, $theme, DEFAULT_SETTINGS } from '../../../src/stores/settings';
 import { $training, type Training } from '../../../src/stores/training';
@@ -63,6 +64,7 @@ beforeEach(() => {
   $settings.set({ ...DEFAULT_SETTINGS });
   $training.set(myTraining);
   $progress.set(mine);
+  $diary.set({ bpm: [], notes: {} });
   render(<ProgressBackup />);
   before = everything();
 });
@@ -112,6 +114,38 @@ describe('restaurar', () => {
     expect(everything()).toBe(before);
   });
 
+  it('arquivo sem diário: avisa que o diário daqui fica, e a troca não o apaga', async () => {
+    const mineDiary = { bpm: [{ date: '2026-12-01', drillId: 'a', bpm: 60 }], notes: { '2026-12-01': 'minha' } };
+    act(() => $diary.set(mineDiary));
+    const box = await preview();
+    expect(within(box).getByText('Este arquivo não tem diário: o seu diário daqui fica como está.')).toBeTruthy();
+    expect(within(box).getByText('Aqui você tem 1 critério marcado, 1 rodada de quiz e 1 dia de treino.')).toBeTruthy();
+    expect(box.textContent).toContain('Diário daqui: 1 dia com BPM e 1 nota.');
+    fireEvent.click(button('Substituir pelo arquivo'));
+    expect($diary.get()).toEqual(mineDiary);
+  });
+
+  it('arquivo com diário: o resumo cita dias com BPM e notas, e a troca leva o diário', async () => {
+    const diary = {
+      bpm: [
+        { date: '2026-12-02', drillId: 'a', bpm: 60 },
+        { date: '2026-12-02', drillId: 'b', bpm: 70 },
+        { date: '2026-12-03', drillId: 'a', bpm: 64 },
+      ],
+      notes: { '2026-12-02': 'a', '2026-12-03': 'b' },
+    };
+    const box = await preview(JSON.stringify({ ...backup, diary }));
+    expect(box.textContent).toContain('Diário do arquivo: 2 dias com BPM e 2 notas.');
+    expect(box.textContent).not.toContain('não tem diário');
+    fireEvent.click(button('Substituir pelo arquivo'));
+    expect($diary.get()).toEqual(diary);
+  });
+
+  it('diário do arquivo sem BPM nem notas: diz que está vazio', async () => {
+    const box = await preview(JSON.stringify({ ...backup, diary: { bpm: [], notes: {} } }));
+    expect(box.textContent).toContain('Diário do arquivo: nenhum dia com BPM e nenhuma nota.');
+  });
+
   it('"Cancelar" fecha, devolve o foco e não muda nada', async () => {
     await preview();
     fireEvent.click(button('Cancelar'));
@@ -126,7 +160,7 @@ describe('restaurar', () => {
     const done = screen.getByRole('status');
     expect(done.textContent).toContain('Progresso restaurado');
     expect(document.activeElement).toBe(done);
-    expect(currentBackup(new Date(backup.exportedAt))).toEqual(backup);
+    expect(currentBackup(new Date(backup.exportedAt))).toEqual({ ...backup, diary: { bpm: [], notes: {} } });
     expect(JSON.parse(localStorage.getItem('sup:progress:v1')!)).toEqual(backup.progress);
     expect(html.getAttribute('data-theme')).toBe('seafoam');
     expect(html.getAttribute('data-lefty')).toBe('true');

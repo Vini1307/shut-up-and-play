@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backupFileName, backupSummary, createBackup, readBackup, type Backup } from '../../../src/lib/backup';
+import type { Diary } from '../../../src/lib/diary';
 import { continueTarget } from '../../../src/lib/homePanel';
 import { LEVEL_NAMES } from '../../../src/lib/trail';
 import { TRACK_IDS } from '../../../src/lib/trailProgress';
@@ -148,6 +149,76 @@ describe('abrir', () => {
       expect(continueTarget(p)).toBeNull();
     },
   );
+});
+
+const diary: Diary = {
+  bpm: [
+    { date: '2026-12-14', drillId: 'cromatico', bpm: 60 },
+    { date: '2026-12-15', drillId: 'cromatico', bpm: 64 },
+    { date: '2026-12-15', drillId: 'outro', bpm: 80 },
+  ],
+  notes: { '2026-12-15': 'Pestana ainda chia' },
+};
+
+describe('diário no arquivo', () => {
+  it('sem diário, o arquivo não tem a chave (versão segue 1)', () => {
+    const made = createBackup(state, NOW);
+    expect('diary' in made).toBe(false);
+    expect(made.version).toBe(1);
+    expect('diary' in opened(file())).toBe(false);
+  });
+
+  it('com diário, ida e volta idêntica', () => {
+    const made = createBackup({ ...state, diary }, NOW);
+    expect(made.diary).toEqual(diary);
+    expect(opened(JSON.stringify(made))).toEqual(made);
+  });
+
+  it('diário vazio de verdade volta como vazio, não como ausente', () => {
+    const made = createBackup({ ...state, diary: { bpm: [], notes: {} } }, NOW);
+    expect(opened(JSON.stringify(made)).diary).toEqual({ bpm: [], notes: {} });
+  });
+
+  it.each([3, 'x', [], null, true])('diary de tipo errado (%j) cai fora, o resto abre', (bad) => {
+    const back = opened(file({ diary: bad }));
+    expect('diary' in back).toBe(false);
+    expect(back.progress).toEqual(progress);
+  });
+
+  it('campo ruim dentro do diário cai fora, o resto fica; limites valem', () => {
+    const back = opened(
+      file({
+        diary: {
+          bpm: [...diary.bpm, { date: 'x', drillId: 'a', bpm: 60 }, { date: '2026-12-16', drillId: 'a', bpm: 5000 }],
+          notes: { '2026-12-15': 'x'.repeat(900), ontem: 'y' },
+        },
+      }),
+    );
+    expect(back.diary!.bpm).toEqual(diary.bpm);
+    expect(back.diary!.notes).toEqual({ '2026-12-15': 'x'.repeat(500) });
+  });
+
+  it('__proto__ no arquivo não faz dano', () => {
+    const back = opened(
+      `{"app":"shut-up-and-play","version":1,"settings":{},"progress":{"criteria":{},"quizzes":{}},"training":{"history":[],"bpm":{}},"diary":{"__proto__":{"x":1},"bpm":[],"notes":{"__proto__":"y"}}}`,
+    );
+    expect(back.diary).toEqual({ bpm: [], notes: {} });
+    expect(({} as Record<string, unknown>)['x']).toBeUndefined();
+  });
+
+  it('arquivo mais novo continua recusado, com diário ou sem', () => {
+    expect(readBackup(file({ version: 2, diary }))).toEqual({ ok: false, reason: 'newer' });
+  });
+
+  it('o resumo conta os dias com BPM e as notas, só quando há diário', () => {
+    expect(backupSummary({ progress, training, diary })).toEqual({
+      criteria: 2,
+      quizRounds: 3,
+      trainingDays: 2,
+      diary: { bpmDays: 2, notes: 1 },
+    });
+    expect('diary' in backupSummary({ progress, training })).toBe(false);
+  });
 });
 
 describe('resumo', () => {
