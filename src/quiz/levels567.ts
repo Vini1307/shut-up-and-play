@@ -5,11 +5,11 @@ import {
   degreeToChord,
   diatonicChords,
   formatDegree,
-  getQuality,
   getScaleType,
   intervalNote,
   keyAccidentalCount,
   notePt,
+  noteSymbol,
   parseNote,
   preferredTonic,
   scaleNotes,
@@ -23,7 +23,7 @@ import {
 } from '../theory';
 import type { EarOptions } from '../lib/earTraining';
 import { earChordQuestion, earIntervalQuestion } from './ear';
-import { type Chord, chordIn, noteOption, sequenceOf, symbolOf, symbolOption } from './levels34';
+import { type Chord, chordIn, noteOption, sequenceOf, symbolOf, symbolOption } from './harmony';
 import { pick, randInt, shuffle } from './rng';
 import { joinE, natural, pcOf, ptWithLetter, semitonsWord, type Rng } from './shared';
 import type { QuizAudio, QuizOption, QuizQuestion } from './types';
@@ -87,7 +87,7 @@ export function tetradNotesQuestion(root: SpelledNote, quality: Tetrad, rng: Rng
   const option = (q: Tetrad): QuizOption => ({ value: notes(q).map(tonalName).join(' '), label: namesPt(notes(q)) });
   return {
     id: `n5t-notas-${tonalName(root)}-${quality}`,
-    prompt: `Quais são as notas de ${chordSymbol(root, quality)}?`,
+    prompt: `Quais são as notas de ${chordSymbol(root, quality)}${quality === '7m' ? ` (${noteSymbol(root)}maj7)` : ''}?`,
     options: shuffle(rng, TETRADS).map(option),
     answer: option(quality).value,
     explanation: `${chordSymbol(root, quality)} é ${TETRAD_FORMULA[quality]}: ${namesPt(notes(quality))}.`,
@@ -95,7 +95,6 @@ export function tetradNotesQuestion(root: SpelledNote, quality: Tetrad, rng: Rng
 }
 
 const TETRAD_TONICS = notesOf(['C', 'G', 'D', 'A', 'E', 'F', 'Bb', 'Eb', 'Ab']);
-const ROMAN_LOWER = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii'];
 const DEGREE_PHRASE: Record<Tetrad, string> = {
   '7m': 'maior com 7ª maior',
   '7': 'maior com 7ª menor, o dominante',
@@ -107,7 +106,7 @@ export function tetradDegreeQuestion(tonic: SpelledNote, step: Step, rng: Rng): 
   const field = diatonicChords(tonic, 'maior', 'tetrades');
   const chord = field[step - 1]!;
   const quality = chord.quality as Tetrad;
-  const label = `${ROMAN_LOWER[step - 1]} (${getQuality(quality).symbol.replace('(♭5)', '♭5')})`;
+  const label = formatDegree(chord.token);
   const others = shuffle(
     rng,
     field.filter((c) => c.step !== step),
@@ -121,7 +120,7 @@ export function tetradDegreeQuestion(tonic: SpelledNote, step: Step, rng: Rng): 
     prompt: `No campo harmônico de ${notePt(tonic)} maior em tétrades, qual acorde é o ${label}?`,
     options: shuffle(rng, [{ root: chord.root, quality }, swapped, sameKind, another].map(symbolOf)).map(symbolOption),
     answer: chordSymbol(chord.root, quality),
-    explanation: `A ${step}ª nota de ${notePt(tonic)} maior é ${notePt(chord.root)}. O ${ROMAN_LOWER[step - 1]} é ${DEGREE_PHRASE[quality]}: ${chordSymbol(chord.root, quality)}.`,
+    explanation: `A ${step}ª nota de ${notePt(tonic)} maior é ${notePt(chord.root)}. O ${label} é ${DEGREE_PHRASE[quality]}: ${chordSymbol(chord.root, quality)}.`,
   };
 }
 
@@ -146,10 +145,10 @@ export function cagedQuestion(shape: Shape, fret: number, rng: Rng): QuizQuestio
   ).slice(0, 3);
   return {
     id: `n5t-caged-${shape}-${fret}`,
-    prompt: `Você toca um acorde maior na casa ${fret} e ele soa como ${ptWithLetter(target)}. Qual forma do CAGED você usou?`,
+    prompt: `Com a pestana na casa ${fret}, qual forma do CAGED toca ${ptWithLetter(target)}?`,
     options: shuffle(rng, [shape, ...others]).map((s) => ({ value: s, label: label(s) })),
     answer: shape,
-    explanation: `A forma de ${ptWithLetter(base)} tem a tônica em ${notePt(base)}. Na casa ${fret}, ${notePt(base)} sobe ${semitonsWord(fret)} e vira ${notePt(target)}.`,
+    explanation: `A forma de ${notePt(base)} é o desenho do acorde de ${notePt(base)} aberto. Com a pestana na casa ${fret}, tudo sobe ${semitonsWord(fret)}: ${notePt(base)} vira ${notePt(target)}.`,
   };
 }
 
@@ -218,9 +217,10 @@ export function phrygianDiffQuestion(tonic: SpelledNote, form: 'grau' | 'nota', 
   const summary = `No frígio de ${name}, o ${notePt(phrygian[2]!)} é a 3ª; no frígio dominante, vira ${notePt(dominant[2]!)}. As outras notas ficam iguais.`;
   if (form === 'grau') {
     return {
-      id: `n6t-frigio-${tonalName(tonic)}-grau`,
+      // sem a tônica no id: no máximo uma por rodada, já que a resposta é sempre a mesma
+      id: 'n6t-frigio-grau',
       prompt: `O frígio e o frígio dominante de ${name} têm uma nota diferente. Em que grau?`,
-      options: ['2', '3', '6', '7'].map((d) => ({ value: d, label: `${d}ª` })),
+      options: shuffle(rng, ['2', '3', '6', '7']).map((d) => ({ value: d, label: `${d}ª` })),
       answer: '3',
       explanation: summary,
     };
@@ -254,12 +254,12 @@ const SCALE_LABELS: Partial<Record<ScaleTypeId, string>> = {
   dorico: 'Dórico',
 };
 const SCALE_HINTS: Partial<Record<ScaleTypeId, string>> = {
-  menor: 'A 7ª nota fica 1 tom abaixo da tônica de cima.',
+  menor: 'A 2ª fica 1 tom acima da tônica, e a 7ª, 1 tom abaixo da tônica de cima.',
   'menor-harmonica': 'A 7ª nota fica meio tom abaixo da tônica de cima.',
   frigio: 'A 2ª nota fica meio tom acima da tônica.',
   maior: 'A 3ª é maior e a 7ª fica meio tom abaixo da tônica de cima.',
   mixolidio: 'Como a maior, mas a 7ª fica 1 tom abaixo da tônica de cima.',
-  dorico: 'Como a menor natural, mas a 6ª é maior.',
+  dorico: 'A 3ª é menor; na maior e no mixolídio, ela é maior.',
 };
 
 /** A escala subindo, uma oitava inteira (a tônica volta no fim), a partir do Dó 3. */
@@ -321,6 +321,21 @@ export const MODE_TONICS: Record<Mode, SpelledNote[]> = Object.fromEntries(
 const MAJOR_KEY_BY_PC: SpelledNote[] = Array.from({ length: 12 }, (_, pc) => preferredTonic(pc as PitchClass, 'maior'));
 const majorKey = (pc: number) => MAJOR_KEY_BY_PC[pcOf(pc)]!;
 
+/**
+ * Tônicas sorteadas na nota característica: tira as combinações em que a resposta é a única nota
+ * com acidente (Mi lócrio: só o Si♭), porque o acidente entregaria a resposta.
+ */
+export const CHARACTERISTIC_TONICS: Record<Mode, SpelledNote[]> = Object.fromEntries(
+  MODES.map((mode) => [
+    mode,
+    MODE_TONICS[mode].filter((t) => {
+      const scale = scaleNotes(t, mode);
+      const answer = scale[CHARACTERISTIC_INDEX[mode]]!;
+      return scale.some((x) => !samePc(x, answer) && hasAccidental(x) === hasAccidental(answer));
+    }),
+  ]),
+) as Record<Mode, SpelledNote[]>;
+
 const modeName = (mode: Mode) => getScaleType(mode).name.toLowerCase();
 
 export function characteristicQuestion(mode: Mode, tonic: SpelledNote, rng: Rng): QuizQuestion {
@@ -342,7 +357,10 @@ export function characteristicQuestion(mode: Mode, tonic: SpelledNote, rng: Rng)
       ),
     ),
     answer: tonalName(answer),
-    explanation: `O ${modeName(mode)} de ${notePt(tonic)} é ${namesPt(scale)}. O grau característico é o ${characteristic} (${notePt(answer)}): é ele que o separa da ${reference}.`,
+    explanation: `O ${modeName(mode)} de ${notePt(tonic)} é ${namesPt(scale)}. O grau característico é o ${characteristic} (${notePt(answer)}): ${
+      // o lócrio difere da menor natural em duas notas (♭2 e ♭5): a comparação certa é com a maior
+      mode === 'locrio' ? 'nenhum outro modo da escala maior tem a 5ª diminuta.' : `é ele que o separa da ${reference}.`
+    }`,
   };
 }
 
@@ -350,10 +368,9 @@ export function modeParentQuestion(mode: Mode, tonic: SpelledNote, rng: Rng): Qu
   const scale = scaleNotes(tonic, mode);
   const parent = scale[MODE_PARENT[mode].index]!;
   const parentPc = toPitchClass(parent);
-  const key = majorKey;
   const valid = (n: SpelledNote) => keyAccidentalCount(n, 'maior') <= 4;
   // o erro clássico (a maior da própria tônica) primeiro, depois as tonalidades vizinhas
-  const pool = [tonic, ...[7, 5, 2, 10, 9, 3].map((d) => key(parentPc + d))].filter(valid);
+  const pool = [tonic, ...[7, 5, 2, 10, 9, 3].map((d) => majorKey(parentPc + d))].filter(valid);
   const wrong = wrongOptions(rng, parent, pool.slice(0, 1), pool.slice(1));
   const option = (n: SpelledNote): QuizOption => ({ value: tonalName(n), label: `${notePt(n)} maior` });
   return {
@@ -365,17 +382,31 @@ export function modeParentQuestion(mode: Mode, tonic: SpelledNote, rng: Rng): Qu
   };
 }
 
-const SECONDARY_TONICS = TETRAD_TONICS;
 const SECONDARY_STEPS = [2, 3, 4, 5, 6] as const;
+type SecondaryStep = (typeof SECONDARY_STEPS)[number];
 
-export function secondaryDominantQuestion(tonic: SpelledNote, step: (typeof SECONDARY_STEPS)[number], rng: Rng): QuizQuestion {
+/** A dominante do grau (a resposta) e as outras dominantes: as de outros graus e o V7 do próprio tom. */
+function secondaryChoices(tonic: SpelledNote, step: SecondaryStep) {
   const field = diatonicChords(tonic, 'maior', 'triades');
-  const target = field[step - 1]!;
-  const degree = formatDegree(target.token);
   const dominantOf = (root: SpelledNote) => intervalNote(root, 'quinta-justa');
-  const answer = dominantOf(target.root);
-  // as outras são dominantes também (o tipo não entrega nada): as de outros graus e o V7 do próprio tom
-  const pool = [...SECONDARY_STEPS.filter((s) => s !== step).map((s) => dominantOf(field[s - 1]!.root)), field[4]!.root];
+  return {
+    target: field[step - 1]!,
+    answer: dominantOf(field[step - 1]!.root),
+    pool: [...SECONDARY_STEPS.filter((s) => s !== step).map((s) => dominantOf(field[s - 1]!.root)), field[4]!.root],
+  };
+}
+
+/** Tom e grau sorteados: sem os em que só a resposta tem acidente (V7 do IV em Si♭: só o B♭7). */
+export const SECONDARY_COMBOS: { tonic: SpelledNote; step: SecondaryStep }[] = TETRAD_TONICS.flatMap((tonic) =>
+  SECONDARY_STEPS.flatMap((step) => {
+    const { answer, pool } = secondaryChoices(tonic, step);
+    return pool.some((x) => hasAccidental(x) === hasAccidental(answer)) ? [{ tonic, step }] : [];
+  }),
+);
+
+export function secondaryDominantQuestion(tonic: SpelledNote, step: SecondaryStep, rng: Rng): QuizQuestion {
+  const { target, answer, pool } = secondaryChoices(tonic, step);
+  const degree = formatDegree(target.token);
   const wrong = wrongOptions(rng, answer, [], pool);
   const seventh = (n: SpelledNote): Chord => ({ root: n, quality: '7' });
   return {
@@ -395,7 +426,7 @@ interface Key {
   mode: 'maior' | 'menor';
 }
 const keyOption = (k: Key): QuizOption => ({ value: `${tonalName(k.tonic)}-${k.mode}`, label: `${notePt(k.tonic)} ${k.mode}` });
-/** As 24 tonalidades de até 4 acidentes. */
+/** As tonalidades maiores e menores de até 4 acidentes. */
 const ALL_KEYS: Key[] = Array.from({ length: 12 }, (_, pc) =>
   (['maior', 'menor'] as const).map((mode) => ({ tonic: preferredTonic(pc as PitchClass, mode), mode })),
 )
@@ -434,7 +465,7 @@ export function borrowedChordQuestion(tonic: SpelledNote, token: Borrowed, rng: 
     prompt: `Em ${notePt(tonic)} maior, o ${formatDegree(token)} (${symbol}) é um acorde emprestado. De qual tom ele vem?`,
     options: shuffle(rng, options).map(keyOption),
     answer: keyOption(parallel).value,
-    explanation: `${notePt(tonic)} menor tem ${joinE(extra.map(notePt))}, que ${notePt(tonic)} maior não tem. O ${symbol} é o ${formatDegree(token).replace('♭', '')} de ${notePt(tonic)} menor, emprestado para o maior.`,
+    explanation: `${notePt(tonic)} menor tem ${joinE(extra.map(notePt))}, que ${notePt(tonic)} maior não tem. Em ${notePt(tonic)} menor, o ${symbol} é o ${formatDegree(token).replace('♭', '')}; ${token.startsWith('b') ? `visto de ${notePt(tonic)} maior, vira ${formatDegree(token)}` : `em ${notePt(tonic)} maior, ele é emprestado`}.`,
   };
 }
 
@@ -454,7 +485,12 @@ const cadence = (tonic: SpelledNote): Chord[] => ['IV', 'V', 'I'].map((t) => cho
 
 export function modulationQuestion(from: SpelledNote, semitones: 1 | 2): QuizQuestion {
   const target = (s: 1 | 2) => majorKey(toPitchClass(from) + s);
-  const audioFor = (s: 1 | 2) => sequenceOf([...cadence(from), ...cadence(target(s))]);
+  // o 2º trecho é o 1º transposto: cada nota sobe exatamente `s` semitons
+  const audioFor = (s: 1 | 2): QuizAudio => {
+    const first = sequenceOf(cadence(from));
+    if (first.mode !== 'chords') return first;
+    return { ...first, chords: [...first.chords, ...first.chords.map((c) => c.map((m) => m + s))] };
+  };
   const symbols = (tonic: SpelledNote) => cadence(tonic).map(symbolOf).join(', ');
   const to = target(semitones);
   return {
@@ -496,13 +532,16 @@ export const LEVEL_567_MAKERS: Record<
   'n7-teoria': [
     (rng) => {
       const mode = pick(rng, MODES);
-      return characteristicQuestion(mode, pick(rng, MODE_TONICS[mode]), rng);
+      return characteristicQuestion(mode, pick(rng, CHARACTERISTIC_TONICS[mode]), rng);
     },
     (rng) => {
       const mode = pick(rng, MODES);
       return modeParentQuestion(mode, pick(rng, MODE_TONICS[mode]), rng);
     },
-    (rng) => secondaryDominantQuestion(pick(rng, SECONDARY_TONICS), pick(rng, SECONDARY_STEPS), rng),
+    (rng) => {
+      const { tonic, step } = pick(rng, SECONDARY_COMBOS);
+      return secondaryDominantQuestion(tonic, step, rng);
+    },
     (rng) => borrowedChordQuestion(pick(rng, BORROWED_TONICS), pick(rng, ['bVI', 'iv', 'bVII'] as const), rng),
   ],
   'n7-ouvido': [

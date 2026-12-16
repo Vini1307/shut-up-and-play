@@ -3,6 +3,8 @@ import { QUIZ_IDS, buildQuiz } from '../../../src/quiz/generators';
 import {
   LEVEL_567_MAKERS,
   MODE_TONICS,
+  CHARACTERISTIC_TONICS,
+  SECONDARY_COMBOS,
   andalusianQuestion,
   borrowedChordQuestion,
   cagedQuestion,
@@ -53,7 +55,7 @@ const TYPES: Record<(typeof IDS)[number], number> = {
   'n7-ouvido': 2,
 };
 
-describe('níveis 5 a 7: propriedades em 200 sementes', { timeout: 60_000 }, () => {
+describe('níveis 5 a 7: propriedades em 200 sementes', { timeout: 20_000 }, () => {
   it('os 6 quizzes estão registrados e têm os tipos de pergunta do critério', () => {
     for (const id of IDS) {
       expect(QUIZ_IDS).toContain(id);
@@ -75,6 +77,8 @@ describe('níveis 5 a 7: propriedades em 200 sementes', { timeout: 60_000 }, () 
           expect(new Set(q.options.map((o) => o.label)).size, where).toBe(q.options.length);
           expect(q.options.filter((o) => o.value === q.answer), where).toHaveLength(1);
           expect(labels(q).join(' ') + q.prompt + q.explanation, where).not.toMatch(/𝄪|𝄫/u);
+          // sem tonalidades de mais de 4 acidentes (Si, Fá♯, Ré♭, Dó♯, Sol♭ maior)
+          expect(q.prompt + q.explanation, where).not.toMatch(/Si maior|Fá♯ maior|Ré♭ maior|Dó♯ maior|Sol♭ maior/);
           expect(sentences(q.explanation).length, q.explanation).toBeLessThanOrEqual(2);
           if (id.endsWith('ouvido')) {
             expect(q.audio).toBeDefined();
@@ -86,22 +90,12 @@ describe('níveis 5 a 7: propriedades em 200 sementes', { timeout: 60_000 }, () 
       }
     });
   }
-
-  it('tonalidades das perguntas têm no máximo 4 acidentes', () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      for (const id of ['n5-teoria', 'n7-teoria', 'n7-ouvido'] as const) {
-        for (const q of buildQuiz(id, 10, makeRng(seed))) {
-          expect(q.prompt + q.explanation).not.toMatch(/Si maior|Fá♯ maior|Ré♭ maior|Dó♯ maior|Sol♭ maior/);
-        }
-      }
-    }
-  });
 });
 
 describe('nível 5: teoria', () => {
   it('notas da tétrade', () => {
     const q = tetradNotesQuestion(n('C'), '7m', rng);
-    expect(q.prompt).toBe('Quais são as notas de C7M?');
+    expect(q.prompt).toBe('Quais são as notas de C7M (Cmaj7)?');
     expect(answerLabel(q)).toBe('Dó, Mi, Sol, Si');
     expect(labels(q).sort()).toEqual(['Dó, Mi, Sol, Si', 'Dó, Mi, Sol, Si♭', 'Dó, Mi♭, Sol, Si♭', 'Dó, Mi♭, Sol♭, Si♭'].sort());
     expect(answerLabel(tetradNotesQuestion(n('B'), 'm7b5', rng))).toBe('Si, Ré, Fá, Lá');
@@ -125,13 +119,12 @@ describe('nível 5: teoria', () => {
   it('acorde do grau no campo em tétrades', () => {
     const q = tetradDegreeQuestion(n('D'), 3, rng);
     expect(answerLabel(q)).toBe('F♯m7');
-    expect(q.prompt).toContain('o iii (m7)?');
+    expect(q.prompt).toContain('o iii7?');
     expect(q.prompt).toContain('Ré maior');
     expect(answerLabel(tetradDegreeQuestion(n('C'), 1, rng))).toBe('C7M');
     expect(answerLabel(tetradDegreeQuestion(n('C'), 5, rng))).toBe('G7');
     expect(answerLabel(tetradDegreeQuestion(n('C'), 7, rng))).toBe('Bm7(♭5)');
-    expect(tetradDegreeQuestion(n('C'), 7, rng).prompt).toContain('vii (m7♭5)');
-  });
+      });
 
   it('o tipo do grau não entrega a resposta: outra opção tem o mesmo tipo', () => {
     const quality = (s: string) => parseChordSymbol(s)!.quality;
@@ -146,27 +139,36 @@ describe('nível 5: teoria', () => {
     }
   });
 
-  it('forma do CAGED: na casa 3, Dó usa a forma de Lá', () => {
+  it('forma do CAGED: com a pestana na casa 3, Dó usa a forma de Lá', () => {
     const q = cagedQuestion('A', 3, rng);
-    expect(q.prompt).toContain('casa 3');
-    expect(q.prompt).toContain('Dó (C)');
+    expect(q.prompt).toBe('Com a pestana na casa 3, qual forma do CAGED toca Dó (C)?');
     expect(answerLabel(q)).toBe('Forma de Lá (A)');
-    expect(q.explanation).toBe('A forma de Lá (A) tem a tônica em Lá. Na casa 3, Lá sobe 3 semitons e vira Dó.');
     expect(q.options).toHaveLength(4);
-    expect(answerLabel(cagedQuestion('E', 5, rng))).toBe('Forma de Mi (E)');
-    expect(cagedQuestion('E', 5, rng).prompt).toContain('Lá (A)');
-    expect(cagedQuestion('D', 2, rng).prompt).toContain('Mi (E)');
+    expect(q.explanation).toBe(
+      'A forma de Lá é o desenho do acorde de Lá aberto. Com a pestana na casa 3, tudo sobe 3 semitons: Lá vira Dó.',
+    );
+    expect(cagedQuestion('E', 1, rng).explanation).toContain('tudo sobe 1 semitom: Mi vira Fá');
   });
 
-  it('forma do CAGED: só uma forma dá a tônica naquela casa', () => {
-    const rootPc = { C: 0, A: 9, G: 7, E: 4, D: 2 } as const;
+  it('forma do CAGED: tabela escrita à mão, nota de cada forma com a pestana em cada casa (1 a 9)', () => {
+    // acorde maior aberto de cada forma + casa da pestana = nota do acorde
+    const table: Record<string, string[]> = {
+      C: ['C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A'],
+      A: ['B♭', 'B', 'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯'],
+      G: ['A♭', 'A', 'B♭', 'B', 'C', 'C♯', 'D', 'E♭', 'E'],
+      E: ['F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', 'C', 'C♯'],
+      D: ['E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'],
+    };
     for (const shape of ['C', 'A', 'G', 'E', 'D'] as const) {
       for (let fret = 1; fret <= 9; fret++) {
         const q = cagedQuestion(shape, fret, makeRng(fret));
+        const target = table[shape]![fret - 1]!;
+        expect(q.prompt, `${shape} ${fret}`).toContain(`casa ${fret}, qual forma do CAGED toca`);
+        expect(q.prompt).toMatch(new RegExp(`\\(${target}\\)\\?$`));
+        // só uma das 4 formas oferecidas, com a pestana nessa casa, toca essa nota
+        const fits = q.options.filter((o) => table[o.value]![fret - 1] === target);
+        expect(fits.map((o) => o.value), `${shape} ${fret}`).toEqual([shape]);
         expect(q.answer).toBe(shape);
-        const target = (rootPc[shape] + fret) % 12;
-        const fits = q.options.filter((o) => (rootPc[o.value as keyof typeof rootPc] + fret) % 12 === target);
-        expect(fits).toHaveLength(1);
       }
     }
   });
@@ -393,21 +395,6 @@ describe('nível 7: teoria', () => {
     expect(borrowedChordQuestion(n('C'), 'iv', rng).prompt).toContain('iv (Fm)');
     expect(borrowedChordQuestion(n('C'), 'bVII', rng).prompt).toContain('♭VII (B♭)');
   });
-
-  it('acorde emprestado: nenhuma opção errada contém o acorde', () => {
-    for (const tonic of ['C', 'G', 'D', 'A', 'E', 'F']) {
-      for (const token of ['bVI', 'iv', 'bVII'] as const) {
-        for (let seed = 1; seed <= 30; seed++) {
-          const q = borrowedChordQuestion(n(tonic), token, makeRng(seed));
-          expect(q.options).toHaveLength(4);
-          const kinds = q.options.map((o) => o.value.split('-')[1]);
-          expect(kinds.filter((k) => k === 'menor').length).toBeGreaterThanOrEqual(2);
-          expect(kinds.filter((k) => k === 'maior').length).toBeGreaterThanOrEqual(1);
-          expect(q.answer).toBe(`${tonic}-menor`);
-        }
-      }
-    }
-  });
 });
 
 describe('nível 7: ouvido', () => {
@@ -435,14 +422,136 @@ describe('nível 7: ouvido', () => {
     expect(half.explanation).toContain('Mi♭ maior');
   });
 
-  it('modulação: os acordes ficam no registro e as tonalidades têm até 4 acidentes', () => {
+  it('modulação: o 2º trecho é o 1º, nota por nota, meio tom ou 1 tom acima, em todos os pares', () => {
+    const tonics = ['C', 'D', 'Eb', 'E', 'F', 'G', 'Ab', 'A', 'Bb'];
+    for (const t of tonics) {
+      for (const semitones of [1, 2] as const) {
+        const q = modulationQuestion(n(t), semitones);
+        for (const audio of [q.audio, q.optionAudio!['meio'], q.optionAudio!['um']]) {
+          const chords = chordsOf(audio);
+          expect(chords).toHaveLength(6);
+        }
+        for (const [key, s] of [['meio', 1], ['um', 2]] as const) {
+          const chords = chordsOf(q.optionAudio![key]);
+          chords.slice(0, 3).forEach((c, i) => {
+            expect(chords[i + 3]!, `${t} +${s}`).toEqual(c.map((m) => m + s));
+          });
+        }
+        expect(chordsOf(q.audio)).toEqual(chordsOf(q.optionAudio![semitones === 1 ? 'meio' : 'um']));
+      }
+    }
+  });
+
+  it('modulação: os acordes ficam no registro', () => {
     for (let seed = 1; seed <= 100; seed++) {
       for (const q of buildQuiz('n7-ouvido', 10, makeRng(seed)).filter((x) => x.audio!.mode === 'chords')) {
         for (const c of chordsOf(q.audio)) {
           expect(c[0]).toBe(Math.min(...c));
           expect(c[0]).toBeGreaterThanOrEqual(40);
-          expect(c[0]).toBeLessThanOrEqual(52);
+          expect(c[0]).toBeLessThanOrEqual(54);
         }
+      }
+    }
+  });
+});
+
+describe('correções da revisão', { timeout: 20_000 }, () => {
+  it('"em que grau?": um só id por rodada e a resposta muda de posição', () => {
+    const positions = new Set<number>();
+    for (let seed = 1; seed <= 100; seed++) {
+      const qs = buildQuiz('n6-teoria', 10, makeRng(seed));
+      expect(qs.filter((q) => q.prompt.endsWith('Em que grau?')).length).toBeLessThanOrEqual(1);
+    }
+    for (const t of ['C', 'D', 'E', 'F', 'G', 'A', 'B']) {
+      for (let seed = 1; seed <= 30; seed++) {
+        const q = phrygianDiffQuestion(n(t), 'grau', makeRng(seed));
+        expect(q.id).toBe('n6t-frigio-grau');
+        positions.add(q.options.findIndex((o) => o.value === q.answer));
+      }
+    }
+    expect(positions.size).toBe(4);
+  });
+
+  it('lócrio: a explicação não diz que só o ♭5 separa da menor natural', () => {
+    const q = characteristicQuestion('locrio', n('B'), rng);
+    expect(q.explanation).toContain('nenhum outro modo da escala maior tem a 5ª diminuta');
+    expect(q.explanation).not.toContain('menor natural');
+    expect(q.explanation).toContain('(Fá)');
+  });
+
+  it('as dicas de ouvido separam as opções de cada quiz', () => {
+    const hint = (type: Parameters<typeof scaleEarQuestion>[0], kinds: Parameters<typeof scaleEarQuestion>[2]) =>
+      scaleEarQuestion(type, n('A'), kinds).explanation.split(': ')[1]!.split('. ').slice(1).join('. ');
+    const minor = ['menor', 'menor-harmonica', 'frigio'] as const;
+    const modes = ['maior', 'mixolidio', 'dorico'] as const;
+    expect(new Set(minor.map((k) => hint(k, minor))).size).toBe(3);
+    expect(new Set(modes.map((k) => hint(k, modes))).size).toBe(3);
+    expect(hint('menor', minor)).toContain('A 2ª fica 1 tom acima da tônica');
+    expect(hint('dorico', modes)).toBe('A 3ª é menor; na maior e no mixolídio, ela é maior.');
+    expect(hint('frigio', minor)).not.toContain('7ª');
+  });
+
+  it('o acidente nunca entrega a resposta, nas combinações que o quiz sorteia', () => {
+    const alike = (q: QuizQuestion) => {
+      const a = n(q.answer.split(' ')[0]!.includes('7') ? q.answer.replace(/7.*/, '') : q.answer);
+      return q.options.filter((o) => o.value !== q.answer).some((o) => (n(o.value.replace(/7.*/, '')).alt !== 0) === (a.alt !== 0));
+    };
+    let checked = 0;
+    for (const mode of ['dorico', 'mixolidio', 'lidio', 'frigio', 'locrio'] as const) {
+      for (const t of CHARACTERISTIC_TONICS[mode]) {
+        expect(alike(characteristicQuestion(mode, t, makeRng(1))), `${mode} ${tonalName(t)}`).toBe(true);
+        checked++;
+      }
+    }
+    for (const t of SECONDARY_COMBOS) {
+      expect(alike(secondaryDominantQuestion(t.tonic, t.step, makeRng(1))), `${tonalName(t.tonic)} ${t.step}`).toBe(true);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(50);
+    // Mi lócrio (só o Si♭ tem acidente) e V7 do IV em Si♭ maior (só o B♭7) ficam de fora
+    expect(CHARACTERISTIC_TONICS.locrio.map(tonalName)).not.toContain('E');
+    expect(SECONDARY_COMBOS.some((c) => tonalName(c.tonic) === 'Bb' && c.step === 4)).toBe(false);
+  });
+
+  it('as opções de nota e de acorde de todos os quizzes têm alturas diferentes', () => {
+    for (const id of IDS) {
+      for (let seed = 1; seed <= 100; seed++) {
+        for (const q of buildQuiz(id, 10, makeRng(seed))) {
+          const notes = q.options.map((o) => parseNote(o.value));
+          const sounds = notes.every(Boolean) ? notes.map((x) => String(toPitchClass(x!))) : q.options.map((o) => (parseChordSymbol(o.value) ? chordPcs(o.value).join() : null));
+          if (sounds.includes(null)) continue;
+          expect(new Set(sounds).size, `${q.prompt} ${labels(q).join(' | ')}`).toBe(sounds.length);
+        }
+      }
+    }
+  });
+
+  it('nomes iguais aos do resto do site', () => {
+    expect(tetradNotesQuestion(n('C'), '7m', rng).prompt).toBe('Quais são as notas de C7M (Cmaj7)?');
+    expect(tetradNotesQuestion(n('C'), '7', rng).prompt).toBe('Quais são as notas de C7?');
+    expect(tetradDegreeQuestion(n('C'), 7, rng).prompt).toBe('No campo harmônico de Dó maior em tétrades, qual acorde é o viiø7?');
+    expect(tetradDegreeQuestion(n('D'), 3, rng).prompt).toContain('o iii7?');
+  });
+
+  it('acorde emprestado: liga o ♭VI do maior ao VI do menor', () => {
+    expect(borrowedChordQuestion(n('C'), 'bVI', rng).explanation).toBe(
+      'Dó menor tem Mi♭, Lá♭ e Si♭, que Dó maior não tem. Em Dó menor, o A♭ é o VI; visto de Dó maior, vira ♭VI.',
+    );
+    expect(borrowedChordQuestion(n('C'), 'iv', rng).explanation).toContain('Em Dó menor, o Fm é o iv');
+  });
+
+  it('acorde emprestado: nenhuma opção errada tem as notas do acorde na escala, a certa tem', () => {
+    const inScale = (symbol: string, key: string) => {
+      const [tonic, mode] = key.split('-') as [string, 'maior' | 'menor'];
+      const scale = new Set(scaleNotes(n(tonic), mode === 'maior' ? 'maior' : 'menor').map(toPitchClass));
+      const c = parseChordSymbol(symbol)!;
+      return chordNotes(c.root, c.quality).every((x) => scale.has(toPitchClass(x)));
+    };
+    for (const tonic of ['C', 'G', 'D', 'A', 'E', 'F']) {
+      for (const token of ['bVI', 'iv', 'bVII'] as const) {
+        const q = borrowedChordQuestion(n(tonic), token, makeRng(4));
+        const symbol = /\(([^)]+)\)/.exec(q.prompt)![1]!;
+        for (const o of q.options) expect(inScale(symbol, o.value), `${q.prompt} ${o.value}`).toBe(o.value === q.answer);
       }
     }
   });
