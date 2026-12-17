@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { playSteps, preloadSamples } from '../../audio/engine';
 import { dismissIosNotice, shouldShowIosNotice } from '../../audio/iosNotice';
 import { TAB_AUDIO_FAILED_MESSAGE } from '../../audio/messages';
@@ -39,6 +39,9 @@ export interface TabProps {
 /** Texto padrão abaixo do botão "Ouvir". */
 export const TAB_SOUND_NOTE =
   'O som mostra as notas e o ritmo. O jeito da técnica você ouve na música de exemplo.';
+
+/** Quanto a tab espera, depois que a pessoa a rola, para voltar a acompanhar a coluna acesa. */
+const USER_SCROLL_MS = 2000;
 
 /** Uma coluna da grade: o texto de cada linha (anotações em cima, depois as cordas). */
 interface GridColumn {
@@ -107,6 +110,26 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   const loading = useRef(false);
   /** Só com `loop`: o som pedido por último. Abortar cala na hora. */
   const sound = useRef<AbortController | null>(null);
+
+  const scroller = useRef<HTMLDivElement>(null);
+  /** Onde a própria tab se deixou: um `scroll` em outro lugar é da pessoa. */
+  const ownLeft = useRef(0);
+  /** Até quando a pessoa manda na rolagem (`Infinity` com o dedo na tab). */
+  const userUntil = useRef(0);
+  const userScrolled = () => (userUntil.current = Date.now() + USER_SCROLL_MS);
+
+  // tab mais larga que a tela: a coluna acesa continua à vista. Um salto, sem animação, e só da
+  // região da tab (`scrollIntoView` poderia rolar a página)
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    const col = active === null ? null : box?.querySelector(`[data-col="${active}"]`);
+    if (!box || !col || Date.now() < userUntil.current) return;
+    const b = box.getBoundingClientRect();
+    const c = col.getBoundingClientRect();
+    if (c.left >= b.left && c.right <= b.right) return;
+    box.scrollLeft += c.left - b.left - b.width / 4;
+    ownLeft.current = box.scrollLeft;
+  }, [active]);
 
   // só no cliente: o servidor não sabe se é iPhone
   useEffect(() => setIosNotice(shouldShowIosNotice()), []);
@@ -185,6 +208,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
     if (loop) halt();
     else if (loading.current) return;
     else stopHighlight();
+    userUntil.current = 0;
     const my = gen.current;
     const highlight = !isMotionReduced();
     const controller = loop ? new AbortController() : null;
@@ -245,7 +269,19 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
 
   return (
     <figure className={styles.tab}>
-      <div className={styles.scroll} role="region" tabIndex={0} aria-label={`Tab: ${caption}`}>
+      <div
+        ref={scroller}
+        className={styles.scroll}
+        role="region"
+        tabIndex={0}
+        aria-label={`Tab: ${caption}`}
+        onTouchStart={() => (userUntil.current = Infinity)}
+        onTouchEnd={userScrolled}
+        onTouchCancel={userScrolled}
+        onScroll={(e) => {
+          if (userUntil.current !== Infinity && Math.abs(e.currentTarget.scrollLeft - ownLeft.current) > 1) userScrolled();
+        }}
+      >
         <div className={styles.grid} aria-hidden="true">
           <div className={styles.column} style={{ width: `${labelWidth}ch` }}>
             {Array.from({ length: annotationCount }, (_, i) => (

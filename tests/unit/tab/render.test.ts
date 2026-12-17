@@ -152,6 +152,7 @@ describe('describeTab', () => {
     expect(d('0.6{ph} 0.6{tp v} | r')).toEqual([
       'Corda 6 solta (Mi), pinch harmonic',
       'Corda 6 solta (Mi), tremolo, vibrato',
+      'Pausa',
     ]);
   });
 });

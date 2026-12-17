@@ -225,6 +225,7 @@ export function tabSteps(cols: TabColumn[], tuning: Tuning): TabStep[] {
 export function describeTab(cols: TabColumn[], tuning: Tuning): string[] {
   const lines: string[] = [];
   cols.forEach((col, i) => {
+    if (col.kind === 'rest') lines.push('Pausa');
     if (col.kind !== 'beat') return;
     const nameOf = (n: TabNote) => notePt(midiToNote(noteMidi(tuning, n), tuning.spelling).note);
     let text: string;

@@ -6,7 +6,7 @@ import { RIFF_LEVELS, RIFF_SCALES, generateRiff, type Riff, type RiffScale } fro
 import { DEFAULT_RIFF, readRiffParams, riffSearch } from '../../../src/riff/params';
 import { $settings, DEFAULT_SETTINGS } from '../../../src/stores/settings';
 import { layoutTab, parseTab, tabToText } from '../../../src/tab';
-import { ROOTS, getScaleType, getTuning, noteSymbol, scaleNotes, scaleTonic } from '../../../src/theory';
+import { ROOTS, getScaleType, getTuning, midiToNote, notePt, noteSymbol, scaleNotes, scaleTonic, toPitchClass } from '../../../src/theory';
 
 vi.mock('../../../src/audio/engine', () => ({
   playSteps: vi.fn(async () => ({ ok: true })),
@@ -104,7 +104,7 @@ describe('RiffTool', () => {
     fireEvent.change(screen.getByLabelText('Escala'), { target: { value: 'menor' } });
     expect(param('escala')).toBe('menor');
     expect(title()).toBe('Riff em Sol menor natural');
-    expect(screen.getByText('Colcheias em 2 cordas, sem pausa.')).toBeTruthy();
+    expect(screen.getByText('Colcheias (2 notas por tempo) em 2 cordas, sem pausa.')).toBeTruthy();
     await click('Difícil');
     expect(param('nivel')).toBe('dificil');
     expect(screen.getByText(/até 3 cordas/)).toBeTruthy();
@@ -236,6 +236,7 @@ describe('RiffTool: "Por que funciona" só diz o que está no riff', () => {
             expect(text.includes(`${color} é a blue note`), where).toBe(has);
             expect(text.includes(`${color} não coube`), where).toBe(!has);
           } else expect(text.includes(`${color} (${degree}) é a nota característica`), where).toBe(has);
+          if (scale !== 'blues') expect(text.includes(`A nota característica, ${color} (${degree}), não coube`), where).toBe(!has);
         }
   });
 
@@ -265,8 +266,42 @@ describe('RiffTool: "Por que funciona" só diz o que está no riff', () => {
     expect(why.textContent).toContain(`Termina em ${names[(open + fret!) % 12]},`);
   });
 
+  it('afinação e nível do riff valem nos links, na dica e no metrônomo', () => {
+    const { riff, why } = at({ tuning: 'drop-c', level: 'dificil' });
+    const href = (name: string) => within(why).getByRole('link', { name }).getAttribute('href');
+    for (const c of riff.chords) expect(href(c)).toMatch(/\/5\/\?afinacao=drop-c$/);
+    expect(href('Mi pentatônica menor')).toBe(`${BASE}/escalas/mi/pentatonica-menor/?afinacao=drop-c`);
+    expect(screen.getByText('Semicolcheias (4 por tempo), em até 3 cordas.')).toBeTruthy();
+    expect(section('Como treinar').textContent).toContain('quatro colunas da tab por tempo');
+    at({ level: 'medio' });
+    expect(screen.getByText('Colcheias (2 por tempo) e pausas, em até 3 cordas.')).toBeTruthy();
+    expect(section('Como treinar').textContent).toContain('duas colunas da tab por tempo');
+  });
+
+  it('o aviso de grafia só fala de nota que a tab em texto escreve', () => {
+    let shown = 0;
+    let onlyInChord = 0;
+    for (const scale of ['blues', 'frigio-dominante'] as const)
+      for (const tonic of ROOTS.map((r) => r.note))
+        for (const seed of [1, 2]) {
+          const { riff } = at({ scale, tonic, seed });
+          const written = [...document.querySelectorAll('details li')].map((li) => li.textContent!).join('\n');
+          const pairs = [...(screen.queryByTestId('outra-grafia')?.textContent ?? '').matchAll(/(\S+) como ([^\s:,]+)/g)];
+          for (const [, , other] of pairs) expect(written, `${scale} ${seed}`).toContain(`(${other})`);
+          shown += pairs.length;
+          const spelled = scaleNotes(scaleTonic(tonic, scale), scale).filter((n) => riff.notes.includes(noteSymbol(n)));
+          const missing = spelled.filter((n) => {
+            const other = notePt(midiToNote(toPitchClass(n), 'sharp').note);
+            return other !== notePt(n) && !written.includes(`(${other})`);
+          });
+          onlyInChord += missing.length;
+        }
+    expect(shown).toBeGreaterThan(0);
+    expect(onlyInChord).toBeGreaterThan(0); // senão o teste não veria o aviso à toa
+  });
+
   it('avisa quando a tab em texto escreve a nota com outro nome', () => {
-    at({ scale: 'blues', seed: seedWith('blues', (r) => r.notes.includes('B♭')) });
+    at({ scale: 'blues', seed: seedWith('blues', (r) => r.notes.includes('B♭') && /(^| )1\.5( |\{|$)/.test(r.src)) });
     expect(screen.getByTestId('outra-grafia').textContent).toContain('Si♭');
     expect(screen.getByTestId('outra-grafia').textContent).toContain('Lá♯');
     at({}); // Mi pentatônica menor não tem ♯ nem ♭

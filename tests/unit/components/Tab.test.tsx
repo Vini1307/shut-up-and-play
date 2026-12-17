@@ -185,6 +185,78 @@ describe('Tab', () => {
   });
 });
 
+describe('Tab mais larga que a tela: a coluna acesa fica à vista', () => {
+  const VIEW = 100;
+  const COL = 30;
+  const rect = (left: number, width: number) => ({ left, right: left + width, width }) as DOMRect;
+  /** Dá tamanho à região (100 px) e às colunas (30 px cada), que o happy-dom não mede. */
+  function sized() {
+    const { container } = render(<Tab src={SRC} caption="Larga" bpm={5} />);
+    const box = screen.getByRole('region');
+    let left = 0;
+    const set = vi.fn((v: number) => {
+      left = Math.max(0, v);
+    });
+    Object.defineProperty(box, 'scrollLeft', { get: () => left, set });
+    box.getBoundingClientRect = () => rect(0, VIEW);
+    container.querySelectorAll<HTMLElement>('[data-col]').forEach((c, i) => {
+      c.getBoundingClientRect = () => rect(i * COL - left, COL);
+    });
+    return { box, set, dragTo: (v: number) => { left = v; fireEvent.scroll(box); } };
+  }
+  const listen = () => act(async () => void fireEvent.click(screen.getByRole('button', { name: /Ouvir/ })));
+  const step = (c: number) => act(() => vi.mocked(playSteps).mock.calls.at(-1)![1].onStep!(c));
+
+  it('só rola quando a coluna sai da vista, para a frente e de volta ao começo', async () => {
+    const { box, set } = sized();
+    await listen();
+    step(0);
+    step(2);
+    expect(set).not.toHaveBeenCalled();
+    step(4);
+    expect(box.scrollLeft).toBe(95); // a coluna para a 1/4 da região
+    step(5);
+    expect(set).toHaveBeenCalledTimes(1);
+    step(0);
+    expect(box.scrollLeft).toBe(0);
+  });
+
+  it('com o dedo na tab, ou logo depois de rolar, quem manda é a pessoa', async () => {
+    vi.useFakeTimers();
+    const { box, set, dragTo } = sized();
+    await listen();
+    fireEvent.touchStart(box);
+    act(() => vi.advanceTimersByTime(10_000));
+    step(4);
+    expect(set).not.toHaveBeenCalled();
+    fireEvent.touchEnd(box);
+    step(5);
+    expect(set).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(2100));
+    step(6);
+    expect(set).toHaveBeenCalledTimes(1);
+    dragTo(0); // roda do mouse, barra ou setas: só chega o `scroll`
+    step(6);
+    step(5);
+    expect(set).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(2100));
+    step(6);
+    expect(set).toHaveBeenCalledTimes(2);
+    // a rolagem feita pela tab também dispara `scroll`, e não conta como da pessoa
+    fireEvent.scroll(box);
+    step(0);
+    expect(set).toHaveBeenCalledTimes(3);
+  });
+
+  it('tocar de novo volta a acompanhar na hora', async () => {
+    const { set, dragTo } = sized();
+    dragTo(120);
+    await listen();
+    step(0);
+    expect(set).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('Tab com loop', () => {
   const button = (name: RegExp) => screen.getByRole('button', { name });
   const click = (name: RegExp) => act(async () => void fireEvent.click(button(name)));
@@ -286,6 +358,17 @@ describe('Tab com loop', () => {
     expect(call(0).onStep).toBeUndefined();
     act(() => vi.advanceTimersByTime(7 * 150));
     expect(button(/Ouvir/)).toBeTruthy();
+  });
+
+  it('pedido já calado que termina em falha não mostra aviso no lugar do que toca', async () => {
+    let fail!: () => void;
+    vi.mocked(playSteps).mockImplementationOnce(() => new Promise((r) => (fail = () => r({ ok: false, reason: 'load-failed' }))));
+    render(tab());
+    await click(/Repetir/);
+    await click(/Ouvir/);
+    await act(async () => fail());
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(button(/Parar/)).toBeTruthy();
   });
 
   it('falha do áudio: avisa e o botão volta', async () => {

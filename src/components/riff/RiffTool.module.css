@@ -2,11 +2,20 @@
  * Gerador de riff. Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre --primary
  * (contraste AA). O riff vem antes das opções: no celular, "Outro riff" e a tab ficam à vista.
  */
+/* flex, e não grid: cada grid dentro de outro multiplica o layout no Safari (340 ms por toque) */
 .tool,
+.options,
+.field {
+  display: flex;
+  flex-direction: column;
+}
+.tool,
+.columns {
+  gap: var(--space-6);
+}
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
 }
 @media (min-width: 64rem) {
   .columns {
@@ -17,11 +26,11 @@
 
 .card,
 .options {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-5) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -74,8 +83,6 @@
 
 /* ---------- opções ---------- */
 .field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 .label {
@@ -105,7 +112,7 @@
 }
 .select {
   composes: select from '../chord/ChordExplorer.module.css';
-  justify-self: start;
+  align-self: flex-start;
 }
 .number {
   width: 5rem;

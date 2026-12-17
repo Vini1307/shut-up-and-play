@@ -15,7 +15,7 @@ import {
   type RiffScale,
 } from '../../riff/generate';
 import { MAX_RIFF_BPM, MIN_RIFF_BPM, readRiffParams, riffSearch } from '../../riff/params';
-import { parseTab, tabSteps } from '../../tab';
+import { parseTab, tabSteps, type TabStep } from '../../tab';
 import {
   ROOTS,
   getScaleType,
@@ -36,9 +36,9 @@ import styles from './RiffTool.module.css';
 const LEVELS: Record<RiffLevel, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' };
 /** Médio e difícil podem sair em 2 cordas: daí o "até". */
 const LEVEL_HINTS: Record<RiffLevel, string> = {
-  facil: 'Colcheias em 2 cordas, sem pausa.',
-  medio: 'Colcheias e pausas, em até 3 cordas.',
-  dificil: 'Semicolcheias, em até 3 cordas.',
+  facil: 'Colcheias (2 notas por tempo) em 2 cordas, sem pausa.',
+  medio: 'Colcheias (2 por tempo) e pausas, em até 3 cordas.',
+  dificil: 'Semicolcheias (4 por tempo), em até 3 cordas.',
 };
 const BPM_STEP = 5;
 const COPY_MESSAGE_MS = 4000;
@@ -117,15 +117,13 @@ function BpmField({ value, onChange }: { value: number; onChange: (bpm: number) 
 }
 
 /** O que está no riff e por que cabe ali. Cada frase sai das notas e dos acordes da tab. */
-function Why({ options, riff, title }: { options: RiffOptions; riff: Riff; title: string }) {
+function Why({ options, riff, steps, title }: { options: RiffOptions; riff: Riff; steps: TabStep[]; title: string }) {
   const { scale, tuning: tuningId } = options;
-  const tuning = getTuning(tuningId)!;
   const tonic = scaleTonic(options.tonic, scale);
   const { degrees, characteristic } = getScaleType(scale);
   const notes = scaleNotes(tonic, scale);
   const atDegree = (d: string) => noteSymbol(notes[degrees.indexOf(d)]!);
 
-  const steps = tabSteps(parseTab(riff.src, tuning.strings.length), tuning);
   const last = notes.find((n) => toPitchClass(n) === steps.at(-1)!.midis[0]! % 12)!;
 
   const chord = (symbol: string): ReactNode => (
@@ -156,7 +154,10 @@ function Why({ options, riff, title }: { options: RiffOptions; riff: Riff; title
           (riff.notes.includes(blueNote)
             ? ` ${blueNote} é a blue note, a nota que a escala blues tem a mais que a pentatônica menor.`
             : ` A blue note ${blueNote} não coube nesta posição, então ficaram só notas da pentatônica menor.`)}
-        {color !== null && riff.notes.includes(color) && ` ${color} (${characteristic}) é a nota característica da escala.`}
+        {color !== null &&
+          (riff.notes.includes(color)
+            ? ` ${color} (${characteristic}) é a nota característica da escala.`
+            : ` A nota característica, ${color} (${characteristic}), não coube nesta posição.`)}
       </li>
       {riff.src.includes('{pm') && (
         <li>
@@ -201,10 +202,14 @@ export function RiffTool() {
   const title = scaleTitle(options.tonic, options.scale);
   const eighths = riff.subdivision === 2;
 
-  // a tab em texto escreve as notas na grafia da afinação, que pode não ser a da escala
+  const steps = useMemo(() => tabSteps(parseTab(riff.src, tuning.strings.length), tuning), [riff, tuning]);
+
+  // a tab em texto escreve as notas soltas na grafia da afinação, que pode não ser a da escala
+  // (dos acordes, ela só diz as casas)
+  const written = new Set<number>(steps.filter((s) => s.midis.length === 1).map((s) => s.midis[0]! % 12));
   const respelled = scaleNotes(scaleTonic(options.tonic, options.scale), options.scale).flatMap((n) => {
     const other = midiToNote(toPitchClass(n), tuning.spelling).note;
-    return riff.notes.includes(noteSymbol(n)) && noteSymbol(other) !== noteSymbol(n) ? [`${notePt(n)} como ${notePt(other)}`] : [];
+    return written.has(toPitchClass(n)) && noteSymbol(other) !== noteSymbol(n) ? [`${notePt(n)} como ${notePt(other)}`] : [];
   });
 
   async function copy() {
@@ -260,7 +265,7 @@ export function RiffTool() {
           />
           {respelled.length > 0 && (
             <p className={styles.hint} data-testid="outra-grafia">
-              A tab em texto pode escrever {join(respelled)}: é o mesmo som.
+              A tab em texto escreve {join(respelled)}: é o mesmo som.
             </p>
           )}
         </section>
@@ -329,7 +334,7 @@ export function RiffTool() {
           <h3 id={`${id}-porque`} className={styles.heading}>
             Por que funciona
           </h3>
-          <Why options={options} riff={riff} title={title} />
+          <Why options={options} riff={riff} steps={steps} title={title} />
         </section>
         <section className={styles.text} aria-labelledby={`${id}-treinar`}>
           <h3 id={`${id}-treinar`} className={styles.heading}>
@@ -338,7 +343,7 @@ export function RiffTool() {
           <ol className={styles.list}>
             <li>Baixe o BPM até conseguir tocar sem errar.</li>
             {riff.src.split(' ').includes('r') && <li>Na coluna vazia, encoste a mão nas cordas para calar o som.</li>}
-            <li>Use “Repetir” e toque junto. Saiu limpo 3 vezes seguidas? Suba {BPM_STEP} BPM. Errou? Volte um passo.</li>
+            <li>Use "Repetir" e toque junto. Saiu limpo 3 vezes seguidas? Suba {BPM_STEP} BPM. Errou? Volte um passo.</li>
             <li>
               Depois toque só com o clique, {eighths ? 'duas' : 'quatro'} colunas da tab por tempo:{' '}
               <a href={url(`/metronomo/${toSearch({ ...DEFAULT_PARAMS, bpm: options.bpm, subdivision: riff.subdivision })}`)}>

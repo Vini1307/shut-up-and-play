@@ -223,7 +223,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
               <h3>Para praticar</h3>
               <ul class="links">
                 <li>
-                  <a href={url(`/gerador-de-riff/?tom=${rootSlug}&escala=${type}`)}>Gerar um riff em {name}</a>
+                  <a data-riff href={url(`/gerador-de-riff/?tom=${rootSlug}&escala=${type}`)}>Gerar um riff em {name}</a>
                 </li>
               </ul>
             </div>
@@ -241,6 +241,19 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((id) => getEntry('c
     </section>
   </article>
 </BaseLayout>
+
+<script>
+  // a afinação desta página pode ter vindo no link: leva junto, porque ela não está nos Ajustes
+  const link = document.querySelector<HTMLAnchorElement>('a[data-riff]');
+  const addTuning = () => {
+    const tuning = new URLSearchParams(location.search).get('afinacao');
+    const target = new URL(link!.href);
+    if (tuning) target.searchParams.set('afinacao', tuning);
+    else target.searchParams.delete('afinacao');
+    link!.href = target.href;
+  };
+  for (const type of ['pointerdown', 'focus', 'click']) link?.addEventListener(type, addTuning);
+</script>
 
 <style>
   .scale-page {

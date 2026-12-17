@@ -240,6 +240,7 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - `strumSchedule(midis, direction, spreadMs)` é **função pura** (testável): devolve `{ midi, stringIndex, offsetMs }[]`. Para baixo = grave → agudo; para cima = agudo → grave; cordas abafadas ficam de fora. O mesmo agendamento alimenta o som e a vibração das cordas no SVG.
 - **Fonte do som no MVP:** amostras de violão de aço (tonejs-instruments, CC BY 3.0, creditadas em `/creditos/`) tocadas por um único `Tone.Sampler`, em `public/samples/violao/`. As amostras de guitarra elétrica continuam bloqueadas pela licença do Karoryfer.
 - **Tab em repetição:** `<Tab loop>` põe "Repetir" ao lado de "Ouvir". `playSteps` agenda cada volta uns 2 s antes, em hora contada desde o começo: sem buraco e sem somar atraso. O som sai por um canal próprio, e parar, trocar a tab ou sair da página o cala em 30 ms. `muteRests` faz a pausa abafar as cordas. As tabs sem essas opções tocam como antes.
+- **Tab mais larga que a tela:** em todas, a região da tab salta para manter a coluna acesa à vista. Não mexe na página nem em tab que cabe, e espera 2 s depois que a pessoa rola a tab.
 - Aviso "tire do silencioso" no iPhone: mostrado na **primeira** vez que o áudio toca em iOS, com botão "entendi" (não há como detectar a chave de silencioso com certeza).
 
 ### 8.1 Modo Maestro (`/campo-harmonico/`)
