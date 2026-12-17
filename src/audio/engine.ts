@@ -31,7 +31,9 @@ const SAMPLE_NOTES = ['D2', 'F2', 'G#2', 'B2', 'D3', 'F3', 'G#3', 'B3', 'D4', 'F
 
 let tone: ToneModule | null = null;
 let loading: Promise<ToneModule> | null = null;
-let inFlight: Promise<PlayResult> | null = null;
+let strumInFlight: { promise: Promise<PlayResult>; signal: AbortSignal | undefined } | null = null;
+/** Saída das batidas que dividem o mesmo `signal`. */
+let strumOut: { signal: AbortSignal; run: (schedule: () => void) => void } | null = null;
 let samplerLoading: Promise<Sampler> | null = null;
 
 /** Carrega o módulo do Tone.js uma única vez (compartilhado com o metrônomo). */
@@ -142,44 +144,53 @@ async function withSampler(play: (T: ToneModule, synth: Sampler) => void): Promi
   }
 }
 
-function strum(
-  events: StrumEvent[],
-  opts: { onNote?: (stringIndex: number) => void; a4?: A4 },
-): Promise<PlayResult> {
-  return withSampler((T, synth) => {
+interface StrumOptions {
+  onNote?: (stringIndex: number) => void;
+  a4?: A4;
+  signal?: AbortSignal;
+}
+
+function strum(events: StrumEvent[], { onNote, a4 = 440, signal }: StrumOptions): Promise<PlayResult> {
+  const schedule = (T: ToneModule, synth: Sampler) => {
     const t0 = T.now();
     const draw = T.getDraw();
     events.forEach((e, i) => {
       const time = t0 + e.offsetMs / 1000;
       synth.triggerAttackRelease(
-        midiToFreq(e.midi, opts.a4 ?? 440),
+        midiToFreq(e.midi, a4),
         NOTE_SECONDS,
         time,
         velocityAt(i, events.length),
       );
-      if (opts.onNote) {
-        const cb = opts.onNote;
-        draw.schedule(() => cb(e.stringIndex), time);
+      if (onNote) {
+        draw.schedule(() => {
+          if (!signal?.aborted) onNote(e.stringIndex);
+        }, time);
       }
     });
+  };
+  return withSampler((T, synth) => {
+    if (!signal) return schedule(T, synth);
+    if (signal.aborted) return;
+    if (strumOut?.signal !== signal) strumOut = { signal, run: silenceable(T, synth, signal) };
+    strumOut.run(() => schedule(T, synth));
   });
 }
 
 /**
  * Toca uma batida. Nunca rejeita. Enquanto uma batida ainda está começando (carregando o
  * módulo ou esperando o `start()`), novos pedidos são ignorados e recebem a MESMA promessa
- * pendente: um segundo toque impaciente não agenda a batida duas vezes.
+ * pendente, a não ser que a batida pendente já tenha sido calada: um segundo toque impaciente não
+ * agenda a batida duas vezes. Abortar `signal` cala na hora o que soa; calada antes de carregar,
+ * a batida não toca. Batidas seguidas podem usar o mesmo `signal`.
  */
-export function playStrum(
-  events: StrumEvent[],
-  opts: { onNote?: (stringIndex: number) => void; a4?: A4 } = {},
-): Promise<PlayResult> {
-  if (inFlight) return inFlight;
-  const p = strum(events, opts).finally(() => {
-    if (inFlight === p) inFlight = null;
+export function playStrum(events: StrumEvent[], opts: StrumOptions = {}): Promise<PlayResult> {
+  if (strumInFlight && !strumInFlight.signal?.aborted) return strumInFlight.promise;
+  const promise = strum(events, opts).finally(() => {
+    if (strumInFlight?.promise === promise) strumInFlight = null;
   });
-  inFlight = p;
-  return p;
+  strumInFlight = { promise, signal: opts.signal };
+  return promise;
 }
 
 /** Espaço padrão (ms) entre as notas de `playNotes` em sequência. */

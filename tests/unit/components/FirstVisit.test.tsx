@@ -329,6 +329,22 @@ describe('FirstVisit', () => {
       ua.mockRestore();
     });
 
+    it('tocar o riff cala o acorde, e o acorde seguinte toca de novo', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      const strum = () => fireEvent.click(screen.getByRole('button', { name: '▼ Tocar para baixo' }));
+      const signal = () => vi.mocked(playStrum).mock.lastCall![1]!.signal!;
+      strum();
+      const first = signal();
+      expect(first.aborted).toBe(false);
+      fireEvent.click(play());
+      expect(first.aborted).toBe(true);
+      const riffSignal = vi.mocked(playSteps).mock.lastCall![1].signal!;
+      expect(riffSignal.aborted).toBe(false);
+      strum();
+      expect(riffSignal.aborted).toBe(true);
+      expect(signal().aborted).toBe(false);
+    });
+
     it('tocar o acorde para o riff; trocar a digitação, não', () => {
       render(<FirstVisit levels={LEVELS} songs={SONGS} />);
       fireEvent.click(play());

@@ -27,8 +27,8 @@ export interface ChordCardProps {
   quality: ChordQualityId;
   tuning: Tuning;
   voicingIndex?: number;
-  /** Chamado no toque, antes do som: a home cala o riff do dia. */
-  onPlay?: () => void;
+  /** Chamado no toque, antes do som: a home cala o riff do dia. Abortar o sinal devolvido cala o acorde. */
+  onPlay?: () => AbortSignal;
 }
 
 const VIBRATE_MS = 300;
@@ -74,9 +74,10 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0, onPlay }: C
 
   async function play(dir: StrumDirection) {
     if (!v) return;
-    onPlay?.();
+    const signal = onPlay?.();
     const events = strumSchedule(voicingMidis(v, tuning), dir);
     const result = await playStrum(events, {
+      ...(signal && { signal }),
       onNote: (s) => {
         if (!mounted.current) return;
         $plucked.set({ string: s });
@@ -88,7 +89,8 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0, onPlay }: C
         timers.current.add(t);
       },
     });
-    if (mounted.current) setAudioFailed(!result.ok);
+    // o pedido que já foi calado não fala pelo que está tocando
+    if (mounted.current && !signal?.aborted) setAudioFailed(!result.ok);
   }
 
   const header = (

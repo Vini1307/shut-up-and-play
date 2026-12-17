@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   continueTarget,
   DAY_CHORDS,
@@ -55,17 +55,38 @@ const SHORTCUTS = [
 type DayChordData = (typeof DAY_CHORDS)[number];
 const chordOfDay = (today: Date): DayChordData => pickOfDay(DAY_CHORDS, today) ?? DAY_CHORDS[0]!;
 
-/** O acorde cala o riff: os dois juntos, em tons diferentes, só confundem. Trocar a digitação não. */
-const silenceRiff = () => $tabPlaying.set('acorde-do-dia');
+const CHORD_PLAYING = 'acorde-do-dia';
+
+/**
+ * Acorde e riff juntos, em tons diferentes, só confundem: o último pedido cala o outro, mesmo que
+ * ainda esteja carregando. Trocar a digitação não cala nada. Devolve o `onPlay` do acorde.
+ */
+function useChordOrRiff(): () => AbortSignal {
+  const sound = useRef(new AbortController());
+  useEffect(
+    () =>
+      $tabPlaying.listen((playing) => {
+        if (playing === null || playing === CHORD_PLAYING) return;
+        sound.current.abort();
+        sound.current = new AbortController();
+      }),
+    [],
+  );
+  return () => {
+    $tabPlaying.set(CHORD_PLAYING);
+    return sound.current.signal;
+  };
+}
 
 /** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */
 function DayChord({ chord, className, children }: { chord: DayChordData; className?: string; children?: ReactNode }) {
+  const onPlay = useChordOrRiff();
   return (
     <section className={className ?? styles.day} aria-labelledby="dia-titulo">
       <h2 id="dia-titulo" className={styles.cardTitle}>
         Acorde do dia
       </h2>
-      <ChordCard root={parseNote(chord.root)!} quality={chord.quality} tuning={PADRAO} onPlay={silenceRiff} />
+      <ChordCard root={parseNote(chord.root)!} quality={chord.quality} tuning={PADRAO} onPlay={onPlay} />
       {children}
     </section>
   );

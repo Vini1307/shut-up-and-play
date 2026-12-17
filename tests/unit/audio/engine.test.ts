@@ -302,6 +302,47 @@ describe('playStrum', () => {
     expect(attacks).toHaveLength(events.length * 2);
   });
 
+  it('com `signal`: abortar cala o que soa, sem tocar no resto, e os toques seguidos dividem a saída', async () => {
+    vi.resetModules();
+    const { attacks, outputs, buses, draws } = mockTone(async () => {}, { now: 10 });
+    const { playStrum } = await import('../../../src/audio/engine');
+    const stop = new AbortController();
+    const onNote = vi.fn();
+    await playStrum(events, { signal: stop.signal, onNote });
+    await playStrum(events, { signal: stop.signal });
+    expect(buses).toHaveLength(1);
+    await playStrum(events);
+    expect(attacks).toHaveLength(9);
+    expect(outputs).toEqual([...Array(6).fill(buses[0]), ...Array(3).fill(SAMPLER_OUT)]);
+    draws[0]!.cb();
+    stop.abort();
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledWith(0, 0.03, 9.9);
+    draws.slice(1).forEach((d) => d.cb());
+    expect(onNote.mock.calls).toEqual([[1]]);
+    // sinal novo: saída nova
+    await playStrum(events, { signal: new AbortController().signal });
+    expect(buses).toHaveLength(2);
+    expect(outputs.slice(9)).toEqual(Array(3).fill(buses[1]));
+  });
+
+  it('com `signal`: calado antes de carregar, não toca, e o pedido seguinte não fica preso nele', async () => {
+    vi.resetModules();
+    let release!: () => void;
+    const { attacks } = mockTone(() => new Promise<void>((r) => (release = r)));
+    const { playStrum, preloadAudio } = await import('../../../src/audio/engine');
+    await preloadAudio();
+    const stop = new AbortController();
+    const a = playStrum(events, { signal: stop.signal });
+    const releaseA = release;
+    stop.abort();
+    const b = playStrum([events[0]!]);
+    expect(b).not.toBe(a);
+    releaseA();
+    release();
+    await expect(Promise.all([a, b])).resolves.toEqual([{ ok: true }, { ok: true }]);
+    expect(attacks.map((x) => x.freq)).toEqual([midiToFreq(45, 440)]);
+  });
+
   it('com o módulo pré-carregado, start() roda de forma síncrona no toque', async () => {
     vi.resetModules();
     const start = vi.fn(async () => {});

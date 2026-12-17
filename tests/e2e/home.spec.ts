@@ -336,6 +336,40 @@ test('som: tocar o acorde para o riff, e o riff volta a tocar depois', async ({ 
   expect(errors).toEqual([]);
 });
 
+test('som: acorde e logo o riff, com o áudio ainda carregando, toca só o riff', async ({ page }) => {
+  const errors = collectErrors(page);
+  await returningVisitor(page);
+  let deliver!: () => void;
+  const held = new Promise<void>((r) => (deliver = r));
+  await page.route('**/samples/**', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('./');
+  // toda corda do diagrama que vibrar, por menos que dure
+  await page.getByRole('button', { name: '▼ Tocar para baixo' }).waitFor();
+  await page.evaluate(() => {
+    const w = window as unknown as { __vibrated: number };
+    w.__vibrated = 0;
+    new MutationObserver(() => (w.__vibrated += document.querySelectorAll('[class*="vibrating"]').length)).observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  });
+  const vibrated = () => page.evaluate(() => (window as unknown as { __vibrated: number }).__vibrated);
+  await page.getByRole('button', { name: '▼ Tocar para baixo' }).click();
+  await dayRiff(page).getByRole('button', { name: /^Repetir:/ }).click();
+  deliver();
+  await expect(page.locator('[data-col][data-active="true"]')).toHaveCount(1);
+  expect(await vibrated()).toBe(0);
+  // a medida enxerga o acorde quando ele toca
+  await page.getByRole('button', { name: '▼ Tocar para baixo' }).click();
+  await expect.poll(vibrated).toBeGreaterThan(0);
+  await expect(page.getByText(/Não foi possível carregar o áudio/)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('música do dia: no tom do acorde quando há uma; senão, sem falar do acorde', async ({ page }) => {
   await returningVisitor(page);
   await page.goto('./');
