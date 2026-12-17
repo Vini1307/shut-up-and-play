@@ -24,12 +24,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-2);
 }
 
 /* a ação principal da página inteira: grande, no polegar, com o filete do braço embaixo */
 .start {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
   justify-content: center;
   min-height: calc(var(--tap) + var(--space-3));
