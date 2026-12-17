@@ -10,6 +10,15 @@ const outline = (page: Page) =>
   page.locator('[data-hero] [data-guitar] [data-id="contorno"]').first().getAttribute('d');
 const strings = (page: Page) =>
   page.locator('[data-hero] .corda').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
+/** Guarda quantas guitarras já dividiram o palco: com a máquina ocupada, olhar de fora perde a troca. */
+const countGuitars = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('[data-hero] .guitar')!;
+    const w = window as unknown as { __most: number };
+    w.__most = 1;
+    new MutationObserver(() => (w.__most = Math.max(w.__most, el.childElementCount))).observe(el, { childList: true });
+  });
+const mostGuitars = (page: Page) => page.evaluate(() => (window as unknown as { __most: number }).__most);
 
 test('a home mostra a guitarra do tema salvo, com seis cordas', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('sup:theme', 'seafoam'));
@@ -25,11 +34,12 @@ test('trocar o acabamento faz o morph e grava o tema', async ({ page }) => {
   await page.goto('./');
   await expect(guitar(page, 'sg-cherry')).toBeVisible();
   const before = await outline(page);
+  await countGuitars(page);
 
   await page.locator('[data-hero]').getByRole('button', { name: 'Black Beauty' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'black-beauty');
   // no meio do caminho as duas guitarras dividem o palco
-  await expect(page.locator('[data-hero] [data-guitar]')).toHaveCount(2);
+  await expect.poll(() => mostGuitars(page)).toBe(2);
   await expect(page.locator('[data-hero] [data-guitar]')).toHaveCount(1);
   await expect(guitar(page, 'black-beauty')).toBeVisible();
   expect(await outline(page)).not.toBe(before);
@@ -51,21 +61,14 @@ test('com movimento reduzido a guitarra troca na hora', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await expect(guitar(page, 'sg-cherry')).toBeVisible();
-  // conta quantas guitarras já dividiram o palco
-  await page.evaluate(() => {
-    const el = document.querySelector('[data-hero] .guitar')!;
-    const w = window as unknown as { __most: number };
-    w.__most = 1;
-    new MutationObserver(() => (w.__most = Math.max(w.__most, el.childElementCount))).observe(el, { childList: true });
-  });
+  await countGuitars(page);
   await page.locator('[data-hero]').getByRole('button', { name: 'Sunburst' }).click();
   await expect(guitar(page, 'sunburst')).toBeVisible();
-  expect(await page.evaluate(() => (window as unknown as { __most: number }).__most)).toBe(1);
+  expect(await mostGuitars(page)).toBe(1);
   await expect(page.locator('[data-hero] .tilt')).not.toHaveAttribute('style', /tilt/);
 });
 
-test('tocar o acorde do dia vibra as cordas, que depois voltam ao lugar', async ({ page }, info) => {
-  test.skip(info.project.name === 'iPhone 15', 'o WebKit de teste não libera o áudio');
+test('tocar o acorde do dia vibra as cordas, que depois voltam ao lugar', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('[data-hero] .corda')).toHaveCount(6);
   const still = await strings(page);

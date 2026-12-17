@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test as raw } from '@playwright/test';
-import { expect, muteAudio } from './muted';
+import { expect, muteAudio, test } from './muted';
 
 /** Cada ligação que chega à saída de verdade, vista por baixo do que cala o som. */
 type Spy = { outs: AudioNode[]; leaks: number; peak: () => number };
@@ -60,12 +60,20 @@ raw('mudo: tudo que chega à saída passa pelo ganho zero, e o áudio roda como 
   expect(await read()).toEqual({ leaks: 0, gains: [0], state: 'running' });
 });
 
+test('o `test` dos outros arquivos já vem mudo, também em outra aba', async ({ page, context }) => {
+  // só lê a função: nada toca aqui
+  for (const p of [page, await context.newPage()]) {
+    await p.goto('./');
+    expect(await p.evaluate(() => String(AudioNode.prototype.connect))).not.toContain('[native code]');
+  }
+});
+
 raw('todo arquivo de e2e usa o `test` mudo', () => {
   const dir = import.meta.dirname;
   const files = readdirSync(dir).filter((f) => f.endsWith('.spec.ts') && f !== 'muted.spec.ts');
   const read = (f: string) => readFileSync(path.join(dir, f), 'utf8');
   expect(files.length).toBeGreaterThan(20);
-  expect(files.filter((f) => /from '@playwright\/test'|\.newContext\(|launchPersistentContext/.test(read(f)))).toEqual([]);
+  expect(files.filter((f) => /from '@playwright\/test'|\.newContext\(|browser\.newPage\(|launchPersistentContext/.test(read(f)))).toEqual([]);
   // `launchOptions` de um arquivo substitui a da configuração inteira
   expect(files.filter((f) => read(f).includes('launchOptions: {') && !read(f).includes("'--mute-audio'"))).toEqual([]);
 });

@@ -191,6 +191,59 @@ test.describe('painel de quem volta não rola para o lado', () => {
   }
 });
 
+test.describe('com a letra maior dos Ajustes, o painel não rola para o lado', () => {
+  for (const fontScale of [1.125, 1.25]) {
+    test(`letra ${fontScale}`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'chromium', 'larguras explícitas: só no desktop');
+      await page.addInitScript((f) => localStorage.setItem('sup:settings:v1', JSON.stringify({ fontScale: f })), fontScale);
+      await page.goto('./');
+      await expect(dayRiff(page)).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [1024, 1280, 1360, 1400, 1440, 1600, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const over = await page.evaluate(() => {
+          const section = document.querySelector('section[aria-labelledby="dia-titulo"]')!;
+          const right = section.getBoundingClientRect().right;
+          const spill = Math.max(...[...section.querySelectorAll('*')].map((el) => el.getBoundingClientRect().right - right));
+          return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, spill: Math.max(0, Math.round(spill)) };
+        });
+        expect({ width, ...over }).toEqual({ width, page: 0, spill: 0 });
+      }
+    });
+  }
+});
+
+test('painel em colunas só com a tela larga', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'larguras explícitas: só no desktop');
+  await returningVisitor(page);
+  await page.goto('./');
+  const sameRow = async () => {
+    const a = (await page.getByRole('region', { name: 'Continuar de onde parei' }).boundingBox())!;
+    const b = (await page.getByRole('region', { name: 'Acorde do dia' }).boundingBox())!;
+    return Math.abs(a.y - b.y) < 1;
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await sameRow()).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(await sameRow()).toBe(false);
+});
+
+test('♯ e ♭ ficam na altura das letras, e não abaixo da linha', async ({ page }) => {
+  await page.goto('./');
+  const low = await page.evaluate(async () => {
+    const root = getComputedStyle(document.documentElement);
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const out: Record<string, number> = {};
+    for (const font of ['--font-display', '--font-sans', '--font-mono']) {
+      ctx.font = `400 100px ${root.getPropertyValue(font)}`;
+      await document.fonts.load(ctx.font, 'A♯♭');
+      for (const c of '♯♭') out[`${font} ${c}`] = Math.round(ctx.measureText(c).actualBoundingBoxDescent);
+    }
+    return out;
+  });
+  for (const [name, descent] of Object.entries(low)) expect(descent, name).toBeLessThanOrEqual(5);
+});
+
 test('visitar uma música faz a home mostrar "Continuar de onde parei" com ela', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('musicas/ac-dc--back-in-black/');

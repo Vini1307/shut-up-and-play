@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react';
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   continueTarget,
   DAY_CHORDS,
@@ -21,7 +21,7 @@ import { $progress, type Progress } from '../../stores/progress';
 import { isFirstVisit } from '../../stores/settings';
 import { $tabPlaying } from '../../stores/tabPlayback';
 import { parseTab, tabSteps } from '../../tab';
-import { chordNamePt, getTuning, parseNote } from '../../theory';
+import { getTuning, notePt, parseNote } from '../../theory';
 import { ChordCard } from '../chord/ChordCard';
 import { LeftyToggle, SettingsSheet } from '../settings/SettingsSheet';
 import { ThemeSwitcher } from '../settings/ThemeSwitcher';
@@ -56,19 +56,16 @@ type DayChordData = (typeof DAY_CHORDS)[number];
 const chordOfDay = (today: Date): DayChordData => pickOfDay(DAY_CHORDS, today) ?? DAY_CHORDS[0]!;
 
 /** O acorde cala o riff: os dois juntos, em tons diferentes, só confundem. Trocar a digitação não. */
-function silenceRiff(e: MouseEvent) {
-  const button = (e.target as Element).closest('button');
-  if (button?.textContent.includes('Tocar')) $tabPlaying.set('acorde-do-dia');
-}
+const silenceRiff = () => $tabPlaying.set('acorde-do-dia');
 
 /** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */
 function DayChord({ chord, className, children }: { chord: DayChordData; className?: string; children?: ReactNode }) {
   return (
-    <section className={className ?? styles.day} aria-labelledby="dia-titulo" onClickCapture={silenceRiff}>
+    <section className={className ?? styles.day} aria-labelledby="dia-titulo">
       <h2 id="dia-titulo" className={styles.cardTitle}>
         Acorde do dia
       </h2>
-      <ChordCard root={parseNote(chord.root)!} quality={chord.quality} tuning={PADRAO} />
+      <ChordCard root={parseNote(chord.root)!} quality={chord.quality} tuning={PADRAO} onPlay={silenceRiff} />
       {children}
     </section>
   );
@@ -166,6 +163,7 @@ function DaySong({ songs, chord, today }: { songs: PanelSong[]; chord: DayChordD
   const inKey = songForChord(songs, chord.symbol, today);
   const song = inKey ?? songOfDay(songs, today);
   if (!song) return null;
+  const tonic = notePt(parseNote(chord.root)!);
   return (
     <div className={styles.song}>
       <h3 className={styles.songTitle}>{inKey ? 'Para tocar depois' : 'Música do dia'}</h3>
@@ -174,7 +172,12 @@ function DaySong({ songs, chord, today }: { songs: PanelSong[]; chord: DayChordD
         <span className={styles.songArtist}>{song.artist}</span>
       </a>
       {inKey && (
-        <p className={styles.songKey}>No tom de {chordNamePt(parseNote(chord.root)!, chord.quality)}, o acorde de hoje.</p>
+        // `E` na ficha vale também para blues e dupla harmônica: "Mi maior" seria falso em algumas
+        <p className={styles.songKey}>
+          {chord.quality === 'menor'
+            ? `No tom de ${tonic} menor, o acorde de hoje.`
+            : `No tom de ${tonic}, a nota principal do acorde de hoje.`}
+        </p>
       )}
     </div>
   );

@@ -18,6 +18,7 @@ import { PUBLISHED_LEVELS, TRACK_IDS, type Criterion } from '../../../src/lib/tr
 import { RIFF_TUNINGS, generateRiff, isRiffAvailable } from '../../../src/riff/generate';
 import { readRiffParams, riffSearch } from '../../../src/riff/params';
 import type { Progress } from '../../../src/stores/progress';
+import { toPitchClass } from '../../../src/theory';
 
 const empty: Progress = { criteria: {}, quizzes: {} };
 const crit = (id: string): Criterion => ({ id, text: `texto ${id}`, kind: 'execucao' });
@@ -235,6 +236,12 @@ describe('riffOfDay', () => {
       seen.add(src);
     }
     expect(seen.size).toBeGreaterThan(300);
+  });
+  it('as 12 tônicas em 12 dias e as 5 escalas em 5, sem tônicas vizinhas em dias seguidos', () => {
+    const tonics = YEAR.slice(0, 12).map((d) => toPitchClass(riffOfDay(d).tonic));
+    expect(new Set(tonics).size).toBe(12);
+    tonics.slice(1).forEach((t, i) => expect([1, 11]).not.toContain((t - tonics[i]! + 12) % 12));
+    expect(new Set(YEAR.slice(0, 5).map((d) => riffOfDay(d).scale)).size).toBe(5);
   });
   it('o link abre o mesmo riff, com qualquer afinação salva', () => {
     for (const d of YEAR) {

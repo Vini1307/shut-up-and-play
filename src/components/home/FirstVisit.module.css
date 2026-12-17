@@ -105,7 +105,7 @@
 }
 
 /* o ChordCard troca de layout pela largura da TELA (40rem/64rem) e a partir de 64rem precisa de
-   ~547 px: o acorde do dia ocupa a linha inteira até haver espaço para ele numa coluna (85rem) */
+   ~547 px: o acorde do dia ocupa a linha inteira até haver espaço para ele numa coluna (ilha de 78rem) */
 .dayCard,
 .riffCard,
 .tools,
@@ -113,9 +113,9 @@
   grid-column: 1 / -1;
 }
 
-/* telas largas: continuar, trilha e riff à esquerda, acorde do dia ocupando 3 linhas à direita,
-   ferramentas e preferências na largura toda */
-@media (min-width: 85rem) {
+/* ilha larga (o contêiner é da página): continuar, trilha e riff à esquerda, acorde do dia ocupando
+   3 linhas à direita, ferramentas e preferências na largura toda */
+@container ilha (min-width: 78rem) {
   .panel {
     /* a 3ª linha absorve a altura do acorde: continuar, trilha e riff ficam juntos no topo */
     grid-template-rows: auto auto 1fr auto auto;

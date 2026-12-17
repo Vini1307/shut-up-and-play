@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playSteps, playStrum } from '../../../src/audio/engine';
 import { FirstVisit } from '../../../src/components/home/FirstVisit';
@@ -250,6 +250,44 @@ describe('FirstVisit', () => {
       expect(within(day).getByText('No tom de Mi menor, o acorde de hoje.')).toBeTruthy();
       expect(within(day).getByRole('link', { name: /Canção C/ }).getAttribute('href')).toMatch(/\/musicas\/c\/$/);
       expect(within(day).queryByText('Música do dia')).toBeNull();
+    });
+
+    it('acorde maior: diz a tônica, sem dizer que a música é no tom maior', () => {
+      vi.setSystemTime(new Date(2026, 11, 15, 12)); // Mi maior
+      const inKey: PanelSong = { ...SONGS[0]!, id: 'm', title: 'Misirlou', path: '/musicas/m/', key: 'E' };
+      render(<FirstVisit levels={LEVELS} songs={[inKey]} />);
+      const song = within(panel('Acorde do dia')).getByRole('heading', { name: 'Para tocar depois' }).parentElement!;
+      expect(within(song).getByText('No tom de Mi, a nota principal do acorde de hoje.')).toBeTruthy();
+      expect(song.textContent).not.toContain('maior');
+    });
+
+    it('o riff toca no andamento e com as pausas do gerador', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      fireEvent.click(play());
+      const { stepMs, loop, muteRests } = vi.mocked(playSteps).mock.lastCall![1];
+      // colcheias a 90 BPM
+      expect({ stepMs: Math.round(stepMs), loop, muteRests }).toEqual({ stepMs: 333, loop: true, muteRests: true });
+      expect(riff().textContent).toContain('90 BPM');
+    });
+
+    it('a tab em texto usa outra grafia: avisa; se não usa, não fala disso', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      expect(riff().textContent).not.toContain('A tab em texto escreve');
+      cleanup();
+      vi.setSystemTime(new Date(2026, 11, 18, 12)); // Ré blues
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      expect(riff().textContent).toContain('A tab em texto escreve Lá♭ como Sol♯: é o mesmo som.');
+    });
+
+    it('passou da meia-noite com a página aberta: acorde, música e riff ficam', () => {
+      const inKey: PanelSong = { ...SONGS[0]!, id: 'c', title: 'Canção C', path: '/musicas/c/', key: 'Em' };
+      render(<FirstVisit levels={LEVELS} songs={[...SONGS, inKey]} />);
+      const shown = () => [panel('Acorde do dia').textContent, riff().textContent];
+      const before = shown();
+      vi.setSystemTime(new Date(2026, 11, 14, 0, 1));
+      act(() => $progress.set({ criteria: {}, quizzes: {}, lastVisited: { path: '/trilha/1/', title: 'Nível 1', at: '' } }));
+      expect(within(panel('Continuar de onde parei')).getByText('Nível 1')).toBeTruthy(); // renderizou de novo
+      expect(shown()).toEqual(before);
     });
 
     it('sem música no tom: "Música do dia", sem falar do acorde', () => {

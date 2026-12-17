@@ -19,7 +19,7 @@ Data: 11/12/2026. Fonte dos requisitos: `PROMPT.md`. Este documento fixa as **de
 | Zod | o do Astro (`astro/zod`) | Uma versão só no projeto |
 | Vitest | 5.x | Motor de teoria, esquemas, stores e componentes (happy-dom) |
 | Playwright | 1.66 | Fluxos, celular e regressão visual dos temas |
-| Fontes | Fontsource (`@fontsource/big-shoulders-display`, `ibm-plex-sans`, `ibm-plex-mono`, `ibm-plex-sans-jp`, `noto-music`) | Hospedadas no projeto |
+| Fontes | Fontsource (`@fontsource/big-shoulders-display`, `ibm-plex-sans`, `ibm-plex-mono`, `ibm-plex-sans-jp`, `noto-music`) e `src/assets/fontes/acidentes.woff2` | Hospedadas no projeto. A Acidentes são os ♯ ♭ ♮ da Noto Music na altura das letras (no original, o ♯ fica abaixo da linha); sai de `scripts/make-accidentals.py` |
 
 **Site no GitHub Pages:** `https://<usuário>.github.io/shut-up-and-play/`. Por isso `base: '/shut-up-and-play'` no `astro.config.mjs`, e **todo link interno passa pelo helper `url()`**. Link escrito como `"/acordes"` quebra em produção.
 
@@ -283,7 +283,7 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 | `sup-maestro` | Reconhecedor de mãos | 4 |
 
 - **Origem dividida:** outros projetos do mesmo usuário estão em `vini1307.github.io`. Só se lê ou apaga cache com prefixo `sup-`.
-- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 17/12/2026: 186 arquivos, 1,61 MB de download** (gzip no texto, como o GitHub Pages envia), 4,41 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
+- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, gerador de riff (a home, que abre sem rede, leva até ele), trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 17/12/2026: 190 arquivos, 1,62 MB de download** (gzip no texto, como o GitHub Pages envia), 4,45 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
 - **Versão** = hash da lista e do conteúdo. A instalação confere o hash de cada arquivo: portal de Wi-Fi, cópia velha ou deploy pela metade não entram. Faltou um, a versão não assume; a próxima tentativa aproveita o que já foi conferido. Arquivo igual ao da versão anterior é copiado, sem baixar.
 - **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. A garantia vale para os arquivos do pré-carregamento e por um deploy. Numa página visitada fora da lista, ou dois deploys depois, a aba só tem certo o que já tinha carregado; recarregar resolve.
 - **Reparo:** outro projeto da mesma origem pode apagar os caches daqui, e o navegador não chamaria `install` de novo, porque o `sw.js` não mudou. Por isso cada página aberta com rede confere se o pré-carregamento está completo e, se não, baixa de novo sem segurar a página. Um Web Lock (`sup-install`) impede dois workers de encher cache ao mesmo tempo; o reparo dá a vez à versão nova. Se falhar, só tenta de novo quando o worker reiniciar.

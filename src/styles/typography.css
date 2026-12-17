@@ -1,15 +1,24 @@
 /*
  * Tipografia "Pôster de show": Big Shoulders Display (títulos e nomes de acordes),
  * IBM Plex Sans (texto e interface), IBM Plex Mono (fórmulas, tabs e cifras).
- * Noto Music só entra para ♯ ♭ ♮ quando a fonte principal não tem o símbolo.
+ * Acidentes: ♯ ♭ ♮ 𝄪 𝄫 na altura das letras (`scripts/make-accidentals.py`), que elas não têm.
+ * Noto Music: os outros símbolos musicais (♩ ♫ ♬).
  *
  * Toda a escala está em rem; o <html> multiplica o tamanho base por --font-scale
  * (1 | 1.125 | 1.25, definido pelo ThemeScript), então tudo cresce junto.
  */
+@font-face {
+  font-family: 'Acidentes';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fontes/acidentes.woff2') format('woff2');
+  unicode-range: U+266D-266F, U+1D12A-1D12B;
+}
+
 :root {
-  --font-display: 'Big Shoulders Display', 'Noto Music', 'Arial Narrow', sans-serif;
-  --font-sans: 'IBM Plex Sans', 'Noto Music', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', 'Noto Music', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'Big Shoulders Display', 'Acidentes', 'Noto Music', 'Arial Narrow', sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Acidentes', 'Noto Music', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Acidentes', 'Noto Music', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* escala modular 1,25 (terça maior) */
   --step--1: 0.8125rem;

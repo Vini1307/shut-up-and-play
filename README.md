@@ -41,8 +41,8 @@ pela data em `src/lib/homePanel.ts`.
 
 ## Instalar e usar sem internet
 
-O site é um PWA: dá para instalar, e afinador, metrônomo, trilha, treino e diário funcionam sem
-internet depois da primeira visita. O service worker só existe no site construído: teste com
+O site é um PWA: dá para instalar, e afinador, metrônomo, trilha, treino, diário e gerador de riff
+funcionam sem internet depois da primeira visita. O service worker só existe no site construído: teste com
 `npm run build` e `npm run preview`. Regras, tamanho do download e como desligar em caso de problema:
 seção 9 de `docs/arquitetura.md`. Os ícones saem de `node scripts/make-icons.mjs`.
 

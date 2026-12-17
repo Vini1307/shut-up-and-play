@@ -15,6 +15,7 @@ const DIST: Record<string, string> = {
   'metronomo/index.html': `<p>`,
   'treino/index.html': `<p>`,
   'diario/index.html': `<p>`,
+  'gerador-de-riff/index.html': `<p>`,
   'trilha/index.html': `<a href="${BASE}trilha/0/">0</a><a href="${BASE}trilha/1/">1</a>`,
   'trilha/0/index.html': `<a href="${BASE}conceitos/acorde/">x</a><a href="${BASE}musicas/x--y/">m</a>`,
   'trilha/1/index.html': `<a href="${BASE}conceitos/acorde/">x</a><a href="${BASE}conceitos/power-chord/">y</a>`,
@@ -69,7 +70,7 @@ describe('collectPrecache', () => {
   const files = collectPrecache(dist());
   it('páginas pedidas, os níveis e só os conceitos que eles citam', () => {
     expect(files.filter((f) => !/\.\w+$/.test(f)).sort()).toEqual(
-      ['', 'offline/', 'acordes/', 'afinacoes/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/', 'trilha/0/', 'trilha/1/', 'conceitos/acorde/', 'conceitos/power-chord/'].sort(),
+      ['', 'offline/', 'acordes/', 'afinacoes/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'gerador-de-riff/', 'trilha/', 'trilha/0/', 'trilha/1/', 'conceitos/acorde/', 'conceitos/power-chord/'].sort(),
     );
   });
   it('JS transitivo, inclusive import() dinâmico e o que ele lista', () => {

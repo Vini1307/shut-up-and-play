@@ -132,7 +132,7 @@ test('página nunca aberta, sem rede: aviso, links que funcionam e "Tentar de no
   await expect(h1(page)).toHaveText('Sem internet');
   expect(page.url()).toBe(`${site.url}musicas/?q=lisa`);
   const main = page.getByRole('main');
-  for (const name of ['Afinador', 'Metrônomo', 'Trilha de estudo', 'Treino de hoje', 'Diário de treino', 'Lista de acordes', 'Lista de afinações']) {
+  for (const name of ['Afinador', 'Metrônomo', 'Trilha de estudo', 'Treino de hoje', 'Diário de treino', 'Gerador de riff', 'Lista de acordes', 'Lista de afinações']) {
     const link = main.getByRole('link', { name });
     await expect(link).toBeVisible();
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -157,13 +157,15 @@ test('página visitada fora da lista abre sem rede, com a ilha viva; a primeira 
   expect(site.requests.filter((r) => HEAVY.test(r))).toEqual([]);
 });
 
-test('gerador de riff: fora do pré-carregamento; visitado, abre sem rede com outro link, gera e toca', async ({ page, site }) => {
+test('gerador de riff, nunca aberto: sem rede, abre pelo riff do dia da home, e um link com outro riff também', async ({ page, site }) => {
   await install(page, site);
-  const [pre] = await versions(page);
-  expect(await cached(page, pre!)).not.toContain('gerador-de-riff/');
-  await page.goto(`${site.url}gerador-de-riff/`);
-  await expect.poll(() => cached(page, 'sup-pages')).toContain('gerador-de-riff/');
+  await page.evaluate(() => localStorage.setItem('sup:theme', 'sg-cherry'));
   site.goDown();
+  await page.goto(site.url);
+  const day = page.getByRole('region', { name: 'Riff do dia' });
+  const title = await day.getByRole('heading', { level: 3 }).innerText();
+  await day.getByRole('link', { name: 'Abrir no gerador' }).click();
+  await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible();
   await page.goto(`${site.url}gerador-de-riff/?tom=la&escala=blues&compassos=1&bpm=180&riff=9`);
   await expect(page.getByRole('heading', { level: 3, name: 'Riff em Lá blues' })).toBeVisible();
   await button(page, 'Outro riff').click();

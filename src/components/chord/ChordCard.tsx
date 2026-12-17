@@ -27,11 +27,13 @@ export interface ChordCardProps {
   quality: ChordQualityId;
   tuning: Tuning;
   voicingIndex?: number;
+  /** Chamado no toque, antes do som: a home cala o riff do dia. */
+  onPlay?: () => void;
 }
 
 const VIBRATE_MS = 300;
 
-export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCardProps) {
+export function ChordCard({ root, quality, tuning, voicingIndex = 0, onPlay }: ChordCardProps) {
   const { leftHanded, labelMode } = useSettings();
   const voicings = useMemo(() => generateVoicings(root, quality, tuning), [root, quality, tuning]);
   const notes = useMemo(() => chordNotes(root, quality), [root, quality]);
@@ -72,6 +74,7 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
 
   async function play(dir: StrumDirection) {
     if (!v) return;
+    onPlay?.();
     const events = strumSchedule(voicingMidis(v, tuning), dir);
     const result = await playStrum(events, {
       onNote: (s) => {

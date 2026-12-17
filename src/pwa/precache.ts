@@ -11,10 +11,10 @@ export const ASSET_NAME = '[\\w.~-]+\\.[\\w-]{8}\\.(?:js|css|woff2)\\b';
 export const MAESTRO_NAME = '^(?:vision_|hand_landmarker)';
 
 /**
- * O que é preciso para estudar sem internet, e os atalhos da barra de baixo. Os níveis e conceitos
+ * O que é preciso para estudar sem internet, os atalhos da barra de baixo e o gerador, que a home abre no riff do dia. Os níveis e conceitos
  * saem dos links da trilha; cada acorde e cada afinação, só depois de visitados.
  */
-const PAGES = ['', 'offline/', 'acordes/', 'afinacoes/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/'];
+const PAGES = ['', 'offline/', 'acordes/', 'afinacoes/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/', 'gerador-de-riff/'];
 
 const maestro = new RegExp(MAESTRO_NAME);
 export const isMaestro = (name: string): boolean => maestro.test(name);
