@@ -987,6 +987,17 @@ describe('playSteps com sinal, repetição e pausa abafada', () => {
     stop.abort();
   });
 
+  it('loop: o relógio do áudio anda enquanto a volta é montada, e a primeira volta toca mesmo assim', async () => {
+    const { playSteps, draws, clock } = await setup();
+    const stop = new AbortController();
+    let now = clock.now;
+    Object.defineProperty(clock, 'now', { get: () => (now += 0.003) });
+    await playSteps(steps, { stepMs: 250, loop: true, signal: stop.signal, onStep: () => {} });
+    // uma volta tem 2 s: sem a primeira, o som só começaria em 12
+    expect(draws[0]!.time).toBeLessThan(10.1);
+    stop.abort();
+  });
+
   it('loop: a última nota da corda soa até a primeira da volta seguinte', async () => {
     const { playSteps, attacks } = await setup();
     const stop = new AbortController();

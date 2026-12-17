@@ -399,8 +399,9 @@ export function playSteps(
     let pass = 0;
     const fill = () => {
       const now = T.now();
-      // aba suspensa: as voltas perdidas não tocam, e a próxima cai na mesma grade
-      if (t0 + pass * passSec < now) pass = Math.ceil((now - t0) / passSec);
+      // aba suspensa: as voltas perdidas não tocam, e a próxima cai na mesma grade. A primeira toca
+      // sempre: o relógio pode ter andado uns ms desde `t0`, e pular seria uma volta inteira muda
+      if (pass > 0 && t0 + pass * passSec < now) pass = Math.ceil((now - t0) / passSec);
       for (; t0 + pass * passSec < now + LOOP_AHEAD_SECONDS; pass++) {
         const start = t0 + pass * passSec;
         inBus(() => schedulePass(T, synth, start));
