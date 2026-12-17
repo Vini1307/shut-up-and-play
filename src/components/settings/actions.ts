@@ -1,3 +1,4 @@
+import { THEMES } from '../../design/themes';
 import { $settings, $theme, type Settings, type ThemeId } from '../../stores/settings';
 
 /**
@@ -8,6 +9,7 @@ import { $settings, $theme, type Settings, type ThemeId } from '../../stores/set
 export function applyTheme(id: ThemeId): void {
   $theme.set(id);
   document.documentElement.setAttribute('data-theme', id);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEMES[id].bg);
 }
 
 function systemReduced(): boolean {

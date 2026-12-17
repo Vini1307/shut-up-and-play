@@ -1,0 +1,63 @@
+---
+// O service worker mostra esta página no endereço pedido, quando não há rede nem cópia guardada:
+// o link vazio abre de novo esse mesmo endereço, com a busca.
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { url } from '../../lib/url';
+
+const ready = [
+  { label: 'Afinador', href: url('/afinador/') },
+  { label: 'Metrônomo', href: url('/metronomo/') },
+  { label: 'Trilha de estudo', href: url('/trilha/') },
+  { label: 'Treino de hoje', href: url('/treino/') },
+  { label: 'Diário de treino', href: url('/diario/') },
+];
+---
+
+<BaseLayout title="Sem internet" description="Esta página ainda não está guardada neste aparelho." noindex>
+  <article class="offline">
+    <div class="poster-title">
+      <p class="eyebrow">Página não guardada</p>
+      <h1>Sem internet</h1>
+    </div>
+    <p>Esta página ainda não está neste aparelho. Quando a internet voltar, abra de novo.</p>
+    <p><a class="retry" href="">Tentar de novo</a></p>
+    <section aria-labelledby="sem-rede">
+      <h2 id="sem-rede">Funciona sem internet</h2>
+      <ul role="list">
+        {ready.map((r) => (
+          <li><a href={r.href}>{r.label}</a></li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .offline,
+  section {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+  }
+  .retry {
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    text-decoration: none;
+  }
+</style>

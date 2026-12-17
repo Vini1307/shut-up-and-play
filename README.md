@@ -32,6 +32,13 @@ roda no navegador (MediaPipe) e a imagem não sai do aparelho. A câmera só fun
 `https`. O `@mediapipe/tasks-vision` fica em 0.10.21 de propósito: veja a seção 8.1 de
 `docs/arquitetura.md` antes de atualizar.
 
+## Instalar e usar sem internet
+
+O site é um PWA: dá para instalar, e afinador, metrônomo, trilha, treino e diário funcionam sem
+internet depois da primeira visita. O service worker só existe no site construído: teste com
+`npm run build` e `npm run preview`. Regras, tamanho do download e como desligar em caso de problema:
+seção 9 de `docs/arquitetura.md`. Os ícones saem de `node scripts/make-icons.mjs`.
+
 ## Publicar no GitHub Pages
 
 1. Crie o repositório `shut-up-and-play` no GitHub e ajuste `site` em `astro.config.mjs` para

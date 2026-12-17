@@ -1,13 +1,15 @@
 ---
 // Script inline e bloqueante (logo depois do <meta charset>, antes de qualquer CSS): aplica tema e preferências antes da primeira pintura,
 // para não piscar o SG Cherry ao carregar. Não pode importar módulos: a lista de temas
-// abaixo é uma cópia de THEME_IDS (src/stores/settings.ts), conferida por teste.
+// abaixo é uma cópia de THEME_IDS (src/stores/settings.ts) com o `bg` de THEMES (src/design/themes.ts),
+// para a cor da barra do navegador (<meta name="theme-color">, que vem antes do script); conferida por teste.
 // O código do <script> fica só em ASCII (comentários incluídos): conferido por teste.
 ---
 
 <script is:inline>
   (function () {
     var IDS = ['sg-cherry', 'sunburst', 'black-beauty', 'butterscotch', 'silverburst', 'seafoam'];
+    var COLORS = ['#150B0C', '#140C06', '#0D0D0E', '#F6ECD6', '#E7E8EB', '#EAF4EF'];
     var DEFAULT_THEME = 'sg-cherry';
 
     function systemReduced() {
@@ -18,8 +20,14 @@
       }
     }
 
+    function setTheme(el, id) {
+      el.setAttribute('data-theme', id);
+      var bar = el.querySelector('meta[name="theme-color"]');
+      if (bar) bar.setAttribute('content', COLORS[IDS.indexOf(id)]);
+    }
+
     function fallback(el) {
-      el.setAttribute('data-theme', DEFAULT_THEME);
+      setTheme(el, DEFAULT_THEME);
       el.setAttribute('data-reduced-motion', String(systemReduced()));
       el.removeAttribute('data-lefty');
       el.style.setProperty('--font-scale', '1');
@@ -47,7 +55,7 @@
         }
 
         var reduced = motion === 'on' || (motion === 'system' && systemReduced());
-        el.setAttribute('data-theme', theme);
+        setTheme(el, theme);
         el.setAttribute('data-reduced-motion', String(reduced));
         if (lefty) el.setAttribute('data-lefty', 'true');
         else el.removeAttribute('data-lefty');

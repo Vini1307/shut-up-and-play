@@ -1,6 +1,7 @@
 import { $settings } from '../stores/settings';
 
-function isIos(): boolean {
+/** iPhone, iPod ou iPad (que se apresenta como Mac). */
+export function isIos(): boolean {
   if (typeof navigator === 'undefined') return false;
   return (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||

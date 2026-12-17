@@ -1,5 +1,5 @@
 import type { ThemeId } from '../stores/settings';
-import { contrastRatio } from './contrast';
+import { contrastRatio } from './contrast.ts'; // com extensão: scripts/make-icons.mjs importa direto no Node
 
 export interface Theme {
   label: string;

@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyTheme } from '../../../src/components/settings/actions';
+import { THEMES } from '../../../src/design/themes';
 import { THEME_IDS } from '../../../src/stores/settings';
 import { blockStorage } from '../fixtures/storage';
 
@@ -47,7 +49,9 @@ describe('ThemeScript (inline)', () => {
     );
     const head = /<head>([\s\S]*?)<\/head>/.exec(layout)?.[1] ?? '';
     const tags = [...head.matchAll(/<([A-Za-z][\w]*)/g)].map((m) => m[1]);
-    expect(tags.slice(0, 2)).toEqual(['meta', 'ThemeScript']);
+    // a <meta name="theme-color"> vem antes: o script troca a cor dela
+    expect(tags.slice(0, 3)).toEqual(['meta', 'meta', 'ThemeScript']);
+    expect(head.indexOf('name="theme-color"')).toBeLessThan(head.indexOf('<ThemeScript'));
     expect(head.indexOf('<ThemeScript')).toBeLessThan(head.indexOf('<ThemeStyles'));
   });
 
@@ -80,6 +84,22 @@ describe('ThemeScript (inline)', () => {
     localStorage.setItem('sup:settings:v1', JSON.stringify({ reducedMotion: 'off' }));
     run();
     expect(html().getAttribute('data-reduced-motion')).toBe('false');
+  });
+
+  it('a cor da barra do navegador (theme-color) acompanha o tema salvo, com o bg dele', () => {
+    document.head.innerHTML = '<meta name="theme-color" content="#000000">';
+    const color = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content');
+    for (const id of THEME_IDS) {
+      localStorage.setItem('sup:theme', id);
+      run();
+      expect(color(), id).toBe(THEMES[id].bg);
+    }
+    localStorage.setItem('sup:theme', 'nenhum');
+    run();
+    expect(color()).toBe(THEMES['sg-cherry'].bg);
+    applyTheme('seafoam');
+    expect(color()).toBe(THEMES.seafoam.bg);
+    document.head.innerHTML = '';
   });
 
   it('tema desconhecido e valores inválidos caem nos padrões', () => {

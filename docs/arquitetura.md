@@ -44,6 +44,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ audio/                      Tone.js (lazy) + agenda da palhetada + aviso de modo silencioso
 │  ├─ maestro/                    Modo Maestro: gestures, chords e conductor (puros) e recognizer (MediaPipe, sob demanda)
 │  ├─ assets/maestro/             hand_landmarker.task, o modelo das mãos (7,8 MB)
+│  ├─ pwa/                        service worker (`sw.js`, `sw-off.js`), lista do pré-carregamento, registro e convite de instalação (seção 9)
 │  ├─ stores/                     nanostores + persistência em localStorage
 │  ├─ design/themes.ts            valores dos 6 temas (fonte única; gera o CSS e alimenta o teste de contraste)
 │  ├─ styles/                     tokens.css, typography.css, global.css
@@ -74,7 +75,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 ├─ tests/
 │  ├─ unit/                       Vitest (espelha src/)
 │  └─ e2e/                        Playwright
-├─ public/                        favicon, ícones PWA (V2)
+├─ public/                        samples, licenças e `icones/` (aplicativo; gerados por `scripts/make-icons.mjs`)
 ├─ LICENSE                        MIT
 ├─ LICENSE-CONTENT                CC BY-SA 4.0
 ├─ README.md
@@ -191,6 +192,8 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/creditos/`, `/sobre/` | Créditos dos samples e licenças | MVP |
 | `/escalas/…`, `/intervalos/`, `/tecnicas/…`, `/blues/`, `/ouvido/`, `/treinador-de-notas/`, `/campo-harmonico/` (com o montador de progressão; estado na URL, ex.: `?tom=la&modo=menor&p=i-VI-III-VII`), `/ciclo-das-quintas/` (estado na URL, ex.: `?tom=la&modo=menor`; Dó maior é o padrão e fica sem query), `/transpositor/` | — | V1 |
 | `/treino/` | Treino de hoje: 15, 30 ou 60 min montados pelo progresso salvo, com timer e metrônomo. O estado fica só no navegador, não na URL. Durante o treino, a ilha põe `data-training` no `<html>` e a página mostra só o bloco | V1 |
+| `/offline/` | Página sem internet: o service worker a mostra no endereço pedido, quando não há rede nem cópia. `noindex`, fora do sitemap | V2 |
+| `/manifest.webmanifest`, `/sw.js` | Manifesto do aplicativo e service worker (este só existe no `dist/`) | V2 |
 | `/diario/` | Diário de treino: resumo, gráfico de BPM de um exercício por vez, dias e notas. Tudo sai do navegador; nada na URL | V2 |
 
 Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, `mi` E, `fa` F, `fa-sustenido` F♯, `sol` G, `la-bemol` A♭, `la` A, `si-bemol` B♭, `si` B. Uma grafia canônica por raiz (a mais usada na guitarra). A grafia de cada nota dentro do acorde segue a regra de enarmonia da seção 3.
@@ -217,6 +220,8 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - `ThemeScript.astro`: script inline no `<head>`, antes de qualquer CSS, que lê `sup:theme` e põe `data-theme` no `<html>` (com try/catch). Reaplicado em `astro:before-swap`.
 - Canhoto: atributo `data-lefty` no `<html>` (aplicado pelo mesmo script) **e** prop do `Fretboard`. A ilustração da home espelha com CSS (`transform: scaleX(-1)`) via `data-lefty`.
 - **Ilhas leem as preferências por `useSettings()`** (`src/components/settings/useSettings.ts`), nunca por `useStore($settings)`: o HTML do servidor sai com os padrões, e hidratar já com as salvas dá erro #418 ou deixa o desenho antigo sem avisar (canhoto). Um teste confere. `$progress`, `$training` e `$diary` só aparecem em ilhas `client:only` ou depois de um clique.
+- `<meta name="theme-color">` vem antes do `ThemeScript`, que põe nele o `bg` do tema salvo; a troca de tema o atualiza (`applyTheme`).
+- Áreas seguras: no aplicativo do iPhone a página vai até as bordas. Cabeçalho, conteúdo e navegação usam `--safe-top`, `--gutter-left` e `--gutter-right`.
 - Reduzir animações: `prefers-reduced-motion` **ou** `$settings.reducedMotion === 'on'` → atributo `data-reduced-motion` no `<html>`; CSS e JS consultam só esse atributo.
 - Tamanho de fonte: `--font-scale` no `<html>`.
 - Tônica marcada com **cor e forma** (quadrado arredondado × círculo).
@@ -246,9 +251,51 @@ A pessoa toca a progressão com gestos, pela câmera. Partes: `src/maestro/` (le
 - Se a placa de vídeo reinicia (`webglcontextlost`), a biblioteca não avisa e para de achar mãos. Por isso o canvas é nosso: a detecção seguinte lança, a câmera é solta e a página oferece "Tentar de novo".
 - Quando tocar é decidido por votação dos últimos quadros (`conductor.ts`): o gesto precisa ter aparecido há 150 ms e ser mais de 2/3 dos quadros desde então. As duas mãos votam à parte.
 - O quadro vai para o reconhecedor sem espelhar (o rótulo `Left`/`Right` é a mão real da pessoa). O espelho é só CSS.
-- **PWA (item 26):** o service worker não deve pré-carregar o `.wasm`, o `.task` nem o `vision_wasm_internal*.js`. São 17 MB descomprimidos que a maioria nunca usa. Guarde-os em cache só depois do primeiro uso.
+- **PWA:** o service worker não pré-carrega o `.wasm`, o `.task` nem os `vision_*.js`: são 17 MB descomprimidos que a maioria nunca usa. Entram em cache só depois do primeiro uso.
 
-## 9. Testes e CI
+## 9. PWA: instalar e usar sem internet
+
+Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.config.mjs`) lê o `dist/` pronto, calcula a lista de arquivos e escreve o `sw.js`: uma linha `self.SUP = {…}` com versão, lista e hashes, seguida de `src/pwa/sw.js`.
+
+**A regra que manda nas outras:** uma versão nova nunca pode ficar presa.
+
+| Pedido | Estratégia |
+|---|---|
+| Página (navegação) | Rede, conferindo com o servidor (`no-cache`: os 10 min de cache do GitHub Pages não contam como rede). Sem rede, ou depois de 4 s, a guardada; sem guardada, espera a rede e só então `/offline/`. Erro 404 ou 500 e redirecionamento são repassados |
+| `_astro/*` e `samples/*` | Cache primeiro: versão atual, versão anterior, avulsos |
+| Maestro (wasm, modelo, `vision_*.js`) | Cache primeiro, só depois do primeiro uso |
+| Outros do site | Rede, depois cache |
+| `sw.js`, manifesto, outra origem, outro projeto, `POST`, `Range` | Não intercepta |
+
+| Cache | Conteúdo | Limite |
+|---|---|---|
+| `sup-pre-<versão>` | Pré-carregamento. Ficam a versão atual e a anterior | 2 versões |
+| `sup-pages` | Páginas visitadas fora da lista | 60 |
+| `sup-assets` | O que essas páginas usam | 300; a cada versão nova sai o que nenhuma usa |
+| `sup-maestro` | Reconhecedor de mãos | 4 |
+
+- **Origem dividida:** outros projetos do mesmo usuário estão em `vini1307.github.io`. Só se lê ou apaga cache com prefixo `sup-`.
+- **Pré-carregamento:** home, `/offline/`, afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 16/12/2026: 168 arquivos, 1,55 MB de download** (gzip no texto, como o GitHub Pages envia), 4,04 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
+- **Versão** = hash da lista e do conteúdo. A instalação confere o hash de cada arquivo: portal de Wi-Fi, cópia velha ou deploy pela metade não entram. Faltou um, a versão não assume; a próxima tentativa aproveita o que já foi conferido. Arquivo igual ao da versão anterior é copiado, sem baixar.
+- **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. Dois deploys depois, só o que ela já tinha carregado.
+- **Página visitada** entra com todos os arquivos dela, ou não entra. As do pré-carregamento não são trocadas uma a uma: mudam juntas, na instalação da versão nova, para nunca haver HTML novo com JS que não veio.
+- **Só se guarda** resposta 200, da mesma origem (`basic`), sem redirecionamento e do tipo certo. Guardar que falha (cota) é ignorado.
+- **Registro:** só no site construído, depois do `load` e com o navegador ocioso; não com economia de dados (`saveData`). Ao voltar para a aba, procura versão nova no máximo uma vez por hora (o navegador já procura a cada página aberta).
+- **Convite:** em Ajustes, um botão quando o navegador oferece; no iPhone, uma linha de texto. Nunca pop-up. No iPhone, o aplicativo instalado tem armazenamento separado do Safari: o progresso vai pelo arquivo de salvar e restaurar.
+- **Ícones provisórios:** o "&" do logotipo (`node scripts/make-icons.mjs`).
+
+### 9.1 Saída de emergência
+
+Se o service worker der problema em produção:
+
+1. Em `src/pwa/enabled.ts`, mude `PWA_ENABLED` para `false` e publique na `main`.
+2. O build passa a publicar `src/pwa/sw-off.js` como `sw.js`, e as páginas param de registrar.
+3. Na próxima página aberta, o navegador de cada pessoa busca o `sw.js` novo. Ele apaga os caches `sup-` e se desregistra. O progresso (`localStorage`) não é tocado, e nenhuma aba é recarregada.
+4. Deixe publicado por alguns meses antes de apagar o `sw.js`: um 404 nele não desregistra ninguém.
+
+Para religar, volte para `true`.
+
+## 10. Testes e CI
 
 | Camada | Ferramenta | O que garante |
 |---|---|---|
@@ -257,13 +304,14 @@ A pessoa toca a progressão com gestos, pela câmera. Partes: `src/maestro/` (le
 | Stores | Vitest | Padrões, localStorage quebrado, persistência |
 | Componentes | Vitest + Testing Library (happy-dom) | Fretboard: espelhamento, rótulos, acessibilidade |
 | Fluxos | Playwright (desktop + iPhone 15 + Pixel 8) | Tema sem piscar, canhoto, navegação inferior, base path |
+| PWA | Vitest (`sw.js` com `caches` e `fetch` falsos) e `pwa.spec.ts`, nos 3 projetos | Sem rede, rede lenta, deploy com aba aberta, portal de Wi-Fi, instalação interrompida, cota, saída de emergência. Só esse arquivo libera service worker; nos outros e2e ele é bloqueado |
 | Visual | Playwright screenshots × 6 temas | Regressão visual (V1) |
 
 `ci.yml`: `npm ci` → `astro check` → `vitest run` → `astro build` → `playwright test`. `deploy.yml`: em `main`, `withastro/action` + `actions/deploy-pages`.
 
-## 10. Fora desta etapa (decidido para depois)
+## 11. Fora desta etapa (decidido para depois)
 - Samples reais de guitarra (bloqueado pela licença).
-- PWA, alphaTab, Giscus, contas: conforme o Roadmap do PROMPT.
+- alphaTab, Giscus, contas: conforme o Roadmap do PROMPT.
 - Importação completa das playlists: o script `import-playlists.ts` gera rascunhos com `verified: false`; cada música é verificada e publicada nas etapas de conteúdo (Músicas, no MVP).
 
 ## Adendo (11/12/2026): ideias aprovadas depois do plano

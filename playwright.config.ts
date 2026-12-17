@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/shut-up-and-play/`,
     trace: 'on-first-retry',
+    // um service worker entre a página e `page.route` esconderia os pedidos; só o pwa.spec.ts libera
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

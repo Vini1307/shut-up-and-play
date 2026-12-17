@@ -28,6 +28,10 @@
   /* largura total da tela, com teto em telas enormes; o texto corrido segue em --measure */
   --page-max: 96rem;
   --gutter: clamp(var(--space-4), 4vw, 4rem);
+  /* instalado no iPhone, a página vai até as bordas: a margem cobre o recorte da câmera */
+  --gutter-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --gutter-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  --safe-top: env(safe-area-inset-top, 0px);
 
   --nav-h: 4rem;
   --header-h: 3.5rem;

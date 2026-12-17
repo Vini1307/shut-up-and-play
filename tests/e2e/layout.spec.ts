@@ -31,6 +31,7 @@ const ROUTES = [
   'ouvido/',
   'treinador-de-notas/',
   'creditos/',
+  'offline/',
   'trilha/',
   'trilha/0/',
   'conceitos/power-chord/',

@@ -100,8 +100,8 @@ a {
 
 .skip-link {
   position: fixed;
-  top: var(--space-2);
-  left: var(--space-2);
+  top: calc(var(--space-2) + var(--safe-top));
+  left: calc(var(--space-2) + env(safe-area-inset-left, 0px));
   z-index: var(--z-skip);
   display: inline-flex;
   align-items: center;
@@ -112,7 +112,7 @@ a {
   color: var(--on-primary);
   font-weight: 600;
   text-decoration: none;
-  transform: translateY(calc(-100% - var(--space-4)));
+  transform: translateY(calc(-100% - var(--space-4) - var(--safe-top)));
 }
 .skip-link:focus-visible {
   transform: none;
@@ -140,8 +140,8 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: var(--header-h);
-  padding: var(--space-2) var(--gutter);
+  min-height: calc(var(--header-h) + var(--safe-top));
+  padding: calc(var(--space-2) + var(--safe-top)) var(--gutter-right) var(--space-2) var(--gutter-left);
   border-bottom: 1px solid var(--border);
 }
 
@@ -174,7 +174,7 @@ a {
   width: 100%;
   max-width: var(--page-max);
   margin-inline: auto;
-  padding: var(--space-6) var(--gutter);
+  padding: var(--space-6) var(--gutter-right) var(--space-6) var(--gutter-left);
   /* espaço para a barra fixa embaixo (celular) + área segura do iPhone */
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-7));
 }

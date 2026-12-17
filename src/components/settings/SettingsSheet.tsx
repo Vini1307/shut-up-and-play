@@ -2,6 +2,7 @@ import { useId, useRef, type ReactNode } from 'react';
 import type { Settings } from '../../stores/settings';
 import { url } from '../../lib/url';
 import { updateSettings } from './actions';
+import { InstallHint } from './InstallHint';
 import { useSettings } from './useSettings';
 import styles from './SettingsSheet.module.css';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -159,6 +160,7 @@ export function SettingsSheet() {
             <a className={styles.link} href={url('/trilha/#progresso')}>
               Salvar ou restaurar o progresso
             </a>
+            <InstallHint />
           </div>
         </div>
       </dialog>

@@ -9,6 +9,7 @@ import '../../styles/global.css';
 // impressão: folha à parte, só carregada para media="print"
 import printCss from '../../styles/print.css?url';
 
+import { THEMES } from '../../design/themes';
 import { url } from '../../lib/url';
 import BottomNav from './BottomNav.astro';
 import ThemeScript from './ThemeScript.astro';
@@ -35,12 +36,17 @@ const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro
 <html lang="pt-BR" data-theme="sg-cherry">
   <head>
     <meta charset="utf-8" />
+    {/* antes do ThemeScript, que troca a cor pela do tema salvo sem piscar */}
+    <meta name="theme-color" content={THEMES['sg-cherry'].bg} />
     <ThemeScript />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="manifest" href={url('manifest.webmanifest')} />
+    <link rel="icon" type="image/png" sizes="192x192" href={url('icones/icone-192.png')} />
+    <link rel="apple-touch-icon" href={url('icones/apple-touch-icon.png')} />
     <ThemeStyles />
     <link rel="stylesheet" href={printCss} media="print" />
   </head>
@@ -55,5 +61,14 @@ const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro
     <main id="conteudo" class="site-main" tabindex="-1">
       <slot />
     </main>
+    <script>
+      import { PWA_ENABLED } from '../../pwa/enabled';
+      import { watchInstallPrompt } from '../../pwa/install';
+      import { registerServiceWorker } from '../../pwa/register';
+
+      watchInstallPrompt();
+      // em desenvolvimento não há sw.js, que só existe no dist/
+      if (import.meta.env.PROD && PWA_ENABLED) registerServiceWorker();
+    </script>
   </body>
 </html>
