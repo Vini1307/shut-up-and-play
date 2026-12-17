@@ -10,8 +10,11 @@ export const ASSET_NAME = '[\\w.~-]+\\.[\\w-]{8}\\.(?:js|css|woff2)\\b';
 /** Reconhecedor de mãos do Modo Maestro: 17 MB, só depois do primeiro uso. Vai também para o `sw.js`. */
 export const MAESTRO_NAME = '^(?:vision_|hand_landmarker)';
 
-/** Sem eles, o site instalado não serve para estudar sem internet. Os níveis e conceitos saem dos links. */
-const PAGES = ['', 'offline/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/'];
+/**
+ * O que é preciso para estudar sem internet, e os atalhos da barra de baixo. Os níveis e conceitos
+ * saem dos links da trilha; cada acorde e cada afinação, só depois de visitados.
+ */
+const PAGES = ['', 'offline/', 'acordes/', 'afinacoes/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/'];
 
 const maestro = new RegExp(MAESTRO_NAME);
 export const isMaestro = (name: string): boolean => maestro.test(name);

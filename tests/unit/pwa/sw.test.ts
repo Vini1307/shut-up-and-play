@@ -107,7 +107,144 @@ describe('instalação', () => {
   });
 });
 
+describe('reparo', () => {
+  /** Outro projeto da mesma origem apaga tudo o que não é dele. */
+  const wipe = async () => void (await Promise.all((await caches.keys()).map((n) => caches.delete(n))));
+
+  it('caches apagados por fora: a próxima página com rede baixa de novo', async () => {
+    const sw = await new Worker(caches, V1).start();
+    await wipe();
+    await sw.open('');
+    expect(await caches.match(`${BASE}__sup-pre.json`, { cacheName: sw.pre })).toBeDefined();
+    sw.net = offline;
+    expect(await text(await sw.open('musicas/'))).toContain('sem internet');
+  });
+
+  it('com tudo no lugar, não baixa nada', async () => {
+    const sw = await new Worker(caches, V1).start();
+    await sw.open('');
+    await sw.open('metronomo/');
+    expect(sw.requests).toEqual(['', 'metronomo/']);
+  });
+
+  it('erro do servidor ou sem rede: nem tenta', async () => {
+    const sw = await new Worker(caches, V1).start();
+    await wipe();
+    sw.net = () => reply('x', { status: 503 });
+    await sw.open('');
+    sw.net = offline;
+    await sw.open('');
+    expect(sw.requests).toEqual(['', '']);
+  });
+
+  it('reparo que falha: uma tentativa por vida do worker, sem rejeição solta', async () => {
+    const sw = await new Worker(caches, V1).start();
+    await wipe();
+    caches.full = true;
+    expect(await text(await sw.open(''))).toContain('home 1');
+    sw.requests = [];
+    await sw.open('');
+    await sw.open('metronomo/');
+    expect(sw.requests).toEqual(['', 'metronomo/']);
+    caches.full = false;
+    const reborn = new Worker(caches, V1);
+    await reborn.open('');
+    expect(caches.paths(reborn.pre)).toContain('offline/');
+  });
+
+  it('duas páginas ao mesmo tempo: um reparo só', async () => {
+    const sw = await new Worker(caches, V1).start();
+    await wipe();
+    await Promise.all([sw.open(''), sw.open('')]);
+    expect(sw.requests.filter((r) => r === 'offline/')).toHaveLength(1);
+  });
+
+  it('com economia de dados: não repara', async () => {
+    const sw = await new Worker(caches, V1).start();
+    await wipe();
+    sw.saveData = true;
+    await sw.open('');
+    expect(sw.requests).toEqual(['']);
+  });
+
+  it('versão nova instalando: o reparo não começa', async () => {
+    const v1 = await new Worker(caches, V1).start();
+    await wipe();
+    let go = () => {};
+    const gate = new Promise<void>((r) => (go = r));
+    const v2 = new Worker(caches, V2, { net: async (p, i) => (await gate, serve(V2)(p, i)) });
+    const installing = v2.install();
+    await v1.open('');
+    expect(v1.requests).toEqual(['']);
+    expect(await caches.keys()).not.toContain(v1.pre);
+    go();
+    await installing;
+    expect(caches.paths(v2.pre)).toContain('offline/');
+  });
+
+  it('reparo no meio quando chega outra instalação do mesmo cache: ele para, sem apagar, e ela termina', async () => {
+    const v1 = await new Worker(caches, V1).start();
+    await wipe();
+    let go = () => {};
+    const gate = new Promise<void>((r) => (go = r));
+    // a página abre; os arquivos do reparo esperam
+    v1.net = async (p, i) => (v1.requests.length > 1 && (await gate), serve(V1)(p, i));
+    const res = await v1.open('', { background: true });
+    await new Promise((r) => setTimeout(r, 5));
+    const next = new Worker(caches, V1);
+    v1.installing = {};
+    const installing = next.install();
+    await new Promise((r) => setTimeout(r, 5));
+    expect(next.requests).toEqual([]);
+    go();
+    await res!.settle();
+    await installing;
+    for (const p of Object.keys(V1)) expect(caches.paths(next.pre), p).toContain(p);
+    expect(v1.requests.length).toBeLessThan(Object.keys(V1).length + 1); // a página e parte da lista
+    expect(await caches.match(`${BASE}__sup-pre.json`, { cacheName: next.pre })).toBeDefined();
+  });
+
+  it('mesma lista, sw.js novo, sem espaço: o cache em uso não é apagado', async () => {
+    const sw = await new Worker(caches, V1).start();
+    caches.full = true;
+    await expect(new Worker(caches, V1).install()).rejects.toThrow();
+    expect(await caches.keys()).toEqual([sw.pre]);
+  });
+});
+
+describe('economia de dados', () => {
+  it('com uma versão completa no aparelho, a nova não é baixada; desligada, instala', async () => {
+    await new Worker(caches, V1).start();
+    const v2 = new Worker(caches, V2);
+    v2.saveData = true;
+    await expect(v2.install()).rejects.toThrow('economia de dados');
+    expect(v2.requests).toEqual([]);
+    expect(await caches.keys()).not.toContain(v2.pre);
+    v2.saveData = false;
+    await v2.install();
+    expect(v2.skipped).toBe(true);
+  });
+
+  it('sw.js novo com a mesma lista não baixa nada: instala mesmo assim', async () => {
+    await new Worker(caches, V1).start();
+    const again = new Worker(caches, V1);
+    again.saveData = true;
+    await again.install();
+    expect(again.requests).toEqual([]);
+    expect(again.skipped).toBe(true);
+  });
+});
+
 describe('ativação', () => {
+  it('a arrumação que falha não impede de assumir as abas', async () => {
+    const sw = new Worker(caches, V1);
+    await sw.install();
+    await caches.open('sup-velho');
+    caches.delete = () => Promise.reject(new Error('corrompido'));
+    await sw.activate();
+    expect(sw.claimed).toBe(true);
+  });
+
   it('guarda a versão anterior, apaga as mais velhas e as incompletas, e não toca no que é de outro projeto', async () => {
     await caches.open('outro-projeto');
     await caches.open('workbox-precache-v2');
@@ -190,18 +327,60 @@ describe('páginas', () => {
     expect(await text(await sw.open('musicas/'))).toContain('sem internet');
   });
 
-  for (const status of [404, 500]) {
-    it(`${status} é repassado, e a cópia guardada fica como estava`, async () => {
+  it('404 é repassado, e a cópia guardada fica como estava', async () => {
+    const sw = await new Worker(caches, V1).start();
+    sw.net = serve({ ...V1, ...EXTRA });
+    await sw.open('acordes/');
+    sw.net = () => reply('erro', { status: 404 });
+    expect((await sw.open('acordes/'))?.status).toBe(404);
+    expect((await sw.open('metronomo/'))?.status).toBe(404);
+    sw.net = offline;
+    expect(await text(await sw.open('acordes/'))).toContain('acordes');
+  });
+
+  for (const status of [500, 503]) {
+    it(`${status}: abre a guardada; sem guardada, repassa o erro`, async () => {
       const sw = await new Worker(caches, V1).start();
       sw.net = serve({ ...V1, ...EXTRA });
       await sw.open('acordes/');
       sw.net = () => reply('erro', { status });
-      expect((await sw.open('acordes/'))?.status).toBe(status);
-      expect((await sw.open('metronomo/'))?.status).toBe(status);
-      sw.net = offline;
       expect(await text(await sw.open('acordes/'))).toContain('acordes');
+      expect(await text(await sw.open('metronomo/'))).toContain('metrônomo 1');
+      const res = await sw.open('musicas/');
+      expect(res?.status).toBe(status);
+      expect(await text(res)).toBe('erro');
     });
   }
+
+  it('404 com a cara do site não é guardado', async () => {
+    const sw = await new Worker(caches, V1).start();
+    sw.net = () => reply(page('404 do site', 'Home.11111111.js'), { status: 404 });
+    await sw.open('nao-existe/');
+    expect(caches.paths('sup-pages')).toEqual([]);
+  });
+
+  it('página do pré-carregamento não é guardada à parte', async () => {
+    const sw = await new Worker(caches, V1).start();
+    sw.net = () => reply(page('home nova', 'Home.11111111.js'));
+    expect(await text(await sw.open(''))).toContain('home nova');
+    expect(caches.paths('sup-pages')).toEqual([]);
+  });
+
+  it('cabeçalho chega e o corpo trava: em 4 s abre a guardada', async () => {
+    const sw = new Worker(caches, V1, { delay: () => new Promise((r) => setTimeout(r, 10)) });
+    await sw.start();
+    sw.net = () => {
+      const stuck = new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('<p>metade')) });
+      return reply(stuck);
+    };
+    expect(await text(await sw.open('metronomo/', { background: true }))).toContain('metrônomo 1');
+  });
+
+  it('corpo que cai no meio: abre a guardada', async () => {
+    const sw = await new Worker(caches, V1).start();
+    sw.net = () => reply(new ReadableStream({ start: (c) => c.error(new TypeError('caiu')) }));
+    expect(await text(await sw.open('metronomo/'))).toContain('metrônomo 1');
+  });
 
   it('redirecionamento é repassado ao navegador e não é guardado', async () => {
     const sw = await new Worker(caches, V1).start();
@@ -323,6 +502,13 @@ describe('arquivos', () => {
     expect(await text(await sw.request(path))).toBe('bom');
   });
 
+  it('404 de JS com tipo de JS não é guardado', async () => {
+    const sw = await new Worker(caches, V1).start();
+    sw.net = () => reply('x', { status: 404, type: 'text/javascript' });
+    await sw.request('_astro/Novo.NNNNNNNN.js');
+    expect(caches.paths('sup-assets')).toEqual([]);
+  });
+
   it('Maestro: só depois do primeiro uso, num cache próprio de no máximo 4 arquivos', async () => {
     const sw = await new Worker(caches, V1).start();
     sw.net = (p) => reply('m', { type: typeOf(p) === 'text/html; charset=utf-8' ? 'application/octet-stream' : typeOf(p) });
@@ -364,7 +550,9 @@ describe('saída de emergência (sw-off.js)', () => {
     const v1 = await new Worker(caches, V1).start();
     v1.net = serve({ ...V1, ...EXTRA });
     await v1.open('acordes/');
-    const off = await new Worker(caches, {}, { file: 'src/pwa/sw-off.js' }).start();
+    const off = new Worker(caches, {}, { file: 'src/pwa/sw-off.js' });
+    off.saveData = true; // a economia de dados não pode segurar a saída
+    await off.start();
     expect(await caches.keys()).toEqual(['outro-projeto']);
     expect(off.skipped).toBe(true);
     expect(off.unregistered).toBe(true);

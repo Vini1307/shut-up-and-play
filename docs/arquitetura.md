@@ -261,7 +261,7 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 
 | Pedido | Estratégia |
 |---|---|
-| Página (navegação) | Rede, conferindo com o servidor (`no-cache`: os 10 min de cache do GitHub Pages não contam como rede). Sem rede, ou depois de 4 s, a guardada; sem guardada, espera a rede e só então `/offline/`. Erro 404 ou 500 e redirecionamento são repassados |
+| Página (navegação) | Rede, conferindo com o servidor (`no-cache`: os 10 min de cache do GitHub Pages não contam como rede). Sem rede, depois de 4 s ou com o servidor quebrado (5xx), a guardada; sem guardada, espera a rede e repassa o que vier, e só sem rede mostra `/offline/`. 404 e redirecionamento são sempre repassados. Nas do pré-carregamento, os 4 s valem até o fim do corpo, e por isso elas não aparecem aos poucos |
 | `_astro/*` e `samples/*` | Cache primeiro: versão atual, versão anterior, avulsos |
 | Maestro (wasm, modelo, `vision_*.js`) | Cache primeiro, só depois do primeiro uso |
 | Outros do site | Rede, depois cache |
@@ -275,12 +275,13 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 | `sup-maestro` | Reconhecedor de mãos | 4 |
 
 - **Origem dividida:** outros projetos do mesmo usuário estão em `vini1307.github.io`. Só se lê ou apaga cache com prefixo `sup-`.
-- **Pré-carregamento:** home, `/offline/`, afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 16/12/2026: 168 arquivos, 1,55 MB de download** (gzip no texto, como o GitHub Pages envia), 4,04 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
+- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 16/12/2026: 172 arquivos, 1,57 MB de download** (gzip no texto, como o GitHub Pages envia), 4,23 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
 - **Versão** = hash da lista e do conteúdo. A instalação confere o hash de cada arquivo: portal de Wi-Fi, cópia velha ou deploy pela metade não entram. Faltou um, a versão não assume; a próxima tentativa aproveita o que já foi conferido. Arquivo igual ao da versão anterior é copiado, sem baixar.
-- **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. Dois deploys depois, só o que ela já tinha carregado.
+- **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. A garantia vale para os arquivos do pré-carregamento e por um deploy. Numa página visitada fora da lista, ou dois deploys depois, a aba só tem certo o que já tinha carregado; recarregar resolve.
+- **Reparo:** outro projeto da mesma origem pode apagar os caches daqui, e o navegador não chamaria `install` de novo, porque o `sw.js` não mudou. Por isso cada página aberta com rede confere se o pré-carregamento está completo e, se não, baixa de novo sem segurar a página. Um Web Lock (`sup-install`) impede dois workers de encher cache ao mesmo tempo; o reparo dá a vez à versão nova. Se falhar, só tenta de novo quando o worker reiniciar.
 - **Página visitada** entra com todos os arquivos dela, ou não entra. As do pré-carregamento não são trocadas uma a uma: mudam juntas, na instalação da versão nova, para nunca haver HTML novo com JS que não veio.
 - **Só se guarda** resposta 200, da mesma origem (`basic`), sem redirecionamento e do tipo certo. Guardar que falha (cota) é ignorado.
-- **Registro:** só no site construído, depois do `load` e com o navegador ocioso; não com economia de dados (`saveData`). Ao voltar para a aba, procura versão nova no máximo uma vez por hora (o navegador já procura a cada página aberta).
+- **Registro:** só no site construído, depois do `load` e com o navegador ocioso; não com economia de dados (`saveData`). Ligada depois de instalar, versão nova e reparo também não são baixados: sem rede, fica a versão que já está no aparelho; com rede, as páginas continuam vindo novas. A saída de emergência funciona mesmo assim. Ao voltar para a aba, procura versão nova no máximo uma vez por hora (o navegador já procura a cada página aberta).
 - **Convite:** em Ajustes, um botão quando o navegador oferece; no iPhone, uma linha de texto. Nunca pop-up. No iPhone, o aplicativo instalado tem armazenamento separado do Safari: o progresso vai pelo arquivo de salvar e restaurar.
 - **Ícones provisórios:** o "&" do logotipo (`node scripts/make-icons.mjs`).
 
@@ -294,6 +295,12 @@ Se o service worker der problema em produção:
 4. Deixe publicado por alguns meses antes de apagar o `sw.js`: um 404 nele não desregistra ninguém.
 
 Para religar, volte para `true`.
+
+Avisos:
+
+- Por até 10 min, uma página ainda pode vir do cache HTTP do navegador com o HTML antigo. Passa sozinho.
+- Não reverta o commit do PWA no lugar do interruptor. Sem `sw.js` no servidor, quem já instalou continua com o service worker antigo e, sem rede, vê a versão velha.
+- Na CI, os testes que instalam o service worker são pulados com `false`.
 
 ## 10. Testes e CI
 

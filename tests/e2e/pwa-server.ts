@@ -58,6 +58,8 @@ export class Site {
   dir = DIST;
   /** Atraso (ms) das páginas. */
   delay = 0;
+  /** Página que manda o cabeçalho e metade do corpo, e trava. */
+  stall: string | null = null;
   /** Resposta no lugar do arquivo; `undefined` serve o arquivo. */
   override: (path: string) => Answer | undefined = () => undefined;
   requests: string[] = [];
@@ -80,6 +82,11 @@ export class Site {
       const answer = () => {
         if (!existsSync(file)) return void send({ status: 404, body: 'não achei' });
         if (statSync(file).isDirectory()) return void res.writeHead(301, { location: `${BASE}${name}/` }).end();
+        if (this.stall === name) {
+          const body = readFileSync(file);
+          res.writeHead(200, { 'content-type': TYPES['html'], 'content-length': body.length });
+          return void res.write(body.subarray(0, body.length / 2));
+        }
         const type = TYPES[file.split('.').pop()!] ?? 'application/octet-stream';
         res.writeHead(200, { 'content-type': type, 'cache-control': 'max-age=600' }).end(readFileSync(file));
       };

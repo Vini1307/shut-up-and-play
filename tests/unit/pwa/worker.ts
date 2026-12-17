@@ -11,7 +11,7 @@ const TYPES: Record<string, string> = { js: 'text/javascript', css: 'text/css', 
 export const typeOf = (path: string) => TYPES[path.split('.').pop()!] ?? 'text/html; charset=utf-8';
 
 /** Resposta como a da rede: `type` e `redirected` sobrevivem ao clone. */
-export function reply(body: string | null, init: { status?: number; type?: string; kind?: ResponseType; redirected?: boolean } = {}): Response {
+export function reply(body: string | ReadableStream | null, init: { status?: number; type?: string; kind?: ResponseType; redirected?: boolean } = {}): Response {
   const { status = 200, type = 'text/html', kind = 'basic', redirected = false } = init;
   const dress = (r: Response): Response => {
     const clone = r.clone.bind(r);
@@ -49,6 +49,21 @@ export class FakeCache {
 }
 export class FakeCaches {
   all = new Map<string, FakeCache>();
+  /** Web Locks da mesma origem: valem entre workers, como os caches. */
+  private held: Promise<unknown> | null = null;
+  locks = {
+    request: async (_: string, { ifAvailable = false }: { ifAvailable?: boolean }, fn: (lock: object | null) => Promise<unknown>) => {
+      if (this.held && ifAvailable) return fn(null);
+      while (this.held) await this.held.catch(() => undefined);
+      const run = fn({});
+      this.held = run;
+      try {
+        return await run;
+      } finally {
+        this.held = null;
+      }
+    },
+  };
   full = false;
   open(name: string) {
     if (!this.all.has(name)) this.all.set(name, new FakeCache(this));
@@ -83,6 +98,9 @@ export class Worker {
   skipped = false;
   claimed = false;
   unregistered = false;
+  saveData = false;
+  /** Há uma versão nova instalando. */
+  installing: object | null = null;
   private handlers = new Map<string, (e: unknown) => void>();
 
   constructor(
@@ -94,14 +112,26 @@ export class Worker {
     this.version = precacheVersion(hashes);
     this.pre = `sup-pre-${this.version}`;
     this.net = opts.net ?? serve(files);
+    const worker = this;
     const self = {
       SUP: { version: this.version, base: BASE, files: hashes, bytes: 1000, asset: ASSET_NAME, maestro: MAESTRO_NAME },
       location: { origin: ORIGIN },
       addEventListener: (name: string, fn: (e: unknown) => void) => this.handlers.set(name, fn),
       skipWaiting: () => ((this.skipped = true), Promise.resolve()),
       clients: { claim: () => ((this.claimed = true), Promise.resolve()) },
-      registration: { unregister: () => ((this.unregistered = true), Promise.resolve(true)) },
-      navigator: { storage: { estimate: () => Promise.resolve({ usage: 0, quota: opts.quota ?? 1e9 }) } },
+      registration: {
+        get installing() {
+          return worker.installing;
+        },
+        unregister: () => ((this.unregistered = true), Promise.resolve(true)),
+      },
+      navigator: {
+        locks: caches.locks,
+        get connection() {
+          return { saveData: worker.saveData };
+        },
+        storage: { estimate: () => Promise.resolve({ usage: 0, quota: opts.quota ?? 1e9 }) },
+      },
     };
     const fetch = async (input: string | { url: string }, init: RequestInit = {}) => {
       const path = new URL(abs(input)).pathname.slice(BASE.length);

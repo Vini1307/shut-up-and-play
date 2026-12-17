@@ -2,6 +2,7 @@ import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test as base, type Page } from '@playwright/test';
 import { assetNames } from '../../src/pwa/precache';
+import { PWA_ENABLED } from '../../src/pwa/enabled';
 import { bump, killVersion, newVersion, Site } from './pwa-server';
 
 // Cada teste tem um servidor próprio, que troca de versão, atrasa e cai. "Sem rede" é o servidor
@@ -42,8 +43,12 @@ const HEAVY = /vision|\.wasm|\.task/;
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
+/** Com a saída de emergência publicada, não há o que instalar: a CI segue verde. */
+const needsWorker = () => test.skip(!PWA_ENABLED, 'service worker desligado em src/pwa/enabled.ts');
+
 /** Abre a página e espera o service worker instalar e assumir a aba. */
 async function install(page: Page, site: Site, route = '') {
+  needsWorker();
   await page.goto(site.url + route);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
@@ -116,7 +121,7 @@ test('página nunca aberta, sem rede: aviso, links que funcionam e "Tentar de no
   await expect(h1(page)).toHaveText('Sem internet');
   expect(page.url()).toBe(`${site.url}musicas/?q=lisa`);
   const main = page.getByRole('main');
-  for (const name of ['Afinador', 'Metrônomo', 'Trilha de estudo', 'Treino de hoje', 'Diário de treino']) {
+  for (const name of ['Afinador', 'Metrônomo', 'Trilha de estudo', 'Treino de hoje', 'Diário de treino', 'Lista de acordes', 'Lista de afinações']) {
     const link = main.getByRole('link', { name });
     await expect(link).toBeVisible();
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -205,21 +210,45 @@ test('rede lenta e página nunca aberta: espera, não diz que não há internet'
   await expect(h1(page)).toHaveText('Músicas');
 });
 
-test('erro do servidor é repassado, e não entra no cache', async ({ page, site }) => {
+test('erro do servidor: 404 é repassado; com 503, abre a guardada ou, sem ela, o erro', async ({ page, site }) => {
   await install(page, site);
-  site.override = (p) => (p === 'metronomo/' ? { status: 500, body: 'quebrou' } : undefined);
-  expect((await page.goto(`${site.url}metronomo/`))?.status()).toBe(500);
   expect((await page.goto(`${site.url}nao-existe/`))?.status()).toBe(404);
-  site.goDown();
+  site.override = () => ({ status: 503, body: '<h1>Fora do ar</h1>' });
   await page.goto(`${site.url}metronomo/`);
   await expect(h1(page)).toHaveText('Metrônomo');
+  expect((await page.goto(`${site.url}escalas/`))?.status()).toBe(503);
+  await expect(h1(page)).toHaveText('Fora do ar');
+});
+
+test('corpo que trava no meio: em 4 s abre a guardada', async ({ page, site }) => {
+  await install(page, site);
+  site.stall = 'metronomo/';
+  const start = Date.now();
+  await page.goto(`${site.url}metronomo/`);
+  await expect(button(page, 'Tocar')).toBeVisible();
+  expect(Date.now() - start).toBeGreaterThan(3500);
+});
+
+test('caches apagados por fora: voltam na próxima página com rede', async ({ page, site }) => {
+  await install(page, site);
+  await page.evaluate(async () => void (await Promise.all((await caches.keys()).map((n) => caches.delete(n)))));
+  expect(await cacheNames(page)).toEqual([]);
+  await page.goto(`${site.url}metronomo/`);
+  await expect
+    .poll(() => page.evaluate(async () => Boolean(await caches.match('/shut-up-and-play/__sup-pre.json'))), { timeout: 15_000 })
+    .toBe(true);
+  site.goDown();
+  await page.goto(`${site.url}afinador/`);
+  await expect(button(page, 'Ativar microfone')).toBeVisible();
+  await page.goto(`${site.url}escalas/`);
+  await expect(h1(page)).toHaveText('Sem internet');
 });
 
 test('portal de Wi-Fi que devolve HTML em tudo: nada dele é guardado', async ({ page, site }) => {
   await install(page, site);
   const before = await cacheNames(page);
   site.override = () => ({ status: 200, body: '<h1>Entre no Wi-Fi</h1>' });
-  await page.goto(`${site.url}acordes/`);
+  await page.goto(`${site.url}escalas/`);
   await expect(h1(page)).toHaveText('Entre no Wi-Fi');
   await page.evaluate(async () => {
     await (await navigator.serviceWorker.ready).update().catch(() => undefined);
@@ -229,7 +258,7 @@ test('portal de Wi-Fi que devolve HTML em tudo: nada dele é guardado', async ({
   site.goDown();
   await page.goto(`${site.url}metronomo/`);
   await expect(h1(page)).toHaveText('Metrônomo');
-  await page.goto(`${site.url}acordes/`);
+  await page.goto(`${site.url}escalas/`);
   await expect(h1(page)).toHaveText('Sem internet');
   expect((await cacheNames(page)).sort()).toEqual(before.sort());
 });
@@ -244,6 +273,7 @@ test('endereço sem a barra do fim: o navegador segue o redirecionamento, e sem 
 });
 
 test('instalação interrompida: não assume pela metade, e a visita seguinte termina', async ({ page, site }) => {
+  needsWorker();
   site.override = (p) => (p === 'samples/violao/D5.mp3' ? { status: 500 } : undefined);
   await page.goto(site.url);
   await page.waitForFunction(async () => {
@@ -260,6 +290,7 @@ test('instalação interrompida: não assume pela metade, e a visita seguinte te
 
 test('saída de emergência: limpa os caches do site, se desregistra e deixa o de outro projeto', async ({ page, site, off }) => {
   await page.goto(site.url);
+  needsWorker();
   await page.evaluate(async () => {
     await (await caches.open('outro-projeto')).put('/outro/x', new Response('x'));
   });
@@ -275,6 +306,7 @@ test('saída de emergência: limpa os caches do site, se desregistra e deixa o d
 
 test('aparelho sem espaço: o site segue normal, sem service worker', async ({ page, site }, info) => {
   test.skip(info.project.name !== 'chromium', 'só o Chrome deixa trocar a cota');
+  needsWorker();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(site.url).origin, quotaSize: 500_000 });
   await page.goto(site.url);

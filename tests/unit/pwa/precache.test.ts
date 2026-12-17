@@ -8,6 +8,9 @@ const a = (name: string) => `${BASE}_astro/${name}`;
 const DIST: Record<string, string> = {
   'index.html': `<link rel="stylesheet" href="${a('Base.AAAAAAAA.css')}"><astro-island component-url="${a('Home.-3hfGCmd.js')}" renderer-url="${a('client.BBBBBBBB.js')}">`,
   'offline/index.html': `<link rel="stylesheet" href="${a('Base.AAAAAAAA.css')}">`,
+  'acordes/index.html': `<a href="${BASE}acordes/la/menor/">Am</a>`,
+  'acordes/la/menor/index.html': `<p>`,
+  'afinacoes/index.html': `<p>`,
   'afinador/index.html': `<astro-island component-url="${a('Tuner.CCCCCCCC.js')}">`,
   'metronomo/index.html': `<p>`,
   'treino/index.html': `<p>`,
@@ -66,7 +69,7 @@ describe('collectPrecache', () => {
   const files = collectPrecache(dist());
   it('páginas pedidas, os níveis e só os conceitos que eles citam', () => {
     expect(files.filter((f) => !/\.\w+$/.test(f)).sort()).toEqual(
-      ['', 'offline/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/', 'trilha/0/', 'trilha/1/', 'conceitos/acorde/', 'conceitos/power-chord/'].sort(),
+      ['', 'offline/', 'acordes/', 'afinacoes/', 'afinador/', 'metronomo/', 'treino/', 'diario/', 'trilha/', 'trilha/0/', 'trilha/1/', 'conceitos/acorde/', 'conceitos/power-chord/'].sort(),
     );
   });
   it('JS transitivo, inclusive import() dinâmico e o que ele lista', () => {

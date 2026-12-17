@@ -116,12 +116,26 @@ async function download(path, hash) {
   throw new Error(`resposta inesperada: ${path}`);
 }
 
-/** Tudo ou nada. Se cair no meio, o que já foi conferido fica para a próxima tentativa. */
-async function install() {
+const isComplete = async () => Boolean(await caches.match(META, { cacheName: PRE }));
+const savesData = () => Boolean(self.navigator.connection?.saveData);
+
+/** Só um worker do site enche cache por vez. Com `ifAvailable`, `task` recebe `null` se há outro. */
+function alone(options, task) {
+  const { locks } = self.navigator;
+  return locks ? locks.request('sup-install', options, task) : task({});
+}
+
+/**
+ * Tudo ou nada. Se cair no meio, o que já foi conferido fica para a próxima tentativa. `stop` é
+ * consultado entre um arquivo e outro.
+ */
+async function fill(stop = () => false) {
   const older = await otherVersions();
+  const inUse = await isComplete(); // outro `sw.js` com a mesma lista: é o cache que a versão em uso serve
   const missing = [];
   for (const path of Object.keys(files)) if (!(await read(PRE, path))) missing.push(path);
   if (missing.length > 0) {
+    if (savesData() && older.some((o) => o.meta)) throw new Error('economia de dados');
     const { usage = 0, quota = Infinity } = (await self.navigator.storage?.estimate?.()) ?? {};
     if (quota - usage < bytes) throw new Error('sem espaço');
   }
@@ -129,25 +143,43 @@ async function install() {
   let failed = false;
   const next = async () => {
     for (let path = missing.pop(); path !== undefined && !failed; path = missing.pop()) {
+      if (stop()) throw new Error('uma versão nova está instalando');
       const same = older.find((o) => o.meta?.files[path] === files[path]);
       const copy = same && (await read(same.name, path));
       await cache.put(base + path, copy ?? (await download(path, files[path])));
     }
   };
   try {
-    const stop = (e) => {
+    const fail = (e) => {
       failed = true;
       throw e;
     };
-    const results = await Promise.allSettled(Array.from({ length: DOWNLOADS }, () => next().catch(stop)));
+    const results = await Promise.allSettled(Array.from({ length: DOWNLOADS }, () => next().catch(fail)));
     const error = results.find((r) => r.status === 'rejected');
     if (error) throw error.reason;
     const order = Math.max(0, ...older.map((o) => o.meta?.order ?? 0)) + 1;
     await cache.put(META, new Response(JSON.stringify({ order, files }), { headers: { 'content-type': 'application/json' } }));
   } catch (e) {
-    if (e?.name === 'QuotaExceededError') await caches.delete(PRE);
+    if (e?.name === 'QuotaExceededError' && !inUse) await caches.delete(PRE);
     throw e;
   }
+}
+
+let repairing;
+/**
+ * Outro projeto da mesma origem pode apagar os caches: como o `sw.js` não mudou, o navegador nunca
+ * chamaria `install` de novo. Dá a vez a uma versão nova que esteja instalando. Falhou, só tenta de
+ * novo na próxima vida do worker, para não baixar a cada página aberta. Nunca rejeita.
+ */
+function repair() {
+  repairing ??= (async () => {
+    if (savesData() || (await isComplete())) return;
+    await alone({ ifAvailable: true }, (lock) => lock && fill(() => Boolean(self.registration.installing)));
+  })().then(
+    () => void (repairing = undefined),
+    () => undefined,
+  );
+  return repairing;
 }
 
 /**
@@ -214,14 +246,27 @@ async function savePage(path, res) {
   if (count > 0) await keep(PAGES, path, res);
 }
 
-/** Rede primeiro. Em 4 s sem resposta, a guardada; sem guardada, espera. Erro do servidor é repassado. */
+/**
+ * Rede primeiro. Em 4 s sem resposta, ou com o servidor quebrado (5xx), a guardada; sem guardada,
+ * espera a rede e repassa o que vier. Para as do pré-carregamento, que sempre têm cópia, os 4 s valem
+ * até o fim do corpo: a conexão pode travar depois do cabeçalho.
+ */
 async function openPage(network, path) {
   const slow = new Promise((resolve) => setTimeout(() => resolve('slow'), SLOW_MS));
-  const online = network.catch(() => null);
+  const online = network
+    .then(async (res) => {
+      if (path in files) await res.clone().arrayBuffer();
+      return res;
+    })
+    .catch(() => null);
   const first = await Promise.race([online, slow]);
-  if (first && first !== 'slow') return first;
+  if (first && first !== 'slow' && first.status < 500) return first;
   return (
-    (await read(PRE, path)) ?? (await read(PAGES, path)) ?? (await online) ?? (await read(PRE, 'offline/')) ?? Response.error()
+    (await read(PRE, path)) ??
+    (await read(PAGES, path)) ??
+    (await network.catch(() => null)) ??
+    (await read(PRE, 'offline/')) ??
+    Response.error()
   );
 }
 
@@ -248,7 +293,7 @@ async function openOther(event, path) {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(install().then(() => self.skipWaiting()));
+  event.waitUntil(alone({}, () => fill()).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -271,6 +316,7 @@ self.addEventListener('fetch', (event) => {
     const page = pagePath(path);
     // a resposta que chega depois dos 4 s também atualiza o cache
     event.waitUntil(network.then((res) => savePage(page, res.clone())).catch(() => undefined));
+    event.waitUntil(network.then((res) => (res.ok ? repair() : undefined)).catch(() => undefined));
     event.respondWith(openPage(network, page));
   } else if (path.startsWith('_astro/') || path.startsWith('samples/')) {
     event.respondWith(openFile(event, path));
