@@ -25,9 +25,9 @@ const { chipTuning, soundingKey } = songTuningView(song);
     <div>
       <dt>Tom</dt>
       <dd>
-        {keyNamePt(song.key)}
+        {keyNamePt(song.key, song.tonicOnly)}
         <span class="chord"><Acorde s={song.key} {...(chipTuning ? { tuning: chipTuning } : {})} /></span>
-        {soundingKey && <span class="sounding" data-sounding-key>soa {keyNamePt(soundingKey)} ({soundingKey})</span>}
+        {soundingKey && <span class="sounding" data-sounding-key>soa {keyNamePt(soundingKey, song.tonicOnly)} ({soundingKey})</span>}
       </dd>
     </div>
     <div>

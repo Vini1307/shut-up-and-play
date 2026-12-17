@@ -145,6 +145,7 @@ Nome do arquivo em slug ASCII (`lisa--gurenge.yaml`). O ID da coleção é o nom
 | `artist` | string | Nome do canal oficial (`ZUTOMAYO`, `CiON`) |
 | `genre` | enum | `metal`, `nu-metal`, `grunge`, `punk`, `rock`, `blues`, `soul`, `funk`, `j-rock`, `j-pop`, `city-pop`, `anisong` |
 | `key` | string | Tom em cifra: `Em`, `B♭`, `F♯m` (aceita `#`/`b`; validado pelo parse de nota) |
+| `tonicOnly` | booleano | `true` quando a música não é maior nem menor (modo, dupla harmônica, terças misturadas): a ficha diz só "Mi". Padrão `false` |
 | `tuning` | `TuningId` | Um dos IDs de `theory/tunings.ts`. Para "microafinado" (Walk), a afinação mais próxima + `notes` |
 | `capo` | int 0–12 | Padrão 0 |
 | `examples` | lista | Pelo menos 1. Cada um: `{ conceptId, section, level (0–7), training? }`. `training` só vale no Treino de hoje: texto = a parte do trecho que dá para tocar no nível; `false` = o exemplo fica fora do treino. Uma música pode ilustrar vários conceitos em trechos diferentes |

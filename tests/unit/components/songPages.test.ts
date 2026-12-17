@@ -232,6 +232,16 @@ describe('textos', () => {
   it('nome do tom em português', () => {
     expect(keyNamePt('Em')).toBe('Mi menor');
     expect(keyNamePt('Bb')).toBe('Si♭ maior');
+    expect(keyNamePt('E', true)).toBe('Mi');
+  });
+
+  it('Misirlou e Purple Haze: a ficha diz só a tônica, porque a música não é maior nem menor', () => {
+    for (const id of ['dick-dale--misirlou', 'jimi-hendrix--purple-haze']) {
+      const description = songPageDescription(loadSong(id));
+      expect(description, id).toContain('tom de Mi, afinação Padrão');
+      expect(description, id).not.toContain('Mi maior');
+    }
+    expect(songPageDescription(loadSong('ac-dc--back-in-black'))).toContain('tom de Mi maior');
     expect(keyNamePt('F#m')).toBe('Fá♯ menor');
   });
   it('título e descrição para SEO', () => {

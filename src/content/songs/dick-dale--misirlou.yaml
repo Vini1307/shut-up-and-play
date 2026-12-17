@@ -2,6 +2,7 @@ titleOriginal: Misirlou
 artist: Dick Dale
 genre: rock
 key: E
+tonicOnly: true
 tuning: padrao
 capo: 0
 examples:

@@ -83,6 +83,8 @@ export const songSchema = z
     artist: z.string().min(1),
     genre: z.enum(GENRES),
     key: z.string().refine(isValidKey, { message: 'key deve ser uma nota válida, com m opcional (ex.: Em, B♭, F#m)' }),
+    /** A música não é maior nem menor (modo, dupla harmônica, terças misturadas): a ficha diz só a tônica. */
+    tonicOnly: z.boolean().default(false),
     tuning: z.enum(TUNING_IDS as unknown as [string, ...string[]]),
     capo: z.number().int().min(0).max(12).default(0),
     examples: z.array(exampleSchema).min(1),

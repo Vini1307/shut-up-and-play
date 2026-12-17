@@ -158,12 +158,12 @@ export function easyNote(ev: EasyVersion): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}. Soa parecido, não igual.`;
 }
 
-/** `Em` → `Mi menor`; `Bb` → `Si♭ maior`. */
-export function keyNamePt(key: string): string {
+/** `Em` → `Mi menor`; `Bb` → `Si♭ maior`. Com `tonicOnly`, `E` → `Mi`. */
+export function keyNamePt(key: string, tonicOnly = false): string {
   const minor = key.endsWith('m') && parseNote(key.slice(0, -1)) !== null;
   const note = parseNote(minor ? key.slice(0, -1) : key);
   if (!note) throw new Error(`keyNamePt: tom inválido "${key}"`);
-  return `${notePt(note)} ${minor ? 'menor' : 'maior'}`;
+  return tonicOnly ? notePt(note) : `${notePt(note)} ${minor ? 'menor' : 'maior'}`;
 }
 
 export function songPath(id: string): string {
@@ -182,8 +182,8 @@ export function songPageDescription(s: SongData): string {
   const tuning = getTuning(s.tuning)!;
   const capo = s.capo > 0 ? `, capotraste na casa ${s.capo}` : '';
   const { soundingKey } = songTuningView(s);
-  const sounds = soundingKey ? ` (soa ${keyNamePt(soundingKey)})` : '';
-  return `${songDisplayTitle(s)}, de ${s.artist}, na guitarra: tom de ${keyNamePt(s.key)}${sounds}, afinação ${tuning.name}${capo}. Onde ela ensina, acordes e fontes.`;
+  const sounds = soundingKey ? ` (soa ${keyNamePt(soundingKey, s.tonicOnly)})` : '';
+  return `${songDisplayTitle(s)}, de ${s.artist}, na guitarra: tom de ${keyNamePt(s.key, s.tonicOnly)}${sounds}, afinação ${tuning.name}${capo}. Onde ela ensina, acordes e fontes.`;
 }
 
 /** Link do "Reportar erro" da música, com a URL absoluta da página. */

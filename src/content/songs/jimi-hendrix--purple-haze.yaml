@@ -2,6 +2,7 @@ titleOriginal: Purple Haze
 artist: Jimi Hendrix
 genre: rock
 key: E
+tonicOnly: true
 tuning: padrao
 capo: 0
 examples:
@@ -28,4 +29,4 @@ sources:
     url: "https://en.wikipedia.org/wiki/Purple_Haze"
     kind: wiki
 verified: true
-notes: "Clássico de fora da playlist, escolhido para o E7(♯9), o acorde Hendrix. Mi, afinação padrão: a lição de Jon MacLennan diz que Hendrix não baixou a afinação nesta música. As quatro fontes escrevem o verso só com E7(♯9), G e A."
+notes: "Clássico de fora da playlist, escolhido para o E7(♯9), o acorde Hendrix. O tom é Mi, sem dizer maior nem menor: o E7(♯9) tem o Sol♯, a terça maior, e um som igual ao Sol, a terça menor. Afinação padrão: a lição de Jon MacLennan diz que Hendrix não baixou a afinação nesta música. As quatro fontes escrevem o verso só com E7(♯9), G e A."
