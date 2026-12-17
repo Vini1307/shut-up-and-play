@@ -44,6 +44,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ audio/                      Tone.js (lazy) + agenda da palhetada + aviso de modo silencioso
 │  ├─ maestro/                    Modo Maestro: gestures, chords e conductor (puros) e recognizer (MediaPipe, sob demanda)
 │  ├─ assets/maestro/             hand_landmarker.task, o modelo das mãos (7,8 MB)
+│  ├─ assets/guitarras/           um SVG por tema, gerado por `scripts/guitarras`; não editar à mão
 │  ├─ pwa/                        service worker (`sw.js`, `sw-off.js`), lista do pré-carregamento, registro e convite de instalação (seção 9)
 │  ├─ stores/                     nanostores + persistência em localStorage
 │  ├─ design/themes.ts            valores dos 6 temas (fonte única; gera o CSS e alimenta o teste de contraste)
@@ -51,6 +52,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ components/
 │  │  ├─ fretboard/Fretboard.tsx  ÚNICO componente de braço (diagrama vertical e braço horizontal)
 │  │  ├─ chord/ChordCard.tsx      diagrama + nome + botões ▼/▲ + instrução dedo a dedo
+│  │  ├─ home/                    HeroGuitar.astro (topo da home) e heroGuitar.ts (morph, cordas, inclinação)
 │  │  ├─ circle/                  CircleOfFifths.tsx (o SVG) e CircleTool.tsx (estado e painel)
 │  │  ├─ training/                TrainingTool (telas), TrainingSetup, TrainingRun (timer e metrônomo), TrainingSummary
 │  │  ├─ diary/                   Diary (a página), BpmChart (o SVG) e NoteEditor (também no fim do treino)
@@ -72,6 +74,7 @@ shut-up-and-play/                 (raiz = esta pasta; docs/ e data/ continuam)
 │  ├─ lib/circleParams.ts         `tom` e `modo` do ciclo das quintas na URL
 │  └─ pages/                      rotas (seção 5)
 ├─ scripts/import-playlists.ts    CSV + 04-titulos → rascunhos de música (verified: false)
+├─ scripts/guitarras/             desenha as 6 guitarras e a prévia: `node scripts/guitarras/gerar.mjs`
 ├─ tests/
 │  ├─ unit/                       Vitest (espelha src/)
 │  └─ e2e/                        Playwright
@@ -219,7 +222,9 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 
 - `src/design/themes.ts` guarda os 6 temas (valores da tabela do PROMPT). Um componente Astro gera o CSS `[data-theme="…"] { --bg: … }`. **O mesmo arquivo alimenta o teste de contraste WCAG AA** (≥ 4,5:1 em text/bg, text/surface, muted/bg, on-primary/primary).
 - `ThemeScript.astro`: script inline no `<head>`, antes de qualquer CSS, que lê `sup:theme` e põe `data-theme` no `<html>` (com try/catch). Reaplicado em `astro:before-swap`.
-- Canhoto: atributo `data-lefty` no `<html>` (aplicado pelo mesmo script) **e** prop do `Fretboard`. A ilustração da home espelha com CSS (`transform: scaleX(-1)`) via `data-lefty`.
+- Canhoto: atributo `data-lefty` no `<html>` (aplicado pelo mesmo script) **e** prop do `Fretboard`. A guitarra da home espelha com CSS (`rotateY(180deg)`) via `data-lefty`.
+- **Guitarra da home** (`HeroGuitar.astro`, sem React): segue `$theme`, venha a troca do topo ou do "Do seu jeito". As 6 têm o contorno do corpo e do headstock com os mesmos comandos SVG, e o morph interpola os números (um teste confere); escudo, captadores e ferragens se dissolvem. `ChordCard` avisa cada nota tocada em `$plucked` (só memória) e a corda vibra. Com movimento reduzido, a troca é seca, a guitarra não inclina e a corda só acende. Prévia de todas: `docs/guitarras.html`.
+- A íris da troca de tema fica em `switchTheme` (`themeTransition.ts`), usada pelo `ThemeSwitcher` e pelo topo da home.
 - **Ilhas leem as preferências por `useSettings()`** (`src/components/settings/useSettings.ts`), nunca por `useStore($settings)`: o HTML do servidor sai com os padrões, e hidratar já com as salvas dá erro #418 ou deixa o desenho antigo sem avisar (canhoto). Um teste confere. `$progress`, `$training` e `$diary` só aparecem em ilhas `client:only` ou depois de um clique.
 - `<meta name="theme-color">` vem antes do `ThemeScript`, que põe nele o `bg` do tema salvo; a troca de tema o atualiza (`applyTheme`).
 - Áreas seguras: no aplicativo do iPhone a página vai até as bordas. Cabeçalho, conteúdo e navegação usam `--safe-top`, `--gutter-left` e `--gutter-right`.
@@ -278,7 +283,7 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 | `sup-maestro` | Reconhecedor de mãos | 4 |
 
 - **Origem dividida:** outros projetos do mesmo usuário estão em `vini1307.github.io`. Só se lê ou apaga cache com prefixo `sup-`.
-- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 16/12/2026: 173 arquivos, 1,57 MB de download** (gzip no texto, como o GitHub Pages envia), 4,23 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
+- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 17/12/2026: 183 arquivos, 1,60 MB de download** (gzip no texto, como o GitHub Pages envia), 4,39 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
 - **Versão** = hash da lista e do conteúdo. A instalação confere o hash de cada arquivo: portal de Wi-Fi, cópia velha ou deploy pela metade não entram. Faltou um, a versão não assume; a próxima tentativa aproveita o que já foi conferido. Arquivo igual ao da versão anterior é copiado, sem baixar.
 - **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. A garantia vale para os arquivos do pré-carregamento e por um deploy. Numa página visitada fora da lista, ou dois deploys depois, a aba só tem certo o que já tinha carregado; recarregar resolve.
 - **Reparo:** outro projeto da mesma origem pode apagar os caches daqui, e o navegador não chamaria `install` de novo, porque o `sw.js` não mudou. Por isso cada página aberta com rede confere se o pré-carregamento está completo e, se não, baixa de novo sem segurar a página. Um Web Lock (`sup-install`) impede dois workers de encher cache ao mesmo tempo; o reparo dá a vez à versão nova. Se falhar, só tenta de novo quando o worker reiniciar.

@@ -1,9 +1,9 @@
-// Gera os SVGs e a previa.html de docs/guitarras. Uso: node docs/guitarras/gerador/gerar.mjs
+// Gera src/assets/guitarras/*.svg (a home) e docs/guitarras.html (a prévia). Uso: node scripts/guitarras/gerar.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { montar, contorno } from './base.mjs';
 import { TEMAS } from './temas.mjs';
 
-const raiz = new URL('../', import.meta.url);
+const raiz = new URL('../../', import.meta.url);
 const prontas = [];
 let comandos;
 for (const id of Object.keys(TEMAS)) {
@@ -14,7 +14,7 @@ for (const id of Object.keys(TEMAS)) {
   comandos ??= assinatura;
   if (assinatura !== comandos) throw new Error(`${id}: contorno com comandos diferentes (${assinatura})`);
   const svg = montar(g);
-  writeFileSync(new URL(`${id}.svg`, raiz), svg);
+  writeFileSync(new URL(`src/assets/guitarras/${id}.svg`, raiz), svg);
   prontas.push([id, svg, g.rotulo]);
   console.log(`${id}.svg ${(svg.length / 1024).toFixed(1)} KB`);
 }
@@ -32,7 +32,7 @@ const partes = {
   '/*FONTE*/': [fonte('Big Shoulders Display', 800, 'big-shoulders-display-latin-800-normal.woff2'), fonte('IBM Plex Sans', 600, 'ibm-plex-sans-latin-600-normal.woff2')].join('\n'),
   '/*TEMAS*/': temas,
   '<!--FILA-->': prontas
-    .map(([id, , rotulo]) => `  <figure data-tema="${id}"><img src="${id}.svg" alt="${rotulo}"><figcaption>${TEMAS[id].nome}</figcaption></figure>`)
+    .map(([id, , rotulo]) => `  <figure data-tema="${id}"><img src="../src/assets/guitarras/${id}.svg" alt="${rotulo}"><figcaption>${TEMAS[id].nome}</figcaption></figure>`)
     .join('\n'),
   '<!--SVGS-->': prontas.map(([id, svg]) => `<script type="text/plain" id="svg-${id}">${svg.trim()}</script>`).join('\n'),
   '/*IDS*/[]': JSON.stringify(prontas.map(([id]) => id)),
@@ -40,5 +40,5 @@ const partes = {
 };
 let html = readFileSync(new URL('./previa.template.html', import.meta.url), 'utf8');
 for (const [marca, valor] of Object.entries(partes)) html = html.replace(marca, () => valor);
-writeFileSync(new URL('previa.html', raiz), html);
-console.log(`previa.html ${(html.length / 1024).toFixed(0)} KB`);
+writeFileSync(new URL('docs/guitarras.html', raiz), html);
+console.log(`docs/guitarras.html ${(html.length / 1024).toFixed(0)} KB`);

@@ -16,6 +16,7 @@ import {
   type SpelledNote,
   type Tuning,
 } from '../../theory';
+import { $plucked } from '../../stores/plucked';
 import { useSettings } from '../settings/useSettings';
 import { Fretboard } from '../fretboard/Fretboard';
 import { voicingDiagram } from './diagram';
@@ -75,6 +76,7 @@ export function ChordCard({ root, quality, tuning, voicingIndex = 0 }: ChordCard
     const result = await playStrum(events, {
       onNote: (s) => {
         if (!mounted.current) return;
+        $plucked.set({ string: s });
         setVibrating((cur) => (cur.includes(s) ? cur : [...cur, s]));
         const t = setTimeout(() => {
           timers.current.delete(t);

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { FirstVisit } from '../components/home/FirstVisit';
 // O Astro não inclui o CSS do braço aninhado em FirstVisit (client:only) no build.
 import '../components/fretboard/Fretboard.module.css';
+import HeroGuitar from '../components/home/HeroGuitar.astro';
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import type { PanelLevel, PanelSong } from '../lib/homePanel';
 import { songDisplayTitle } from '../lib/songs';
@@ -33,12 +34,12 @@ const songs: PanelSong[] = (await getCollection('songs', (s) => s.data.verified)
   title="Shut Up & Play"
   description="Estudo de guitarra para iniciantes: acordes, afinações e uma trilha de estudo com músicas de verdade."
 >
-  <section class="intro" aria-labelledby="intro-titulo">
+  <HeroGuitar>
     <div class="poster-title">
       <p class="eyebrow">Guitarra, do primeiro acorde em diante</p>
       <h1 id="intro-titulo">Menos conversa, mais música</h1>
     </div>
-  </section>
+  </HeroGuitar>
 
   {/* client:only: a ilha lê preferências salvas no localStorage ao importar */}
   <div class="island">
@@ -52,12 +53,6 @@ const songs: PanelSong[] = (await getCollection('songs', (s) => s.data.verified)
 </BaseLayout>
 
 <style>
-  .intro {
-    display: grid;
-    gap: var(--space-5);
-    margin-bottom: var(--space-7);
-  }
-
   /* espaço reservado para a ilha (só existe no cliente): evita o salto de layout. A ilha mede
      de ~76rem (primeira visita, desktop) a ~180rem (painel a 320 px); 60rem já deixa os créditos
      abaixo da dobra antes de ela montar, então o que se mexe fica fora da tela. */

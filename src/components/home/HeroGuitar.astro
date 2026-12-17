@@ -1,0 +1,215 @@
+---
+// Topo da home: título ao lado da guitarra do tema atual, com os seis acabamentos à mão para ver o
+// morph. O desenho entra pelo script (o tema salvo só existe no navegador); a altura é reservada.
+import { FINISHES, THEMES } from '../../design/themes';
+import { THEME_IDS } from '../../stores/settings';
+---
+
+<section class="hero" aria-labelledby="intro-titulo" data-hero>
+  <div class="text">
+    <slot />
+    <div class="finishes" role="group" aria-label="Trocar a guitarra e o tema">
+      {
+        THEME_IDS.map((id) => (
+          <button type="button" data-finish={id} aria-pressed="false" aria-label={THEMES[id].label} title={THEMES[id].label}>
+            <span aria-hidden="true" style={`background:${FINISHES[id].gradient}`} />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="stage">
+    <div class="mirror"><div class="tilt"><div class="guitar"></div></div></div>
+  </div>
+</section>
+
+<script>
+  import { $plucked } from '../../stores/plucked';
+  import { $settings, $theme, type ThemeId } from '../../stores/settings';
+  import { isMotionReduced } from '../settings/actions';
+  import { switchTheme } from '../settings/themeTransition';
+  import { createStage, followPointer, preloadGuitars } from './heroGuitar';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const buttons = [...hero.querySelectorAll<HTMLButtonElement>('[data-finish]')];
+  const stage = createStage(hero.querySelector<HTMLElement>('.guitar')!);
+
+  $theme.subscribe((id) => {
+    void stage.show(id, !isMotionReduced());
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finish === id)));
+  });
+  $plucked.listen((p) => {
+    if (p) stage.pluck(p.string, isMotionReduced());
+  });
+  const { wake } = followPointer(hero, hero.querySelector<HTMLElement>('.tilt')!, isMotionReduced);
+  // o atributo de movimento no <html> muda logo depois do store: `wake` só o lê no próximo quadro
+  $settings.listen(wake);
+
+  let busy = false;
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const id = b.dataset.finish as ThemeId;
+      if (busy || id === $theme.get()) return;
+      const r = b.getBoundingClientRect();
+      const finished = switchTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      if (!finished) return;
+      busy = true;
+      void finished.then(() => (busy = false));
+    });
+  }
+
+  const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
+  idle(() => void preloadGuitars());
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0 calc(-1 * var(--gutter-right)) var(--space-7) calc(-1 * var(--gutter-left));
+    padding: 0 var(--gutter-right) 0 var(--gutter-left);
+    /* a guitarra é maior que o palco: corta na borda da página, sem rolagem lateral */
+    overflow-x: clip;
+  }
+
+  .text {
+    display: grid;
+    align-content: center;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .finishes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-left: calc(-1 * var(--space-1));
+  }
+
+  .finishes button {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+  }
+
+  .finishes span {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: inherit;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .finishes button:hover span {
+    transform: scale(1.12);
+  }
+  .finishes button[aria-pressed='true'] span {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* A guitarra fica deitada, com o braço para a direita, como na mão de um destro visto de frente:
+     ocupa a largura toda e pouca altura. 100cqw = a altura dela em pé. */
+  .stage {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 900 / 470;
+    min-width: 0;
+    perspective: 1400px;
+    pointer-events: none;
+    /* fora da íris da troca de tema: o morph aparece inteiro, por cima dela */
+    view-transition-name: guitarra;
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: -12% -4%;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    opacity: 0.5;
+  }
+
+  .mirror,
+  .tilt {
+    position: absolute;
+    inset: 0;
+  }
+  .mirror {
+    transform-style: preserve-3d;
+    transition: transform 700ms cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  :global([data-lefty='true']) .mirror {
+    transform: rotateY(180deg);
+  }
+  .tilt {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+
+  /* Desenhada no dobro (--q) e reduzida: sem isso o navegador borra a camada em 3D. No morph volta
+     a 1, para não pesar no celular. */
+  .guitar {
+    --q: 2;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--q) * 53.333cqw);
+    height: calc(var(--q) * 100cqw);
+    transform: translate(-50%, -50%) translate(3.4cqw, -4.7cqw) scale(calc(1 / var(--q))) rotate(64deg);
+  }
+  .guitar[data-morphing] {
+    --q: 1;
+  }
+  .guitar :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .guitar :global(.reflexo) {
+    transform: translate(var(--shine-x, 0), var(--shine-y, 0));
+  }
+
+  .hero {
+    --glow: #8e1b2e;
+    --string-lit: #fff;
+  }
+  :global([data-theme='sunburst']) .hero {
+    --glow: #a14a14;
+  }
+  :global([data-theme='black-beauty']) .hero {
+    --glow: #6e5722;
+  }
+  :global([data-theme='butterscotch']) .hero {
+    --glow: #e8b45e;
+    --string-lit: var(--primary);
+  }
+  :global([data-theme='silverburst']) .hero {
+    --glow: #fff;
+    --string-lit: var(--primary);
+  }
+  :global([data-theme='seafoam']) .hero {
+    --glow: #8fd0ba;
+    --string-lit: var(--primary);
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+    }
+  }
+</style>
+
+<style is:global>
+  /* a guitarra de antes sai na hora; a nova já começa igual a ela e faz o morph ao vivo */
+  ::view-transition-old(guitarra) {
+    display: none;
+  }
+  ::view-transition-new(guitarra) {
+    animation: none;
+  }
+</style>

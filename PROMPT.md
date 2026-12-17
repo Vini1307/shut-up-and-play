@@ -383,6 +383,7 @@ No celular, painéis e opções abrem como **bottom sheets**.
 - **Desenhos originais em SVG**, estilizados: **sem logos** e sem copiar o headstock exato das marcas (são marcas registradas).
 - A ilustração é viva: ao tocar um acorde na home, as cordas da guitarra vibram.
 - No modo canhoto, a ilustração também espelha.
+- Prévia das seis: `docs/guitarras.html`.
 
 Ideias de design anotadas por site de referência: `docs/pesquisa/06-design-e-stack.md`, Parte A.
 
