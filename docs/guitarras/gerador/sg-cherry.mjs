@@ -1,4 +1,4 @@
-import { X, n, linear, radial, veio, volume, humbucker, botaoVolume, tarraxa, parafuso, pinoCorreia, xCorda, contorno, PONTE } from './base.mjs';
+import { X, linear, radial, veio, volume, humbucker, ponteFixa, TINTAS, botaoVolume, tarraxa, parafuso, pinoCorreia, contorno } from './base.mjs';
 
 const guarda = contorno([
   [17, 618, -90], [17, 590, -90, { sai: -12 }], [60, 580, -10], [89, 571, -28, { sai: 50 }], [98, 606, 92], [81, 664, 92],
@@ -44,10 +44,10 @@ export default {
     linear('chanfro', [[0, '#FF9AA0', 0.5], [0.4, '#E0405A', 0.3], [0.6, '#5A0A18', 0.3], [1, '#FF7A88', 0.22]], 'x2="1" y2=".5"') +
     linear('some', [[0, '#fff'], [0.5, '#fff'], [0.78, '#000']]) +
     '<mask id="so-em-cima" maskUnits="userSpaceOnUse" x="80" y="500" width="320" height="400"><rect x="80" y="500" width="320" height="400" fill="url(#some)"/></mask>' +
-    linear('nacar', [[0, '#FBF7EA'], [0.4, '#D8D3C4'], [0.6, '#F4F0E4'], [1, '#BDB9AE']], 'x2="1" y2="1"') +
-    linear('botao', [[0, '#F7EFCF'], [0.6, '#D9CB9A'], [1, '#9C8C5C']]) +
-    linear('plastico', [[0, '#34343A'], [0.45, '#141416'], [1, '#08080A']], 'x2=".7" y2="1"') +
-    linear('preto-brilhante', [[0, '#3A3236'], [0.35, '#18141A'], [1, '#070608']], 'x2=".6" y2="1"') +
+    TINTAS.nacar +
+    TINTAS.botao +
+    TINTAS.plastico +
+    TINTAS.pretoBrilhante +
     veio('#2A040A', 2.6, '.12 .005'),
   atras: pinoCorreia(0, 858),
   acabamento:
@@ -63,13 +63,7 @@ export default {
     capa: `<path d="M${X(-7)} 182Q${X(-8)} 162 ${X(0)} 150Q${X(8)} 162 ${X(7)} 182Z" fill="#0B0A0C" stroke="#E9DDBE" stroke-width="1"/>`,
   },
   captadores: humbucker(602) + humbucker(682),
-  ponte:
-    `<rect x="${X(-38)}" y="${PONTE - 2}" width="82" height="13" rx="6" fill="#000" fill-opacity=".5" filter="url(#b2)"/>` +
-    [-38, 38].map((x) => `<circle cx="${X(x)}" cy="${PONTE}" r="6" fill="url(#metal-bola)" stroke="#000" stroke-opacity=".4" stroke-width=".6"/>`).join('') +
-    `<rect x="${X(-36)}" y="${PONTE - 6}" width="72" height="12" rx="3" fill="url(#metal)" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>` +
-    [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${X(xCorda(i, PONTE) - 3)} ${PONTE - 4}h6v8h-6Z" fill="url(#metal-lado)" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>`).join('') +
-    `<rect x="${X(-40)}" y="749" width="88" height="17" rx="8" fill="#000" fill-opacity=".5" filter="url(#b2)"/><rect x="${X(-44)}" y="743" width="88" height="16" rx="8" fill="url(#metal)" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>` +
-    [-37, 37].map((x) => parafuso(x, 751, 5.4)).join(''),
+  ponte: ponteFixa(),
   ferragens:
     tarraxas.map((y) => tarraxa({ x: -19, y, borda: y < 80 ? -36 : -33.5, lado: -1, botao: 'perola' }) + tarraxa({ x: 19, y, borda: y < 80 ? 36 : 33.5, lado: 1, botao: 'perola' })).join('') +
     `<circle cx="${X(86)}" cy="748" r="11" fill="#0C0C0E" stroke="#4a4a50" stroke-width=".8"/><circle cx="${X(86)}" cy="748" r="5.4" fill="url(#metal-bola)"/><path d="M${X(86)} 748L${X(91)} 739" stroke="#F2EAD0" stroke-width="5" stroke-linecap="round"/>` +

@@ -43,6 +43,13 @@ export const METAIS = {
   ouro: { luz: '#FFF6D0', claro: '#F0D384', meio: '#C0943A', escuro: '#6B4A14', fundo: '#2E1F08' },
 };
 
+export const TINTAS = {
+  nacar: linear('nacar', [[0, '#FBF7EA'], [0.4, '#D8D3C4'], [0.6, '#F4F0E4'], [1, '#BDB9AE']], 'x2="1" y2="1"'),
+  botao: linear('botao', [[0, '#F7EFCF'], [0.6, '#D9CB9A'], [1, '#9C8C5C']]),
+  plastico: linear('plastico', [[0, '#34343A'], [0.45, '#141416'], [1, '#08080A']], 'x2=".7" y2="1"'),
+  pretoBrilhante: linear('preto-brilhante', [[0, '#3A3236'], [0.35, '#18141A'], [1, '#070608']], 'x2=".6" y2="1"'),
+};
+
 export function defsComuns({ metal, braco }) {
   const m = METAIS[metal];
   return [
@@ -83,14 +90,14 @@ export const volume = ({ sombra = 0.6, luz = 0.7, contraluz = '#fff', forcaContr
 const meia = (y) => 17.5 + ((y - NUT) / (FIM_BRACO - NUT)) * 6; // meia largura do braço
 export const traste = (k) => NUT + ESCALA * (1 - 2 ** (-k / 12));
 
-export function braco({ trastes, marcas, cor, friso, metal }) {
+export function braco({ trastes, marcas, cor, friso, metal, traste: corTraste = METAIS[metal].claro }) {
   const w0 = meia(NUT);
   const w1 = meia(FIM_BRACO);
   const forma = `M${X(-w0)} ${NUT}L${X(w0)} ${NUT}L${X(w1)} ${FIM_BRACO}L${X(-w1)} ${FIM_BRACO}Z`;
   let s = `<path d="${forma}" transform="translate(6 7)" fill="#000" fill-opacity=".45" filter="url(#b5)" clip-path="url(#corte)"/>`;
   if (friso) s += `<path d="${forma}" fill="${friso}" stroke="${friso}" stroke-width="2.6"/>`;
   s += `<path d="${forma}" fill="url(#madeira-braco)"/>`;
-  for (const k of [3, 5, 7, 9, 12, 15, 17, 19, 21]) {
+  for (const k of [...(marcas === 'bloco' ? [1] : []), 3, 5, 7, 9, 12, 15, 17, 19, 21]) {
     if (k > trastes) continue;
     const a = traste(k - 1);
     const b = traste(k);
@@ -107,7 +114,7 @@ export function braco({ trastes, marcas, cor, friso, metal }) {
       for (const dx of k === 12 ? [-10.5, 10.5] : [0]) s += `<circle cx="${X(dx)}" cy="${n(y)}" r="2.7" fill="${cor.ponto}"/>`;
     }
   }
-  const { luz, claro } = METAIS[metal];
+  const { luz } = METAIS[metal];
   let claros = '';
   let escuros = '';
   for (let k = 1; k <= trastes; k++) {
@@ -116,7 +123,7 @@ export function braco({ trastes, marcas, cor, friso, metal }) {
     escuros += `M${X(-w)} ${n(y + 1)}H${X(w)}`;
     claros += `M${X(-w)} ${n(y)}H${X(w)}`;
   }
-  s += `<path d="${escuros}" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/><path d="${claros}" stroke="${claro}" stroke-width="1.5"/>`;
+  s += `<path d="${escuros}" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/><path d="${claros}" stroke="${corTraste}" stroke-width="1.5"/>`;
   s += `<path d="M${X(-w0)} ${NUT}L${X(-w0 + 6)} ${NUT}L${X(-w1 + 8)} ${FIM_BRACO}L${X(-w1)} ${FIM_BRACO}Z" fill="${luz}" fill-opacity=".09"/>`;
   return s;
 }
@@ -178,6 +185,15 @@ export function humbucker(y, { aro = '#121214', capa = 'url(#metal)' } = {}) {
   return s;
 }
 
+/** Ponte de barra com carrinhos + cordal preso no tampo. */
+export const ponteFixa = () =>
+    `<rect x="${X(-38)}" y="${PONTE - 2}" width="82" height="13" rx="6" fill="#000" fill-opacity=".5" filter="url(#b2)"/>` +
+    [-38, 38].map((x) => `<circle cx="${X(x)}" cy="${PONTE}" r="6" fill="url(#metal-bola)" stroke="#000" stroke-opacity=".4" stroke-width=".6"/>`).join('') +
+    `<rect x="${X(-36)}" y="${PONTE - 6}" width="72" height="12" rx="3" fill="url(#metal)" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>` +
+    [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${X(xCorda(i, PONTE) - 3)} ${PONTE - 4}h6v8h-6Z" fill="url(#metal-lado)" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>`).join('') +
+    `<rect x="${X(-40)}" y="749" width="88" height="17" rx="8" fill="#000" fill-opacity=".5" filter="url(#b2)"/><rect x="${X(-44)}" y="743" width="88" height="16" rx="8" fill="url(#metal)" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>` +
+    [-37, 37].map((x) => parafuso(x, 751, 5.4)).join('');
+
 export const botaoVolume = (x, y, { corpo, topo, marca = '#E9DFC8', r = 11 }) => {
   let dentes = '';
   for (let k = 0; k < 20; k++) {
@@ -207,7 +223,7 @@ export function montar(g) {
     linear('faixa', [[0, '#fff', 0], [0.3, '#fff', f], [0.44, '#fff', f * 0.35], [0.52, '#fff', f * 0.35], [0.56, '#fff', f * 0.8], [0.7, '#fff', 0]], 'gradientUnits="userSpaceOnUse" x1="150" y1="600" x2="270" y2="700"') +
     `${g.defs}</defs>\n` +
     [
-      camada('corpo', `<g id="pinos">${g.atras}</g><use href="#contorno" fill="${g.base}"/><g clip-path="url(#corte)">${g.acabamento}</g>` + (g.frisoCorpo ?? '')),
+      camada('corpo', `<g id="pinos">${g.atras}</g><use href="#contorno" fill="${g.base}"/><g clip-path="url(#corte)">${g.acabamento}</g>`),
       camada('escudo', g.escudo),
       camada('braco', braco({ ...g.espelho, metal: g.metal })),
       camada('headstock', headstock(g.rosto)),
