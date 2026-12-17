@@ -190,19 +190,20 @@ describe('Tab mais larga que a tela: a coluna acesa fica à vista', () => {
   const COL = 30;
   const rect = (left: number, width: number) => ({ left, right: left + width, width }) as DOMRect;
   /** Dá tamanho à região (100 px) e às colunas (30 px cada), que o happy-dom não mede. */
-  function sized() {
+  function sized(settle = (v: number) => v) {
     const { container } = render(<Tab src={SRC} caption="Larga" bpm={5} />);
     const box = screen.getByRole('region');
     let left = 0;
     const set = vi.fn((v: number) => {
-      left = Math.max(0, v);
+      left = settle(Math.max(0, v));
     });
     Object.defineProperty(box, 'scrollLeft', { get: () => left, set });
     box.getBoundingClientRect = () => rect(0, VIEW);
     container.querySelectorAll<HTMLElement>('[data-col]').forEach((c, i) => {
       c.getBoundingClientRect = () => rect(i * COL - left, COL);
     });
-    return { box, set, dragTo: (v: number) => { left = v; fireEvent.scroll(box); } };
+    const scrolledTo = (v: number) => void (left = v);
+    return { box, set, scrolledTo, dragTo: (v: number) => { left = v; fireEvent.scroll(box); } };
   }
   const listen = () => act(async () => void fireEvent.click(screen.getByRole('button', { name: /Ouvir/ })));
   const step = (c: number) => act(() => vi.mocked(playSteps).mock.calls.at(-1)![1].onStep!(c));
@@ -248,8 +249,38 @@ describe('Tab mais larga que a tela: a coluna acesa fica à vista', () => {
     expect(set).toHaveBeenCalledTimes(3);
   });
 
+  it('rolou, e a coluna acende antes de o evento `scroll` chegar: a tab não puxa de volta', async () => {
+    vi.useFakeTimers();
+    const { box, set, scrolledTo } = sized();
+    await listen();
+    scrolledTo(120);
+    step(0);
+    expect(set).not.toHaveBeenCalled();
+    fireEvent.scroll(box); // o evento atrasado
+    step(1);
+    expect(box.scrollLeft).toBe(120);
+    // parada há 2 s, volta a acompanhar, mesmo longe de onde a tab se deixou
+    act(() => vi.advanceTimersByTime(2100));
+    step(0);
+    expect(set).toHaveBeenCalledTimes(1);
+  });
+
+  it('a própria rolagem, arredondada ou presa na borda, não conta como da pessoa', async () => {
+    const { set } = sized((v) => Math.min(v, 60) + 0.4);
+    await listen();
+    step(4);
+    step(0);
+    step(4);
+    expect(set).toHaveBeenCalledTimes(3);
+  });
+
   it('tocar de novo volta a acompanhar na hora', async () => {
-    const { set, dragTo } = sized();
+    const { set, dragTo, scrolledTo } = sized();
+    scrolledTo(60); // sem o evento
+    await listen();
+    step(0);
+    expect(set).toHaveBeenCalledTimes(1);
+    set.mockClear();
     dragTo(120);
     await listen();
     step(0);

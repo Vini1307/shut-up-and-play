@@ -114,23 +114,32 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   const sound = useRef<AbortController | null>(null);
 
   const scroller = useRef<HTMLDivElement>(null);
-  /** Onde a própria tab se deixou: um `scroll` em outro lugar é da pessoa. */
-  const ownLeft = useRef(0);
+  /** Última posição já vista, da tab ou da pessoa: se mudou desde então, a pessoa rolou. */
+  const seenLeft = useRef(0);
   /** Até quando a pessoa manda na rolagem (`Infinity` com o dedo na tab). */
   const userUntil = useRef(0);
   const userScrolled = () => (userUntil.current = Date.now() + USER_SCROLL_MS);
+  /** A folga de 1 px é do navegador, que arredonda `scrollLeft`. */
+  function noticeScroll(box: HTMLElement) {
+    if (Math.abs(box.scrollLeft - seenLeft.current) <= 1) return;
+    seenLeft.current = box.scrollLeft;
+    if (userUntil.current !== Infinity) userScrolled();
+  }
 
   // tab mais larga que a tela: a coluna acesa continua à vista. Um salto, sem animação, e só da
   // região da tab (`scrollIntoView` poderia rolar a página)
   useLayoutEffect(() => {
     const box = scroller.current;
     const col = active === null ? null : box?.querySelector(`[data-col="${active}"]`);
-    if (!box || !col || Date.now() < userUntil.current) return;
+    if (!box || !col) return;
+    // o evento `scroll` só chega no quadro seguinte: sem isto, a tab puxaria de volta quem acabou de rolar
+    noticeScroll(box);
+    if (Date.now() < userUntil.current) return;
     const b = box.getBoundingClientRect();
     const c = col.getBoundingClientRect();
     if (c.left >= b.left && c.right <= b.right) return;
     box.scrollLeft += c.left - b.left - b.width / 4;
-    ownLeft.current = box.scrollLeft;
+    seenLeft.current = box.scrollLeft;
   }, [active]);
 
   // só no cliente: o servidor não sabe se é iPhone
@@ -211,6 +220,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
     else if (loading.current) return;
     else stopHighlight();
     userUntil.current = 0;
+    seenLeft.current = scroller.current?.scrollLeft ?? 0;
     const my = gen.current;
     const highlight = !isMotionReduced();
     const controller = loop ? new AbortController() : null;
@@ -280,9 +290,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
         onTouchStart={() => (userUntil.current = Infinity)}
         onTouchEnd={userScrolled}
         onTouchCancel={userScrolled}
-        onScroll={(e) => {
-          if (userUntil.current !== Infinity && Math.abs(e.currentTarget.scrollLeft - ownLeft.current) > 1) userScrolled();
-        }}
+        onScroll={(e) => noticeScroll(e.currentTarget)}
       >
         <div className={styles.grid} aria-hidden="true">
           <div className={styles.column} style={{ width: `${labelWidth}ch` }}>
