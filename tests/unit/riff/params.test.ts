@@ -40,6 +40,9 @@ describe('readRiffParams', () => {
     ['riff=1000000', {}],
     ['riff=NaN', {}],
     ['riff=999999', { seed: 999_999 }],
+    ['tom=la&tom=sol', { tonic: parseNote('A')! }],
+    ['tom=xx&tom=sol', {}],
+    ['riff=%34%32', { seed: 42 }],
     ['%E0%A4%A', {}],
   ])('campo a campo: %s', (query, expected) => {
     const { options, canonicalSearch } = readRiffParams(`?${query}&utm=x`, 'padrao');

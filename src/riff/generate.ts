@@ -61,13 +61,17 @@ export const RIFF_TUNINGS: readonly TuningId[] = TUNINGS.filter((t) =>
 /** Graus que puxam de volta para a tônica quando o riff recomeça. */
 const RETURN_DEGREES = ['♭2', '4', '5', '♭7'];
 
-/** O que a escala tem a mais que a pentatônica menor: sem uma dessas notas, o riff seria de outra escala. */
-const COLOR: Record<RiffScale, readonly string[]> = {
+/**
+ * As notas que separam a escala das parecidas: sem uma delas, o riff seria de outra escala. Em
+ * ordem de preferência: vale o 1º grupo que cabe em alguma janela. No frígio dominante, só a 3 o
+ * separa do frígio.
+ */
+const COLOR: Record<RiffScale, readonly (readonly string[])[]> = {
   'pentatonica-menor': [],
-  blues: ['♭5'],
-  menor: ['2', '♭6'],
-  frigio: ['♭2'],
-  'frigio-dominante': ['♭2', '3'],
+  blues: [['♭5']],
+  menor: [['2', '♭6']],
+  frigio: [['♭2']],
+  'frigio-dominante': [['3'], ['♭2']],
 };
 
 /*
@@ -99,7 +103,7 @@ const WALKS: Record<number, readonly (readonly number[])[]> = {
 const WINDOW: Record<RiffLevel, number> = { facil: 4, medio: 5, dificil: 5 };
 const MAX_JUMP = 4;
 const MAX_REPEATS = 3;
-/** Trocar de corda com as duas notas presas, no fácil: no máximo o alcance do power chord. */
+/** Trocar de corda entre duas notas presas, no fácil: no máximo o alcance do power chord. */
 const EASY_REACH = 2;
 /** Notas soltas diferentes no nível fácil, contando o pedal. */
 const EASY_NOTES = 4;
@@ -145,18 +149,8 @@ interface SpelledScale {
   degrees: string[];
 }
 
-/** 12 tons × 5 escalas: escrever a escala custa quase metade do riff, e `nextSeed` gera vários. */
-const spelled = new Map<string, SpelledScale>();
-
 function spell({ tonic: root, scale }: Pick<RiffOptions, 'tonic' | 'scale'>): SpelledScale {
-  const key = `${noteSymbol(root)} ${scale}`;
-  let found = spelled.get(key);
-  if (!found) {
-    const tonic = scaleTonic(root, scale);
-    found = { notes: scaleNotes(tonic, scale), degrees: getScaleType(scale).degrees };
-    spelled.set(key, found);
-  }
-  return found;
+  return { notes: scaleNotes(scaleTonic(root, scale), scale), degrees: getScaleType(scale).degrees };
 }
 
 /** Uma janela de casas por item: o que a mão alcança sem sair do lugar. */
@@ -177,6 +171,9 @@ function materials(o: RiffOptions, scale: SpelledScale): Material[] {
     return a && b && POWER_CHORD_GAPS.includes(gap) ? { notes: [a, b], pedal: false } : null;
   };
 
+  const having = (beats: readonly Beat[], degrees: readonly string[]) =>
+    beats.filter((b) => degrees.includes(scale.degrees[b.notes[0]!.degree]!));
+
   const [first, second] = [mod(root - open[0]!), mod(root - open[1]!)] as [number, number];
   const low = second < first ? 1 : 0;
   const fret = Math.min(first, second);
@@ -188,7 +185,7 @@ function materials(o: RiffOptions, scale: SpelledScale): Material[] {
   const top = tonic.notes[1]!.fret;
   const lowest = fret === 0 ? 0 : Math.max(1, top - WINDOW[o.level] + 1);
 
-  const out: Material[] = [];
+  const windows: Material[] = [];
   for (let from = lowest; from <= fret; from++) {
     const frets = Array.from({ length: fret === 0 ? 5 : WINDOW[o.level] }, (_, i) => from + i);
     const spots = strings.flatMap((s) => frets.map((f) => [s, f] as const));
@@ -197,24 +194,28 @@ function materials(o: RiffOptions, scale: SpelledScale): Material[] {
       .sort((a, b) => a.midi - b.midi)
       .map((p): Beat => ({ notes: [p], pedal: p.low === low && p.fret === fret }));
     const free = pool.filter((b) => !b.pedal);
-    const having = (degrees: readonly string[]) =>
-      free.filter((b) => degrees.includes(scale.degrees[b.notes[0]!.degree]!));
-    const colors = having(COLOR[o.scale]);
-    out.push({
+    windows.push({
       tonic,
       pedal: pool.find((b) => b.pedal)!,
       chords: spots
         .filter(([s]) => strings.includes(s + 1))
         .flatMap(([s, f]) => powerChord(s, f) ?? [])
         .filter((c) => c.notes[0]!.degree !== 0),
-      motifs: [...free, ...colors],
+      motifs: free,
       pool,
-      returns: having(RETURN_DEGREES),
-      colors,
+      returns: having(free, RETURN_DEGREES),
+      colors: [],
     });
   }
-  const colorful = out.filter((m) => m.colors.length > 0);
-  return colorful.length ? colorful : out;
+
+  for (const color of COLOR[o.scale]) {
+    const colorful = windows.flatMap((m): Material[] => {
+      const colors = having(m.motifs, color);
+      return colors.length ? [{ ...m, motifs: [...m.motifs, ...colors], colors }] : [];
+    });
+    if (colorful.length) return colorful;
+  }
+  return windows;
 }
 
 /** Todas as formas de preencher um molde. `ends`: as notas que servem de E. */
@@ -261,8 +262,14 @@ function skipsString(a: Beat, b: Beat): boolean {
   return a.notes.every((x) => b.notes.every((y) => Math.abs(x.low - y.low) > 1));
 }
 
+/** Difícil para quem começa, entre colcheias seguidas. Entre dois power chords, a mão só desliza. */
 function isHardSwitch(a: Beat, b: Beat): boolean {
-  if (a.notes.length > 1 || b.notes.length > 1) return false;
+  if (a.notes.length > 1 && b.notes.length > 1) return false;
+  if (a.notes.length > 1 || b.notes.length > 1) {
+    // a nota solta cabe na posição de mão do power chord?
+    const pressed = [...a.notes, ...b.notes].map((n) => n.fret).filter((f) => f > 0);
+    return Math.max(...pressed) - Math.min(...pressed) >= WINDOW.facil;
+  }
   const [x, y] = [a.notes[0]!, b.notes[0]!];
   return x.low !== y.low && x.fret > 0 && y.fret > 0 && Math.abs(x.fret - y.fret) > EASY_REACH;
 }
@@ -386,8 +393,10 @@ export function isRiffAvailable(o: Omit<RiffOptions, 'seed' | 'bpm'>): boolean {
 /** A próxima semente cujo riff é diferente do atual; depois de `MAX_SEED`, volta à 1. */
 export function nextSeed(o: RiffOptions): number {
   const current = generateRiff(o).src;
-  let seed = o.seed;
-  do seed = (seed % MAX_SEED) + 1;
-  while (seed !== o.seed && generateRiff({ ...o, seed }).src === current);
+  let seed = o.seed >= 1 && o.seed <= MAX_SEED ? Math.floor(o.seed) : 0;
+  for (let tries = 0; tries < MAX_SEED; tries++) {
+    seed = (seed % MAX_SEED) + 1;
+    if (generateRiff({ ...o, seed }).src !== current) break;
+  }
   return seed;
 }

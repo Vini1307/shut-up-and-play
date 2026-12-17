@@ -141,7 +141,13 @@ export function violations(src: string, subdivision: number, o: RiffOptions): st
     for (const bar of attacks) {
       bar.forEach((a, i) => {
         const b = bar[i + 1];
-        if (!b || a.notes.length > 1 || b.notes.length > 1) return;
+        if (!b || (a.notes.length > 1 && b.notes.length > 1)) return;
+        if (a.notes.length > 1 || b.notes.length > 1) {
+          // power chord e nota solta: tudo em 4 casas, sem contar corda solta
+          const pressed = [...a.notes, ...b.notes].map((n) => n.fret).filter((f) => f > 0);
+          if (Math.max(...pressed) - Math.min(...pressed) > 3) out.add('nível: troca de corda difícil');
+          return;
+        }
         const [x, y] = [a.notes[0]!, b.notes[0]!];
         const fretted = x.fret > 0 && y.fret > 0;
         if (x.low !== y.low && fretted && Math.abs(x.fret - y.fret) > 2) out.add('nível: troca de corda difícil');
