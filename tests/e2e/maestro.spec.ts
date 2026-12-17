@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 import path from 'node:path';
 
 const MJPEG = path.resolve(import.meta.dirname, '../fixtures/maestro/duas-maos.mjpeg');
@@ -8,6 +8,7 @@ const URL_DO_MAIOR = 'campo-harmonico/?tom=do&modo=maior&p=ii7-V7-I7M';
 test.use({
   launchOptions: {
     args: [
+      '--mute-audio',
       '--use-fake-ui-for-media-stream',
       '--use-fake-device-for-media-stream',
       `--use-file-for-fake-video-capture=${MJPEG}`,

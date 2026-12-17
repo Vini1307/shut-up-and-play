@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 // O que cada pessoa vê conforme o progresso salvo. Ids escritos à mão: são os que já estão nos navegadores.
 const BASE = '/shut-up-and-play/';

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 import path from 'node:path';
 
 const WAV = path.resolve(import.meta.dirname, '../fixtures/audio/a2-110hz.wav');
@@ -17,6 +17,7 @@ function collectErrors(page: Page): string[] {
 test.use({
   launchOptions: {
     args: [
+      '--mute-audio',
       '--use-fake-ui-for-media-stream',
       '--use-fake-device-for-media-stream',
       `--use-file-for-fake-audio-capture=${WAV}`,

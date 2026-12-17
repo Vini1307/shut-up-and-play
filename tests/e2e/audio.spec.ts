@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 const FAILED = 'Não foi possível carregar o áudio. O diagrama continua funcionando.';
 

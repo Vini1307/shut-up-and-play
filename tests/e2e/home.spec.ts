@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 // o acorde do dia roda por dia (DAY_CHORDS); 13/12/2026 cai em Em, que estes testes esperam
 const EM_DAY = new Date('2026-12-13T12:00:00');

@@ -322,6 +322,8 @@ Avisos:
 | PWA | Vitest (`sw.js` com `caches` e `fetch` falsos) e `pwa.spec.ts`, nos 3 projetos | Sem rede, rede lenta, deploy com aba aberta, portal de Wi-Fi, instalação interrompida, cota, saída de emergência. Só esse arquivo libera service worker; nos outros e2e ele é bloqueado |
 | Visual | Playwright screenshots × 6 temas | Regressão visual (V1) |
 
+O e2e é mudo: todo arquivo importa `test` de `tests/e2e/muted.ts`, que põe um ganho zero antes da saída de som, e não de `@playwright/test`. Um teste confere.
+
 `ci.yml`: `npm ci` → `astro check` → `vitest run` → `astro build` → `playwright test`. `deploy.yml`: em `main`, `withastro/action` + `actions/deploy-pages`.
 
 ## 11. Fora desta etapa (decidido para depois)

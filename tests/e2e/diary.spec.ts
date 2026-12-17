@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 const NOON = new Date('2026-12-16T12:00:00');
 const SHUFFLE = 'n2-acordes-shuffle';

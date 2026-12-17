@@ -1,6 +1,6 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from './muted';
 import { assetNames } from '../../src/pwa/precache';
 import { PWA_ENABLED } from '../../src/pwa/enabled';
 import { bump, killVersion, newVersion, Site } from './pwa-server';
@@ -35,7 +35,7 @@ test.use({
   serviceWorkers: 'allow',
   // microfone falso (só o Chrome lê)
   launchOptions: {
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${WAV}`],
+    args: ['--mute-audio', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${WAV}`],
   },
 });
 

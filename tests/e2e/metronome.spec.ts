@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 /** Erros de console e exceções não tratadas da página. */
 function collectErrors(page: Page): string[] {

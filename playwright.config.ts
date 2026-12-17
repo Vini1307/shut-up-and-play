@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.PW_PORT ?? 4321);
 
+// os testes não tocam nas caixas de quem roda; no WebKit, que não tem a opção, quem cala é `tests/e2e/muted.ts`
+const launchOptions = { args: ['--mute-audio'] };
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -15,9 +18,9 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions } },
     { name: 'iPhone 15', use: { ...devices['iPhone 15'] } },
-    { name: 'Pixel 8', use: { ...devices['Pixel 8'] } },
+    { name: 'Pixel 8', use: { ...devices['Pixel 8'], launchOptions } },
   ],
   webServer: {
     // --ignore-lock: o `astro preview` do Astro 7 recusa subir se houver outro preview em segundo

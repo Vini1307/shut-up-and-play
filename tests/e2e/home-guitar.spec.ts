@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 // 13/12/2026 cai em Em no acorde do dia: as seis cordas soam
 test.beforeEach(async ({ page }) => {

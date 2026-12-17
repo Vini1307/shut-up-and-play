@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 // O treinador com o microfone falso fica em ear-mic.spec.ts: launchOptions valem para o arquivo todo.
 const BASE = '/shut-up-and-play/';

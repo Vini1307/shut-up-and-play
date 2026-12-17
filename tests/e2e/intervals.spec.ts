@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 const BASE = '/shut-up-and-play/';
 const QUINTA = 'intervalos/quinta-justa/';

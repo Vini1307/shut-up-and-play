@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './muted';
 
 // O título "pôster" é enorme (--step-6). Num celular estreito (320 px, o menor que suportamos),
 // ele e a coluna de conteúdo não podem passar da tela nem perder a margem da direita.

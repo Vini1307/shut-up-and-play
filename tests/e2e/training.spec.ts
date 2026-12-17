@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './muted';
 
 // sem nada salvo, o treino de 15 min é: aquecimento 3, acordes 5, técnica 5 e ouvido 2 (nível 0)
 const NOON = new Date('2026-12-16T12:00:00');
