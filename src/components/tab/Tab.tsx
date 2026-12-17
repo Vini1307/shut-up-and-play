@@ -27,6 +27,13 @@ export interface TabProps {
   caption: string;
   /** Texto abaixo do botão "Ouvir". Escalas trocam: elas não têm música de exemplo da técnica. */
   note?: string;
+  /**
+   * Com "Repetir" ao lado de "Ouvir": repete sem buraco até parar. O botão que está
+   * tocando vira "Parar"; trocar a tab ou o andamento e sair da página também param o som.
+   */
+  loop?: boolean;
+  /** A pausa abafa as cordas. Sem isto, a nota anterior segue soando por cima dela. */
+  muteRests?: boolean;
 }
 
 /** Texto padrão abaixo do botão "Ouvir". */
@@ -62,7 +69,7 @@ function gridColumns(layout: TabLayout): GridColumn[] {
  * Tab de exercício: a grade monoespaçada (legível sem JS), a legenda, a versão em texto e
  * "Ouvir", que toca os passos e acende a coluna atual.
  */
-export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 2, caption, note = TAB_SOUND_NOTE }: TabProps) {
+export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 2, caption, note = TAB_SOUND_NOTE, loop = false, muteRests = false }: TabProps) {
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
   const id = useId();
 
@@ -87,6 +94,8 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   const [active, setActive] = useState<number | null>(null);
   const [audioFailed, setAudioFailed] = useState(false);
   const [iosNotice, setIosNotice] = useState(false);
+  /** Só com `loop`: o botão que está tocando. */
+  const [playing, setPlaying] = useState<'once' | 'loop' | null>(null);
 
   /** Cada execução (ou outra tab começando) troca a geração: destaques velhos param. */
   const gen = useRef(0);
@@ -96,6 +105,8 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   const mounted = useRef(true);
   /** Execução esperando o áudio carregar: o motor devolveria a mesma promessa. */
   const loading = useRef(false);
+  /** Só com `loop`: o som pedido por último. Abortar cala na hora. */
+  const sound = useRef<AbortController | null>(null);
 
   // só no cliente: o servidor não sabe se é iPhone
   useEffect(() => setIosNotice(shouldShowIosNotice()), []);
@@ -108,18 +119,44 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
     setActive(null);
   }
 
+  function silence() {
+    sound.current?.abort();
+    sound.current = null;
+    setPlaying(null);
+  }
+
+  function release() {
+    if ($tabPlaying.get() === id) $tabPlaying.set(null);
+  }
+
+  function halt() {
+    stopHighlight();
+    silence();
+    release();
+  }
+
+  useEffect(() => {
+    if (!loop) return;
+    window.addEventListener('pagehide', halt);
+    return () => {
+      window.removeEventListener('pagehide', halt);
+      halt();
+    };
+  }, [loop, src, tuningId, bpm, subdivision]);
+
   useEffect(() => {
     mounted.current = true;
     // outra tab começou a tocar: esta apaga o destaque
     const unlisten = $tabPlaying.listen((playing) => {
       if (playing !== id) stopHighlight();
+      if (playing !== null && playing !== id) silence();
     });
     return () => {
       mounted.current = false;
       unlisten();
       clearTimeout(clearTimer.current);
       clearTimeout(endTimer.current);
-      if ($tabPlaying.get() === id) $tabPlaying.set(null);
+      release();
     };
   }, [id]);
 
@@ -144,30 +181,35 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   const endsInBar = layout.rows[0]?.[layout.widths.length - 1] === '|';
   const labelWidth = (layout.labels[0]?.length ?? 0) + 2;
 
-  async function play() {
-    if (loading.current) return;
-    stopHighlight();
+  async function play(mode: 'once' | 'loop') {
+    if (loop) halt();
+    else if (loading.current) return;
+    else stopHighlight();
     const my = gen.current;
     const highlight = !isMotionReduced();
-    if (highlight) $tabPlaying.set(id);
-    const release = () => {
-      if ($tabPlaying.get() === id) $tabPlaying.set(null);
+    const controller = loop ? new AbortController() : null;
+    sound.current = controller;
+    if (controller) setPlaying(mode);
+    if (highlight || controller) $tabPlaying.set(id);
+    const finish = () => {
+      if (!mounted.current || gen.current !== my) return;
+      setActive(null);
+      setPlaying(null);
+      release();
     };
     loading.current = true;
     const result = await playSteps(steps, {
       stepMs,
+      ...(controller ? { signal: controller.signal, loop: mode === 'loop' } : {}),
+      ...(muteRests ? { muteRests } : {}),
       ...(highlight
         ? {
             onStep: (column: number) => {
               if (!mounted.current || gen.current !== my) return;
               setActive(column);
-              if (column === lastColumn) {
+              if (column === lastColumn && mode === 'once') {
                 clearTimeout(clearTimer.current);
-                clearTimer.current = setTimeout(() => {
-                  if (!mounted.current || gen.current !== my) return;
-                  setActive(null);
-                  release();
-                }, stepMs);
+                clearTimer.current = setTimeout(finish, stepMs);
               }
             },
           }
@@ -175,18 +217,31 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
     });
     loading.current = false;
     if (gen.current === my) {
-      if (!result.ok) release();
-      else if (highlight) {
+      if (!result.ok) {
+        setPlaying(null);
+        release();
+      } else if (mode === 'once' && (highlight || controller)) {
         // mesmo sem o último onStep (atrasado, ou a promessa era de outra tab), o destaque acaba
-        endTimer.current = setTimeout(() => {
-          if (!mounted.current || gen.current !== my) return;
-          setActive(null);
-          release();
-        }, (steps.length + 1) * stepMs);
+        endTimer.current = setTimeout(finish, (steps.length + 1) * stepMs);
       }
     }
-    if (mounted.current) setAudioFailed(!result.ok);
+    // o pedido que já foi calado não fala pelo que está tocando
+    if (mounted.current && !controller?.signal.aborted) setAudioFailed(!result.ok);
   }
+
+  const playButton = (mode: 'once' | 'loop', label: string, className: string | undefined) => {
+    const text = playing === mode ? 'Parar' : label;
+    return (
+      <button
+        type="button"
+        className={className}
+        aria-label={`${text}: ${caption}`}
+        onClick={() => (playing === mode ? halt() : void play(mode))}
+      >
+        {text}
+      </button>
+    );
+  };
 
   return (
     <figure className={styles.tab}>
@@ -250,9 +305,8 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
         onPointerDown={() => void preloadSamples()}
         onFocus={() => void preloadSamples()}
       >
-        <button type="button" className={styles.playButton} aria-label={`Ouvir: ${caption}`} onClick={() => void play()}>
-          Ouvir
-        </button>
+        {playButton('once', 'Ouvir', styles.playButton)}
+        {loop && playButton('loop', 'Repetir', styles.loopButton)}
         <div role="status" className={styles.status}>
           {audioFailed && TAB_AUDIO_FAILED_MESSAGE}
         </div>

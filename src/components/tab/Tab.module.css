@@ -96,6 +96,13 @@
 .playButton {
   composes: playButton from '../scale/ScaleExplorer.module.css';
 }
+/* largura fixa: "Repetir" vira "Parar" sem mexer no resto da linha */
+.loopButton {
+  composes: textButton from '../scale/ScaleExplorer.module.css';
+}
+.play .loopButton {
+  min-width: 6rem;
+}
 .status {
   composes: status from '../scale/ScaleExplorer.module.css';
 }

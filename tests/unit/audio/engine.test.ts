@@ -907,6 +907,105 @@ describe('playSteps', () => {
   });
 });
 
+describe('playSteps com sinal, repetição e pausa abafada', () => {
+  const PASS = 8; // 8 passos de 250 ms: 2 s por volta
+  const SRC = '(0.6 2.5) r 0.6{pm} 3.6 5.5 r 5.5 3.5';
+  const steps = tabSteps(parseTab(SRC, 6), std);
+
+  async function setup(start: () => Promise<void> = async () => {}) {
+    vi.resetModules();
+    const clock = { now: 10 };
+    const mock = mockTone(start, clock);
+    const engine = await import('../../../src/audio/engine');
+    await engine.preloadAudio();
+    return { ...mock, ...engine, clock };
+  }
+  /** Anda o relógio do áudio e o dos timers juntos. */
+  async function advance(clock: { now: number }, seconds: number) {
+    for (let t = 0; t < seconds * 10; t++) {
+      clock.now += 0.1;
+      await vi.advanceTimersByTimeAsync(100);
+    }
+  }
+
+  it('com sinal, abortar cala o que soa e o que ainda vem, e o destaque para', async () => {
+    const { playSteps, buses, outputs, draws } = await setup();
+    const stop = new AbortController();
+    const onStep = vi.fn();
+    await playSteps(steps, { stepMs: 250, signal: stop.signal, onStep });
+    expect(buses).toHaveLength(1);
+    expect(new Set(outputs)).toEqual(new Set([buses[0]]));
+    draws[0]!.cb();
+    stop.abort();
+    expect(buses[0]!.gain.linearRampTo).toHaveBeenCalledWith(0, 0.03, 9.9);
+    draws[1]!.cb();
+    expect(onStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('parado enquanto carrega não toca nada, e o pedido seguinte toca mesmo assim', async () => {
+    const release: (() => void)[] = [];
+    const { playSteps, attacks } = await setup(() => new Promise<void>((r) => release.push(r)));
+    const first = new AbortController();
+    const a = playSteps(steps, { stepMs: 250, signal: first.signal });
+    first.abort();
+    const b = playSteps([steps[2]!], { stepMs: 250, signal: new AbortController().signal });
+    expect(b).not.toBe(a);
+    release.forEach((r) => r());
+    expect(await a).toEqual({ ok: true });
+    expect(await b).toEqual({ ok: true });
+    expect(attacks).toHaveLength(1);
+  });
+
+  it('loop: cada volta começa exatamente onde a outra acaba, sem somar atraso', async () => {
+    vi.useFakeTimers();
+    const { playSteps, draws, clock } = await setup();
+    const stop = new AbortController();
+    await playSteps(steps, { stepMs: 250, loop: true, signal: stop.signal, onStep: () => {} });
+    await advance(clock, 61);
+    expect(draws.length).toBeGreaterThanOrEqual(31 * PASS);
+    draws.forEach((d, i) => expect(d.time).toBeCloseTo(10 + i * 0.25, 6));
+    // sempre há som agendado à frente, e nunca a fila inteira
+    expect(draws.at(-1)!.time).toBeGreaterThan(clock.now + 1);
+    expect(draws.at(-1)!.time).toBeLessThan(clock.now + 5);
+    stop.abort();
+    const before = draws.length;
+    await advance(clock, 10);
+    expect(draws).toHaveLength(before);
+  });
+
+  it('loop: timer atrasado pula voltas perdidas e volta na grade, sem tocar tudo de uma vez', async () => {
+    vi.useFakeTimers();
+    const { playSteps, draws, clock } = await setup();
+    const stop = new AbortController();
+    await playSteps(steps, { stepMs: 250, loop: true, signal: stop.signal, onStep: () => {} });
+    const before = draws.length;
+    clock.now += 21;
+    await vi.advanceTimersByTimeAsync(2000);
+    const late = draws.slice(before);
+    expect(late[0]!.time).toBeGreaterThanOrEqual(clock.now);
+    expect((late[0]!.time - 10) / 2).toBeCloseTo(Math.round((late[0]!.time - 10) / 2), 6);
+    stop.abort();
+  });
+
+  it('loop: a última nota da corda soa até a primeira da volta seguinte', async () => {
+    const { playSteps, attacks } = await setup();
+    const stop = new AbortController();
+    // corda 5 só no passo 2 de 4: soa até o passo 2 da outra volta
+    await playSteps(tabSteps(parseTab('0.6 2.5 0.6 3.6', 6), std), { stepMs: 250, loop: true, signal: stop.signal });
+    expect(attacks.slice(0, 4).map((a) => a.dur)).toEqual([0.5, 1, 0.25, 0.25]);
+    stop.abort();
+  });
+
+  it('com muteRests, a pausa corta todas as cordas; sem, a nota segue soando', async () => {
+    const { playSteps, attacks } = await setup();
+    const tab = tabSteps(parseTab('(0.6 2.5) r 3.6', 6), std);
+    await playSteps(tab, { stepMs: 250, muteRests: true });
+    expect(attacks.map((a) => a.dur)).toEqual([0.25, 0.25, 2.5]);
+    await playSteps(tab, { stepMs: 250 });
+    expect(attacks.slice(3).map((a) => a.dur)).toEqual([0.5, 2.5, 2.5]);
+  });
+});
+
 describe('canal do Modo Maestro', () => {
   const CHORD = [
     { midi: 48, stringIndex: 1, offsetMs: 0 },

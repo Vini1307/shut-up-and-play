@@ -37,6 +37,7 @@ const SHORTCUTS = [
   { href: url('/intervalos/'), label: 'Intervalos', note: 'Do semitom à oitava, com som e músicas de referência.' },
   { href: url('/tecnicas/'), label: 'Técnicas', note: 'Palm mute, bend, slide e mais, com tab que toca.' },
   { href: url('/blues/'), label: 'Blues', note: '12 compassos, shuffle e as músicas para começar.' },
+  { href: url('/gerador-de-riff/'), label: 'Gerador de riff', note: 'Riffs com tab e som, no tom e na escala que você escolher.' },
   { href: url('/ouvido/'), label: 'Treino de ouvido', note: 'Reconheça intervalos e acordes pelo som.' },
   { href: url('/treinador-de-notas/'), label: 'Treinador de notas', note: 'A nota aparece, você toca e o microfone confere.' },
 ];

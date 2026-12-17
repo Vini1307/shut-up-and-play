@@ -146,6 +146,22 @@ test('página visitada fora da lista abre sem rede, com a ilha viva; a primeira 
   expect(site.requests.filter((r) => HEAVY.test(r))).toEqual([]);
 });
 
+test('gerador de riff: fora do pré-carregamento; visitado, abre sem rede com outro link, gera e toca', async ({ page, site }) => {
+  await install(page, site);
+  const [pre] = await versions(page);
+  expect(await cached(page, pre!)).not.toContain('gerador-de-riff/');
+  await page.goto(`${site.url}gerador-de-riff/`);
+  await expect.poll(() => cached(page, 'sup-pages')).toContain('gerador-de-riff/');
+  site.goDown();
+  await page.goto(`${site.url}gerador-de-riff/?tom=la&escala=blues&compassos=1&bpm=180&riff=9`);
+  await expect(page.getByRole('heading', { level: 3, name: 'Riff em Lá blues' })).toBeVisible();
+  await button(page, 'Outro riff').click();
+  await expect(page).toHaveURL(/riff=1\d$/);
+  await page.getByRole('button', { name: /^Repetir:/ }).click();
+  await expect(page.locator('[data-col][data-active="true"]')).toHaveCount(1);
+  await expect(page.getByText(/Não foi possível carregar o áudio/)).toHaveCount(0);
+});
+
 test('deploy novo: HTML novo no primeiro recarregamento, e a aba antiga segue com os arquivos dela', async ({ page, context, site, v2 }) => {
   await install(page, site);
   const [v1] = await versions(page);

@@ -109,6 +109,7 @@ test('sitemap: tem as afinações canônicas e não tem as de alias (noindex)', 
   const xml = await res.text();
   expect(xml).toContain(`${BASE}afinacoes/drop-c-sustenido/</loc>`);
   expect(xml).toContain(`${BASE}afinacoes/</loc>`);
+  expect(xml).toContain(`${BASE}gerador-de-riff/</loc>`);
   for (const a of ['mi-bemol', 'um-tom-abaixo', 'drop-d-bemol']) {
     expect(xml, a).not.toContain(`/afinacoes/${a}/`);
   }
@@ -253,11 +254,12 @@ test('blues: /blues/ responde 200, links e ilhas com o base', async ({ page }) =
   for (const u of islands.filter((v): v is string => v !== null)) expect(u).toMatch(new RegExp(`^${BASE}`));
 });
 
-test('treino, diário, ciclo, ouvido e treinador de notas: respondem 200, links e ilhas com o base e sem 404', async ({ page, request }) => {
+test('treino, diário, ciclo, riff, ouvido e treinador de notas: respondem 200, links e ilhas com o base e sem 404', async ({ page, request }) => {
   for (const [route, island] of [
     ['treino/', 'TrainingTool'],
     ['diario/', 'Diary'],
     ['ciclo-das-quintas/', 'CircleTool'],
+    ['gerador-de-riff/', 'RiffTool'],
     ['ouvido/', 'EarTrainer'],
     ['treinador-de-notas/', 'NoteTrainer'],
   ] as const) {

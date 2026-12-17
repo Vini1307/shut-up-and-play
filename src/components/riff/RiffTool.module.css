@@ -1,0 +1,134 @@
+/*
+ * Gerador de riff. Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre --primary
+ * (contraste AA). O riff vem antes das opções: no celular, "Outro riff" e a tab ficam à vista.
+ */
+.tool,
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+@media (min-width: 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.card,
+.options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.card {
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+}
+@media (min-width: 40rem) {
+  .card {
+    padding: var(--space-5);
+  }
+}
+
+.title {
+  font-size: var(--step-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.button {
+  composes: textButton from '../scale/ScaleExplorer.module.css';
+}
+.button:hover {
+  border-color: var(--text);
+}
+.copyStatus {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  font-size: var(--step--1);
+}
+.notice a {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: var(--tap);
+}
+.hint {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+/* ---------- opções ---------- */
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+/* 6 por linha; com a letra maior dos Ajustes numa tela estreita, menos */
+.roots {
+  --gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--tap), (100% - 5 * var(--gap)) / 6), 1fr));
+  gap: var(--gap);
+}
+@media (max-width: 359.98px) {
+  .roots {
+    --gap: var(--space-1);
+  }
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.choice {
+  composes: pickButton from '../scale/ScaleExplorer.module.css';
+}
+.select {
+  composes: select from '../chord/ChordExplorer.module.css';
+  justify-self: start;
+}
+.number {
+  width: 5rem;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  text-align: center;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-m);
+}
+
+/* ---------- textos ---------- */
+.text {
+  display: grid;
+  gap: var(--space-3);
+}
+.heading {
+  font-size: var(--step-2);
+}
+.list {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+}

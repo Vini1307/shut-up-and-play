@@ -32,6 +32,12 @@ roda no navegador (MediaPipe) e a imagem não sai do aparelho. A câmera só fun
 `https`. O `@mediapipe/tasks-vision` fica em 0.10.21 de propósito: veja a seção 8.1 de
 `docs/arquitetura.md` antes de atualizar.
 
+## Gerador de riff
+
+Em `/gerador-de-riff/`, o site sorteia riffs com tab e som. As regras ficam em `src/riff/generate.ts`.
+Tom, opções e número do riff vão na URL, e a mesma URL dá sempre o mesmo riff. Mudar as regras muda os
+riffs de links já compartilhados.
+
 ## Instalar e usar sem internet
 
 O site é um PWA: dá para instalar, e afinador, metrônomo, trilha, treino e diário funcionam sem

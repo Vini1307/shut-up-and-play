@@ -193,7 +193,7 @@ const SILENCE_FADE_SECONDS = 0.03;
 let notesInFlight: Promise<PlayResult> | null = null;
 
 /**
- * Roda `schedule` com as notas numa saída própria, que some quando `signal` aborta.
+ * Cria uma saída própria, que some quando `signal` aborta, e devolve a função que agenda nela.
  *
  * `releaseAll()` não serve: `triggerAttackRelease` já tira a nota da lista de fontes ativas do
  * Sampler ao agendar a soltura, então não sobra nada para ele parar. E `stop()` numa fonte que
@@ -201,15 +201,9 @@ let notesInFlight: Promise<PlayResult> | null = null;
  * liga cada fonte ao seu `output` na hora do ataque; trocá-lo só durante o agendamento deixa estas
  * notas, e mais nenhuma, atrás do `bus`.
  */
-function scheduleSilenceable(T: ToneModule, synth: Sampler, signal: AbortSignal, schedule: () => void): void {
+function silenceable(T: ToneModule, synth: Sampler, signal: AbortSignal): (schedule: () => void) => void {
   const out = synth.output;
   const bus = new T.Gain(1).connect(out);
-  synth.output = bus;
-  try {
-    schedule();
-  } finally {
-    synth.output = out;
-  }
   signal.addEventListener(
     'abort',
     () => {
@@ -219,6 +213,14 @@ function scheduleSilenceable(T: ToneModule, synth: Sampler, signal: AbortSignal,
     },
     { once: true },
   );
+  return (schedule) => {
+    synth.output = bus;
+    try {
+      schedule();
+    } finally {
+      synth.output = out;
+    }
+  };
 }
 
 /**
@@ -233,7 +235,7 @@ function requestNotes(
   const signal = exclusiveSignal();
   const p = withSampler((T, synth) => {
     if (signal?.aborted) return;
-    if (signal) scheduleSilenceable(T, synth, signal, () => schedule(T, synth, signal));
+    if (signal) silenceable(T, synth, signal)(() => schedule(T, synth, signal));
     else schedule(T, synth, null);
   }).finally(() => {
     if (notesInFlight === p) notesInFlight = null;
@@ -298,14 +300,22 @@ const TAB_MUTED_VELOCITY = 0.35;
 /** Ataques do tremolo dentro de um passo. */
 const TREMOLO_HITS = 4;
 
-let stepsInFlight: Promise<PlayResult> | null = null;
+/** Em repetição: quanto (s) de som fica sempre agendado à frente, para um timer atrasado não abrir buraco. */
+const LOOP_AHEAD_SECONDS = 2;
 
-/** Para cada passo e corda: quantos passos até a próxima nota na mesma corda (Infinity se não há). */
-function stepsUntilNextOnString(steps: TabStep[]): Map<number, number>[] {
+let stepsInFlight: { promise: Promise<PlayResult>; signal: AbortSignal | undefined } | null = null;
+
+/**
+ * Para cada passo e corda: quantos passos até a próxima nota na mesma corda (Infinity se não há).
+ * Com `muteRests`, a pausa também conta: ela abafa todas as cordas.
+ */
+function stepsUntilNextOnString(steps: TabStep[], muteRests: boolean): Map<number, number>[] {
   const out = steps.map(() => new Map<number, number>());
   const nextAt = new Map<number, number>();
+  let restAt = Infinity;
   for (let i = steps.length - 1; i >= 0; i--) {
-    for (const n of steps[i]!.notes) out[i]!.set(n.string, (nextAt.get(n.string) ?? Infinity) - i);
+    if (muteRests && steps[i]!.notes.length === 0) restAt = i;
+    for (const n of steps[i]!.notes) out[i]!.set(n.string, Math.min(nextAt.get(n.string) ?? Infinity, restAt) - i);
     for (const n of steps[i]!.notes) nextAt.set(n.string, i);
   }
   return out;
@@ -317,17 +327,31 @@ function stepsUntilNextOnString(steps: TabStep[]): Map<number, number>[] {
  * corda só toca uma nota por vez). Palm mute soa curto; `x` é só um ataque fraco. Com `bendTo`, a
  * nota de chegada soa no meio do passo. `tremolo` ataca 4 vezes dentro do passo. `onStep(column)`
  * roda na tela no instante de cada passo. Nunca rejeita. Como em `playNotes`, um pedido enquanto
- * o anterior ainda carrega recebe a MESMA promessa.
+ * o anterior ainda carrega recebe a MESMA promessa, a não ser que o anterior já tenha sido calado.
+ *
+ * - `signal`: abortar cala na hora o que soa e o que está agendado.
+ * - `loop`: repete até `signal` abortar (sem ele, toca uma vez). Cada volta é agendada antes de a
+ *   anterior acabar, em hora contada desde o começo: sem buraco e sem somar atraso.
+ * - `muteRests`: a pausa abafa as cordas. Sem ele, a nota segue soando por cima da pausa.
  */
 export function playSteps(
   steps: TabStep[],
-  opts: { stepMs: number; onStep?: (column: number) => void },
+  opts: {
+    stepMs: number;
+    onStep?: (column: number) => void;
+    signal?: AbortSignal;
+    loop?: boolean;
+    muteRests?: boolean;
+  },
 ): Promise<PlayResult> {
-  if (stepsInFlight) return stepsInFlight;
+  if (stepsInFlight && !stepsInFlight.signal?.aborted) return stepsInFlight.promise;
+  const { signal } = opts;
+  const loop = Boolean(opts.loop && signal && steps.length > 0);
   const stepSec = opts.stepMs / 1000;
-  const until = stepsUntilNextOnString(steps);
-  const p = withSampler((T, synth) => {
-    const t0 = T.now();
+  // em repetição, o que vem depois da última nota é a primeira da volta seguinte
+  const until = stepsUntilNextOnString(loop ? [...steps, ...steps] : steps, opts.muteRests ?? false);
+
+  const schedulePass = (T: ToneModule, synth: Sampler, t0: number) => {
     const draw = opts.onStep ? T.getDraw() : null;
     const hit = (midi: number, seconds: number, time: number, velocity = NOTES_VELOCITY) =>
       synth.triggerAttackRelease(midiToFreq(midi, 440), seconds, time, velocity);
@@ -351,14 +375,45 @@ export function playSteps(
       });
       if (draw && opts.onStep) {
         const cb = opts.onStep;
-        draw.schedule(() => cb(step.column), time);
+        draw.schedule(() => {
+          if (!signal?.aborted) cb(step.column);
+        }, time);
       }
     });
+  };
+
+  const promise = withSampler((T, synth) => {
+    if (signal?.aborted) return;
+    const t0 = T.now();
+    if (!signal) {
+      schedulePass(T, synth, t0);
+      return;
+    }
+    const inBus = silenceable(T, synth, signal);
+    if (!loop) {
+      inBus(() => schedulePass(T, synth, t0));
+      return;
+    }
+    const passSec = steps.length * stepSec;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pass = 0;
+    const fill = () => {
+      const now = T.now();
+      // aba suspensa: as voltas perdidas não tocam, e a próxima cai na mesma grade
+      if (t0 + pass * passSec < now) pass = Math.ceil((now - t0) / passSec);
+      for (; t0 + pass * passSec < now + LOOP_AHEAD_SECONDS; pass++) {
+        const start = t0 + pass * passSec;
+        inBus(() => schedulePass(T, synth, start));
+      }
+      timer = setTimeout(fill, (t0 + pass * passSec - LOOP_AHEAD_SECONDS - now) * 1000);
+    };
+    fill();
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
   }).finally(() => {
-    if (stepsInFlight === p) stepsInFlight = null;
+    if (stepsInFlight?.promise === promise) stepsInFlight = null;
   });
-  stepsInFlight = p;
-  return p;
+  stepsInFlight = { promise, signal };
+  return promise;
 }
 
 const CLICK_ACCENT_HZ = 1500;
@@ -576,7 +631,7 @@ export function maestroStrum(events: StrumEvent[], volume: number): Promise<Play
   return withSampler((T, synth) => {
     if (gen !== maestroGen) return;
     cutMaestro(T);
-    // como em `scheduleSilenceable`: o Sampler liga cada nota à saída na hora do ataque
+    // como em `silenceable`: o Sampler liga cada nota à saída na hora do ataque
     const out = synth.output;
     const bus = new T.Gain(maestroLevel).connect(out);
     maestroBus = bus;

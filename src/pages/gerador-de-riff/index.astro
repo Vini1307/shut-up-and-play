@@ -1,0 +1,85 @@
+---
+// a ilha é client:only e o Astro não junta o CSS dos filhos dela: importado aqui para valer no build
+import '../../components/chord/ChordExplorer.module.css';
+import '../../components/tab/Tab.module.css';
+import ToolPage from '../../components/layout/ToolPage.astro';
+import { RiffTool } from '../../components/riff/RiffTool';
+import { scalePath } from '../../lib/scaleRoutes';
+import { url } from '../../lib/url';
+---
+
+<ToolPage
+  title="Gerador de riff"
+  fullTitle="Gerador de riff de guitarra com tab e som | Shut Up & Play"
+  description="Escolha o tom, a escala, a afinação e o nível e receba um riff de guitarra com tab e som, para treinar em repetição e compartilhar por link."
+  heading="Gerador de riff"
+  lead="Escolha o tom, a escala e o nível, e receba um riff curto com tab para tocar em repetição."
+  current="gerador-de-riff"
+>
+  <RiffTool client:only="react" />
+  <noscript>
+    <p>O gerador de riff precisa de JavaScript para montar a tab.</p>
+  </noscript>
+
+  <Fragment slot="guide">
+    <section aria-labelledby="como-usar">
+      <h2 id="como-usar">Como usar</h2>
+      <ol>
+        <li>Toque em "Outro riff" até achar um de que você goste.</li>
+        <li>Ouça uma vez e leia a tab. Os números são as casas.</li>
+        <li>Use "Repetir" e toque junto.</li>
+        <li>Gostou? "Copiar link" guarda este mesmo riff.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="dica">
+      <h2 id="dica">Dica</h2>
+      <p>
+        Use o riff como começo do seu. Troque a última nota, tire uma nota do meio ou mude o ritmo.
+        Se gostar do resultado, anote.
+      </p>
+    </section>
+    <section aria-labelledby="teoria">
+      <h2 id="teoria">Teoria para iniciante</h2>
+      <ul>
+        <li>
+          <strong>Riff:</strong> é uma frase curta que se repete. A repetição é o que faz a gente lembrar dela.
+        </li>
+        <li>
+          <strong>Pedal:</strong> é uma nota grave que volta o tempo todo entre as outras. Aqui ela é a tônica.
+        </li>
+        <li>
+          <strong>Como o site monta:</strong> ele sorteia o ritmo e as notas dentro de regras. O compasso abre no
+          power chord da tônica, as notas saem da escala e a mão fica numa região só do braço.
+        </li>
+      </ul>
+    </section>
+  </Fragment>
+
+  <Fragment slot="after">
+    <section class="mistake" aria-labelledby="erro-comum">
+      <h2 id="erro-comum">Erro comum</h2>
+      <p>
+        Trocar de riff antes de tocar o primeiro sem errar. Fique em um só até ele sair limpo na velocidade que você
+        escolheu.
+      </p>
+    </section>
+    <section class="see-also" aria-labelledby="veja-tambem">
+      <h2 id="veja-tambem">Veja também</h2>
+      <ul>
+        <li><a href={url('/conceitos/power-chord/')}>Power chord</a></li>
+        <li><a href={url('/tecnicas/palm-mute/')}>Palm mute</a></li>
+        <li><a href={url('/conceitos/riff-cordas-graves/')}>Riff nas cordas graves</a></li>
+        <li><a href={scalePath('mi', 'pentatonica-menor')}>Mi pentatônica menor</a></li>
+        <li><a href={url('/metronomo/')}>Metrônomo</a></li>
+      </ul>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<style>
+  .see-also a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playSteps } from '../../../src/audio/engine';
 import { TAB_AUDIO_FAILED_MESSAGE } from '../../../src/audio/messages';
-import { TAB_SOUND_NOTE, Tab } from '../../../src/components/tab/Tab';
+import { TAB_SOUND_NOTE, Tab, type TabProps } from '../../../src/components/tab/Tab';
 import { $tabPlaying } from '../../../src/stores/tabPlayback';
 import { layoutTab, parseTab, tabToText } from '../../../src/tab';
 import { getTuning } from '../../../src/theory';
@@ -182,5 +182,117 @@ describe('Tab', () => {
     expect(screen.getByRole('region', { name: 'Tab: x' })).toBe(container.querySelector('pre'));
     expect(container.querySelector('pre')!.getAttribute('tabindex')).toBe('0');
     vi.mocked(console.error).mockRestore();
+  });
+});
+
+describe('Tab com loop', () => {
+  const button = (name: RegExp) => screen.getByRole('button', { name });
+  const click = (name: RegExp) => act(async () => void fireEvent.click(button(name)));
+  const call = (n: number) => vi.mocked(playSteps).mock.calls[n]![1];
+  const tab = (over: Partial<TabProps> = {}) => <Tab src={SRC} caption="Riff" bpm={100} subdivision={4} loop {...over} />;
+
+  it('sem `loop`, não há "Repetir" e o motor recebe só o de sempre', async () => {
+    render(<Tab src={SRC} caption="Riff" />);
+    expect(screen.queryByRole('button', { name: /Repetir/ })).toBeNull();
+    await click(/Ouvir/);
+    expect(Object.keys(call(0)).sort()).toEqual(['onStep', 'stepMs']);
+    expect(button(/Ouvir/).textContent).toBe('Ouvir');
+  });
+
+  it('"Repetir" toca em loop, vira "Parar", e o destaque volta ao começo sem apagar', async () => {
+    vi.useFakeTimers();
+    const { container } = render(tab());
+    await click(/^Repetir: Riff$/);
+    expect(call(0)).toMatchObject({ loop: true, stepMs: 150 });
+    act(() => call(0).onStep!(6));
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(activeCols(container)).toEqual(['6']);
+    act(() => call(0).onStep!(0));
+    expect(activeCols(container)).toEqual(['0']);
+    await click(/^Parar: Riff$/);
+    expect(call(0).signal!.aborted).toBe(true);
+    expect(activeCols(container)).toEqual([]);
+    expect($tabPlaying.get()).toBeNull();
+    expect(button(/Repetir/)).toBeTruthy();
+    act(() => call(0).onStep!(2));
+    expect(activeCols(container)).toEqual([]);
+  });
+
+  it('"Ouvir" toca uma vez e volta sozinho, sem cortar o fim da última nota', async () => {
+    vi.useFakeTimers();
+    render(tab());
+    await click(/Ouvir/);
+    expect(call(0).loop).toBe(false);
+    expect(button(/Parar/).textContent).toBe('Parar');
+    act(() => vi.advanceTimersByTime(7 * 150));
+    expect(button(/Ouvir/)).toBeTruthy();
+    expect(call(0).signal!.aborted).toBe(false);
+    // tocar de novo cala o resto da vez anterior
+    await click(/Ouvir/);
+    expect(call(0).signal!.aborted).toBe(true);
+  });
+
+  it('cliques seguidos: nunca mais de um som vivo, e trocar de modo cala o anterior', async () => {
+    let finish!: () => void;
+    vi.mocked(playSteps).mockImplementationOnce(() => new Promise((r) => (finish = () => r({ ok: true }))));
+    render(tab());
+    for (const name of [/Repetir/, /Parar/, /Repetir/, /Ouvir/]) await click(name);
+    await act(async () => finish());
+    const signals = vi.mocked(playSteps).mock.calls.map((c) => c[1].signal!.aborted);
+    expect(signals).toEqual([true, true, false]);
+    expect(button(/Parar/).textContent).toBe('Parar');
+    expect(button(/Repetir/)).toBeTruthy();
+  });
+
+  it.each<[string, Partial<TabProps>]>([
+    ['a tab', { src: '0.6 3.6' }],
+    ['o andamento', { bpm: 120 }],
+    ['a afinação', { tuning: 'drop-d' }],
+  ])('trocar %s para o som', async (_, change) => {
+    const { rerender } = render(tab());
+    await click(/Repetir/);
+    rerender(tab());
+    expect(call(0).signal!.aborted).toBe(false);
+    rerender(tab(change));
+    expect(call(0).signal!.aborted).toBe(true);
+    expect(button(/Repetir/)).toBeTruthy();
+  });
+
+  it('sair da página e desmontar param o som', async () => {
+    const { unmount } = render(tab());
+    await click(/Repetir/);
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(call(0).signal!.aborted).toBe(true);
+    await click(/Repetir/);
+    unmount();
+    expect(call(1).signal!.aborted).toBe(true);
+    expect($tabPlaying.get()).toBeNull();
+  });
+
+  it('outra tab começando a tocar cala a repetição', async () => {
+    render(tab());
+    await click(/Repetir/);
+    act(() => $tabPlaying.set('outra'));
+    expect(call(0).signal!.aborted).toBe(true);
+    expect(button(/Repetir/)).toBeTruthy();
+    expect($tabPlaying.get()).toBe('outra');
+  });
+
+  it('animação reduzida: toca, para e volta, sem destaque', async () => {
+    vi.useFakeTimers();
+    document.documentElement.setAttribute('data-reduced-motion', 'true');
+    render(tab());
+    await click(/Ouvir/);
+    expect(call(0).onStep).toBeUndefined();
+    act(() => vi.advanceTimersByTime(7 * 150));
+    expect(button(/Ouvir/)).toBeTruthy();
+  });
+
+  it('falha do áudio: avisa e o botão volta', async () => {
+    vi.mocked(playSteps).mockResolvedValueOnce({ ok: false, reason: 'load-failed' });
+    render(tab());
+    await click(/Repetir/);
+    expect(screen.getByRole('status').textContent).toBe(TAB_AUDIO_FAILED_MESSAGE);
+    expect(button(/Repetir/)).toBeTruthy();
   });
 });

@@ -28,6 +28,8 @@ const ROUTES = [
   'campo-harmonico/',
   'ciclo-das-quintas/',
   'transpositor/',
+  'gerador-de-riff/',
+  'gerador-de-riff/?tom=si-bemol&escala=frigio-dominante&afinacao=drop-c-sustenido&nivel=dificil&compassos=2&bpm=180&riff=3',
   'ouvido/',
   'treinador-de-notas/',
   'creditos/',
