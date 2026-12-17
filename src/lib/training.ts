@@ -19,7 +19,7 @@ export interface Drill {
   conceptId: string;
 }
 
-export interface TrainingSong extends PanelSong {
+export interface TrainingSong extends Pick<PanelSong, 'id' | 'title' | 'artist' | 'path'> {
   /** Trecho a tocar. */
   section: string;
   /** Afinação da música, se não é a padrão; `path` sem base. */

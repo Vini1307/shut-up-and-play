@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -8,10 +8,15 @@ import {
   dayNumber,
   nextTrailStep,
   pickOfDay,
+  riffOfDay,
+  songForChord,
   songOfDay,
   type PanelLevel,
+  type PanelSong,
 } from '../../../src/lib/homePanel';
 import { PUBLISHED_LEVELS, TRACK_IDS, type Criterion } from '../../../src/lib/trailProgress';
+import { RIFF_TUNINGS, generateRiff, isRiffAvailable } from '../../../src/riff/generate';
+import { readRiffParams, riffSearch } from '../../../src/riff/params';
 import type { Progress } from '../../../src/stores/progress';
 
 const empty: Progress = { criteria: {}, quizzes: {} };
@@ -205,5 +210,98 @@ describe('songOfDay', () => {
     const repeats = picks.filter((id, i) => i > 0 && id === picks[i - 1]).length;
     expect(repeats).toBeLessThan(20);
     expect(new Set(picks).size).toBe(ids.length);
+  });
+});
+
+/** Os dias de um ano a partir de 1º de janeiro de 2027, ao meio-dia. */
+const YEAR = Array.from({ length: 365 }, (_, i) => new Date(2027, 0, 1 + i, 12));
+
+describe('riffOfDay', () => {
+  it('igual no dia inteiro, e outro à meia-noite local', () => {
+    const morning = riffOfDay(new Date(2026, 11, 17, 0, 1));
+    expect(riffOfDay(new Date(2026, 11, 17, 23, 59))).toEqual(morning);
+    expect(riffOfDay(new Date(2026, 11, 18, 0, 1))).not.toEqual(morning);
+  });
+  it('por um ano: fácil, na afinação padrão, com riff dentro das regras e diferente do da véspera', () => {
+    let yesterday = '';
+    const seen = new Set<string>();
+    for (const d of YEAR) {
+      const o = riffOfDay(d);
+      expect(o).toMatchObject({ level: 'facil', tuning: 'padrao' });
+      expect(isRiffAvailable(o)).toBe(true);
+      const { src } = generateRiff(o);
+      expect(src).not.toBe(yesterday);
+      yesterday = src;
+      seen.add(src);
+    }
+    expect(seen.size).toBeGreaterThan(300);
+  });
+  it('o link abre o mesmo riff, com qualquer afinação salva', () => {
+    for (const d of YEAR) {
+      const o = riffOfDay(d);
+      for (const saved of [...RIFF_TUNINGS, 'open-g'] as const) {
+        expect(readRiffParams(riffSearch(o), saved)).toEqual({ options: o, canonicalSearch: null });
+      }
+    }
+  });
+  it('relógio errado (antes de 1970 ou muito à frente) ainda dá um riff', () => {
+    for (const year of [1950, 1969, 4707, 9000]) {
+      expect(isRiffAvailable(riffOfDay(new Date(year, 5, 1)))).toBe(true);
+    }
+  });
+});
+
+describe('songForChord', () => {
+  const song = (id: string, over: Partial<PanelSong> = {}): PanelSong => ({
+    id, title: id, artist: id, path: `/musicas/${id}/`, key: 'Em', tuning: 'padrao', capo: 0, fromPlaylist: true, ...over,
+  });
+  const day = new Date(2026, 11, 13, 12);
+
+  it('só no tom do acorde, por nota e modo, na afinação padrão e sem capotraste', () => {
+    for (const wrong of [{ key: 'E' }, { key: 'Am' }, { tuning: 'drop-d' }, { tuning: 'meio-tom-abaixo' }, { capo: 2 }] as const) {
+      expect(songForChord([song('x', wrong)], 'Em', day)).toBeUndefined();
+    }
+    expect(songForChord([song('x')], 'Em', day)?.id).toBe('x');
+    // a mesma nota com outra grafia
+    expect(songForChord([song('x', { key: 'D♯m' })], 'Ebm', day)?.id).toBe('x');
+    expect(songForChord([], 'Em', day)).toBeUndefined();
+  });
+  it('as da playlist antes das outras', () => {
+    const songs = [song('fora', { fromPlaylist: false }), song('minha')];
+    for (const d of YEAR) expect(songForChord(songs, 'Em', d)?.id).toBe('minha');
+    expect(songForChord(songs.slice(0, 1), 'Em', day)?.id).toBe('fora');
+  });
+  it('a cada volta do acorde (8 dias), a próxima música: todas têm vez', () => {
+    const songs = ['a', 'b', 'c', 'd'].map((id) => song(id));
+    const picks = Array.from({ length: 4 }, (_, i) => songForChord(songs, 'Em', new Date(2026, 11, 13 + i * DAY_CHORDS.length, 12))!.id);
+    expect([...picks].sort()).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  describe('com as músicas do site', () => {
+    const dir = join(process.cwd(), 'src/content/songs');
+    type Raw = PanelSong & { verified: boolean };
+    const raw: Raw[] = readdirSync(dir)
+      .filter((f) => f.endsWith('.yaml'))
+      .map((f) => ({ ...parse(readFileSync(join(dir, f), 'utf8')), id: f.replace('.yaml', '') }));
+    // a página só manda as verificadas
+    const published = raw.filter((s) => s.verified);
+
+    it('para cada acorde, em cada dia de um ano, a escolhida cumpre as regras', () => {
+      for (const { symbol } of DAY_CHORDS) {
+        // tons e acordes do dia são naturais: aqui a conta pode ser feita só pelo texto
+        const inKey = published.filter((s) => s.key === symbol && s.tuning === 'padrao' && s.capo === 0);
+        const mine = inKey.filter((s) => s.fromPlaylist);
+        const allowed = (mine.length ? mine : inKey).map((s) => s.id).sort();
+        const picked = new Set(YEAR.map((d) => songForChord(published, symbol, d)?.id));
+        expect([symbol, [...picked].sort()]).toEqual([symbol, allowed.length ? allowed : [undefined]]);
+      }
+    });
+    it('nos dias de cada acorde, todas as músicas possíveis têm vez', () => {
+      for (const { symbol } of DAY_CHORDS) {
+        const days = YEAR.filter((d) => pickOfDay(DAY_CHORDS, d)!.symbol === symbol);
+        const all = new Set(YEAR.map((d) => songForChord(published, symbol, d)?.id));
+        expect(new Set(days.map((d) => songForChord(published, symbol, d)?.id))).toEqual(all);
+      }
+    });
   });
 });

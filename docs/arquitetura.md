@@ -184,7 +184,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 
 | Rota | Conteúdo | Marco |
 |---|---|---|
-| `/` | Home: primeira visita × painel | MVP |
+| `/` | Home: primeira visita × painel. No painel, `src/lib/homePanel.ts` escolhe pelo dia local o acorde, a música e o riff. A música é ligada ao acorde só se está no tom dele (mesma nota e mesmo modo), verificada, na afinação padrão e sem capotraste, as da playlist antes; sem nenhuma, é a "Música do dia", sem falar do acorde. O riff do dia é fácil, na afinação padrão, e abre igual no gerador pelo link | MVP, V2 |
 | `/acordes/` | Dicionário: escolher raiz, tipo, afinação | MVP |
 | `/acordes/[raiz]/[tipo]/` | Uma página por acorde (12 raízes × 17 tipos = 204 páginas estáticas). Ex.: `/acordes/la/menor/`, `/acordes/si-bemol/7m/`. `?afinacao=drop-d` recalcula na ilha | MVP |
 | `/afinacoes/` e `/afinacoes/[id]/` | Catálogo e página de cada afinação, com músicas | MVP |
@@ -283,7 +283,7 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 | `sup-maestro` | Reconhecedor de mãos | 4 |
 
 - **Origem dividida:** outros projetos do mesmo usuário estão em `vini1307.github.io`. Só se lê ou apaga cache com prefixo `sup-`.
-- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 17/12/2026: 183 arquivos, 1,60 MB de download** (gzip no texto, como o GitHub Pages envia), 4,39 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
+- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 17/12/2026: 186 arquivos, 1,61 MB de download** (gzip no texto, como o GitHub Pages envia), 4,41 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
 - **Versão** = hash da lista e do conteúdo. A instalação confere o hash de cada arquivo: portal de Wi-Fi, cópia velha ou deploy pela metade não entram. Faltou um, a versão não assume; a próxima tentativa aproveita o que já foi conferido. Arquivo igual ao da versão anterior é copiado, sem baixar.
 - **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. A garantia vale para os arquivos do pré-carregamento e por um deploy. Numa página visitada fora da lista, ou dois deploys depois, a aba só tem certo o que já tinha carregado; recarregar resolve.
 - **Reparo:** outro projeto da mesma origem pode apagar os caches daqui, e o navegador não chamaria `install` de novo, porque o `sw.js` não mudou. Por isso cada página aberta com rede confere se o pré-carregamento está completo e, se não, baixa de novo sem segurar a página. Um Web Lock (`sup-install`) impede dois workers de encher cache ao mesmo tempo; o reparo dá a vez à versão nova. Se falhar, só tenta de novo quando o worker reiniciar.

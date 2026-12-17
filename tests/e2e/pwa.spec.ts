@@ -105,6 +105,17 @@ test('depois de uma visita, sem rede: ferramentas, trilha, conceito, treino e so
   expect(errors).toEqual([]);
 });
 
+test('sem rede, a home de quem volta abre com o riff do dia, e ele toca', async ({ page, site }) => {
+  await install(page, site);
+  await page.evaluate(() => localStorage.setItem('sup:theme', 'sg-cherry'));
+  site.goDown();
+  await page.goto(site.url);
+  const riff = page.getByRole('region', { name: 'Riff do dia' });
+  await riff.getByRole('button', { name: /^Repetir:/ }).click();
+  await expect(riff.locator('[data-col][data-active="true"]')).toHaveCount(1);
+  await expect(page.getByText(/Não foi possível carregar o áudio/)).toHaveCount(0);
+});
+
 test('sem rede, o afinador ouve o microfone', async ({ page, site }, info) => {
   test.skip(info.project.name !== 'chromium', 'microfone falso só no Chrome');
   await install(page, site);

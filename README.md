@@ -36,7 +36,8 @@ roda no navegador (MediaPipe) e a imagem não sai do aparelho. A câmera só fun
 
 Em `/gerador-de-riff/`, o site sorteia riffs com tab e som. As regras ficam em `src/riff/generate.ts`.
 Tom, opções e número do riff vão na URL, e a mesma URL dá sempre o mesmo riff. Mudar as regras muda os
-riffs de links já compartilhados.
+riffs de links já compartilhados. O "Riff do dia" da home usa o mesmo gerador, com as opções escolhidas
+pela data em `src/lib/homePanel.ts`.
 
 ## Instalar e usar sem internet
 

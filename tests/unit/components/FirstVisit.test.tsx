@@ -1,13 +1,18 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { playSteps, playStrum } from '../../../src/audio/engine';
 import { FirstVisit } from '../../../src/components/home/FirstVisit';
-import type { PanelLevel, PanelSong } from '../../../src/lib/homePanel';
+import { riffOfDay, type PanelLevel, type PanelSong } from '../../../src/lib/homePanel';
 import { localDay, type Criterion } from '../../../src/lib/trailProgress';
+import { riffSearch } from '../../../src/riff/params';
 import { $progress, type Progress } from '../../../src/stores/progress';
+import { $settings, DEFAULT_SETTINGS } from '../../../src/stores/settings';
+import { $tabPlaying } from '../../../src/stores/tabPlayback';
 
 vi.mock('../../../src/audio/engine', () => ({
   playStrum: vi.fn(async () => ({ ok: true })),
   playNotes: vi.fn(async () => ({ ok: true })),
+  playSteps: vi.fn(async () => ({ ok: true })),
   preloadAudio: vi.fn(async () => {}),
   preloadSamples: vi.fn(async () => {}),
 }));
@@ -45,9 +50,11 @@ function level(n: number, name: string): PanelLevel {
 }
 
 const LEVELS = [level(0, 'Primeiros passos'), level(1, 'Primeiros acordes'), level(2, 'Trocas e riffs')];
+// num tom que nenhum acorde do dia tem: a home cai na "Música do dia"
+const OTHER_KEY = { key: 'F#m', tuning: 'padrao', capo: 0, fromPlaylist: true } as const;
 const SONGS: PanelSong[] = [
-  { id: 'a', title: 'Canção A', artist: 'Banda A', path: '/musicas/a/' },
-  { id: 'b', title: 'Canção B', artist: 'Banda B', path: '/musicas/b/' },
+  { id: 'a', title: 'Canção A', artist: 'Banda A', path: '/musicas/a/', ...OTHER_KEY },
+  { id: 'b', title: 'Canção B', artist: 'Banda B', path: '/musicas/b/', ...OTHER_KEY },
 ];
 
 /** Semeia o progresso no armazenamento e no store: a home passa a ser "visita seguinte". */
@@ -61,6 +68,8 @@ const panel = (name: string) => screen.getByRole('region', { name });
 beforeEach(() => {
   // o store grava ao mudar: zera primeiro, limpa depois, para a home ver "primeira visita"
   $progress.set({ criteria: {}, quizzes: {} });
+  $settings.set(DEFAULT_SETTINGS);
+  $tabPlaying.set(null);
   localStorage.clear();
 });
 afterEach(() => {
@@ -214,5 +223,89 @@ describe('FirstVisit', () => {
     expect(localDay(new Date())).toBe('2026-12-14');
     render(<FirstVisit levels={LEVELS} songs={SONGS} />);
     expect(chordName()).not.toBe(first);
+  });
+
+  it('primeira visita: sem riff do dia e sem música', () => {
+    render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+    expect(screen.queryByText('Riff do dia')).toBeNull();
+    expect(screen.queryByText('Música do dia')).toBeNull();
+    expect(screen.queryByText('Para tocar depois')).toBeNull();
+  });
+
+  describe('num dia de Em (13/12/2026)', () => {
+    const EM_DAY = new Date(2026, 11, 13, 12);
+    beforeEach(() => {
+      seed({ criteria: {}, quizzes: {} });
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(EM_DAY);
+    });
+    const riff = () => panel('Riff do dia');
+    const play = () => within(riff()).getByRole('button', { name: /^(Repetir|Parar): Riff em/ });
+
+    it('música no tom do acorde: "Para tocar depois", e diz o tom', () => {
+      const inKey: PanelSong = { ...SONGS[0]!, id: 'c', title: 'Canção C', path: '/musicas/c/', key: 'Em' };
+      render(<FirstVisit levels={LEVELS} songs={[...SONGS, inKey]} />);
+      const day = panel('Acorde do dia');
+      expect(within(day).getByRole('heading', { name: 'Para tocar depois' })).toBeTruthy();
+      expect(within(day).getByText('No tom de Mi menor, o acorde de hoje.')).toBeTruthy();
+      expect(within(day).getByRole('link', { name: /Canção C/ }).getAttribute('href')).toMatch(/\/musicas\/c\/$/);
+      expect(within(day).queryByText('Música do dia')).toBeNull();
+    });
+
+    it('sem música no tom: "Música do dia", sem falar do acorde', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      const day = panel('Acorde do dia');
+      expect(within(day).getByRole('heading', { name: 'Música do dia' })).toBeTruthy();
+      expect(day.textContent).not.toContain('No tom de');
+    });
+
+    it('riff do dia: título, tab e o link para o mesmo riff', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      const title = within(riff()).getByRole('heading', { level: 3 }).textContent!;
+      expect(title).toMatch(/^Riff em /);
+      expect(within(riff()).getByRole('region', { name: `Tab: ${title}` })).toBeTruthy();
+      expect(play()).toBeTruthy();
+      const link = within(riff()).getByRole('link', { name: 'Abrir no gerador' });
+      expect(link.getAttribute('href')).toMatch(/\/gerador-de-riff\/\?/);
+      expect(link.getAttribute('href')).toContain(riffSearch(riffOfDay(EM_DAY)));
+      expect(riff().textContent).not.toContain('Ajustes');
+    });
+
+    it('outra afinação salva: o mesmo riff, com o aviso de que ele é na padrão', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      const tab = () => within(riff()).getByRole('region', { name: /^Tab:/ }).textContent;
+      const before = tab();
+      const href = within(riff()).getByRole('link', { name: 'Abrir no gerador' }).getAttribute('href');
+      cleanup();
+      $settings.set({ ...DEFAULT_SETTINGS, tuning: 'drop-c' });
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      expect(tab()).toBe(before);
+      expect(within(riff()).getByRole('link', { name: 'Abrir no gerador' }).getAttribute('href')).toBe(href);
+      expect(within(riff()).getByText('Este riff usa a afinação Padrão. A dos seus Ajustes é Drop C.')).toBeTruthy();
+    });
+
+    it('no iPhone, o aviso do modo silencioso aparece uma vez só', () => {
+      const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('iPhone');
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      expect(screen.getAllByText(/desligue o modo silencioso/)).toHaveLength(1);
+      ua.mockRestore();
+    });
+
+    it('tocar o acorde para o riff; trocar a digitação, não', () => {
+      render(<FirstVisit levels={LEVELS} songs={SONGS} />);
+      fireEvent.click(play());
+      expect(play().textContent).toBe('Parar');
+      const { signal } = vi.mocked(playSteps).mock.lastCall![1];
+      fireEvent.click(screen.getByRole('button', { name: 'Próxima digitação' }));
+      expect(signal!.aborted).toBe(false);
+      for (const name of ['▼ Tocar para baixo', '▲ Tocar para cima']) {
+        if (play().textContent === 'Repetir') fireEvent.click(play());
+        const strums = vi.mocked(playStrum).mock.calls.length;
+        fireEvent.click(screen.getByRole('button', { name }));
+        expect(vi.mocked(playSteps).mock.lastCall![1].signal!.aborted).toBe(true);
+        expect(play().textContent).toBe('Repetir');
+        expect(vi.mocked(playStrum).mock.calls.length).toBe(strums + 1);
+      }
+    });
   });
 });

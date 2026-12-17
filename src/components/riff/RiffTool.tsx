@@ -15,12 +15,12 @@ import {
   type RiffScale,
 } from '../../riff/generate';
 import { MAX_RIFF_BPM, MIN_RIFF_BPM, readRiffParams, riffSearch } from '../../riff/params';
+import { respelledNotes } from '../../riff/spelling';
 import { parseTab, tabSteps, type TabStep } from '../../tab';
 import {
   ROOTS,
   getScaleType,
   getTuning,
-  midiToNote,
   notePt,
   noteSymbol,
   parseChordSymbol,
@@ -204,13 +204,7 @@ export function RiffTool() {
 
   const steps = useMemo(() => tabSteps(parseTab(riff.src, tuning.strings.length), tuning), [riff, tuning]);
 
-  // a tab em texto escreve as notas soltas na grafia da afinação, que pode não ser a da escala
-  // (dos acordes, ela só diz as casas)
-  const written = new Set<number>(steps.filter((s) => s.midis.length === 1).map((s) => s.midis[0]! % 12));
-  const respelled = scaleNotes(scaleTonic(options.tonic, options.scale), options.scale).flatMap((n) => {
-    const other = midiToNote(toPitchClass(n), tuning.spelling).note;
-    return written.has(toPitchClass(n)) && noteSymbol(other) !== noteSymbol(n) ? [`${notePt(n)} como ${notePt(other)}`] : [];
-  });
+  const respelled = respelledNotes(options, steps);
 
   async function copy() {
     try {

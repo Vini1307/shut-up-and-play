@@ -34,6 +34,8 @@ export interface TabProps {
   loop?: boolean;
   /** A pausa abafa as cordas. Sem isto, a nota anterior segue soando por cima dela. */
   muteRests?: boolean;
+  /** `false` se a página já mostra o aviso do modo silencioso do iPhone em outro lugar. */
+  iosHint?: boolean;
 }
 
 /** Texto padrão abaixo do botão "Ouvir". */
@@ -72,7 +74,7 @@ function gridColumns(layout: TabLayout): GridColumn[] {
  * Tab de exercício: a grade monoespaçada (legível sem JS), a legenda, a versão em texto e
  * "Ouvir", que toca os passos e acende a coluna atual.
  */
-export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 2, caption, note = TAB_SOUND_NOTE, loop = false, muteRests = false }: TabProps) {
+export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 2, caption, note = TAB_SOUND_NOTE, loop = false, muteRests = false, iosHint = true }: TabProps) {
   const tuning = getTuning(tuningId) ?? getTuning('padrao')!;
   const id = useId();
 
@@ -132,7 +134,7 @@ export function Tab({ src, tuning: tuningId = 'padrao', bpm = 80, subdivision = 
   }, [active]);
 
   // só no cliente: o servidor não sabe se é iPhone
-  useEffect(() => setIosNotice(shouldShowIosNotice()), []);
+  useEffect(() => setIosNotice(iosHint && shouldShowIosNotice()), [iosHint]);
   useIdleAudioPreload();
 
   function stopHighlight() {

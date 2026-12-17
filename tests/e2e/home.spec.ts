@@ -33,6 +33,8 @@ async function lowStringX(page: Page): Promise<number> {
   return (m.x + m.width / 2 - b.x) / b.width;
 }
 
+const dayRiff = (page: Page) => page.getByRole('region', { name: 'Riff do dia' });
+
 test('primeira visita mostra "Comece aqui"', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('./');
@@ -48,6 +50,8 @@ test('primeira visita mostra "Comece aqui"', async ({ page }) => {
   // Sem o CSS do braço, o SVG continua visível, mas os trastes ficam sem traço.
   await expect(board.locator('line').first()).not.toHaveCSS('stroke', 'none');
   await expect(page.getByRole('button', { name: '▼ Tocar para baixo' })).toBeVisible();
+  // riff e música são do painel de quem volta
+  await expect(page.getByText(/Riff do dia|Para tocar depois|Música do dia/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -169,6 +173,7 @@ test.describe('painel de quem volta não rola para o lado', () => {
       await page.goto('./');
       await expect(page.getByRole('region', { name: 'Continuar de onde parei' })).toBeVisible();
       await expect(page.getByRole('img', { name: /^Diagrama de Em/ })).toBeVisible();
+      await expect(dayRiff(page).getByRole('region', { name: /^Tab: Riff em/ })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const m = await page.evaluate(() => ({
         vw: document.documentElement.clientWidth,
@@ -233,4 +238,75 @@ test('com o nível 0 cumprido, o cartão da trilha mostra o nível 1 com "0 de 4
 test('rodapé da home: há espaço antes de "Créditos e licenças"', async ({ page }) => {
   await page.goto('./');
   expect(await page.locator('.credits').textContent()).toContain('(CC BY-SA 4.0). Créditos e licenças');
+});
+
+test('riff do dia: o link abre o mesmo riff no gerador, mesmo com outra afinação salva', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(() => localStorage.setItem('sup:settings:v1', JSON.stringify({ tuning: 'drop-c' })));
+  await page.goto('./');
+  const card = dayRiff(page);
+  await expect(card.getByText('Este riff usa a afinação Padrão. A dos seus Ajustes é Drop C.')).toBeVisible();
+  const title = await card.getByRole('heading', { level: 3 }).innerText();
+  const grid = (p: Page) => p.getByRole('region', { name: `Tab: ${title}` }).locator('> div').first();
+  const riff = await grid(page).innerText();
+  const link = card.getByRole('link', { name: 'Abrir no gerador' });
+  const box = (await link.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await link.click();
+  await expect(page).toHaveURL(/\/shut-up-and-play\/gerador-de-riff\/\?tom=.*&afinacao=padrao&/);
+  await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible();
+  expect(await grid(page).innerText()).toBe(riff);
+  expect(errors).toEqual([]);
+});
+
+test('som: tocar o acorde para o riff, e o riff volta a tocar depois', async ({ page }) => {
+  const errors = collectErrors(page);
+  await returningVisitor(page);
+  await page.goto('./');
+  const lit = page.locator('[data-col][data-active="true"]');
+  const repeat = dayRiff(page).getByRole('button', { name: /^Repetir:/ });
+  const stop = dayRiff(page).getByRole('button', { name: /^Parar:/ });
+  await repeat.click();
+  await expect(lit).toHaveCount(1);
+  await page.getByRole('button', { name: 'Próxima digitação' }).click();
+  await expect(stop).toBeVisible();
+  await page.getByRole('button', { name: '▼ Tocar para baixo' }).click();
+  await expect(repeat).toBeVisible();
+  await expect(lit).toHaveCount(0);
+  // mais que uma coluna: nada volta a acender
+  await page.waitForTimeout(700);
+  await expect(lit).toHaveCount(0);
+  await repeat.click();
+  await expect(lit).toHaveCount(1);
+  await stop.click();
+  await expect(page.getByText(/Não foi possível carregar o áudio/)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('música do dia: no tom do acorde quando há uma; senão, sem falar do acorde', async ({ page }) => {
+  await returningVisitor(page);
+  await page.goto('./');
+  const day = page.getByRole('region', { name: 'Acorde do dia' });
+  await expect(day.getByRole('heading', { name: 'Para tocar depois' })).toBeVisible();
+  await expect(day.getByText('No tom de Mi menor, o acorde de hoje.')).toBeVisible();
+  // 16/12/2026: Lá maior, sem música verificada no tom
+  await page.clock.setFixedTime(new Date('2026-12-16T12:00:00'));
+  await page.reload();
+  await expect(page.getByRole('img', { name: /^Diagrama de A(?!m)/ })).toBeVisible();
+  await expect(day.getByRole('heading', { name: 'Música do dia' })).toBeVisible();
+  await expect(day.getByText(/No tom de/)).toHaveCount(0);
+});
+
+test('primeira visita a 390×844: "Comece aqui" aparece sem rolar, acima da barra de baixo', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const start = page.getByRole('link', { name: 'Comece aqui' });
+  await expect(start).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // o que está na tela no pé do botão é ele mesmo, e não a barra
+  const onTop = await start.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 2));
+  });
+  expect(onTop).toBe(true);
 });

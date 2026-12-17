@@ -1,14 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import { FirstVisit } from '../components/home/FirstVisit';
-// O Astro não inclui o CSS do braço aninhado em FirstVisit (client:only) no build.
+// O Astro não inclui o CSS do braço e da tab aninhados em FirstVisit (client:only) no build.
 import '../components/fretboard/Fretboard.module.css';
+import '../components/tab/Tab.module.css';
 import HeroGuitar from '../components/home/HeroGuitar.astro';
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import type { PanelLevel, PanelSong } from '../lib/homePanel';
 import { songDisplayTitle } from '../lib/songs';
 import { PUBLISHED_LEVELS, TRACK_IDS } from '../lib/trailProgress';
 import { url } from '../lib/url';
+import type { TuningId } from '../theory';
 
 // dados do painel de quem volta: níveis publicados e músicas verificadas (caminhos sem base)
 const published = new Set<number>(PUBLISHED_LEVELS);
@@ -26,6 +28,10 @@ const songs: PanelSong[] = (await getCollection('songs', (s) => s.data.verified)
     title: songDisplayTitle(s.data),
     artist: s.data.artist,
     path: `/musicas/${s.id}/`,
+    key: s.data.key,
+    tuning: s.data.tuning as TuningId,
+    capo: s.data.capo,
+    fromPlaylist: s.data.fromPlaylist,
   }))
   .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
 ---
@@ -54,7 +60,7 @@ const songs: PanelSong[] = (await getCollection('songs', (s) => s.data.verified)
 
 <style>
   /* espaço reservado para a ilha (só existe no cliente): evita o salto de layout. A ilha mede
-     de ~76rem (primeira visita, desktop) a ~180rem (painel a 320 px); 60rem já deixa os créditos
+     de ~74rem (primeira visita, desktop) a ~274rem (painel a 320 px); 60rem já deixa os créditos
      abaixo da dobra antes de ela montar, então o que se mexe fica fora da tela. */
   .island {
     min-height: 60rem;

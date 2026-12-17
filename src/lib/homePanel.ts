@@ -1,6 +1,9 @@
 // Lógica pura do painel da home para quem volta: acorde/música do dia, próximo passo da trilha
 // e alvo do cartão "Continuar". Sem DOM e sem base: o chamador aplica `url()`.
+import { MAX_SEED, RIFF_SCALES, type RiffOptions } from '../riff/generate';
+import { DEFAULT_RIFF } from '../riff/params';
 import type { Progress } from '../stores/progress';
+import { ROOTS, parseChordSymbol, toPitchClass, type TuningId } from '../theory';
 import { LEVEL_NAMES, levelPath } from './trail';
 import {
   isCriterionDone,
@@ -23,6 +26,11 @@ export interface PanelSong {
   artist: string;
   /** Sem base. */
   path: string;
+  /** Em cifra: `Em`, `F#`. */
+  key: string;
+  tuning: TuningId;
+  capo: number;
+  fromPlaylist: boolean;
 }
 
 /** Acordes abertos do nível 1, em ordem: um por dia, em rodízio. */
@@ -76,6 +84,50 @@ export function songOfDay<T extends { id: string }>(songs: readonly T[], d: Date
     }
   }
   return best;
+}
+
+/** A tônica anda de 5 em 5 semitons: passa pelas 12 sem cair em vizinhas em dias seguidos. */
+const TONIC_STEP = 5;
+
+/**
+ * Riff do dia: nível fácil, afinação padrão, igual para todo mundo. Tônica e escala andam juntas,
+ * então dias seguidos nunca repetem o riff, e as 60 combinações saem antes de a primeira voltar.
+ */
+export function riffOfDay(d: Date): RiffOptions {
+  // o resto da divisão segura a semente na faixa mesmo com o relógio do aparelho errado
+  const seed = (((dayNumber(d) % MAX_SEED) + MAX_SEED) % MAX_SEED) + 1;
+  return {
+    ...DEFAULT_RIFF,
+    level: 'facil',
+    tuning: 'padrao',
+    tonic: ROOTS[(seed * TONIC_STEP) % ROOTS.length]!.note,
+    scale: RIFF_SCALES[seed % RIFF_SCALES.length]!,
+    seed,
+  };
+}
+
+/**
+ * Música no tom do acorde do dia (mesma nota e mesmo modo), na afinação padrão e sem capotraste,
+ * para tocar depois dele. `songs`: só as verificadas. As de fora da playlist só entram se não
+ * houver nenhuma dela. `undefined` se nenhuma serve.
+ */
+export function songForChord<T extends PanelSong>(songs: readonly T[], symbol: string, d: Date): T | undefined {
+  const chord = parseChordSymbol(symbol);
+  if (!chord) return undefined;
+  const inKey = songs.filter((s) => {
+    const key = parseChordSymbol(s.key);
+    return (
+      key?.quality === chord.quality &&
+      toPitchClass(key.root) === toPitchClass(chord.root) &&
+      s.tuning === 'padrao' &&
+      s.capo === 0
+    );
+  });
+  const mine = inKey.filter((s) => s.fromPlaylist);
+  const pool = mine.length > 0 ? mine : inKey;
+  // conta as voltas do acorde, e não os dias: ele só aparece a cada 8, e `dia % 2` daria sempre a mesma
+  const turn = Math.floor(dayNumber(d) / DAY_CHORDS.length);
+  return pool[Math.abs(turn) % pool.length];
 }
 
 export type NextStep =

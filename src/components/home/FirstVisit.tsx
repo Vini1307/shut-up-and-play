@@ -1,22 +1,32 @@
 import { useStore } from '@nanostores/react';
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import {
   continueTarget,
   DAY_CHORDS,
   nextTrailStep,
   pickOfDay,
+  riffOfDay,
+  songForChord,
   songOfDay,
   type PanelLevel,
   type PanelSong,
 } from '../../lib/homePanel';
+import { scaleTitle } from '../../lib/scaleRoutes';
 import { trailDoneText } from '../../lib/trail';
 import { url } from '../../lib/url';
+import { generateRiff } from '../../riff/generate';
+import { riffSearch } from '../../riff/params';
+import { respelledNotes } from '../../riff/spelling';
 import { $progress, type Progress } from '../../stores/progress';
 import { isFirstVisit } from '../../stores/settings';
-import { getTuning, parseNote } from '../../theory';
+import { $tabPlaying } from '../../stores/tabPlayback';
+import { parseTab, tabSteps } from '../../tab';
+import { chordNamePt, getTuning, parseNote } from '../../theory';
 import { ChordCard } from '../chord/ChordCard';
 import { LeftyToggle, SettingsSheet } from '../settings/SettingsSheet';
 import { ThemeSwitcher } from '../settings/ThemeSwitcher';
+import { useSettings } from '../settings/useSettings';
+import { Tab } from '../tab/Tab';
 import { LevelProgress } from '../trail/LevelProgress';
 import styles from './FirstVisit.module.css';
 
@@ -42,12 +52,19 @@ const SHORTCUTS = [
   { href: url('/treinador-de-notas/'), label: 'Treinador de notas', note: 'A nota aparece, você toca e o microfone confere.' },
 ];
 
+type DayChordData = (typeof DAY_CHORDS)[number];
+const chordOfDay = (today: Date): DayChordData => pickOfDay(DAY_CHORDS, today) ?? DAY_CHORDS[0]!;
+
+/** O acorde cala o riff: os dois juntos, em tons diferentes, só confundem. Trocar a digitação não. */
+function silenceRiff(e: MouseEvent) {
+  const button = (e.target as Element).closest('button');
+  if (button?.textContent.includes('Tocar')) $tabPlaying.set('acorde-do-dia');
+}
+
 /** Todo mundo ouve um acorde logo na home, na primeira visita e nas seguintes. */
-function DayChord({ className, children }: { className?: string; children?: ReactNode }) {
-  // decidido ao montar: o acorde não troca no meio da visita se passar da meia-noite
-  const [chord] = useState(() => pickOfDay(DAY_CHORDS, new Date()) ?? DAY_CHORDS[0]!);
+function DayChord({ chord, className, children }: { chord: DayChordData; className?: string; children?: ReactNode }) {
   return (
-    <section className={className ?? styles.day} aria-labelledby="dia-titulo">
+    <section className={className ?? styles.day} aria-labelledby="dia-titulo" onClickCapture={silenceRiff}>
       <h2 id="dia-titulo" className={styles.cardTitle}>
         Acorde do dia
       </h2>
@@ -145,17 +162,65 @@ function TrailCard({ levels, progress }: { levels: PanelLevel[]; progress: Progr
   );
 }
 
-function DaySong({ songs }: { songs: PanelSong[] }) {
-  const [song] = useState(() => songOfDay(songs, new Date()));
+function DaySong({ songs, chord, today }: { songs: PanelSong[]; chord: DayChordData; today: Date }) {
+  const inKey = songForChord(songs, chord.symbol, today);
+  const song = inKey ?? songOfDay(songs, today);
   if (!song) return null;
   return (
     <div className={styles.song}>
-      <h3 className={styles.songTitle}>Música do dia</h3>
+      <h3 className={styles.songTitle}>{inKey ? 'Para tocar depois' : 'Música do dia'}</h3>
       <a className={styles.songLink} href={url(song.path)}>
         <span className={styles.songName}>{song.title}</span>
         <span className={styles.songArtist}>{song.artist}</span>
       </a>
+      {inKey && (
+        <p className={styles.songKey}>No tom de {chordNamePt(parseNote(chord.root)!, chord.quality)}, o acorde de hoje.</p>
+      )}
     </div>
+  );
+}
+
+/** O mesmo riff que o link abre no gerador, com o mesmo som. */
+function DayRiff({ today }: { today: Date }) {
+  const { tuning: savedTuning } = useSettings();
+  const [{ options, riff, respelled }] = useState(() => {
+    const options = riffOfDay(today);
+    const riff = generateRiff(options);
+    const steps = tabSteps(parseTab(riff.src, PADRAO.strings.length), PADRAO);
+    return { options, riff, respelled: respelledNotes(options, steps) };
+  });
+  const title = `Riff em ${scaleTitle(options.tonic, options.scale)}`;
+  const note = 'O som mostra as notas e o ritmo.';
+  return (
+    <section className={`${styles.card} ${styles.riffCard}`} aria-labelledby="riff-titulo">
+      <h2 id="riff-titulo" className={styles.cardTitle}>
+        Riff do dia
+      </h2>
+      <h3 className={styles.riffTitle}>{title}</h3>
+      {savedTuning !== options.tuning && (
+        <p className={styles.riffTuning}>
+          Este riff usa a afinação {PADRAO.name}. A dos seus Ajustes é {getTuning(savedTuning)!.name}.
+        </p>
+      )}
+      <Tab
+        src={riff.src}
+        tuning={options.tuning}
+        bpm={options.bpm}
+        subdivision={riff.subdivision}
+        caption={title}
+        note={
+          respelled.length > 0
+            ? `${note} A tab em texto escreve ${new Intl.ListFormat('pt-BR').format(respelled)}: é o mesmo som.`
+            : note
+        }
+        loop
+        muteRests
+        iosHint={false} // o cartão do acorde, na mesma página, já avisa
+      />
+      <a className={styles.cardLink} href={url(`/gerador-de-riff/${riffSearch(options)}`)}>
+        Abrir no gerador
+      </a>
+    </section>
   );
 }
 
@@ -191,12 +256,15 @@ export interface FirstVisitProps {
 /**
  * Ilha da home. Decide uma vez, ao montar, entre a apresentação seguida do acorde do dia
  * (primeira visita: nenhuma chave `sup:*` salva) e o painel de estudo em grade (visitas
- * seguintes: continuar, próximo passo da trilha, acorde e música do dia, ferramentas e
+ * seguintes: continuar, próximo passo da trilha, acorde, música e riff do dia, ferramentas e
  * preferências). A decisão não muda no meio da visita, mesmo que o usuário troque o tema (o que
  * grava uma chave).
  */
 export function FirstVisit({ levels, songs }: FirstVisitProps) {
   const [first] = useState(isFirstVisit);
+  // decidido ao montar: acorde, música e riff não trocam no meio da visita se passar da meia-noite
+  const [today] = useState(() => new Date());
+  const chord = chordOfDay(today);
   const progress = useStore($progress);
 
   if (!first) {
@@ -204,9 +272,10 @@ export function FirstVisit({ levels, songs }: FirstVisitProps) {
       <div className={styles.panel}>
         <ContinueCard levels={levels} progress={progress} />
         <TrailCard levels={levels} progress={progress} />
-        <DayChord className={`${styles.card} ${styles.dayCard}`}>
-          <DaySong songs={songs} />
+        <DayChord chord={chord} className={`${styles.card} ${styles.dayCard}`}>
+          <DaySong songs={songs} chord={chord} today={today} />
         </DayChord>
+        <DayRiff today={today} />
         <Shortcuts />
         <Preferences card />
       </div>
@@ -236,7 +305,7 @@ export function FirstVisit({ levels, songs }: FirstVisitProps) {
           </a>
         </div>
       </section>
-      <DayChord />
+      <DayChord chord={chord} />
       <Preferences />
     </div>
   );
