@@ -61,10 +61,10 @@ const strings = [-10, -6, -2, 2, 6, 10].map((d) => CX + d);
     </g>
     {
       labels && (
-        <g class="labels">
+        <g class="labels big">
           {parts.map((p) => {
             const x0 = p.side === 'l' ? 6 : 334;
-            const x1 = p.side === 'l' ? 60 : 250;
+            const x1 = p.side === 'l' ? 68 : 230;
             const x2 = 'toX' in p ? (p.toX as number) : CX;
             return (
               <>

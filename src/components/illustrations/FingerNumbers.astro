@@ -12,7 +12,7 @@ const dedos = [
 ];
 const labels = [
   ...dedos.map((d) => ({ t: d.rotulo, x: d.x + 16, y: d.topo - 16 })),
-  { t: 'P', x: 262, y: 118 },
+  { t: 'P', x: 272, y: 138 },
 ];
 ---
 
@@ -22,7 +22,7 @@ const labels = [
     <g class="art">
       <rect class="bbox" x="0" y="0" width={W} height="250"></rect>
       {dedos.map((d) => <rect class="solid" x={d.x} y={d.topo} width="32" height={170 - d.topo} rx="16"></rect>)}
-      <rect class="solid" x="226" y="104" width="30" height="76" rx="15" transform="rotate(-38 241 180)"></rect>
+      <rect class="solid thumb" x="226" y="104" width="30" height="76" rx="15" transform="rotate(-38 241 180)"></rect>
       <path class="solid" d="M62 150 H202 C216 150 224 160 224 172 V204 C224 228 206 242 180 242 H96 C74 242 62 226 62 204 Z"></path>
     </g>
     <g class="labels">

@@ -36,8 +36,9 @@ test('dedos: 1 2 3 4 e P', async ({ page }) => {
   expect(labels).toEqual(['1', '2', '3', '4', 'P']);
 });
 
-test('palheta: figura com polegar, indicador e ponta', async ({ page }) => {
-  await page.goto('conceitos/contar-colcheias/');
+test('palheta: figura com polegar, indicador e ponta, na página própria', async ({ page }) => {
+  await page.goto('conceitos/segurar-a-palheta/');
+  await expect(page.locator('h1')).toContainText('Segurar a palheta');
   const svg = page.locator('svg[role=img]', { has: page.locator('title', { hasText: 'palheta' }) });
   await expect(svg).toHaveCount(1);
   for (const t of ['Polegar', 'Indicador', 'Ponta']) {
@@ -45,7 +46,35 @@ test('palheta: figura com polegar, indicador e ponta', async ({ page }) => {
   }
 });
 
-for (const path of ['conceitos/partes-da-guitarra/', 'conceitos/ler-tab-e-diagrama/', 'conceitos/contar-colcheias/']) {
+test('contar colcheias não tem mais a figura da palheta', async ({ page }) => {
+  await page.goto('conceitos/contar-colcheias/');
+  await expect(page.locator('figure svg[role=img]')).toHaveCount(0);
+});
+
+test('rótulos das partes da guitarra rendem pelo menos 13 px a 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('conceitos/partes-da-guitarra/');
+  const svg = page.locator('svg[role=img]', { has: page.locator('title', { hasText: 'Partes da guitarra' }) });
+  const px = await svg.locator('.labels text').first().evaluate((el) => {
+    const t = el as unknown as SVGTextElement;
+    return parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM()!.a;
+  });
+  expect(px).toBeGreaterThanOrEqual(13);
+});
+
+test('P fica ao lado da ponta do polegar (a menos de 40 px), também no canhoto', async ({ page }) => {
+  for (const lefty of [false, true]) {
+    await page.addInitScript((l) => localStorage.setItem('sup:settings:v1', JSON.stringify({ leftHanded: l })), lefty);
+    await page.goto('conceitos/ler-tab-e-diagrama/');
+    const svg = page.locator('svg[role=img]', { has: page.locator('title', { hasText: 'Dedos' }) });
+    const p = await svg.locator('.labels text', { hasText: /^P$/ }).boundingBox();
+    const thumb = await svg.locator('.art .thumb').boundingBox();
+    const dx = Math.max(0, p!.x - (thumb!.x + thumb!.width), thumb!.x - (p!.x + p!.width));
+    expect(dx).toBeLessThan(40);
+  }
+});
+
+for (const path of ['conceitos/partes-da-guitarra/', 'conceitos/ler-tab-e-diagrama/', 'conceitos/segurar-a-palheta/']) {
   test(`sem rolagem lateral a 320 px: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
@@ -60,7 +89,7 @@ test.describe('canhoto', () => {
     await page.addInitScript((s) => localStorage.setItem('sup:settings:v1', s), LEFTY);
   });
 
-  for (const path of ['conceitos/partes-da-guitarra/', 'conceitos/ler-tab-e-diagrama/', 'conceitos/contar-colcheias/']) {
+  for (const path of ['conceitos/partes-da-guitarra/', 'conceitos/ler-tab-e-diagrama/', 'conceitos/segurar-a-palheta/']) {
     test(`espelha o desenho e nunca os rótulos: ${path}`, async ({ page }) => {
       await page.goto(path);
       const svgs = page.locator('figure svg[role=img]');
@@ -98,7 +127,7 @@ test('capturas (só com SHOTS_DIR)', async ({ page }) => {
   const dir = process.env.SHOTS_DIR;
   test.skip(!dir, 'sem SHOTS_DIR');
   mkdirSync(dir!, { recursive: true });
-  const pages = ['conceitos/partes-da-guitarra/', 'conceitos/ler-tab-e-diagrama/', 'conceitos/contar-colcheias/'];
+  const pages = ['conceitos/partes-da-guitarra/', 'conceitos/ler-tab-e-diagrama/', 'conceitos/segurar-a-palheta/'];
   const all = [...THEME_IDS];
   for (const lefty of [false, true]) {
     for (const th of all) {

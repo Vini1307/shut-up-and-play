@@ -6,7 +6,7 @@ tracks:
       - Postura
       - Segurar a palheta
       - Batida em semínima e colcheia com metrônomo
-    conceptIds: [contar-colcheias]
+    conceptIds: [segurar-a-palheta, contar-colcheias]
     criterion:
       id: n0-acordes-ritmo
       text: Abafar as cordas e bater 4 compassos de colcheias para baixo, contando "1 e 2 e", a 60 BPM sem perder o tempo.

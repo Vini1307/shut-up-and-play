@@ -82,3 +82,8 @@ html[data-lefty] .ill .art {
 html[data-lefty] .ill .labels .lx {
   transform: translateX(var(--lx));
 }
+
+/* GuitarParts: viewBox largo, então o texto sobe para render >= 13 px em 320 px de tela */
+.ill .labels.big text {
+  font-size: 17px;
+}
