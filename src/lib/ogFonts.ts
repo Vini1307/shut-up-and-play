@@ -17,11 +17,11 @@ const jpSlices = (): string[] =>
     .sort();
 
 /**
- * Pilha de `font-family` com `base` e depois todos os pedaços do Noto Sans JP. Cada pedaço tem nome
+ * Pilha de `font-family`: `base`, os acidentes (♯ ♭ ♮, na altura das letras, como no site) e depois todos os pedaços do Noto Sans JP. Cada pedaço tem nome
  * próprio: com o mesmo nome em 120 arquivos, o satori usa só o primeiro e desenha o quadrado de "sem
  * glifo" nos caracteres que estão nos outros.
  */
-export const ogFontStack = (base: string): string => [base, ...jpSlices().map((s) => `Noto Sans JP ${s}`)].join(', ');
+export const ogFontStack = (base: string): string => [base, 'Acidentes', ...jpSlices().map((s) => `Noto Sans JP ${s}`)].join(', ');
 
 /**
  * Big Shoulders 800 (títulos), IBM Plex Sans 400/600 (texto) e Noto Sans JP 400 (kana e kanji, que as
@@ -33,6 +33,9 @@ export async function ogFonts(): Promise<SatoriFont[]> {
     font('big-shoulders-display', 'Big Shoulders Display', 'latin-800-normal.woff', 800),
     font('ibm-plex-sans', 'IBM Plex Sans', 'latin-400-normal.woff', 400),
     font('ibm-plex-sans', 'IBM Plex Sans', 'latin-600-normal.woff', 600),
+    // o mesmo desenho do site (src/assets/fontes/acidentes.woff2), em TTF: o satori não lê woff2.
+    // Gerado junto com ele por scripts/make-accidentals.py. Vem antes do Noto Sans JP, que desenharia ♯ e ♭ largos.
+    { name: 'Acidentes', data: readFileSync(join(process.cwd(), 'src/assets/fontes/acidentes.ttf')), weight: 400, style: 'normal' },
     ...jpSlices().map((s) => font('noto-sans-jp', `Noto Sans JP ${s}`, `${s}-400-normal.woff`, 400)),
   ];
   return cache;

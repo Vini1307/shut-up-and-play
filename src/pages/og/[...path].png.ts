@@ -16,7 +16,7 @@ export async function getStaticPaths() {
   for (const id of TECHNIQUE_IDS) {
     const entry = await getEntry('techniques', id);
     if (!entry) throw new Error(`Sem texto para a técnica ${id}`);
-    cards.set(`tecnicas/${id}`, ogCardForTechnique(id, entry.data.title, entry.data.summary));
+    cards.set(`tecnicas/${id}`, ogCardForTechnique(entry.data.title, entry.data.summary));
   }
   return ogStaticPaths(songs.map((s) => s.params.id)).map(({ params }) => ({ params, props: { card: cards.get(params.path)! } }));
 }

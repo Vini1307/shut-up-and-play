@@ -41,7 +41,7 @@ export function ogCardForChord(rootSlug: string, quality: ChordQualityId): OgCar
   };
 }
 
-export function ogCardForTechnique(_id: string, title: string, summary: string): OgCard {
+export function ogCardForTechnique(title: string, summary: string): OgCard {
   return { kind: 'tecnica', eyebrow: 'Técnica', title, subtitle: summary };
 }
 

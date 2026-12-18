@@ -36,7 +36,7 @@ describe('ogCardForChord e ogCardForTechnique', () => {
     expect(c.subtitle).toBe('C E G');
   });
   it('técnica', () => {
-    const c = ogCardForTechnique('palm-mute', 'Palm mute', 'Abafe as cordas com a lateral da mão.');
+    const c = ogCardForTechnique('Palm mute', 'Abafe as cordas com a lateral da mão.');
     expect(c).toMatchObject({ kind: 'tecnica', eyebrow: 'Técnica', title: 'Palm mute' });
   });
 });
@@ -72,6 +72,16 @@ describe('ogFonts', () => {
       expect(s, ch).toMatch(/<path[^>]* d="M[^"]+"/);
       expect(s, ch).not.toBe(tofu);
     }
+  });
+  it('♯ e ♭ saem da fonte Acidentes, não do Noto Sans JP (que os desenha largos)', async () => {
+    const all = await ogFonts();
+    const noJp = all.filter((f) => !f.name.startsWith('Noto Sans JP'));
+    const text = 'F♯m7(♭5) 𝄪';
+    // com ou sem o Noto Sans JP na lista, o desenho é o mesmo: nenhum acidente chegou nele
+    expect(await svg(text)).toBe(await satori(h(text) as never, { width: 400, height: 100, fonts: noJp }));
+    // sem a Acidentes, o ♯ cairia no Noto Sans JP e sairia outro desenho
+    const noAcc = all.filter((f) => f.name !== 'Acidentes');
+    expect(await satori(h('F♯') as never, { width: 400, height: 100, fonts: noAcc })).not.toBe(await svg('F♯'));
   });
   it('traz as três famílias do site', async () => {
     const fonts = await ogFonts();
