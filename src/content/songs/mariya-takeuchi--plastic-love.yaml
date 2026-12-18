@@ -1,0 +1,28 @@
+titleOriginal: プラスティック・ラブ
+titleLatin: Plastic Love
+titleLatinOfficial: true
+artist: Mariya Takeuchi
+genre: city-pop
+key: Dm
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: extensoes
+    section: começo do verso (Gm9)
+    level: 7
+    # o C7(♭9) que vem depois não é ensinado na trilha
+    training: false
+fromPlaylist: false
+searchTerms: [plastic love, 竹内まりや, プラスティック・ラブ, mariya takeuchi]
+progression:
+  - section: começo do verso
+    chords: [Gm9]
+sources:
+  - title: "Ultimate Guitar: Plastic Love Chords (Standard, key Dm)"
+    url: "https://tabs.ultimate-guitar.com/tab/mariya-takeuchi/plastic-love-chords-2155643"
+    kind: cifra
+  - title: "Hooktheory: Mariya Takeuchi – Plastic Love (key of D minor)"
+    url: "https://hooktheory.com/theorytab/view/mariya-takeuchi/plastic-love"
+    kind: cifra
+verified: true
+notes: "Fora da playlist, escolhida para o acorde m9. Ré menor, afinação padrão. O verso é Gm9–C7(♭9)–Am7–Dm7 nas duas fontes. O site ainda não desenha o C7(♭9), por isso só o Gm9 está na lista de acordes."

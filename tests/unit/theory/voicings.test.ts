@@ -149,7 +149,7 @@ describe('extensões (9, 11, 13, 7♯9)', () => {
     expect(find(generateVoicings(n('E'), '7-sustenido-9', padrao), [null, 7, 6, 7, 8, null])).toBeDefined();
   });
 
-  it('12 raízes × 4 extensões na padrão: móvel com baixo na 5ª e na 6ª corda, até 8, sem repetidas', () => {
+  it('12 raízes × 6 extensões na padrão: móvel com baixo na 5ª e na 6ª corda, até 8, sem repetidas', () => {
     for (const { note } of ROOTS) {
       for (const q of EXT) {
         const all = generateVoicings(note, q, padrao, { limit: 1000 });
@@ -183,7 +183,18 @@ describe('extensões (9, 11, 13, 7♯9)', () => {
     }
   });
 
-  it('todas as afinações × 12 raízes × 4 extensões têm ao menos 3 digitações', () => {
+  it('sem digitação em 4 casas, a extensão aceita 5 (Fm9 na Open D)', () => {
+    const openD = tun('open-d');
+    expect(generateVoicings(n('F'), 'm9', openD, { maxSpan: 4 })).toEqual([]);
+    const vs = generateVoicings(n('F'), 'm9', openD);
+    expect(vs.length).toBeGreaterThanOrEqual(3);
+    for (const v of vs) {
+      const pressed = v.frets.filter((f): f is number => f !== null && f > 0);
+      expect(Math.max(...pressed) - Math.min(...pressed)).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('todas as afinações × 12 raízes × 6 extensões têm ao menos 3 digitações', () => {
     for (const t of TUNINGS) {
       for (const { note } of ROOTS) {
         for (const q of EXT) {

@@ -9,7 +9,10 @@ const SIMPLER: Partial<Record<ChordQualityId, ChordQualityId>> = {
   sus2: 'maior',
   sus4: 'maior',
   aum: 'maior',
+  '6': 'maior',
   '9': '7',
+  m9: 'm7',
+  '7m9': '7m',
   '13': '7',
   '7-sustenido-9': '7',
   m7: 'menor',
@@ -48,6 +51,11 @@ export const OPEN_SHAPES: { root: SpelledNote; quality: ChordQualityId; frets: s
   { root: n('E'), quality: '7-sustenido-9', frets: '020103' },
   { root: n('E'), quality: '13', frets: '020120' },
   { root: n('A'), quality: '11', frets: 'x00000' },
+  { root: n('C'), quality: '6', frets: 'x32210' },
+  { root: n('G'), quality: '6', frets: '320000' },
+  { root: n('E'), quality: '6', frets: '022120' },
+  { root: n('E'), quality: 'm9', frets: '022032' },
+  { root: n('C'), quality: '7m9', frets: 'x32430' },
   { root: n('A'), quality: '13', frets: 'x02022' },
 ];
 

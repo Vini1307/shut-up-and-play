@@ -269,7 +269,7 @@ describe('ChordPopover', () => {
 });
 
 describe('resolveChord', () => {
-  it('cada um dos 204 símbolos aponta para a sua página', () => {
+  it('cada um dos 240 símbolos aponta para a sua página', () => {
     for (const r of ROOTS) {
       for (const q of QUALITY_IDS) {
         const c = resolveChord(chordSymbol(r.note, q));

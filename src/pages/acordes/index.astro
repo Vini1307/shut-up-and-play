@@ -1,5 +1,5 @@
 ---
-// Dicionário de acordes: grade 12 raízes × 17 tipos, cada célula um <Acorde>.
+// Dicionário de acordes: grade 12 raízes × 20 tipos, cada célula um <Acorde>.
 // A grade inteira fica no HTML estático (SEO) em qualquer tela. No celular ela sai da tela
 // (sem display:none) e fica inert/aria-hidden; quem responde é o ChordPicker (?raiz=).
 import Acorde from '../../components/chord/Acorde.astro';
@@ -13,7 +13,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
 
 <BaseLayout
   title="Dicionário de acordes"
-  description="Todos os acordes da guitarra em uma tabela: 12 raízes e 17 tipos, com diagrama, notas e som em várias afinações."
+  description="Todos os acordes da guitarra em uma tabela: 12 raízes e 20 tipos, com diagrama, notas e som em várias afinações."
 >
   <article class="chords-index">
     <header class="intro">
@@ -93,7 +93,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
         };
         sync();
         mobile.addEventListener('change', sync);
-        // telas médias não comportam as 17 colunas: avisa que a tabela rola para o lado
+        // telas médias não comportam as 20 colunas: avisa que a tabela rola para o lado
         const hint = document.querySelector('[data-grid-hint]');
         const check = () => {
           hint.hidden = mobile.matches || grid.scrollWidth <= grid.clientWidth;

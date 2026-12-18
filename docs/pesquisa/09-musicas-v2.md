@@ -604,3 +604,18 @@ A home liga o acorde do dia a uma música no mesmo tom (afinação padrão, sem 
 | [UG: Highway To Hell Chords](https://tabs.ultimate-guitar.com/tab/acdc/highway-to-hell-chords-139966) | cifra | tonality "A" (escrito) | "Standard, E A D G B E" (escrita) | [Intro] A D/F# G D/F# G D/F# G D/F# A |
 | [Jon MacLennan: Highway To Hell Chords & Guitar Lesson](https://www.jonmaclennan.com/blog/highway-to-hell-chords) | lição | "in the key of A major" | "standard tuning" | A, D e G; E na passagem para o refrão |
 | [Hooktheory: AC/DC – Highway To Hell](https://www.hooktheory.com/theorytab/view/ac-dc/highway-to-hell) | cifra | "A Mixolydian" | não fala | verso D/F# G D/F# G … A; refrão A D/A G D/F# |
+
+---
+
+## Adendo (18/12/2026): acordes 6, m9, 7M(9) e uma música para o 11
+
+O site passou a desenhar 6, m9 e 7M(9). Uma música por tipo, com as mesmas regras (2 fontes abertas e lidas, tom escrito em pelo menos uma). Nas quatro, o Ultimate Guitar escreve afinação padrão e nenhum capo; o Hooktheory escreve o tom e não fala de afinação.
+
+| Tipo | Música | Tom | Trecho | Fontes |
+|---|---|---|---|---|
+| 11 | Gary Moore – Parisienne Walkways | Lá menor | intro Am–Dm7–G11–Cmaj7 (o Hooktheory escreve G9sus4: as mesmas notas, sem terça) | [UG](https://tabs.ultimate-guitar.com/tab/gary-moore/parisienne-walkways-chords-1866330), [Hooktheory](https://www.hooktheory.com/theorytab/view/gary-moore/parisienne-walkways) |
+| m9 | Mariya Takeuchi – Plastic Love | Ré menor | verso Gm9–C7(♭9)–Am7–Dm7 (o C7(♭9) o site não desenha) | [UG](https://tabs.ultimate-guitar.com/tab/mariya-takeuchi/plastic-love-chords-2155643), [Hooktheory](https://hooktheory.com/theorytab/view/mariya-takeuchi/plastic-love) |
+| m9 e 7M(9) | Anri – Last Summer Whisper (playlist) | Mi | verso: UG F♯m9–A/B–B7–Emaj9; Hooktheory F♯m9–B9–Emaj9 | [UG](https://tabs.ultimate-guitar.com/tab/anri/last-summer-whisper-chords-6101603), [Hooktheory](https://www.hooktheory.com/theorytab/view/toshiki-kadomatsu/last-summer-whisper) |
+| 6 | The Beatles – Let It Be | Dó | verso C–G–Am–Fmaj7–F6 | [UG](https://tabs.ultimate-guitar.com/tab/the-beatles/let-it-be-chords-17427), [Hooktheory](https://www.hooktheory.com/theorytab/view/the-beatles/let-it-be) |
+
+Descartada: Under the Bridge (G6 no interlúdio), porque a afinação da gravação ficou em dúvida.

@@ -1,0 +1,26 @@
+titleOriginal: Let It Be
+artist: The Beatles
+genre: rock
+key: C
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: tetrades
+    section: verso (C, G, Am, F7M e F6)
+    level: 5
+    # o acorde com sexta não é ensinado no nível 5
+    training: false
+fromPlaylist: false
+searchTerms: [beatles let it be]
+progression:
+  - section: verso
+    chords: [C, G, Am, Fmaj7, F6]
+sources:
+  - title: "Ultimate Guitar: Let It Be Chords (Standard, key C)"
+    url: "https://tabs.ultimate-guitar.com/tab/the-beatles/let-it-be-chords-17427"
+    kind: cifra
+  - title: "Hooktheory: The Beatles – Let It Be (key of C major)"
+    url: "https://www.hooktheory.com/theorytab/view/the-beatles/let-it-be"
+    kind: cifra
+verified: true
+notes: "Fora da playlist, escolhida para o acorde 6. Dó maior, afinação padrão. O verso é C–G–Am–Fmaj7–F6 nas duas fontes; o Ultimate Guitar põe um Am/G entre o Am e o Fmaj7. Under the Bridge (Red Hot Chili Peppers) também tem G6, mas a afinação da gravação ficou em dúvida."

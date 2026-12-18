@@ -414,7 +414,9 @@ describe('integridade do conteúdo', () => {
         ['radiohead--creep', 'intro e verso em batida (G–B–C–Cm), um acorde por vez', 'Padrão'],
         ['alice-in-chains--down-in-a-hole', 'solo em Lá dórico sobre o verso (Am–G–D)', 'Meio tom abaixo (E♭)'],
         ['grover-washington-jr--just-the-two-of-us', 'introdução e verso em batida (D♭7M–C7–Fm7–E♭m7–A♭7)', 'Padrão'],
+        ['anri--last-summer-whisper', 'acordes do verso em batida (F♯m9, A/B, B7 e E7M(9))', 'Padrão'],
         ['the-temptations--my-girl', 'refrão em batida, em Dó (C–Dm7–F–G) e depois em Ré (D–Em7–G–A)', 'Padrão'],
+        ['gary-moore--parisienne-walkways', 'acordes da intro em batida (Am, Dm7, G11 e C7M)', 'Padrão'],
         ['alice-in-chains--them-bones', 'riff do verso, contando até 7: soltas no 1 e no 2, casa 1 no 3, casa 2 no 5, casa 3 logo depois do 6', 'Drop C♯ (= Drop D♭)'],
         ['marvin-gaye--whats-going-on', 'fim do verso, só F♯m7 e B13', 'Padrão'],
       ],
@@ -764,7 +766,7 @@ describe('integridade do conteúdo', () => {
     expect(bad).toEqual([]);
   });
 
-  it('há exatamente 1 texto para cada um dos 17 tipos, e nenhum outro', () => {
+  it('há exatamente 1 texto para cada um dos 20 tipos, e nenhum outro', () => {
     expect(chordTypes.map((c) => c.id).sort()).toEqual([...QUALITY_IDS].sort());
   });
 
@@ -865,7 +867,11 @@ describe('integridade do conteúdo', () => {
     expect(ids('13')).toEqual(['marvin-gaye--whats-going-on']);
     expect(ids('7-sustenido-9')).toEqual(['jimi-hendrix--purple-haze']);
     expect(ids('m7b5')).toEqual(['gary-moore--still-got-the-blues']);
-    expect([...ids('11'), ...ids('dim7')]).toEqual([]);
+    expect(ids('11')).toEqual(['gary-moore--parisienne-walkways']);
+    expect(ids('m9')).toEqual(['anri--last-summer-whisper', 'mariya-takeuchi--plastic-love']);
+    expect(ids('7m9')).toEqual(['anri--last-summer-whisper']);
+    expect(ids('6')).toEqual(['the-beatles--let-it-be']);
+    expect(ids('dim7')).toEqual([]);
   });
 
   it('cada acorde do dia da home tem música verificada no tom, na afinação padrão e sem capotraste', () => {

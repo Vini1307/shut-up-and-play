@@ -18,6 +18,9 @@ const easySymbols = EASY_SHAPES.map((s) => chordSymbol(s.root, s.quality));
 describe('simplifyQuality', () => {
   it('aplica o mapa fixo', () => {
     expect(simplifyQuality('7m')).toBe('maior');
+    expect(simplifyQuality('7m9')).toBe('7m');
+    expect(simplifyQuality('m9')).toBe('m7');
+    expect(simplifyQuality('6')).toBe('maior');
     expect(simplifyQuality('add9')).toBe('maior');
     expect(simplifyQuality('sus2')).toBe('maior');
     expect(simplifyQuality('sus4')).toBe('maior');

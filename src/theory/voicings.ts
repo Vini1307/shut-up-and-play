@@ -92,6 +92,21 @@ export function generateVoicings(
   tuning: Tuning,
   opts: VoicingOptions = {},
 ): Voicing[] {
+  const found = searchVoicings(root, q, tuning, opts);
+  // Extensão com 4 notas obrigatórias em afinação aberta (ex.: Fm9 em Open D) pode não caber
+  // em 4 casas: aí a busca aceita 5, com a abertura já penalizada na pontuação.
+  if (found.length < 3 && opts.maxSpan === undefined && getQuality(q).group === 'extensao') {
+    return searchVoicings(root, q, tuning, { ...opts, maxSpan: 5 });
+  }
+  return found;
+}
+
+function searchVoicings(
+  root: SpelledNote,
+  q: ChordQualityId,
+  tuning: Tuning,
+  opts: VoicingOptions,
+): Voicing[] {
   const maxFret = opts.maxFret ?? 15;
   const maxSpan = opts.maxSpan ?? 4;
   const limit = opts.limit ?? 8;

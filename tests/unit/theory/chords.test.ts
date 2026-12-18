@@ -51,6 +51,20 @@ describe('parseChordSymbol', () => {
   it.each(['Bbm7(b5)', 'B♭ø', 'Bbm7b5', 'B♭m7(♭5)'])('%s -> m7b5', (s) => {
     expect(parseChordSymbol(s)).toEqual({ root: n('Bb'), quality: 'm7b5' });
   });
+  it.each(['Cmaj9', 'C7M(9)', 'C7M9', 'CM9', 'CΔ9', 'C7+(9)'])('%s -> 7m9', (s) => {
+    expect(parseChordSymbol(s)).toEqual({ root: n('C'), quality: '7m9' });
+  });
+  it.each(['Em9', 'Em7(9)', 'Emin9', 'E-9'])('%s -> m9', (s) => {
+    expect(parseChordSymbol(s)).toEqual({ root: n('E'), quality: 'm9' });
+  });
+  it.each(['C6', 'Cadd6', 'C(6)'])('%s -> 6', (s) => {
+    expect(parseChordSymbol(s)).toEqual({ root: n('C'), quality: '6' });
+  });
+  it('símbolos dos tipos novos', () => {
+    expect(chordSymbol(n('C'), '7m9')).toBe('C7M(9)');
+    expect(chordSymbol(n('E'), 'm9')).toBe('Em9');
+    expect(chordSymbol(n('A'), '6')).toBe('A6');
+  });
   it('diminutos', () => {
     expect(parseChordSymbol('Cº')).toEqual({ root: n('C'), quality: 'dim7' });
     expect(parseChordSymbol('C°7')).toEqual({ root: n('C'), quality: 'dim7' });
@@ -99,9 +113,9 @@ describe('parseChordSymbol', () => {
 });
 
 describe('CHORD_QUALITIES', () => {
-  it('tem 17 tipos com ids únicos', () => {
-    expect(CHORD_QUALITIES).toHaveLength(17);
-    expect(new Set(CHORD_QUALITIES.map((c) => c.id)).size).toBe(17);
+  it('tem 20 tipos com ids únicos', () => {
+    expect(CHORD_QUALITIES).toHaveLength(20);
+    expect(new Set(CHORD_QUALITIES.map((c) => c.id)).size).toBe(20);
   });
   it('tonal reconhece todos com raiz C', () => {
     for (const cq of CHORD_QUALITIES) {
@@ -113,7 +127,7 @@ describe('CHORD_QUALITIES', () => {
     const map: Record<string, string> = {
       '1P': '1', '2M': '2', '3m': '♭3', '3M': '3', '4P': '4', '5d': '♭5', '5P': '5',
       '5A': '♯5', '7d': '𝄫7', '7m': '♭7', '7M': '7', '9M': '9', '9A': '♯9',
-      '11P': '11', '13M': '13',
+      '11P': '11', '13M': '13', '6M': '6',
     };
     for (const cq of CHORD_QUALITIES) {
       const iv = Chord.getChord(cq.tonal, 'C').intervals.map((i) => map[i] ?? `?${i}`);
@@ -135,10 +149,10 @@ describe('ROOTS', () => {
 });
 
 describe('QUALITY_IDS / getQuality', () => {
-  it('os 17 tipos, na ordem de CHORD_QUALITIES', () => {
+  it('os 20 tipos, na ordem de CHORD_QUALITIES', () => {
     expect([...QUALITY_IDS]).toEqual(CHORD_QUALITIES.map((c) => c.id));
-    expect(QUALITY_IDS).toHaveLength(17);
-    expect(QUALITY_IDS.slice(-4)).toEqual(['9', '11', '13', '7-sustenido-9']);
+    expect(QUALITY_IDS).toHaveLength(20);
+    expect(QUALITY_IDS.slice(-6)).toEqual(['9', 'm9', '7m9', '11', '13', '7-sustenido-9']);
   });
   it('getQuality devolve o tipo', () => {
     expect(getQuality('m7b5').symbol).toBe('m7(♭5)');

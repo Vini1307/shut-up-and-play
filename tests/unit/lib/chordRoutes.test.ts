@@ -9,11 +9,11 @@ import {
 import { noteSymbol, parseNote } from '../../../src/theory';
 
 describe('chordStaticPaths', () => {
-  it('gera 204 páginas: 12 raízes × 17 tipos, extensões incluídas', () => {
+  it('gera 240 páginas: 12 raízes × 20 tipos, extensões incluídas', () => {
     const paths = chordStaticPaths();
-    expect(paths).toHaveLength(204);
+    expect(paths).toHaveLength(240);
     const tipos = new Set(paths.map((p) => p.params.tipo));
-    expect(tipos.size).toBe(17);
+    expect(tipos.size).toBe(20);
     for (const ext of ['9', '11', '13', '7-sustenido-9']) expect(tipos.has(ext)).toBe(true);
     expect(paths[0]!.params.raiz).toBe(paths[0]!.props.rootSlug);
     expect(paths[0]!.params.tipo).toBe(paths[0]!.props.quality);

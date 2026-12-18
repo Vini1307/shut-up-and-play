@@ -128,7 +128,7 @@ interface Voicing {
 **Decisões fixas do motor:**
 - A afinação é um array de MIDI, então **N cordas** sai de graça (6 e 7). O motor nunca assume 6.
 - **Enarmonia:** a grafia vem da raiz e da fórmula (B♭ = B♭–D–F, nunca A♯). Drop C♯ e Drop D♭ têm os **mesmos `strings`**: são uma afinação com dois nomes (`aliases`).
-- **Digitações** são geradas por busca, não por tabela. O algoritmo está no plano (Tarefa 5). Nas extensões (9, 11, 13, 7♯9), a lista sempre inclui a melhor digitação **móvel** (sem corda solta) com baixo na 5ª e na 6ª cordas mais agudas, se existirem. As que faltam tomam o lugar das últimas, e a ordem segue a pontuação. Com `limit` 1 ou 2 vale só a pontuação. Assim o E7(♯9) mostra o desenho x 7 6 7 8 x. `QUALITY_IDS` (os 17 tipos) tem página própria: 12 × 17 = 204.
+- **Digitações** são geradas por busca, não por tabela. O algoritmo está no plano (Tarefa 5). Nas extensões (9, m9, 7M(9), 11, 13, 7♯9), a lista sempre inclui a melhor digitação **móvel** (sem corda solta) com baixo na 5ª e na 6ª cordas mais agudas, se existirem. As que faltam tomam o lugar das últimas, e a ordem segue a pontuação. Com `limit` 1 ou 2 vale só a pontuação. Assim o E7(♯9) mostra o desenho x 7 6 7 8 x. Extensão que não cabe em 4 casas com pelo menos 3 digitações (ex.: Fm9 em Open D) é buscada de novo com 5 casas. `QUALITY_IDS` (os 20 tipos) tem página própria: 12 × 20 = 240.
 - **Canhoto não existe no motor.** É só desenho: o `Fretboard` espelha. Dedos, notas e nomes continuam iguais.
 - Nomes em português na tela (`Dó`, `Ré♯`) e cifra (`C`, `D♯`) lado a lado. O parse aceita `C#`, `Db`, `C♯`, `D♭`, `Dó`, `do`, `Dó#`, `C7M`, `Cmaj7`, `CM7`, `Cm7b5`, `Cm7(b5)`, `Cø`, `C°`, `Cº`, `Cdim7`.
 
@@ -187,7 +187,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 |---|---|---|
 | `/` | Home: primeira visita × painel. No painel, `src/lib/homePanel.ts` escolhe pelo dia local o acorde, a música e o riff. A música é ligada ao acorde só se está no tom dele (mesma nota e mesmo modo), verificada, na afinação padrão e sem capotraste, as da playlist antes; sem nenhuma, é a "Música do dia", sem falar do acorde. O riff do dia é fácil, na afinação padrão, e abre igual no gerador pelo link | MVP, V2 |
 | `/acordes/` | Dicionário: escolher raiz, tipo, afinação | MVP |
-| `/acordes/[raiz]/[tipo]/` | Uma página por acorde (12 raízes × 17 tipos = 204 páginas estáticas). Ex.: `/acordes/la/menor/`, `/acordes/si-bemol/7m/`. `?afinacao=drop-d` recalcula na ilha | MVP |
+| `/acordes/[raiz]/[tipo]/` | Uma página por acorde (12 raízes × 20 tipos = 240 páginas estáticas). Ex.: `/acordes/la/menor/`, `/acordes/si-bemol/7m/`. `?afinacao=drop-d` recalcula na ilha | MVP |
 | `/afinacoes/` e `/afinacoes/[id]/` | Catálogo e página de cada afinação, com músicas | MVP |
 | `/afinador/`, `/metronomo/` | Ferramentas (`?bpm=80&compasso=12-8&swing=60`) | MVP |
 | `/musicas/`, `/musicas/[id]/`, `/artistas/[slug]/` | Lista com busca, página da música, página do artista | MVP |

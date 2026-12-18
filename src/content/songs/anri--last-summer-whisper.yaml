@@ -1,0 +1,25 @@
+titleOriginal: Last Summer Whisper
+artist: Anri
+genre: city-pop
+key: E
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: extensoes
+    section: verso (F♯m9, A/B, B7 e E7M(9))
+    level: 7
+    training: "acordes do verso em batida (F♯m9, A/B, B7 e E7M(9))"
+fromPlaylist: true
+searchTerms: [anri last summer whisper, 杏里]
+progression:
+  - section: verso
+    chords: [F#m9, A/B, B7, Emaj9]
+sources:
+  - title: "Ultimate Guitar: Last Summer Whisper Chords, ver 2 (Standard, key E)"
+    url: "https://tabs.ultimate-guitar.com/tab/anri/last-summer-whisper-chords-6101603"
+    kind: cifra
+  - title: "Hooktheory: Last Summer Whisper (key of E major; página em nome do compositor, Toshiki Kadomatsu)"
+    url: "https://www.hooktheory.com/theorytab/view/toshiki-kadomatsu/last-summer-whisper"
+    kind: cifra
+verified: true
+notes: "Mi maior, afinação padrão. As duas fontes começam o verso em F♯m9 e chegam a Emaj9. No meio, o Ultimate Guitar escreve A/B e B7, e o Hooktheory, B9: o mesmo acorde de Si com sétima, com notas a mais ou a menos. A lista segue o Ultimate Guitar."

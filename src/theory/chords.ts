@@ -15,7 +15,10 @@ export type ChordQualityId =
   | 'sus2'
   | 'sus4'
   | 'add9'
+  | '6'
   | '9'
+  | 'm9'
+  | '7m9'
   | '11'
   | '13'
   | '7-sustenido-9';
@@ -56,7 +59,10 @@ export const CHORD_QUALITIES: readonly ChordQuality[] = [
   q('sus2', 'sus2', 'sus2', 'com segunda suspensa', '1 2 5', 'sus-add'),
   q('sus4', 'sus4', 'sus4', 'com quarta suspensa', '1 4 5', 'sus-add'),
   q('add9', 'add9', 'add9', 'com nona adicionada', '1 3 5 9', 'sus-add', ['5']),
+  q('6', '6', '6', 'com sexta', '1 3 5 6', 'sus-add', ['5']),
   q('9', '9', '9', 'com nona', '1 3 5 ♭7 9', 'extensao', ['5']),
+  q('m9', 'm9', 'm9', 'menor com nona', '1 ♭3 5 ♭7 9', 'extensao', ['5']),
+  q('7m9', 'maj9', '7M(9)', 'com sétima maior e nona', '1 3 5 7 9', 'extensao', ['5']),
   q('11', '11', '11', 'com décima primeira', '1 5 ♭7 9 11', 'extensao', ['5', '9']),
   q('13', '13', '13', 'com décima terceira', '1 3 5 ♭7 9 13', 'extensao', ['5', '9']),
   q('7-sustenido-9', '7#9', '7(♯9)', 'com sétima e nona aumentada', '1 3 5 ♭7 ♯9', 'extensao', ['5']),
@@ -127,7 +133,10 @@ syn('dim7', 'dim7', '°7', 'º7', '°', 'º', 'o7');
 syn('sus2', 'sus2', '2');
 syn('sus4', 'sus4', 'sus', '4');
 syn('add9', 'add9', '(9)', 'add2');
+syn('6', '6', 'add6', 'M6');
 syn('9', '9', '7(9)');
+syn('m9', 'm9', 'min9', '-9', 'm7(9)');
+syn('7m9', '7M(9)', '7M9', 'maj9', 'M9', 'Δ9', '7+(9)');
 syn('11', '11', '7(11)');
 syn('13', '13', '7(13)');
 syn('7-sustenido-9', '7#9', '7(#9)');

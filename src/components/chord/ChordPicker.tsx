@@ -22,7 +22,7 @@ const GROUP_LABELS: Record<ChordQuality['group'], string> = {
   extensao: 'Extensões',
 };
 
-/** Os 17 tipos em blocos por `group`, na ordem de QUALITY_IDS. */
+/** Os 20 tipos em blocos por `group`, na ordem de QUALITY_IDS. */
 export const QUALITY_GROUPS = Object.entries(GROUP_LABELS).map(([group, label]) => ({
   group,
   label,
@@ -46,7 +46,7 @@ function writeRootToUrl(slug: string): void {
 }
 
 /**
- * Índice de acordes no celular: 12 botões de raiz e a lista dos 17 tipos dessa raiz.
+ * Índice de acordes no celular: 12 botões de raiz e a lista dos 20 tipos dessa raiz.
  * O HTML estático sai com Dó; a raiz de `?raiz=` entra antes da pintura.
  */
 export function ChordPicker() {

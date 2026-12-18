@@ -1,0 +1,25 @@
+titleOriginal: Parisienne Walkways
+artist: Gary Moore
+genre: blues
+key: Am
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: extensoes
+    section: intro (Am, Dm7, G11 e C7M)
+    level: 7
+    training: "acordes da intro em batida (Am, Dm7, G11 e C7M)"
+fromPlaylist: false
+searchTerms: [gary moore parisienne walkways]
+progression:
+  - section: intro
+    chords: [Am, Dm7, G11, Cmaj7]
+sources:
+  - title: "Ultimate Guitar: Parisienne Walkways Chords (Standard)"
+    url: "https://tabs.ultimate-guitar.com/tab/gary-moore/parisienne-walkways-chords-1866330"
+    kind: cifra
+  - title: "Hooktheory: Gary Moore – Parisienne Walkways (key of A minor)"
+    url: "https://www.hooktheory.com/theorytab/view/gary-moore/parisienne-walkways"
+    kind: cifra
+verified: true
+notes: "Fora da playlist, escolhida para o acorde 11. Lá menor, afinação padrão. A intro é Am–Dm7–G11–Cmaj7 nas duas fontes. O Ultimate Guitar escreve G11 e o Hooktheory, G9sus4: sem a terça, são as mesmas notas (Sol, Dó, Ré, Fá e Lá). O tom está escrito no Hooktheory."
