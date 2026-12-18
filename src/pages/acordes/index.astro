@@ -169,7 +169,8 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
 
   th,
   td {
-    padding: var(--space-1) 0.2rem;
+    /* vão lateral curto: as 20 colunas cabem a 1440 px com folga para a fonte de outro sistema */
+    padding: var(--space-1) 0.0625rem;
     text-align: center;
     vertical-align: middle;
     border-bottom: 1px solid var(--border);
