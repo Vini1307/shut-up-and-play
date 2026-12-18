@@ -198,6 +198,7 @@ URLs em português, sem acento, com o **estado na URL** via query string (link c
 | `/gerador-de-riff/` | Riff sorteado por regras, com tab, som em repetição e "Por que funciona". Todas as opções na URL, os padrões também (`?tom=mi&escala=pentatonica-menor&afinacao=padrao&nivel=facil&compassos=2&bpm=90&riff=1`): a mesma URL dá o mesmo riff para qualquer pessoa. Mudar as regras em `src/riff/` muda o riff de links já compartilhados | V2 |
 | `/treino/` | Treino de hoje: 15, 30 ou 60 min montados pelo progresso salvo, com timer e metrônomo. O estado fica só no navegador, não na URL. Durante o treino, a ilha põe `data-training` no `<html>` e a página mostra só o bloco | V1 |
 | `/offline/` | Página sem internet: o service worker a mostra no endereço pedido, quando não há rede nem cópia. `noindex`, fora do sitemap | V2 |
+| `/og/geral.png`, `/og/musicas/<id>.png`, `/og/acordes/<raiz>/<tipo>.png`, `/og/tecnicas/<id>.png` | Imagem de prévia do link (Open Graph, 1200×630, até 120 KB; hoje 32–47 KB). Gerada no build por `src/pages/og/[...path].png.ts`; ver 7.2 | V2 |
 | `/manifest.webmanifest`, `/sw.js` | Manifesto do aplicativo e service worker (este só existe no `dist/`) | V2 |
 | `/diario/` | Diário de treino: resumo, gráfico de BPM de um exercício por vez, dias e notas. Tudo sai do navegador; nada na URL | V2 |
 
@@ -241,6 +242,13 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - **Meta:** `targetBpm` do exercício em `levels/*.yaml`, só quando o exercício é o próprio pedido do critério do nível. Preparação, parte do critério ou dúvida: sem meta. O teste de integridade confere o número no texto do critério e a lista inteira.
 - Cores: linha e pontos em `--text`, meta em `--muted`. `--primary` só preenche o ponto escolhido, que tem contorno em `--text`: no SG Cherry ele dá 2,8:1 sobre `--surface`.
 - O desenho é um `role="slider"` (setas, Home, End, ponteiro e toque escolhem o dia). O resumo em texto e a tabela dizem o mesmo sem ele.
+
+### 7.2 Favicon e imagens de prévia (Open Graph)
+- `BaseLayout` põe `og:*`, `twitter:card=summary_large_image` e os ícones (`favicon.svg`, PNG 192, apple-touch). `og:url` e `og:image` são absolutos (`Astro.site` + base). A prop `ogImage` recebe o caminho da página (`/musicas/<id>/`); sem ela vale `/og/geral.png`.
+- `src/lib/og.ts` monta os dados do cartão (`OgCard`) e o caminho (`ogPath`); `ogRender.ts` desenha com satori + resvg e reduz a 256 cores com sharp (o grão e o degradê estouram os 120 KB em 32 bits); o fundo é desenhado uma vez e os textos entram por cima. Cores: tema SG Cherry de `themes.ts`.
+- `ogFonts.ts` lê os `.woff` (o satori não aceita woff2) de Big Shoulders 800, IBM Plex Sans 400/600 e do Noto Sans JP, que vem em ~120 pedaços por faixa de caractere. Todos entram, cada um com nome próprio (`Noto Sans JP 109`…) e `ogFontStack()` lista os nomes na `font-family`: com o mesmo nome em todos, o satori usa só o primeiro e desenha quadrado nos outros caracteres. Título japonês mantém o original.
+- As imagens só servem a quem compartilha o link: o pré-carregamento do service worker só segue arquivos de `_astro/`, então não as baixa (teste em `precache.test.ts`).
+- Custo no build: de ~4 s para ~26 s (297 imagens, ~70 ms cada).
 
 ## 8. Áudio
 
@@ -287,7 +295,7 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 | `sup-maestro` | Reconhecedor de mãos | 4 |
 
 - **Origem dividida:** outros projetos do mesmo usuário estão em `vini1307.github.io`. Só se lê ou apaga cache com prefixo `sup-`.
-- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, gerador de riff (a home, que abre sem rede, leva até ele), trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 17/12/2026: 190 arquivos, 1,62 MB de download** (gzip no texto, como o GitHub Pages envia), 4,45 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
+- **Pré-carregamento:** home, `/offline/`, os índices de acordes e de afinações (atalhos da barra de baixo; cada acorde e cada afinação, só depois de visitados), afinador, metrônomo, treino, diário, gerador de riff (a home, que abre sem rede, leva até ele), trilha, os níveis e os conceitos que eles citam, com todo CSS, JS (inclusive `import()`), fonte woff2 e sample que usam. **Medido em 18/12/2026: 191 arquivos, 1,64 MB de download** (gzip no texto, como o GitHub Pages envia), 4,55 MB no aparelho. Meta: até 3 MB; o build mostra o número e avisa se passar.
 - **Versão** = hash da lista e do conteúdo. A instalação confere o hash de cada arquivo: portal de Wi-Fi, cópia velha ou deploy pela metade não entram. Faltou um, a versão não assume; a próxima tentativa aproveita o que já foi conferido. Arquivo igual ao da versão anterior é copiado, sem baixar.
 - **Ativa na hora** (`skipWaiting` e `clients.claim`), sem recarregar ninguém. Uma aba aberta antes do deploy acha os arquivos dela no cache da versão anterior, mesmo que o servidor já dê 404. A garantia vale para os arquivos do pré-carregamento e por um deploy. Numa página visitada fora da lista, ou dois deploys depois, a aba só tem certo o que já tinha carregado; recarregar resolve.
 - **Reparo:** outro projeto da mesma origem pode apagar os caches daqui, e o navegador não chamaria `install` de novo, porque o `sw.js` não mudou. Por isso cada página aberta com rede confere se o pré-carregamento está completo e, se não, baixa de novo sem segurar a página. Um Web Lock (`sup-install`) impede dois workers de encher cache ao mesmo tempo; o reparo dá a vez à versão nova. Se falhar, só tenta de novo quando o worker reiniciar.
@@ -295,7 +303,7 @@ Tudo em `src/pwa/`, sem biblioteca. A integração `pwa()` (a última do `astro.
 - **Só se guarda** resposta 200, da mesma origem (`basic`), sem redirecionamento e do tipo certo. Guardar que falha (cota) é ignorado.
 - **Registro:** só no site construído, depois do `load` e com o navegador ocioso; não com economia de dados (`saveData`). Ligada depois de instalar, versão nova e reparo também não são baixados: sem rede, fica a versão que já está no aparelho; com rede, as páginas continuam vindo novas. A saída de emergência funciona mesmo assim. Ao voltar para a aba, procura versão nova no máximo uma vez por hora (o navegador já procura a cada página aberta).
 - **Convite:** em Ajustes, um botão quando o navegador oferece; no iPhone, uma linha de texto. Nunca pop-up. No iPhone, o aplicativo instalado tem armazenamento separado do Safari: o progresso vai pelo arquivo de salvar e restaurar.
-- **Ícones provisórios:** o "&" do logotipo (`node scripts/make-icons.mjs`).
+- **Ícones:** a silhueta da SG (vinho sobre preto), do contorno de `src/assets/guitarras/sg-cherry.svg`. `node scripts/make-icons.mjs` escreve `public/favicon.svg` e os quatro PNG de `public/icones/` (192, 512, maskable com o desenho nos 80% centrais, apple-touch 180). Os PNG ficam versionados.
 
 ### 9.1 Saída de emergência
 

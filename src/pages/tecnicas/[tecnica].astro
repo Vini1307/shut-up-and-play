@@ -75,7 +75,7 @@ const levelPublished = (PUBLISHED_LEVELS as readonly number[]).includes(t.level)
 const levelName = LEVEL_NAMES[t.level];
 ---
 
-<BaseLayout title={t.title} fullTitle={fullTitle} description={t.summary}>
+<BaseLayout title={t.title} fullTitle={fullTitle} description={t.summary} ogImage={`/tecnicas/${id}/`}>
   <article class="technique-page">
     <header class="intro">
       <div class="poster-title">

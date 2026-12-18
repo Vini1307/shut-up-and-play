@@ -65,6 +65,7 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
 <BaseLayout
   title={song.titleLatin ?? song.titleOriginal}
   fullTitle={songPageTitle(song)}
+  ogImage={`/musicas/${id}/`}
   description={songPageDescription(song)}
 >
   <VisitTracker client:only="react" path={`/musicas/${id}/`} title={songDisplayTitle(song)} />

@@ -84,6 +84,11 @@ describe('collectPrecache', () => {
     expect(files).toContain('samples/violao/Gs2.mp3');
     expect(files).not.toContain('samples/outro/D2.mp3');
   });
+  it('a imagem de Open Graph, citada nas metas das páginas, fica de fora', () => {
+    const og = `<meta property="og:image" content="https://x.github.io${BASE}og/geral.png">`;
+    const withOg = { ...DIST, 'index.html': DIST['index.html'] + og, 'offline/index.html': DIST['offline/index.html'] + og, 'og/geral.png': '' };
+    expect(collectPrecache(dist(withOg)).join()).not.toMatch(/og\/|\.png/);
+  });
   it('nada do Maestro nem de páginas fora da lista', () => {
     expect(files.join()).not.toMatch(/vision|hand_landmarker|So\.E|musicas/);
   });

@@ -96,7 +96,12 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
 );
 ---
 
-<BaseLayout title={`${symbol} (${name})`} fullTitle={fullTitle} description={description}>
+<BaseLayout
+  title={`${symbol} (${name})`}
+  fullTitle={fullTitle}
+  description={description}
+  ogImage={`/acordes/${rootSlug}/${quality}/`}
+>
   <article class="chord-page">
     <header class="intro">
       <div class="poster-title">
