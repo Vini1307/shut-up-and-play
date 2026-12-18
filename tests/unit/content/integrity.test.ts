@@ -1134,6 +1134,8 @@ describe('integridade do conteúdo', () => {
         const problems: string[] = [];
         if (!rec) problems.push(`${where}: imagem ${m.image} não existe em src/content/images`);
         else if (rec.kind === 'gerada') problems.push(`${where}: imagem gerada por IA não vale em técnica`);
+        else if (m.loop !== undefined && rec.kind !== 'loop') problems.push(`${where}: com loop, a imagem precisa ser kind: loop`);
+        else if (m.loop === undefined && rec.kind !== 'foto') problems.push(`${where}: sem loop, a imagem precisa ser kind: foto`);
         if (m.loop !== undefined) {
           for (const ext of ['webm', 'mp4']) {
             const file = join(process.cwd(), 'public/loops', `${m.loop}.${ext}`);

@@ -70,27 +70,8 @@ const figures = await Promise.all(
 </div>
 
 <script>
-  // toca só com o vídeo visível e sem "reduzir animações"; com reduzir, mostra os controles
-  const reduced = () => document.documentElement.getAttribute('data-reduced-motion') === 'true';
-  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-loop]');
-  const observer = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const v = e.target as HTMLVideoElement;
-      if (reduced()) {
-        v.controls = true;
-        v.pause();
-      } else if (e.isIntersecting) {
-        v.controls = false;
-        void v.play().catch(() => {});
-      } else {
-        v.pause();
-      }
-    }
-  });
-  for (const v of videos) {
-    v.controls = reduced();
-    observer.observe(v);
-  }
+  import { watchLoops } from '../../lib/loopMotion';
+  watchLoops(document, document.querySelectorAll<HTMLVideoElement>('video[data-loop]'));
 </script>
 
 <style is:global>
@@ -131,9 +112,10 @@ const figures = await Promise.all(
   .technique-media figcaption {
     font-size: var(--step--1);
   }
-  /* canhoto: espelha só a imagem e o vídeo, nunca o selo nem a legenda */
+  /* canhoto: espelha só a imagem e o vídeo, nunca o selo nem a legenda. Vídeo com controles
+     (reduzir animações) fica sem espelho: espelhar viraria os controles nativos de cabeça para trás. */
   html[data-lefty] .technique-media img,
-  html[data-lefty] .technique-media video {
+  html[data-lefty] .technique-media video:not([controls]) {
     transform: scaleX(-1);
   }
 </style>
