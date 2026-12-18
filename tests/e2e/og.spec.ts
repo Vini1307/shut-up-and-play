@@ -22,6 +22,8 @@ test('a página de uma música tem og:image absoluto, e o PNG responde', async (
   expect((await res.body()).length).toBeLessThan(120 * 1024);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /^https:\/\/.+\/musicas\/foo-fighters--everlong\/$/);
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'pt_BR');
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /Everlong.*Shut Up & Play|Shut Up & Play.*Everlong/);
+  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', /Everlong/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
 });
 

@@ -22,7 +22,7 @@ Obrigado por querer ajudar o Shut Up & Play. O site é todo em português do Bra
 - **IA:** só decorativa (`kind: gerada`, com `tool`). Nunca em técnica nem em conceito.
 - **Fotos:** mande a foto original, sem filtro. A gente corta, reduz e tira os metadados.
 - **Preparar uma foto:** `node scripts/prepare-photo.mjs original.jpg src/assets/img/nome.jpg [--crop x,y,w,h]`. Gira pela orientação, recorta se pedir, reduz para até 1600 px de largura e grava JPEG sem nenhum metadado (GPS inclusive).
-- **Preparar um loop:** `scripts/prepare-loop.sh video.mov saida-sem-extensao [inicio] [duracao]` (precisa do `ffmpeg`). Gera `.webm`, `.mp4` (sem áudio, 960 px) e `-poster.jpg`. Cada formato deve ficar com até 400 KB.
+- **Preparar um loop:** `scripts/prepare-loop.sh video.mov saida-sem-extensao [inicio] [duracao]` (precisa do `ffmpeg`). Gera `.webm`, `.mp4` (sem áudio, 960 px) e `-poster.jpg`. Cada formato deve ficar com até 400 KB. Ponha só o `.webm` e o `.mp4` em `public/loops/`; o poster vai em `src/assets/img/tecnicas/` com um registro `kind: loop` em `src/content/images/`, nunca em `public/loops/` (lá ele seria publicado sem registro nem crédito).
 
 ## Rodando os testes
 

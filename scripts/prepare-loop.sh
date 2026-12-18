@@ -6,6 +6,8 @@
 #   duracao segundos de duração (padrão 4)
 #
 # Gera <saida>.webm (VP9), <saida>.mp4 (H.264) e <saida>-poster.jpg.
+# Os vídeos vão para public/loops/; o poster NÃO: ele vai para src/assets/img/tecnicas/ com um
+# registro `kind: loop` em src/content/images/ (o script imprime lembrete no final).
 # Sem áudio (-an) e sem metadados (-map_metadata -1).
 set -euo pipefail
 
@@ -41,3 +43,4 @@ ffmpeg -hide_banner -loglevel error -y -ss "$START" -i "$IN" -vf "$SCALE" -frame
 node "$HERE/prepare-photo.mjs" "$TMP/frame.png" "$OUT-poster.jpg"
 
 ls -l "$OUT.webm" "$OUT.mp4" "$OUT-poster.jpg" | awk '{print $5 " bytes  " $9}'
+echo "Próximo passo: mova $OUT.webm e $OUT.mp4 para public/loops/ e $OUT-poster.jpg para src/assets/img/tecnicas/ (registro kind: loop em src/content/images/). O poster não fica em public/loops/." >&2

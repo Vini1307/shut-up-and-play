@@ -34,6 +34,8 @@ const fullTitle =
   Astro.props.fullTitle ?? (title === 'Shut Up & Play' ? title : `${title} · Shut Up & Play`);
 // canônico sem query: ?afinacao= e afins são estado da ilha, não outra página
 const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro.site).href;
+// texto alternativo do cartão: o cartão repete o título da página
+const ogAlt = `Cartão de prévia: ${fullTitle}`;
 // og:image e og:url precisam ser absolutos
 const ogImage = new URL(ogPath(Astro.props.ogImage ?? '/'), Astro.site).href;
 ---
@@ -58,8 +60,10 @@ const ogImage = new URL(ogPath(Astro.props.ogImage ?? '/'), Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="manifest" href={url('manifest.webmanifest')} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <link rel="icon" type="image/png" sizes="192x192" href={url('icones/icone-192.png')} />

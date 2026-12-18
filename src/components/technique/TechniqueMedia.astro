@@ -1,6 +1,7 @@
 ---
 // Fotos e loops mudos de uma técnica. Cada item é um <figure> com selo de texto (não só cor) e legenda.
-// Com `loop`, o vídeo só toca quando aparece na tela e a pessoa não pediu para reduzir animações.
+// Com `loop`, o vídeo vem com `controls` no HTML (funciona sem JS); o script tira os controles e só toca
+// quando aparece na tela e a pessoa não pediu para reduzir animações. Toque no vídeo pausa e retoma.
 import { Picture, getImage } from 'astro:assets';
 import { url } from '../../lib/url';
 
@@ -38,6 +39,7 @@ const figures = await Promise.all(
         <div class="frame">
           {f.loop ? (
             <video
+              controls
               muted
               loop
               playsinline
@@ -63,7 +65,7 @@ const figures = await Promise.all(
             {f.text}
           </span>
         </div>
-        <figcaption>{f.caption}</figcaption>
+        <figcaption>{f.caption}{f.loop && <span class="loop-hint"> Toque no vídeo para pausar.</span>}</figcaption>
       </figure>
     ))
   }

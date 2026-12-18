@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { LICENSE_LABELS, imageSchema } from '../../../src/content/schemas';
+import { LICENSE_LABELS, imageSchema, licenseHref } from '../../../src/content/schemas';
 import { badImageExtensions, hasExif } from '../../../src/lib/images';
 
 const valid = {
@@ -12,6 +12,27 @@ const valid = {
   license: 'proprio',
   kind: 'foto',
 };
+
+describe('licenseHref', () => {
+  it('o link segue a versão da licença', () => {
+    expect(licenseHref('cc-by', '3.0')).toBe('https://creativecommons.org/licenses/by/3.0/');
+    expect(licenseHref('cc-by-sa', '2.0')).toBe('https://creativecommons.org/licenses/by-sa/2.0/');
+    expect(licenseHref('cc-by', '4.0')).toBe('https://creativecommons.org/licenses/by/4.0/');
+    expect(licenseHref('cc-by-sa')).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
+  });
+
+  it('é o mesmo link do som CC BY 3.0 já creditado em /creditos/', () => {
+    const page = readFileSync('src/pages/creditos.astro', 'utf8');
+    // a página monta o link do som (CC BY 3.0) pelo mesmo helper; o link continua o da licença 3.0
+    expect(page).toMatch(/license: 'CC BY 3\.0',\s*href: licenseHref\('cc-by', '3\.0'\)/);
+    expect(licenseHref('cc-by', '3.0')).toBe('https://creativecommons.org/licenses/by/3.0/');
+  });
+
+  it('licenças sem versão mantêm o link fixo', () => {
+    expect(licenseHref('cc0', '3.0')).toBe(LICENSE_LABELS.cc0.href);
+    expect(licenseHref('proprio')).toBe(LICENSE_LABELS.proprio.href);
+  });
+});
 
 describe('imageSchema', () => {
   it('aceita um registro mínimo', () => {

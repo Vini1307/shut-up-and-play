@@ -4,7 +4,7 @@
 //
 // Uso: node scripts/prepare-photo.mjs <entrada> <saida.jpg> [--crop x,y,w,h]
 //
-// O `sharp` não é dependência direta: vem junto com o Astro. Importamos como está.
+// O `sharp` é dependência direta do projeto (também usado nos testes e nas imagens do Astro).
 import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';

@@ -50,9 +50,17 @@ describe('TechniqueMedia', () => {
     expect(video).toMatch(/preload="none"/);
     expect(video).toMatch(/\bposter="/);
     expect(video).not.toMatch(/autoplay/);
-    expect(video).not.toMatch(/\bcontrols\b/);
+    // controls no HTML: sem JS o vídeo ainda toca; o script tira quando o movimento é permitido
+    expect(video).toMatch(/\bcontrols\b/);
     expect(html).toMatch(/<source[^>]*src="[^"]*\/loops\/palm-mute\.webm"[^>]*type="video\/webm"|<source[^>]*type="video\/webm"[^>]*src="[^"]*\/loops\/palm-mute\.webm"/);
     expect(html).toMatch(/<source[^>]*src="[^"]*\/loops\/palm-mute\.mp4"[^>]*type="video\/mp4"|<source[^>]*type="video\/mp4"[^>]*src="[^"]*\/loops\/palm-mute\.mp4"/);
     expect(html).not.toMatch(/autoplay/);
+  });
+
+  it('dica de toque só na legenda de loop', async () => {
+    const loop = await render([{ ...item, loop: 'palm-mute' }]);
+    expect(loop).toMatch(/<figcaption[^>]*>[^]*Toque no vídeo para pausar\.[^]*<\/figcaption>/);
+    const photo = await render([item]);
+    expect(photo).not.toContain('Toque no vídeo');
   });
 });

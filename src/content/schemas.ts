@@ -380,6 +380,14 @@ export const LICENSE_LABELS: Record<ImageLicense, { name: string; href: string }
   'cc-by-sa': { name: 'CC BY-SA', href: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br' },
 };
 
+/** Link da licença: CC BY e CC BY-SA seguem a versão do registro (padrão 4.0); as demais têm link fixo. */
+export function licenseHref(license: ImageLicense, version?: string): string {
+  if (license === 'cc-by' || license === 'cc-by-sa') {
+    return `https://creativecommons.org/licenses/${license.slice(3)}/${version ?? '4.0'}/`;
+  }
+  return LICENSE_LABELS[license].href;
+}
+
 /** Registro de uma imagem de `src/assets/img/`. Todo arquivo novo precisa de um. */
 export const imageSchema = z
   .object({
@@ -388,7 +396,7 @@ export const imageSchema = z
     author: z.string().min(1),
     source: z.string().url().startsWith('https://').optional(),
     license: z.enum(IMAGE_LICENSES),
-    licenseVersion: z.string().min(1).optional(),
+    licenseVersion: z.string().regex(/^\d\.\d$/, 'versão como 3.0 ou 4.0').optional(),
     changes: z.string().min(1).optional(),
     kind: z.enum(IMAGE_KINDS),
     tool: z.string().min(1).optional(),
