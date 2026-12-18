@@ -57,6 +57,10 @@
   line-height: 0.9;
   letter-spacing: -0.01em;
   text-transform: none;
+  /* com letra grande, F♯m7(♭5) passa de 320 px: quebra dentro do símbolo em vez de rolar */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .name {

@@ -7,6 +7,7 @@ const PAGES = [
   '',
   'acordes/',
   'acordes/do/maior/',
+  'acordes/fa-sustenido/m7b5/',
   'afinacoes/',
   'afinacoes/7-cordas-padrao/',
   'afinador/',
