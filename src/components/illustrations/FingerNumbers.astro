@@ -1,0 +1,40 @@
+---
+// Mão que aperta (a esquerda no destro), palma para você, dedos para cima: o polegar fica à direita.
+// No canhoto o desenho espelha e os rótulos andam junto, sem espelhar o texto.
+import './illustrations.css';
+
+const W = 300;
+const dedos = [
+  { rotulo: '4', x: 62, topo: 78 },
+  { rotulo: '3', x: 98, topo: 56 },
+  { rotulo: '2', x: 134, topo: 46 },
+  { rotulo: '1', x: 170, topo: 58 },
+];
+const labels = [
+  ...dedos.map((d) => ({ t: d.rotulo, x: d.x + 16, y: d.topo - 16 })),
+  { t: 'P', x: 262, y: 118 },
+];
+---
+
+<figure class="ill finger-numbers">
+  <svg viewBox={`0 0 ${W} 250`} role="img" aria-labelledby="fn-title">
+    <title id="fn-title">Dedos da mão que aperta: 1 indicador, 2 médio, 3 anelar, 4 mínimo, P polegar</title>
+    <g class="art">
+      <rect class="bbox" x="0" y="0" width={W} height="250"></rect>
+      {dedos.map((d) => <rect class="solid" x={d.x} y={d.topo} width="32" height={170 - d.topo} rx="16"></rect>)}
+      <rect class="solid" x="226" y="104" width="30" height="76" rx="15" transform="rotate(-38 241 180)"></rect>
+      <path class="solid" d="M62 150 H202 C216 150 224 160 224 172 V204 C224 228 206 242 180 242 H96 C74 242 62 226 62 204 Z"></path>
+    </g>
+    <g class="labels">
+      {
+        labels.map((l) => (
+          <g class="lx" style={`--lx: ${W - 2 * l.x}px`}>
+            <circle class="badge" cx={l.x} cy={l.y} r="12"></circle>
+            <text x={l.x} y={l.y} text-anchor="middle" dominant-baseline="central">{l.t}</text>
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+  <figcaption>1 indicador, 2 médio, 3 anelar, 4 mínimo, P polegar. O polegar fica atrás do braço e não aperta.</figcaption>
+</figure>

@@ -1,0 +1,84 @@
+/* Ilustrações do nível 0. Só variáveis do tema: nada de cor fixa.
+   Regra do canhoto: espelha o grupo .art (o desenho) e nunca o .labels (o texto). Cada rótulo que
+   mora sobre uma parte do desenho leva --lx (largura − 2x) e anda para onde a parte foi parar. */
+.ill {
+  margin: var(--space-5) 0;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  max-width: 26rem;
+}
+.ill svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ill figcaption {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.ill .stroke {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ill .solid {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ill .soft {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.ill .fill {
+  fill: var(--muted);
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ill .bbox {
+  fill: none;
+  stroke: none;
+}
+.ill .labels text {
+  fill: var(--text);
+  font-family: var(--font-sans, inherit);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ill .labels .sub {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.ill .labels .leader {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  fill: none;
+}
+.ill .labels .dot {
+  fill: var(--text);
+}
+.ill .labels .badge {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+html[data-lefty] .ill .art {
+  transform: scaleX(-1);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+html[data-lefty] .ill .labels .lx {
+  transform: translateX(var(--lx));
+}

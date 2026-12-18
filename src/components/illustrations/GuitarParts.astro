@@ -1,0 +1,84 @@
+---
+// Guitarra em pé, desenho original e simétrico (sem logo, sem cabeça de marca). Todas as setas
+// terminam no eixo central, então espelhar o desenho no modo canhoto não desloca nenhum rótulo.
+import './illustrations.css';
+
+interface Props {
+  labels?: boolean;
+}
+const { labels = true } = Astro.props;
+
+const CX = 170;
+const frets = [100, 124, 146, 167, 187, 206, 224];
+// Rótulos: lado, altura e texto. A seta é horizontal, do texto até o eixo.
+const parts = [
+  { side: 'l', y: 30, text: 'Mão' },
+  { side: 'r', y: 64, text: 'Tarraxas', toX: 204 },
+  { side: 'l', y: 135, text: 'Casa' },
+  { side: 'r', y: 167, text: 'Trastes' },
+  { side: 'l', y: 195, text: 'Braço' },
+  { side: 'r', y: 300, text: 'Captadores' },
+  { side: 'r', y: 336, text: 'Ponte' },
+  { side: 'l', y: 372, text: 'Corpo' },
+] as const;
+const strings = [-10, -6, -2, 2, 6, 10].map((d) => CX + d);
+---
+
+<figure class="ill guitar-parts">
+  <svg viewBox="0 0 340 420" role="img" aria-labelledby="gp-title">
+    <title id="gp-title">Partes da guitarra</title>
+    <g class="art">
+      <rect class="bbox" x="0" y="0" width="340" height="420"></rect>
+      <!-- corpo -->
+      <path
+        class="solid"
+        d="M157 238 C135 238 112 232 104 258 C98 280 118 292 112 312 C98 340 98 385 128 400 C150 410 190 410 212 400 C242 385 242 340 228 312 C222 292 242 280 236 258 C228 232 205 238 183 238 Z"
+      ></path>
+      <!-- braço -->
+      <rect class="solid" x="157" y="80" width="26" height="170"></rect>
+      <!-- mão (cabeça) -->
+      <rect class="solid" x="148" y="8" width="44" height="72" rx="9"></rect>
+      <!-- tarraxas -->
+      {
+        [24, 44, 64].map((y) => (
+          <>
+            <line class="stroke" x1="148" y1={y} x2="141" y2={y}></line>
+            <circle class="solid" cx="136" cy={y} r="5"></circle>
+            <line class="stroke" x1="192" y1={y} x2="199" y2={y}></line>
+            <circle class="solid" cx="204" cy={y} r="5"></circle>
+          </>
+        ))
+      }
+      <!-- pestana e trastes -->
+      <line class="stroke" x1="157" y1="80" x2="183" y2="80" style="stroke-width: 4"></line>
+      {frets.map((y) => <line class="stroke" x1="157" y1={y} x2="183" y2={y} style="stroke-width: 1.6"></line>)}
+      <!-- cordas -->
+      {strings.map((x) => <line class="soft" x1={CX + (x - CX) * 0.45} y1="80" x2={x} y2="336"></line>)}
+      <!-- captadores e ponte -->
+      <rect class="solid" x="146" y="262" width="48" height="12" rx="3"></rect>
+      <rect class="solid" x="146" y="294" width="48" height="12" rx="3"></rect>
+      <rect class="fill" x="148" y="330" width="44" height="8" rx="3"></rect>
+    </g>
+    {
+      labels && (
+        <g class="labels">
+          {parts.map((p) => {
+            const x0 = p.side === 'l' ? 6 : 334;
+            const x1 = p.side === 'l' ? 60 : 250;
+            const x2 = 'toX' in p ? (p.toX as number) : CX;
+            return (
+              <>
+                <text x={x0} y={p.y} text-anchor={p.side === 'l' ? 'start' : 'end'} dominant-baseline="middle">
+                  {p.text}
+                </text>
+                <line class="leader" x1={x1} y1={p.y} x2={x2} y2={p.y}></line>
+                <circle class="dot" cx={x2} cy={p.y} r="3"></circle>
+              </>
+            );
+          })}
+        </g>
+      )
+    }
+  </svg>
+  <figcaption>Do alto para baixo: mão, braço e corpo.</figcaption>
+</figure>

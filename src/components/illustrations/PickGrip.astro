@@ -1,0 +1,39 @@
+---
+// A palheta entre a ponta do polegar e a lateral do indicador dobrado; só a ponta aparece.
+// Setas verticais (x do rótulo = x do alvo), então o canhoto só precisa mover o rótulo (--lx).
+import './illustrations.css';
+
+const W = 320;
+const labels = [
+  { t: 'Polegar', x: 190, y: 28, y2: 82 },
+  { t: 'Ponta', x: 62, y: 28, y2: 112 },
+  { t: 'Indicador', x: 190, y: 208, y2: 156 },
+];
+---
+
+<figure class="ill pick-grip">
+  <svg viewBox={`0 0 ${W} 230`} role="img" aria-labelledby="pg-title">
+    <title id="pg-title">Como segurar a palheta: entre o polegar e a lateral do indicador</title>
+    <g class="art">
+      <rect class="bbox" x="0" y="0" width={W} height="230"></rect>
+      <!-- indicador dobrado -->
+      <rect class="solid" x="100" y="118" width="160" height="36" rx="18"></rect>
+      <!-- palheta: corpo entre os dois dedos, ponta para fora -->
+      <path class="fill" d="M58 118 C74 108 112 104 134 108 C148 118 142 130 124 132 C98 134 72 126 58 118 Z"></path>
+      <!-- polegar -->
+      <rect class="solid" x="84" y="84" width="150" height="36" rx="18"></rect>
+    </g>
+    <g class="labels">
+      {
+        labels.map((l) => (
+          <g class="lx" style={`--lx: ${W - 2 * l.x}px`}>
+            <text x={l.x} y={l.y} text-anchor="middle" dominant-baseline="central">{l.t}</text>
+            <line class="leader" x1={l.x} y1={l.y > 100 ? l.y - 14 : l.y + 14} x2={l.x} y2={l.y2}></line>
+            <circle class="dot" cx={l.x} cy={l.y2} r="3"></circle>
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+  <figcaption>Segure a palheta firme, mas sem apertar demais. Deixe só uma pontinha para fora.</figcaption>
+</figure>

@@ -250,6 +250,11 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - As imagens só servem a quem compartilha o link: o pré-carregamento do service worker só segue arquivos de `_astro/`, então não as baixa (teste em `precache.test.ts`).
 - Custo no build: de ~4 s para ~26 s (297 imagens, ~70 ms cada).
 
+### 7.3 Ilustrações SVG do nível 0 (`src/components/illustrations`)
+- `GuitarParts`, `StringNumbers`, `FingerNumbers` e `PickGrip` são `<figure>` com `<svg role="img" aria-labelledby>`, `<title>` em pt-BR, `<g class="art">` (desenho), `<g class="labels">` (texto) e `<figcaption>`. `GuitarParts` aceita `labels?: boolean`. Estilo comum em `illustrations.css`, só com `--text`, `--muted`, `--surface`, `--bg`, `--border`: sem cor fixa (teste em `illustrations-contrast.test.ts`, traço ≥ 3:1 nos 6 temas).
+- Canhoto (`html[data-lefty]`): `.art` leva `scaleX(-1)` em torno do centro do `<rect class="bbox">` (que ocupa o viewBox todo); `.labels` nunca é espelhado. Rótulos sobre peças do desenho ficam num `<g class="lx" style="--lx: largura − 2x">` e andam para onde a peça foi parar; `GuitarParts` é simétrica e as setas terminam no eixo, então não precisa disso.
+- Onde aparecem: `partes-da-guitarra` (GuitarParts, StringNumbers), `ler-tab-e-diagrama` (FingerNumbers), `contar-colcheias` (PickGrip, seção "Segurar a palheta", conceito da trilha acordes-ritmo).
+
 ## 8. Áudio
 
 - `audio/engine.ts` importa o Tone.js **dentro** da primeira chamada (`await import('tone')`) e chama `Tone.start()` no clique.
