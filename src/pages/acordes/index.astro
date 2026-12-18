@@ -111,16 +111,19 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
 <style>
   .chords-index {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
 
   .how-to {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     max-width: var(--measure);
   }

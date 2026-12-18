@@ -65,6 +65,7 @@ import { THEME_IDS } from '../../stores/settings';
 <style>
   .hero {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
     margin: 0 calc(-1 * var(--gutter-right)) var(--space-7) calc(-1 * var(--gutter-left));
     padding: 0 var(--gutter-right) 0 var(--gutter-left);
@@ -74,6 +75,7 @@ import { THEME_IDS } from '../../stores/settings';
 
   .text {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: var(--space-5);
     min-width: 0;
@@ -88,6 +90,7 @@ import { THEME_IDS } from '../../stores/settings';
 
   .finishes button {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     width: var(--tap);
     height: var(--tap);

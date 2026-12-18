@@ -69,12 +69,14 @@ const groups = (['direita', 'esquerda'] as const satisfies readonly TechniqueHan
 
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     max-width: var(--measure);
   }
 
   .group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     align-content: start;
   }
@@ -91,6 +93,7 @@ const groups = (['direita', 'esquerda'] as const satisfies readonly TechniqueHan
   }
   .list li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
     align-content: start;
   }

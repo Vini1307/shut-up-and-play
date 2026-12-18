@@ -97,15 +97,18 @@ const groups = [...new Set(songs.map((s) => s.data.genre))].sort().map((genre) =
 <style>
   .songs-index {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
   .how-to,
   .mistake {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     max-width: var(--measure);
   }
@@ -117,6 +120,7 @@ const groups = [...new Set(songs.map((s) => s.data.genre))].sort().map((genre) =
   }
   .group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     margin-block-end: var(--space-5);
   }
@@ -128,6 +132,7 @@ const groups = [...new Set(songs.map((s) => s.data.genre))].sort().map((genre) =
     list-style: none;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
   .list a,

@@ -1,6 +1,7 @@
 /* Busca de músicas. Texto em --text/--muted sobre --surface; todo controle com pelo menos --tap. */
 .tool {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-5) var(--space-4);
   background: var(--surface);
@@ -16,6 +17,7 @@
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   align-content: start;
   min-width: 0;
@@ -56,10 +58,12 @@
   list-style: none;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 .item {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-height: var(--tap);
   padding: var(--space-3) var(--space-4);
@@ -76,9 +80,11 @@
   text-decoration: underline;
 }
 .title {
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 .meta {
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: var(--step--1);
 }

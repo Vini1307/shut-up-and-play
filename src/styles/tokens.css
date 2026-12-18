@@ -48,3 +48,11 @@
   --z-nav: 50;
   --z-skip: 100;
 }
+
+/* Celular com a letra do navegador a 200% (320 px = 10rem): a margem lateral encolhe para sobrar
+ * largura de texto. A 16 px esta consulta nunca vale (18rem = 288 px). */
+@media (max-width: 18rem) {
+  :root {
+    --gutter: var(--space-3);
+  }
+}

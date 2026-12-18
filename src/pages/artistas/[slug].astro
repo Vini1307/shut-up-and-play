@@ -70,11 +70,13 @@ const count = songs.length === 1 ? '1 música verificada' : `${songs.length} mú
 <style>
   .artist-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
   .intro,
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -86,10 +88,12 @@ const count = songs.length === 1 ? '1 música verificada' : `${songs.length} mú
     list-style: none;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
   .songs li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
   .song-title,

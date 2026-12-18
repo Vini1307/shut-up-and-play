@@ -32,6 +32,7 @@
 
 .intro {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   max-width: var(--measure);
   padding-left: var(--space-5);
@@ -146,6 +147,7 @@
 }
 .reading {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   align-content: start;
 }
@@ -159,6 +161,7 @@
 }
 .facts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   margin: 0;
 }
@@ -186,6 +189,7 @@
 
 .guide {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-4);
   background: var(--bg);
@@ -235,11 +239,12 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.75rem), 1fr));
   gap: var(--space-2);
 }
 .card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: var(--space-1);

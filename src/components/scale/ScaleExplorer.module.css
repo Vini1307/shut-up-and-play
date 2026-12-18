@@ -4,6 +4,7 @@
  */
 .explorer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   min-width: 0;
 }
@@ -11,18 +12,25 @@
 /* ---------- tônica e tipo ---------- */
 .picker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
 /* 12 tônicas em 6 colunas (2 linhas), cada botão com ≥ 44×44 px */
 .roots {
   display: grid;
-  grid-template-columns: repeat(6, minmax(var(--tap), 1fr));
-  gap: var(--space-2);
+  --roots-gap: var(--space-2);
+  /* 6 colunas; se com a letra do navegador ampliada 6 × 44 px não couberem, caem para menos
+   * colunas (a conta é a de 1/6 da largura, menos meio pixel para o arredondamento não custar uma) */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(var(--tap), calc((100% - 5 * var(--roots-gap)) / 6 - 0.5px)), 1fr)
+  );
+  gap: var(--roots-gap);
 }
 @media (max-width: 22.49rem) {
   .roots {
-    gap: var(--space-1);
+    --roots-gap: var(--space-1);
   }
 }
 
@@ -73,11 +81,13 @@
 }
 .moreGroups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding-top: var(--space-3);
 }
 .group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 .groupName {
@@ -204,6 +214,7 @@
 /* ---------- relativa e acordes ---------- */
 .below {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 

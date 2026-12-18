@@ -4,24 +4,32 @@
  */
 .picker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
 /* 12 raízes em 6 colunas (2 linhas), cada botão com ≥ 44×44 px */
 .roots {
   display: grid;
-  grid-template-columns: repeat(6, minmax(var(--tap), 1fr));
-  gap: var(--space-2);
+  --roots-gap: var(--space-2);
+  /* 6 colunas; se com a letra do navegador ampliada 6 × 44 px não couberem, caem para menos
+   * colunas (a conta é a de 1/6 da largura, menos meio pixel para o arredondamento não custar uma) */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(var(--tap), calc((100% - 5 * var(--roots-gap)) / 6 - 0.5px)), 1fr)
+  );
+  gap: var(--roots-gap);
 }
 /* em 320 px a coluna tem 288 px: 6 × 44 + 5 × 8 = 304 não cabe; com 4 px de vão dá 284 */
 @media (max-width: 22.49rem) {
   .roots {
-    gap: var(--space-1);
+    --roots-gap: var(--space-1);
   }
 }
 
 .root {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: center;
   gap: 2px;
@@ -57,6 +65,7 @@
 
 .group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
@@ -73,6 +82,7 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--border);
 }
 .list li {
@@ -82,10 +92,10 @@
 
 .item {
   /* coluna fixa para o símbolo: os nomes alinham mesmo com F♯m7(♭5) */
-  display: grid;
-  grid-template-columns: 6.5rem 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
   min-height: var(--tap);
   padding: var(--space-3) var(--space-2);
   color: var(--text);
@@ -101,8 +111,15 @@
 
 .symbol {
   font-size: var(--step-2);
+  /* coluna do símbolo: os nomes alinham mesmo com F♯m7(♭5); com a letra ampliada ela cresce
+     com o símbolo e o nome desce para a linha de baixo */
+  flex: 0 0 auto;
+  min-width: min(6.5rem, 100%);
+  overflow-wrap: anywhere;
 }
 
 .name {
+  flex: 1 1 0;
+  min-width: min-content;
   color: var(--muted);
 }

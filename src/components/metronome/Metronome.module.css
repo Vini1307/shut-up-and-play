@@ -4,6 +4,7 @@
  */
 .metronome {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-5) var(--space-4);
   background: var(--surface);
@@ -20,6 +21,7 @@
 
 .tempo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   justify-items: center;
 }
@@ -122,6 +124,7 @@
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-width: 0;
 }
@@ -177,6 +180,7 @@
 /* ---------- ações ---------- */
 .actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   justify-items: start;
 }

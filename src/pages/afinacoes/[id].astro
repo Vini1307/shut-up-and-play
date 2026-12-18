@@ -252,11 +252,13 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 <style>
   .tuning-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
 
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
   .label {
@@ -279,6 +281,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -292,6 +295,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
   .guide,
   .strings-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
   @media (min-width: 64rem) {
@@ -303,6 +307,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 
   .steps {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     padding-left: 1.4em;
   }
@@ -338,10 +343,12 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     list-style: none;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   .songs li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
   .song-title {
@@ -357,7 +364,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
   .see-also-grid {
     display: grid;
     gap: var(--space-5) var(--space-7);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   }
   .see-also h3 {
     font-size: var(--step-1);

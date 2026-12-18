@@ -198,10 +198,12 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
 <style>
   .song-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
   .poster-title {
@@ -243,6 +245,7 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
   section,
   .part {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -258,10 +261,12 @@ const heading = splitJapaneseTitle(songDisplayTitle(song));
     list-style: none;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   .examples li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
   .examples a {

@@ -103,6 +103,7 @@ const rows = INTERVALS.map((i) => {
 
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     max-width: var(--measure);
   }
@@ -123,6 +124,7 @@ const rows = INTERVALS.map((i) => {
   .all,
   .tool {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     align-content: start;
   }

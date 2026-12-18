@@ -77,6 +77,7 @@ const tools = [
   }
   .tool-page .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
   .tool-page .tool-switch {
@@ -101,6 +102,7 @@ const tools = [
   .tool-page .mistake,
   .tool-page .see-also {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -113,6 +115,7 @@ const tools = [
   /* Como usar, Dica e Teoria: lado a lado em telas largas */
   .tool-page .guide {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
   @media (min-width: 64rem) {
@@ -125,6 +128,7 @@ const tools = [
   .tool-page .guide ul {
     padding-left: var(--space-5);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
 

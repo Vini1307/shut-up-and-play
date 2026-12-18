@@ -19,6 +19,8 @@ html {
 }
 
 body {
+  /* uma palavra mais larga que a caixa quebra em vez de empurrar a página para o lado */
+  overflow-wrap: break-word;
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
@@ -180,6 +182,14 @@ a {
 }
 .site-main:focus {
   outline: none;
+}
+
+/* Coluna única que pode encolher: com a letra do navegador a 200% uma palavra larga ou um widget
+ * não pode esticar a trilha `auto` do grid e arrastar a página inteira para o lado. */
+.site-main > article,
+.site-main .intro,
+astro-island > :is(div, section) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 48rem) {

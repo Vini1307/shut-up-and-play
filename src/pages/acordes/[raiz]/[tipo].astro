@@ -240,11 +240,13 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
 <style>
   .chord-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
 
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
   /* o símbolo fica sem caixa-alta (Am ≠ AM); o nome segue o pôster */
@@ -254,6 +256,7 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
 
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -261,6 +264,7 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
   /* Como usar, Dica e Teoria: lado a lado em telas largas */
   .guide {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
   @media (min-width: 64rem) {
@@ -308,11 +312,13 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
     list-style: none;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   .songs li,
   .concepts li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
   .concepts a {
@@ -330,7 +336,7 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
   .see-also-grid {
     display: grid;
     gap: var(--space-5) var(--space-7);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   }
   .see-also h3 {
     font-size: var(--step-1);
@@ -340,6 +346,7 @@ const concepts = (await Promise.all(conceptIds.map((id) => getEntry('concepts', 
   /* o chip do <Acorde> herda o tamanho da linha */
   .chord-links li {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-2);
     font-size: var(--step-2);

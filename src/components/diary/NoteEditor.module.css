@@ -1,6 +1,7 @@
 /* Nota do dia: no diário e no fim do treino. */
 .note {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   width: 100%;
   max-width: 44rem;
@@ -54,6 +55,7 @@
 
 .confirm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1.5px solid var(--border-strong);

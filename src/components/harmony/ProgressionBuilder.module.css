@@ -4,11 +4,13 @@
  */
 .builder {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
 .palette {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -81,6 +83,7 @@
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-width: 0;
 }
@@ -108,13 +111,14 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
   gap: var(--space-2);
 }
 
 .bar {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   padding: var(--space-2);
   background: var(--bg);
@@ -152,6 +156,7 @@
 .barButton {
   flex: 1 1 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   min-width: var(--tap);
   min-height: var(--tap);
@@ -186,7 +191,7 @@
 }
 
 .play {
-  min-width: 8rem;
+  min-width: min(8rem, 100%);
   min-height: var(--tap);
   padding: 0 var(--space-5);
   font: inherit;
@@ -246,6 +251,7 @@
 /* ---------- desenhos ---------- */
 .diagrams {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -254,12 +260,13 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
   gap: var(--space-4);
 }
 
 .diagram {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   align-content: start;
   justify-items: center;

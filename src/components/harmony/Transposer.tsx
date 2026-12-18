@@ -265,26 +265,33 @@ export function Transposer() {
             <p className={styles.summary}>
               {best.capo === 0 ? 'Sem capotraste' : `Capotraste na casa ${best.capo}`}
             </p>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Capotraste (casa)</th>
-                  <th scope="col">Formas que você toca</th>
-                  <th scope="col">Formas fáceis</th>
-                </tr>
-              </thead>
-              <tbody>
-                {options.map((o) => (
-                  <tr key={o.capo}>
-                    <td>{o.capo}</td>
-                    <td className="chord-name">{o.shapes.join(' ')}</td>
-                    <td>
-                      {o.easy} de {total}
-                    </td>
+            <div
+              className={styles.tableScroll}
+              role="region"
+              tabIndex={0}
+              aria-label="Tabela de capotraste, role para o lado se não couber"
+            >
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Capotraste (casa)</th>
+                    <th scope="col">Formas que você toca</th>
+                    <th scope="col">Formas fáceis</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {options.map((o) => (
+                    <tr key={o.capo}>
+                      <td>{o.capo}</td>
+                      <td className="chord-name">{o.shapes.join(' ')}</td>
+                      <td>
+                        {o.easy} de {total}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : (
           <p className={styles.hint}>Cole acordes acima para ver onde colocar o capotraste.</p>

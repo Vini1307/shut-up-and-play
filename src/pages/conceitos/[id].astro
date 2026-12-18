@@ -135,10 +135,12 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 <style>
   .concept-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-7);
   }
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
 
@@ -162,6 +164,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
   /* corpo MDX: os elementos vêm do Content, fora do escopo deste componente */
   .body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     max-width: 44rem;
   }
@@ -180,6 +183,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
   .body :global(ul),
   .body :global(ol) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     padding-left: 1.4em;
   }
@@ -209,6 +213,7 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
 
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -221,10 +226,12 @@ const titleParts = (s: SongData) => splitJapaneseTitle(songDisplayTitle(s));
     list-style: none;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   .songs li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
   }
   .song-title {
