@@ -31,6 +31,8 @@ import {
 import { INTERVAL_IDS, intervalStaticPaths } from '../../../src/lib/intervalRoutes';
 import { artistSlug, songsWithQuality, type SongData } from '../../../src/lib/songs';
 import { chordStaticPaths } from '../../../src/lib/chordRoutes';
+import { DAY_CHORDS, songForChord } from '../../../src/lib/homePanel';
+import { panelSongs } from '../../../src/lib/panelSongs';
 import { tuningStaticPaths } from '../../../src/lib/tuningRoutes';
 import { readProgressionState } from '../../../src/lib/progressionState';
 import { bluesBuilderHref, bluesSearch, bluesView, readBluesParams } from '../../../src/lib/bluesForm';
@@ -370,6 +372,7 @@ describe('integridade do conteúdo', () => {
       [
         ['nirvana--come-as-you-are', 'riff da intro', 'Um tom abaixo (D padrão)'],
         ['alice-in-chains--down-in-a-hole', 'acordes do verso em batida (Am–G–D)', 'Meio tom abaixo (E♭)'],
+        ['ac-dc--highway-to-hell', 'acordes da intro em batida (A, D e G)', 'Padrão'],
         ['audioslave--i-am-the-highway', 'intro (C–G–Dm–Am)', 'Padrão'],
         ['alice-in-chains--nutshell', 'intro e verso (Em7, G, D e C)', 'Meio tom abaixo (E♭)'],
         ['lisa--gurenge', 'frase de abertura, só C–D–Em', 'Padrão'],
@@ -863,6 +866,13 @@ describe('integridade do conteúdo', () => {
     expect(ids('7-sustenido-9')).toEqual(['jimi-hendrix--purple-haze']);
     expect(ids('m7b5')).toEqual(['gary-moore--still-got-the-blues']);
     expect([...ids('11'), ...ids('dim7')]).toEqual([]);
+  });
+
+  it('cada acorde do dia da home tem música verificada no tom, na afinação padrão e sem capotraste', () => {
+    const entries = songs.map(({ file, data }) => ({ id: file.replace(/\.yaml$/, ''), data: songSchema.parse(data) as SongData }));
+    const panel = panelSongs(entries);
+    const missing = DAY_CHORDS.filter((c) => !songForChord(panel, c.symbol, new Date(2026, 11, 18, 12))).map((c) => c.symbol);
+    expect(missing).toEqual([]);
   });
 
   it('nome de trecho em progression não cita acorde menor: o título sai em caixa-alta e B♭m7 viraria B♭M7', () => {

@@ -1,0 +1,26 @@
+titleOriginal: Highway to Hell
+artist: AC/DC
+genre: rock
+key: A
+tuning: padrao
+capo: 0
+examples:
+  - conceptId: acordes-abertos
+    section: intro e verso (A, D/F♯ e G)
+    level: 1
+    training: "acordes da intro em batida (A, D e G)"
+version: estudio
+fromPlaylist: false
+searchTerms: [ac/dc highway to hell, acdc highway to hell]
+sources:
+  - title: "Ultimate Guitar: Highway To Hell Chords (Standard, key A)"
+    url: "https://tabs.ultimate-guitar.com/tab/acdc/highway-to-hell-chords-139966"
+    kind: cifra
+  - title: "Jon MacLennan: Highway To Hell Chords & Guitar Lesson (key of A major, standard tuning)"
+    url: "https://www.jonmaclennan.com/blog/highway-to-hell-chords"
+    kind: licao
+  - title: "Hooktheory: AC/DC – Highway To Hell (tônica Lá, acordes por seção)"
+    url: "https://www.hooktheory.com/theorytab/view/ac-dc/highway-to-hell"
+    kind: cifra
+verified: true
+notes: "Fora da playlist, escolhida para o acorde do dia Lá maior. Lá maior, afinação padrão, sem capotraste. Intro e verso giram em A, D/F♯ e G; o refrão usa A, D/A e G. Para começar, troque D/F♯ e D/A por D. O G vem do modo mixolídio: o Hooktheory chama o tom de Lá mixolídio."

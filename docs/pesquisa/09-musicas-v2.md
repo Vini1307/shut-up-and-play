@@ -586,3 +586,21 @@ Nenhuma das quatro músicas novas está nos CSV das playlists.
 - **YOASOBI – 群青** (modulação de meio tom): o ChordWiki, que marca a subida para Si, hoje bloqueia. O Hooktheory escreve Si♭ em todas as seções. Segue no site só como Royal Road.
 - **Taylor Swift – Love Story** (modulação de 1 tom): não foi preciso, com My Girl aprovada. Só li Hooktheory e Acousterr.
 - **7/4 e mirar as notas do acorde:** sem música própria.
+
+---
+
+## Adendo (18/12/2026): música em Lá maior para o acorde do dia
+
+A home liga o acorde do dia a uma música no mesmo tom (afinação padrão, sem capotraste). Lá maior não tinha nenhuma.
+
+### AC/DC – Highway to Hell: APROVADA
+
+- **Playlist:** não está nos CSV. Das músicas da playlist conferidas (Anarchy in the UK, Decode, Plush, I Bet You Look Good on the Dancefloor, When the Sun Goes Down, Sick Love e Foo Fighters), nenhuma está em Lá.
+- **Tom:** Lá (A). **Afinação:** padrão. **Capo:** 0.
+- **Trecho:** intro e verso, **A – D/F♯ – G**; refrão **A – D/A – G – D/F♯**. Para o nível 1, D/F♯ e D/A viram D.
+
+| Fonte | Tipo | Tom | Afinação | Trecho |
+|---|---|---|---|---|
+| [UG: Highway To Hell Chords](https://tabs.ultimate-guitar.com/tab/acdc/highway-to-hell-chords-139966) | cifra | tonality "A" (escrito) | "Standard, E A D G B E" (escrita) | [Intro] A D/F# G D/F# G D/F# G D/F# A |
+| [Jon MacLennan: Highway To Hell Chords & Guitar Lesson](https://www.jonmaclennan.com/blog/highway-to-hell-chords) | lição | "in the key of A major" | "standard tuning" | A, D e G; E na passagem para o refrão |
+| [Hooktheory: AC/DC – Highway To Hell](https://www.hooktheory.com/theorytab/view/ac-dc/highway-to-hell) | cifra | "A Mixolydian" | não fala | verso D/F# G D/F# G … A; refrão A D/A G D/F# |

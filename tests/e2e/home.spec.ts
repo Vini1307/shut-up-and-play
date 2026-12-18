@@ -370,18 +370,19 @@ test('som: acorde e logo o riff, com o áudio ainda carregando, toca só o riff'
   expect(errors).toEqual([]);
 });
 
-test('música do dia: no tom do acorde quando há uma; senão, sem falar do acorde', async ({ page }) => {
+test('música do dia: no tom do acorde', async ({ page }) => {
   await returningVisitor(page);
   await page.goto('./');
   const day = page.getByRole('region', { name: 'Acorde do dia' });
   await expect(day.getByRole('heading', { name: 'Para tocar depois' })).toBeVisible();
   await expect(day.getByText('No tom de Mi menor, o acorde de hoje.')).toBeVisible();
-  // 16/12/2026: Lá maior, sem música verificada no tom
+  // 16/12/2026: Lá maior, com Highway to Hell (a única música verificada no tom)
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00'));
   await page.reload();
   await expect(page.getByRole('img', { name: /^Diagrama de A(?!m)/ })).toBeVisible();
-  await expect(day.getByRole('heading', { name: 'Música do dia' })).toBeVisible();
-  await expect(day.getByText(/No tom de/)).toHaveCount(0);
+  await expect(day.getByRole('heading', { name: 'Para tocar depois' })).toBeVisible();
+  await expect(day.getByText('No tom de Lá, a nota principal do acorde de hoje.')).toBeVisible();
+  await expect(day.getByRole('link', { name: /Highway to Hell/ })).toHaveAttribute('href', '/shut-up-and-play/musicas/ac-dc--highway-to-hell/');
 });
 
 test('primeira visita a 390×844: "Comece aqui" aparece sem rolar, acima da barra de baixo', async ({ page }) => {
