@@ -21,6 +21,8 @@ Obrigado por querer ajudar o Shut Up & Play. O site é todo em português do Bra
 - **Como registrar:** ponha o arquivo (JPG, PNG ou WebP, sem EXIF) em `src/assets/img/` e crie um YAML em `src/content/images/` com `file`, `alt` (10 a 200 caracteres, em português, dizendo o que a mão ou a peça faz), `author`, `license`, `kind` e, se for de terceiros, `source` e `changes`. O teste falha se faltar o registro. A página /creditos/ sai desses registros.
 - **IA:** só decorativa (`kind: gerada`, com `tool`). Nunca em técnica nem em conceito.
 - **Fotos:** mande a foto original, sem filtro. A gente corta, reduz e tira os metadados.
+- **Preparar uma foto:** `node scripts/prepare-photo.mjs original.jpg src/assets/img/nome.jpg [--crop x,y,w,h]`. Gira pela orientação, recorta se pedir, reduz para até 1600 px de largura e grava JPEG sem nenhum metadado (GPS inclusive).
+- **Preparar um loop:** `scripts/prepare-loop.sh video.mov saida-sem-extensao [inicio] [duracao]` (precisa do `ffmpeg`). Gera `.webm`, `.mp4` (sem áudio, 960 px) e `-poster.jpg`. Cada formato deve ficar com até 400 KB.
 
 ## Rodando os testes
 
