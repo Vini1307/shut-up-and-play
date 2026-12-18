@@ -311,6 +311,20 @@ const techniqueExample = z.object({
   songId: z.string().min(1).optional(),
 });
 
+/** Selos das fotos de técnica. O texto na tela vem de `MEDIA_LABELS` (nunca só cor). */
+export const MEDIA_LABELS = ['certo', 'errado', 'antes', 'depois', 'mão'] as const;
+
+/** Foto (ou loop mudo) de uma técnica: `image` é o id do registro na coleção `images`; `loop` é o nome base em `public/loops/`. */
+const techniqueMedia = z.object({
+  image: z.string().min(1),
+  label: z.enum(MEDIA_LABELS),
+  caption: techniqueText,
+  loop: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]*$/)
+    .optional(),
+});
+
 export const techniqueSchema = z.object({
   title: techniqueText,
   hand: z.enum(['direita', 'esquerda']),
@@ -327,6 +341,7 @@ export const techniqueSchema = z.object({
   }),
   examples: z.array(techniqueExample).max(2),
   conceptIds: z.array(z.string().min(1)).optional(),
+  media: z.array(techniqueMedia).min(1).max(3).optional(),
   related: z.array(z.enum(TECHNIQUE_ID_ENUM)).min(1).max(3),
 });
 

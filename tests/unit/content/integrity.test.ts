@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
@@ -1121,6 +1121,30 @@ describe('integridade do conteúdo', () => {
       ),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it('media das técnicas: imagem existe na coleção images, não é gerada, e o loop tem webm e mp4 até 400 KB', () => {
+    const imageRecords = new Map(
+      files('images', '.yaml').map((f) => [f.replace(/\.yaml$/, ''), readYaml('images', f) as Record<string, any>]),
+    );
+    const bad = techniques.flatMap(({ id, data }) =>
+      (data.media ?? []).flatMap((m: any, i: number) => {
+        const where = `${id}#media${i}`;
+        const rec = imageRecords.get(m.image);
+        const problems: string[] = [];
+        if (!rec) problems.push(`${where}: imagem ${m.image} não existe em src/content/images`);
+        else if (rec.kind === 'gerada') problems.push(`${where}: imagem gerada por IA não vale em técnica`);
+        if (m.loop !== undefined) {
+          for (const ext of ['webm', 'mp4']) {
+            const file = join(process.cwd(), 'public/loops', `${m.loop}.${ext}`);
+            if (!existsSync(file)) problems.push(`${where}: falta public/loops/${m.loop}.${ext}`);
+            else if (statSync(file).size > 400 * 1024) problems.push(`${where}: ${m.loop}.${ext} passa de 400 KB`);
+          }
+        }
+        return problems;
+      }),
+    );
+    expect(bad).toEqual([]);
   });
 
   it('o metrônomo de cada técnica gera uma query canônica', () => {

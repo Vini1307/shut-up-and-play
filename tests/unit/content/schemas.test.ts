@@ -476,6 +476,16 @@ describe('techniqueSchema', () => {
     expect(techniqueSchema.safeParse({ ...base, examples: [] }).success).toBe(true);
   });
 
+  it('aceita media com 1 item válido e rejeita label fora da lista, vazio e mais de 3', () => {
+    const item = { image: 'palm-mute-certo', label: 'certo', caption: 'A lateral da mão encosta na ponte.' };
+    expect(techniqueSchema.safeParse({ ...base, media: [item] }).error?.issues).toBeUndefined();
+    expect(techniqueSchema.safeParse({ ...base, media: [{ ...item, label: 'mão', loop: 'palm-mute' }] }).success).toBe(true);
+    expect(techniqueSchema.safeParse({ ...base, media: [{ ...item, label: 'bonito' }] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, media: [] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, media: [item, item, item, item] }).success).toBe(false);
+    expect(techniqueSchema.safeParse({ ...base, media: [{ ...item, caption: '' }] }).success).toBe(false);
+  });
+
   it('campo de texto vazio ou acima de 400 caracteres é erro', () => {
     for (const field of textFields) {
       expect(techniqueSchema.safeParse({ ...base, [field]: '' }).success, field).toBe(false);

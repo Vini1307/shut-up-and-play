@@ -1,0 +1,139 @@
+---
+// Fotos e loops mudos de uma técnica. Cada item é um <figure> com selo de texto (não só cor) e legenda.
+// Com `loop`, o vídeo só toca quando aparece na tela e a pessoa não pediu para reduzir animações.
+import { Picture, getImage } from 'astro:assets';
+import { url } from '../../lib/url';
+
+export interface MediaItem {
+  image: ImageMetadata;
+  alt: string;
+  label: 'certo' | 'errado' | 'antes' | 'depois' | 'mão';
+  caption: string;
+  /** nome base em public/loops (sem extensão) */
+  loop?: string;
+}
+
+interface Props {
+  items: MediaItem[];
+}
+
+const { items } = Astro.props;
+
+const LABEL_TEXT = { certo: 'Certo', errado: 'Errado', antes: 'Antes', depois: 'Depois', mão: 'Mão' } as const;
+
+const figures = await Promise.all(
+  items.map(async (item) => ({
+    ...item,
+    text: LABEL_TEXT[item.label],
+    // o poster é a própria imagem do registro, no tamanho de 800 px
+    poster: item.loop ? (await getImage({ src: item.image, width: 800, format: 'webp' })).src : undefined,
+  })),
+);
+---
+
+<div class="technique-media">
+  {
+    figures.map((f) => (
+      <figure data-media={f.label}>
+        <div class="frame">
+          {f.loop ? (
+            <video
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={f.poster}
+              aria-label={f.alt}
+              data-loop
+            >
+              <source src={url(`/loops/${f.loop}.webm`)} type="video/webm" />
+              <source src={url(`/loops/${f.loop}.mp4`)} type="video/mp4" />
+            </video>
+          ) : (
+            <Picture
+              src={f.image}
+              alt={f.alt}
+              formats={['avif', 'webp']}
+              widths={[400, 800]}
+              sizes="(min-width: 900px) 400px, 100vw"
+              loading="lazy"
+            />
+          )}
+          <span class="badge" data-media-label={f.label}>
+            {f.text}
+          </span>
+        </div>
+        <figcaption>{f.caption}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<script>
+  // toca só com o vídeo visível e sem "reduzir animações"; com reduzir, mostra os controles
+  const reduced = () => document.documentElement.getAttribute('data-reduced-motion') === 'true';
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-loop]');
+  const observer = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (reduced()) {
+        v.controls = true;
+        v.pause();
+      } else if (e.isIntersecting) {
+        v.controls = false;
+        void v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    }
+  });
+  for (const v of videos) {
+    v.controls = reduced();
+    observer.observe(v);
+  }
+</script>
+
+<style is:global>
+  .technique-media {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .technique-media figure {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    min-width: 0;
+  }
+  .technique-media .frame {
+    position: relative;
+  }
+  .technique-media img,
+  .technique-media video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--border);
+  }
+  .technique-media .badge {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-m);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .technique-media figcaption {
+    font-size: var(--step--1);
+  }
+  /* canhoto: espelha só a imagem e o vídeo, nunca o selo nem a legenda */
+  html[data-lefty] .technique-media img,
+  html[data-lefty] .technique-media video {
+    transform: scaleX(-1);
+  }
+</style>

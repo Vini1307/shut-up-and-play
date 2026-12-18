@@ -3,6 +3,8 @@
 // metrônomo, dica, música de exemplo, erro comum e veja também. Tudo legível sem JS; as tabs são
 // renderizadas no servidor e só hidratam (client:visible) para o "Ouvir".
 import { getEntry } from 'astro:content';
+import TechniqueMedia from '../../components/technique/TechniqueMedia.astro';
+import { imageAsset } from '../../lib/images';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 // o Tab é renderizado no servidor, mas o CSS dele vem explícito, como nas páginas de ilha
 import '../../components/tab/Tab.module.css';
@@ -60,6 +62,21 @@ const examples = await Promise.all(
   }),
 );
 
+// fotos e loops ("Como fica a mão"): só quando a técnica tem `media`
+const media = await Promise.all(
+  (t.media ?? []).map(async (m) => {
+    const rec = await getEntry('images', m.image);
+    if (!rec) throw new Error(`${id}: imagem ${m.image} não está na coleção images`);
+    return {
+      image: imageAsset(rec.data.file),
+      alt: rec.data.alt,
+      label: m.label,
+      caption: m.caption,
+      ...(m.loop ? { loop: m.loop } : {}),
+    };
+  }),
+);
+
 const index = TECHNIQUE_IDS.indexOf(id);
 const prevId = index > 0 ? TECHNIQUE_IDS[index - 1] : undefined;
 const nextId = index < TECHNIQUE_IDS.length - 1 ? TECHNIQUE_IDS[index + 1] : undefined;
@@ -96,6 +113,15 @@ const levelName = LEVEL_NAMES[t.level];
         {t.howTo.map((step) => <li>{step}</li>)}
       </ol>
     </section>
+
+    {
+      media.length > 0 && (
+        <section aria-labelledby="como-fica-a-mao">
+          <h2 id="como-fica-a-mao">Como fica a mão</h2>
+          <TechniqueMedia items={media} />
+        </section>
+      )
+    }
 
     <section class="exercises" aria-labelledby="exercicios">
       <h2 id="exercicios">Exercícios</h2>

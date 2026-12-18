@@ -255,6 +255,11 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - Canhoto (`html[data-lefty]`): `.art` leva `scaleX(-1)` em torno do centro do `<rect class="bbox">` (que ocupa o viewBox todo); `.labels` nunca é espelhado. Rótulos sobre peças do desenho ficam num `<g class="lx" style="--lx: largura − 2x">` e andam para onde a peça foi parar; `GuitarParts` é simétrica e as setas terminam no eixo, então não precisa disso.
 - Onde aparecem: `partes-da-guitarra` (GuitarParts, StringNumbers), `ler-tab-e-diagrama` (FingerNumbers), `contar-colcheias` (PickGrip, seção "Segurar a palheta", conceito da trilha acordes-ritmo).
 
+### 7.4 Fotos e loops nas técnicas (`TechniqueMedia`)
+- `media` (1 a 3 itens) no YAML da técnica: `image` é o id do registro em `src/content/images/`, `label` (`certo`, `errado`, `antes`, `depois`, `mão`) vira um selo de texto, `caption` é a legenda, `loop` é o nome base em `public/loops/<nome>.{webm,mp4}` (até 400 KB cada). Com `loop`, o registro da imagem (`kind: loop`) é o poster. A página mostra a seção "Como fica a mão" só quando `media` existe.
+- Foto: `<Picture>` avif/webp em 400 e 800 px. Loop: `<video muted loop playsinline preload="none">`; um script dá `play()` só com o vídeo visível e sem `data-reduced-motion="true"` (com reduzir animações, mostra `controls`). Canhoto espelha só `img` e `video`.
+- Teste do componente: `tests/unit/components/technique-media.test.astro.ts` usa `experimental_AstroContainer`. Arquivos `*.test.astro.ts` rodam no projeto `astro` (`vitest.astro.config.ts`, que usa `getViteConfig`). A imagem de teste fica em `tests/fixtures/img/`, fora de `src/` e `public/`.
+
 ## 8. Áudio
 
 - `audio/engine.ts` importa o Tone.js **dentro** da primeira chamada (`await import('tone')`) e chama `Tone.start()` no clique.
