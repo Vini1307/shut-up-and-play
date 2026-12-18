@@ -349,3 +349,37 @@ export const bluesSongSchema = z.object({
   conceptIds: z.array(z.string().min(1)).optional(),
   order: z.number().int(),
 });
+
+/** Licenças aceitas para imagens. NC, ND e licenças de bancos de fotos não cabem aqui de propósito. */
+export const IMAGE_LICENSES = ['proprio', 'cc0', 'dominio-publico', 'cc-by', 'cc-by-sa'] as const;
+export type ImageLicense = (typeof IMAGE_LICENSES)[number];
+
+export const IMAGE_KINDS = ['foto', 'svg', 'loop', 'gerada'] as const;
+
+/** Nome em português e link da licença, para a página de créditos. */
+export const LICENSE_LABELS: Record<ImageLicense, { name: string; href?: string }> = {
+  proprio: { name: 'CC BY-SA 4.0 (autoria própria)', href: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br' },
+  cc0: { name: 'CC0 (domínio público)', href: 'https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br' },
+  'dominio-publico': { name: 'Domínio público', href: 'https://creativecommons.org/publicdomain/mark/1.0/deed.pt-br' },
+  'cc-by': { name: 'CC BY', href: 'https://creativecommons.org/licenses/by/4.0/deed.pt-br' },
+  'cc-by-sa': { name: 'CC BY-SA', href: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br' },
+};
+
+/** Registro de uma imagem de `src/assets/img/`. Todo arquivo novo precisa de um. */
+export const imageSchema = z
+  .object({
+    file: z.string().min(1),
+    alt: z.string().min(10).max(200),
+    author: z.string().min(1),
+    source: z.string().url().optional(),
+    license: z.enum(IMAGE_LICENSES),
+    licenseVersion: z.string().min(1).optional(),
+    changes: z.string().min(1).optional(),
+    kind: z.enum(IMAGE_KINDS),
+    tool: z.string().min(1).optional(),
+  })
+  .superRefine((img, ctx) => {
+    if (img.kind === 'gerada' && !img.tool) {
+      ctx.addIssue({ code: 'custom', path: ['tool'], message: 'imagem gerada precisa dizer a ferramenta (tool)' });
+    }
+  });

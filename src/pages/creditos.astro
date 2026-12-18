@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { LICENSE_LABELS } from '../content/schemas';
 import { url } from '../lib/url';
 
 interface Credit {
@@ -67,11 +69,30 @@ const audio: Credit[] = [
   },
 ];
 
+const imageEntries = await getCollection('images');
+const images: Credit[] = imageEntries
+  .map((e) => e.data)
+  .sort((a, b) => a.file.localeCompare(b.file))
+  .map((img) => {
+    const label = LICENSE_LABELS[img.license];
+    const version = img.licenseVersion ? ` ${img.licenseVersion}` : '';
+    const parts = [img.alt.replace(/[.!?]*$/, "."), `Autor: ${img.author}.`];
+    if (img.changes) parts.push(`Alterações: ${img.changes}.`);
+    return {
+      name: img.file,
+      what: parts.join(' '),
+      license: `${label.name}${img.license === 'cc-by' || img.license === 'cc-by-sa' ? version : ''}`,
+      href: label.href ?? url('/creditos/'),
+      ...(img.source ? { source: img.source } : {}),
+    };
+  });
+
 const groups = [
   { id: 'som', title: 'Som', items: audio },
   { id: 'site', title: 'Este site', items: site },
   { id: 'fontes', title: 'Fontes', items: fonts },
   { id: 'bibliotecas', title: 'Bibliotecas', items: libs },
+  ...(images.length ? [{ id: 'imagens', title: 'Imagens', items: images }] : []),
 ];
 ---
 

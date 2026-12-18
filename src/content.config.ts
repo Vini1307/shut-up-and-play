@@ -4,6 +4,7 @@ import {
   bluesSongSchema,
   chordTypeSchema,
   conceptSchema,
+  imageSchema,
   intervalSchema,
   levelSchema,
   progressionSchema,
@@ -63,6 +64,11 @@ const bluesSongs = defineCollection({
   schema: bluesSongSchema,
 });
 
+const images = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/images' }),
+  schema: imageSchema,
+});
+
 export const collections = {
   songs,
   concepts,
@@ -74,4 +80,5 @@ export const collections = {
   intervals,
   techniques,
   bluesSongs,
+  images,
 };

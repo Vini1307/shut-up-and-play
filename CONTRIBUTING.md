@@ -14,6 +14,14 @@ Obrigado por querer ajudar o Shut Up & Play. O site é todo em português do Bra
 - **Sem letras.** Só título, artista, tom, afinação, trecho, acordes de um trecho e links de busca. Nada de letra nem áudio das músicas.
 - Títulos japoneses seguem o padrão do YouTube Music: `título original - romaji`.
 
+## Imagens
+
+- **Aceitas:** foto ou desenho seu, CC0, domínio público, CC BY e CC BY-SA.
+- **Proibidas:** CC BY-NC, CC BY-ND, licenças próprias de bancos (Unsplash, Pexels, Pixabay), capa de disco, foto de artista e print de vídeo. Sem logos de marcas.
+- **Como registrar:** ponha o arquivo (JPG, PNG ou WebP, sem EXIF) em `src/assets/img/` e crie um YAML em `src/content/images/` com `file`, `alt` (10 a 200 caracteres, em português, dizendo o que a mão ou a peça faz), `author`, `license`, `kind` e, se for de terceiros, `source` e `changes`. O teste falha se faltar o registro. A página /creditos/ sai desses registros.
+- **IA:** só decorativa (`kind: gerada`, com `tool`). Nunca em técnica nem em conceito.
+- **Fotos:** mande a foto original, sem filtro. A gente corta, reduz e tira os metadados.
+
 ## Rodando os testes
 
 ```sh
