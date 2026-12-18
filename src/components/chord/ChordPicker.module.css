@@ -1,5 +1,5 @@
 /*
- * Índice de acordes no celular (< 768 px): seletor de raiz e lista de tipos.
+ * Índice de acordes no celular (< 48rem): seletor de raiz e lista de tipos.
  * Texto só em --text/--muted sobre --bg/--surface e --on-primary sobre --primary (contraste AA).
  */
 .picker {
@@ -14,7 +14,7 @@
   gap: var(--space-2);
 }
 /* em 320 px a coluna tem 288 px: 6 × 44 + 5 × 8 = 304 não cabe; com 4 px de vão dá 284 */
-@media (max-width: 359.98px) {
+@media (max-width: 22.49rem) {
   .roots {
     gap: var(--space-1);
   }

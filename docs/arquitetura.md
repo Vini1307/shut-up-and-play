@@ -231,6 +231,8 @@ Raízes (slug → cifra): `do` C, `do-sustenido` C♯, `re` D, `mi-bemol` E♭, 
 - Áreas seguras: no aplicativo do iPhone a página vai até as bordas. Cabeçalho, conteúdo e navegação usam `--safe-top`, `--gutter-left` e `--gutter-right`.
 - Reduzir animações: `prefers-reduced-motion` **ou** `$settings.reducedMotion === 'on'` → atributo `data-reduced-motion` no `<html>`; CSS e JS consultam só esse atributo.
 - Tamanho de fonte: `--font-scale` no `<html>`.
+- **`@media` em `rem`, nunca em `px`.** Em `@media`, `rem` é a letra padrão do navegador: com ela a 200%, o layout de celular vale até 1536 px e nada rola para o lado a partir de 640 px (`zoom.spec.ts`). A letra dos Ajustes (`--font-scale`) não muda o `rem` das `@media`: o que depende dela usa `@container`.
+- "Comece aqui" fica no topo da home (`index.astro`), não na ilha, para caber na primeira tela a 320×568. Um script inline logo depois dele o tira se houver chave `sup:*`, a mesma regra de `isFirstVisit`.
 - Tônica marcada com **cor e forma** (quadrado arredondado × círculo).
 
 ### 7.1 Gráfico de BPM (`BpmChart`)

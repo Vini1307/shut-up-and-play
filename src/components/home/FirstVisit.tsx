@@ -312,10 +312,6 @@ export function FirstVisit({ levels, songs }: FirstVisitProps) {
         <h2 id="oque-titulo" className={styles.h2}>
           O que é o Shut Up &amp; Play
         </h2>
-        {/* antes do texto: no celular, com a guitarra no topo, o botão sairia da primeira tela */}
-        <a className={styles.start} href={url('/trilha/0/')}>
-          Comece aqui
-        </a>
         <p className={styles.about}>
           Um lugar para aprender guitarra tocando. Acordes com diagrama e som em várias afinações, uma trilha
           de estudo em níveis curtos e músicas de verdade para praticar desde a primeira semana. Tudo grátis,

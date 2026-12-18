@@ -397,3 +397,33 @@ test('primeira visita a 390×844: "Comece aqui" aparece sem rolar, acima da barr
   });
   expect(onTop).toBe(true);
 });
+
+test.describe('primeira visita em tela pequena: "Comece aqui" sem rolar', () => {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [375, 667],
+    [1280, 800],
+  ] as const) {
+    test(`${width}×${height}`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'chromium', 'tamanhos explícitos: só no desktop');
+      await page.setViewportSize({ width, height });
+      await page.goto('./');
+      const start = page.getByRole('link', { name: 'Comece aqui' });
+      await expect(start).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const onTop = await start.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 2));
+      });
+      expect(onTop).toBe(true);
+    });
+  }
+});
+
+test('quem volta não vê "Comece aqui" no topo', async ({ page }) => {
+  await returningVisitor(page);
+  await page.goto('./');
+  await expect(page.getByRole('region', { name: 'Continuar de onde parei' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Comece aqui' })).toHaveCount(0);
+});

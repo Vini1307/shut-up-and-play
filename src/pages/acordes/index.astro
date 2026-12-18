@@ -33,7 +33,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
     </header>
 
     <div class="picker-wrap">
-      <ChordPicker client:media="(max-width: 767.98px)" />
+      <ChordPicker client:media="(max-width: 47.99rem)" />
     </div>
 
     <p class="grid-hint" data-grid-hint hidden>Role a tabela para o lado para ver as extensões.</p>
@@ -85,7 +85,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
     <script is:inline>
       (() => {
         const grid = document.querySelector('[data-chord-grid]');
-        const mobile = window.matchMedia('(max-width: 767.98px)');
+        const mobile = window.matchMedia('(max-width: 47.99rem)');
         const sync = () => {
           grid.inert = mobile.matches;
           if (mobile.matches) grid.setAttribute('aria-hidden', 'true');
@@ -129,12 +129,12 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
   }
 
   /* ---------- celular: seletor no lugar da grade ---------- */
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .picker-wrap {
       display: none;
     }
   }
-  @media (max-width: 767.98px) {
+  @media (max-width: 47.99rem) {
     /* fora da tela, mas no HTML e com layout (não é display:none) */
     .grid-wrap {
       position: absolute;
@@ -147,7 +147,7 @@ const columns = QUALITY_GROUPS.flatMap((g) => g.ids);
   }
 
   /* ---------- grade ---------- */
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .grid-wrap {
       overflow-x: auto;
       /* a coluna da raiz fica presa; a sombra some com a rolagem do resto */

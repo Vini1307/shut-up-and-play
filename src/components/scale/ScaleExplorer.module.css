@@ -20,7 +20,7 @@
   grid-template-columns: repeat(6, minmax(var(--tap), 1fr));
   gap: var(--space-2);
 }
-@media (max-width: 359.98px) {
+@media (max-width: 22.49rem) {
   .roots {
     gap: var(--space-1);
   }

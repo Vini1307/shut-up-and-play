@@ -231,7 +231,7 @@ const concepts = (await Promise.all((t.conceptIds ?? []).map((c) => getEntry('co
       min-height: 92rem; /* ~1450–1530 px de 320 a 375 px */
     }
   }
-  @media (scripting: enabled) and (min-width: 768px) {
+  @media (scripting: enabled) and (min-width: 48rem) {
     .tool:has(:global(astro-island[ssr])) {
       min-height: 52rem; /* ~840–920 px de 768 a 1440 px */
     }

@@ -182,7 +182,7 @@ a {
   outline: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .site-main {
     padding-top: var(--space-7);
     padding-bottom: var(--space-8);

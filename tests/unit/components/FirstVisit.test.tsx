@@ -78,10 +78,10 @@ afterEach(() => {
 });
 
 describe('FirstVisit', () => {
-  it('primeira visita: "Comece aqui" e o acorde do dia, sem o painel', () => {
+  it('primeira visita: apresentação e o acorde do dia, sem o painel ("Comece aqui" fica no topo da página)', () => {
     render(<FirstVisit levels={LEVELS} songs={SONGS} />);
-    const start = screen.getByRole('link', { name: 'Comece aqui' });
-    expect(start.getAttribute('href')).toMatch(/\/trilha\/0\/$/);
+    expect(screen.getByRole('heading', { name: 'O que é o Shut Up & Play' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Comece aqui' })).toBeNull();
     expect(panel('Acorde do dia')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Continuar de onde parei' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Próximo passo da trilha' })).toBeNull();

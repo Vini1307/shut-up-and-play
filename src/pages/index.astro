@@ -33,6 +33,20 @@ const songs = panelSongs(await getCollection('songs'));
       <p class="eyebrow">Guitarra, do primeiro acorde em diante</p>
       <h1 id="intro-titulo">Menos conversa, mais música</h1>
     </div>
+    {/* No topo, e não na ilha: no celular, abaixo da guitarra, o botão sairia da primeira tela. */}
+    <a class="start" href={url('/trilha/0/')}>Comece aqui</a>
+    {/* Só na primeira visita (nenhuma chave sup:* salva), como a ilha decide. Roda antes da pintura. */}
+    <script is:inline>
+      (function (a) {
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            if ((localStorage.key(i) || '').indexOf('sup:') === 0) return a.remove();
+          }
+        } catch (e) {
+          /* sem acesso ao armazenamento: primeira visita */
+        }
+      })(document.currentScript.previousElementSibling);
+    </script>
   </HeroGuitar>
 
   {/* client:only: a ilha lê preferências salvas no localStorage ao importar */}
@@ -54,6 +68,36 @@ const songs = panelSongs(await getCollection('songs'));
     min-height: 60rem;
     /* o painel em colunas mede a ilha: `rem` de @media não cresce com a letra dos Ajustes */
     container: ilha / inline-size;
+  }
+
+  /* a ação principal da página inteira: grande, no polegar, com o filete do braço embaixo */
+  .start {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--tap) + var(--space-3));
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: 0 4px 0 0 var(--neck);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .start:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
+  }
+  .start:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 0 var(--neck);
   }
 
   .credits {

@@ -26,36 +26,6 @@
   gap: var(--space-3) var(--space-5);
 }
 
-/* a ação principal da página inteira: grande, no polegar, com o filete do braço embaixo */
-.start {
-  display: inline-flex;
-  justify-self: start;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(var(--tap) + var(--space-3));
-  padding: 0 var(--space-6);
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 4px 0 0 var(--neck);
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-.start:hover {
-  background: color-mix(in srgb, var(--primary) 88%, var(--on-primary));
-}
-.start:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 0 var(--neck);
-}
-
 .skip {
   display: inline-flex;
   align-items: center;

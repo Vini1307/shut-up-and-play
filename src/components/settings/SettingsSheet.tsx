@@ -99,7 +99,7 @@ const FONT: Option<Settings['fontScale']>[] = [
 
 /**
  * Botão "Ajustes" + painel de configurações (<dialog> nativo: foco preso, Esc fecha).
- * Abaixo de 768 px é uma folha que sobe de baixo; acima, um painel centralizado.
+ * Abaixo de 48rem (768 px com a letra padrão) é uma folha que sobe de baixo; acima, um painel centralizado.
  */
 export function SettingsSheet() {
   const settings = useSettings();
