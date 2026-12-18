@@ -357,7 +357,7 @@ export type ImageLicense = (typeof IMAGE_LICENSES)[number];
 export const IMAGE_KINDS = ['foto', 'svg', 'loop', 'gerada'] as const;
 
 /** Nome em português e link da licença, para a página de créditos. */
-export const LICENSE_LABELS: Record<ImageLicense, { name: string; href?: string }> = {
+export const LICENSE_LABELS: Record<ImageLicense, { name: string; href: string }> = {
   proprio: { name: 'CC BY-SA 4.0 (autoria própria)', href: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br' },
   cc0: { name: 'CC0 (domínio público)', href: 'https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br' },
   'dominio-publico': { name: 'Domínio público', href: 'https://creativecommons.org/publicdomain/mark/1.0/deed.pt-br' },
@@ -371,7 +371,7 @@ export const imageSchema = z
     file: z.string().min(1),
     alt: z.string().min(10).max(200),
     author: z.string().min(1),
-    source: z.string().url().optional(),
+    source: z.string().url().startsWith('https://').optional(),
     license: z.enum(IMAGE_LICENSES),
     licenseVersion: z.string().min(1).optional(),
     changes: z.string().min(1).optional(),

@@ -82,7 +82,7 @@ const images: Credit[] = imageEntries
       name: img.file,
       what: parts.join(' '),
       license: `${label.name}${img.license === 'cc-by' || img.license === 'cc-by-sa' ? version : ''}`,
-      href: label.href ?? url('/creditos/'),
+      href: label.href,
       ...(img.source ? { source: img.source } : {}),
     };
   });

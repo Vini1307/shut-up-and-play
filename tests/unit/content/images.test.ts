@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { LICENSE_LABELS, imageSchema } from '../../../src/content/schemas';
-import { hasExif } from '../../../src/lib/images';
+import { badImageExtensions, hasExif } from '../../../src/lib/images';
 
 const valid = {
   file: 'tecnicas/palm-mute-certo.jpg',
@@ -44,6 +44,25 @@ describe('imageSchema', () => {
     expect(imageSchema.safeParse({ ...valid, source: 'não é url' }).success).toBe(false);
     expect(imageSchema.safeParse({ ...valid, source: 'https://example.org/foto' }).success).toBe(true);
   });
+
+  it('só aceita source https', () => {
+    expect(imageSchema.safeParse({ ...valid, source: 'http://example.org/foto' }).success).toBe(false);
+    expect(imageSchema.safeParse({ ...valid, source: 'javascript:alert(1)' }).success).toBe(false);
+  });
+});
+
+describe('badImageExtensions', () => {
+  it('aceita as extensões da lista e ignora arquivos de ponto', () => {
+    expect(badImageExtensions(['a/b.jpg', 'c.jpeg', 'd.png', 'e.webp', 'f.svg', '.gitkeep', 'x/.gitkeep'])).toEqual([]);
+  });
+
+  it('aponta extensão desconhecida', () => {
+    expect(badImageExtensions(['a.gif', 'b.avif', 'c.txt', 'semext'])).toEqual(['a.gif', 'b.avif', 'c.txt', 'semext']);
+  });
+
+  it('aponta extensão em maiúsculas', () => {
+    expect(badImageExtensions(['tecnicas/FOTO.JPG', 'ok.png'])).toEqual(['tecnicas/FOTO.JPG']);
+  });
 });
 
 describe('hasExif', () => {
@@ -71,14 +90,23 @@ function walk(dir: string): string[] {
   });
 }
 
-const assets = walk(imgRoot)
-  .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
-  .map((f) => relative(imgRoot, f).split('\\').join('/'));
+const allFiles = walk(imgRoot).map((f) => relative(imgRoot, f).split('\\').join('/'));
+const assets = allFiles.filter((f) => !(f.split('/').pop() ?? '').startsWith('.'));
 const records = readdirSync(yamlRoot)
   .filter((f) => f.endsWith('.yaml'))
-  .map((f) => ({ f, data: parseYaml(readFileSync(join(yamlRoot, f), 'utf8')) }));
+  .map((f) => ({ f, data: parseYaml(readFileSync(join(yamlRoot, f), 'utf8')) as unknown }));
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const recordFiles = new Set(records.map((r) => (isObject(r.data) ? r.data.file : undefined)));
 
 describe('integridade das imagens', () => {
+  it('todo arquivo tem extensão permitida em minúsculas', () => {
+    expect(badImageExtensions(allFiles)).toEqual([]);
+  });
+
+  it('todo registro é um objeto', () => {
+    for (const r of records) expect(isObject(r.data), `${r.f}: registro vazio ou não é um objeto`).toBe(true);
+  });
+
   it('todo registro é válido', () => {
     for (const r of records) {
       const parsed = imageSchema.safeParse(r.data);
@@ -87,13 +115,13 @@ describe('integridade das imagens', () => {
   });
 
   it('todo arquivo em src/assets/img tem registro', () => {
-    const registered = new Set(records.map((r) => r.data.file));
-    for (const a of assets) expect(registered.has(a), `sem registro: ${a}`).toBe(true);
+    for (const a of assets) expect(recordFiles.has(a), `sem registro: ${a}`).toBe(true);
   });
 
   it('todo registro aponta para um arquivo que existe', () => {
     for (const r of records) {
-      expect(existsSync(join(imgRoot, r.data.file)), `falta o arquivo de ${r.f}`).toBe(true);
+      const file = isObject(r.data) ? r.data.file : undefined;
+      expect(typeof file === 'string' && existsSync(join(imgRoot, file)), `falta o arquivo de ${r.f}`).toBe(true);
     }
   });
 
