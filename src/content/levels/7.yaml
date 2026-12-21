@@ -73,7 +73,7 @@ training:
   chords:
     - id: n7-acordes-marusa
       goal: "Marusa em Dó: F7M – E7 – Am7 Gm7 – C7"
-      how: "São 4 compassos. O terceiro é só Am7. O quarto se divide: dois tempos de Gm7 e dois de C7. Use o F7M pequeno, do nível 3. No Gm7, faça pestana na casa 3 e ponha o dedo 3 na casa 5 da corda 5. No C7, faça o C aberto e ponha o dedo 4 na casa 3 da corda 3. O montador mostra outros desenhos de F7M e Gm7: fique com estes. Antes, treine só a troca de Am7 para Gm7."
+      how: "São 4 compassos. O terceiro é só Am7. O quarto se divide: dois tempos de Gm7 e dois de C7. Use o F7M pequeno, do nível 3. No Gm7, faça pestana na casa 3 e ponha o dedo 3 na casa 5 da corda 5. No C7, faça o C aberto e ponha o dedo 4 na casa 3 da corda 3. O montador mostra outros desenhos de F7M e Gm7: fique com estes. Antes, treine só a troca de Am7 para Gm7 e a de Gm7 para C7."
       metronome: bpm=80
       targetBpm: 80
       tool:
