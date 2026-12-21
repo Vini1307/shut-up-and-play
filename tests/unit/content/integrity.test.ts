@@ -1196,7 +1196,7 @@ describe('integridade do conteúdo', () => {
 
   it.each([
     ['royal-road', 5, 'campo-harmonico?tom=do&modo=maior&p=IV7M-V7-iii7-vi7&bpm=70'],
-    ['marusa', 7, 'campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7_v7-I7&bpm=80'],
+    ['marusa', 7, 'campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7-v7_I7&bpm=80'],
   ])('conceito %s é do nível %i e abre a mesma progressão do cartão', (id, level, tool) => {
     expect(concepts.find((c) => c.id === id)?.data).toMatchObject({ kind: 'progressao', level, tool });
     const card = progressions.find((p) => p.id === id)!.data;
@@ -1866,7 +1866,7 @@ describe('integridade do conteúdo', () => {
       tabsOf(body(id))[0]!.split('|').map((b) =>
         parseTab(b, 6).flatMap((c) => (c.kind === 'beat' ? c.notes.map((n) => [n.string, n.fret as number] as const) : [])),
       );
-    const marusa = 'campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7_v7-I7&bpm=80';
+    const marusa = 'campo-harmonico?tom=do&modo=maior&p=IV7M-III7-vi7-v7_I7&bpm=80';
     const dorian = 'campo-harmonico?tom=re&modo=menor&p=i-IV&bpm=90';
     const mixolydian = 'campo-harmonico?tom=sol&modo=maior&p=I-bVII&bpm=90';
 
@@ -2250,7 +2250,7 @@ describe('integridade do conteúdo', () => {
       const how = (id: string, parts: string[]) => parts.forEach((p) => expect(drill(id).how, id).toContain(p));
       how('n7-aquecimento-dorico', ['suba da corda 6 até a 1 e volte', 'São 3 notas por corda. Dedos: 1, 3 e 4 na corda 6; 1, 2 e 4 nas outras']);
       how('n7-acordes-marusa', [
-        'O terceiro se divide: dois tempos de Am7 e dois de Gm7',
+        'O quarto se divide: dois tempos de Gm7 e dois de C7',
         'Use o F7M pequeno, do nível 3',
         'O montador mostra outros desenhos de F7M e Gm7: fique com estes',
       ]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEarQuiz, earOptionLabel } from '../../../src/quiz/ear';
+import { buildEarQuiz, earIntervalQuestion, earOptionLabel } from '../../../src/quiz/ear';
 import { makeRng } from '../../../src/quiz/rng';
 import { EAR_PRESETS, earItemIds, type EarMode, type EarOptions, type EarSound } from '../../../src/lib/earTraining';
 import { INTERVALS } from '../../../src/theory';
@@ -18,6 +18,14 @@ function cases(): EarOptions[] {
   }
   return out;
 }
+
+describe('earIntervalQuestion', () => {
+  it('Lá♭ + segunda menor explica Sol♯ → Lá, não Lá → Lá', () => {
+    const o: EarOptions = { mode: 'intervalos', items: ['segunda-menor', 'segunda-maior'], sound: 'subindo' };
+    const q = earIntervalQuestion(o, 'segunda-menor', 56); // 56 = Lá♭3
+    expect(q.explanation).toBe('Segunda menor: 1 semitom, de Sol♯ a Lá.');
+  });
+});
 
 describe('buildEarQuiz', () => {
   it('propriedades gerais, sementes 1 a 100', () => {

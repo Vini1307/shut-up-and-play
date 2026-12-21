@@ -17,7 +17,7 @@ import {
   ROOTS,
   getInterval,
   getTuning,
-  intervalNote,
+  spelledInterval,
   intervalShapes,
   notePt,
   noteSymbol,
@@ -110,9 +110,10 @@ export function IntervalExplorer({ intervalId }: IntervalExplorerProps) {
     // só na montagem: depois, quem escreve na URL são os controles
   }, []);
 
-  const root = (ROOTS.find((r) => r.slug === rootSlug) ?? ROOTS.find((r) => r.slug === DEFAULT_ROOT)!).note;
+  // a grafia da tônica pode mudar (Lá♭ + 2m → Sol♯ → Lá): a letra da nota do intervalo tem de bater
+  const base = (ROOTS.find((r) => r.slug === rootSlug) ?? ROOTS.find((r) => r.slug === DEFAULT_ROOT)!).note;
+  const { root, target } = spelledInterval(base, id);
   const info = getInterval(id);
-  const target = intervalNote(root, id);
   const shapes = useMemo(() => intervalShapes(tuning, root, id), [tuning, root, id]);
 
   function stopHighlight() {

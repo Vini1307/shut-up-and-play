@@ -4,7 +4,7 @@ import {
   chordNamePt,
   chordNotes,
   getInterval,
-  intervalNote,
+  spelledInterval,
   notePt,
   spellPitchClass,
   toPitchClass,
@@ -65,8 +65,8 @@ function chordRoot(pc: PitchClass, id: ChordQualityId): SpelledNote {
 export function earIntervalQuestion(o: EarOptions, item: string, low: number): QuizQuestion {
   const id = item as IntervalId;
   const info = getInterval(id);
-  const lowNote = rootSpelling(pcOf(low));
-  const highNote = intervalNote(lowNote, id);
+  // a grafia da nota de partida sai da letra do intervalo: Lá♭ + 2m vira Sol♯ → Lá
+  const { root: lowNote, target: highNote } = spelledInterval(rootSpelling(pcOf(low)), id);
   const high = low + info.semitones;
   const descending = o.sound === 'descendo';
   const anchor = descending ? high : low;

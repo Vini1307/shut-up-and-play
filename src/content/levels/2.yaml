@@ -80,7 +80,7 @@ training:
   technique:
     - id: n2-tecnica-palm-mute
       goal: "Palm mute na corda 6, só para baixo"
-      how: "Encoste a lateral da mão da palheta onde as cordas saem da ponte e toque a corda 6 solta em colcheias. Suba aos poucos até a meta, 1 minuto sem parar a 100 BPM; se o braço travar, baixe o BPM."
+      how: "Encoste a lateral da mão da palheta onde as cordas saem da ponte e toque a corda 6 solta em colcheias. Suba aos poucos até a meta, 1 minuto sem parar a 100 BPM; se o braço travar, baixe o BPM. Blocos curtos, com pausa. Dor ou cãibra: pare."
       metronome: bpm=70&sub=2
       targetBpm: 100
       tool:
