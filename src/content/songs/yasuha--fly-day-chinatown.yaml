@@ -3,7 +3,7 @@ titleLatin: Fly-Day Chinatown
 titleLatinOfficial: true
 artist: Yasuha
 genre: city-pop
-key: A
+key: F#m
 tuning: padrao
 capo: 0
 examples:
@@ -23,4 +23,4 @@ sources:
     url: "https://hooktheory.com/theorytab/view/yasuha/flyday-chinatown"
     kind: wiki
 verified: false
-notes: "Rascunho: as fontes que escrevem o tom discordam. O ChordWiki diz Key: A e o Hooktheory diz F♯ Minor (relativas); os acordes do U-FRET abrem e fecham em F♯m. Na dúvida, verified: false até aparecer uma terceira fonte escrita."
+notes: "Rascunho: o Hooktheory e o U-FRET escrevem F♯ menor (os acordes do U-FRET abrem e fecham em F♯m). O ChordWiki escreve a armadura de Lá maior, que é a relativa (mesmas notas). Na dúvida, verified: false até aparecer uma terceira fonte escrita."

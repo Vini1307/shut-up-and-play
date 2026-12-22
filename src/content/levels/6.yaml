@@ -98,7 +98,7 @@ training:
   technique:
     - id: n6-tecnica-tremolo
       goal: "Tremolo picking: 30 segundos na mesma nota"
-      how: "Escolha uma nota, como a casa 5 da corda 3. Toque 4 notas por clique, baixo e cima, sem parar. São 15 compassos de 4 tempos. Se o braço endurecer, pare, solte a mão e recomece mais devagar."
+      how: "Escolha uma nota, como a casa 5 da corda 3. Toque 4 notas por clique, baixo e cima, sem parar. São 15 compassos de 4 tempos. Se o braço endurecer, pare, solte a mão e recomece mais devagar. Blocos curtos, com pausa. Dor ou cãibra: pare."
       metronome: bpm=120&sub=4
       targetBpm: 120
       tool:

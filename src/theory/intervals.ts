@@ -1,5 +1,5 @@
 import { Note } from 'tonal';
-import { parseNote, tonalName, toPitchClass, type SpelledNote } from './notes';
+import { parseNote, spellPitchClass, tonalName, toPitchClass, type SpelledNote } from './notes';
 import type { Tuning } from './tunings';
 
 export type IntervalId =
@@ -43,15 +43,27 @@ export function getInterval(id: IntervalId): IntervalInfo {
   return INTERVALS.find((i) => i.id === id)!;
 }
 
-/** Nota acima da tônica pelo intervalo; sem 𝄪/𝄫 (E♯, B♯, C♭ e F♭ ficam como o tonal soletra). */
-export function intervalNote(root: SpelledNote, id: IntervalId): SpelledNote {
-  const name = Note.transpose(tonalName(root), getInterval(id).tonal);
-  const p = parseNote(name);
-  if (!p) throw new Error(`Nota inesperada do tonal: ${name}`);
-  if (Math.abs(p.alt) < 2) return p;
+/**
+ * Tônica e nota do intervalo, com a grafia da tônica escolhida para a letra da nota sair certa.
+ * Lá♭ + segunda menor daria Si𝄫; então a tônica vira Sol♯ e a nota, Lá (Sol♯ → Lá é segunda menor).
+ * Se nenhuma grafia evita o dobrado, a nota fica simplificada (sem 𝄪/𝄫), com a altura certa.
+ */
+export function spelledInterval(root: SpelledNote, id: IntervalId): { root: SpelledNote; target: SpelledNote } {
+  const { tonal } = getInterval(id);
+  const pc = toPitchClass(root);
+  for (const r of [root, spellPitchClass(pc, 'sharp'), spellPitchClass(pc, 'flat')]) {
+    const p = parseNote(Note.transpose(tonalName(r), tonal));
+    if (p && Math.abs(p.alt) < 2) return { root: r, target: p };
+  }
+  const name = Note.transpose(tonalName(root), tonal);
   const simple = parseNote(Note.simplify(name));
   if (!simple) throw new Error(`Nota inesperada do tonal: ${name}`);
-  return simple;
+  return { root, target: simple };
+}
+
+/** Nota acima da tônica pelo intervalo; sem 𝄪/𝄫 (E♯, B♯, C♭ e F♭ ficam como o tonal soletra). */
+export function intervalNote(root: SpelledNote, id: IntervalId): SpelledNote {
+  return spelledInterval(root, id).target;
 }
 
 export interface IntervalTarget {

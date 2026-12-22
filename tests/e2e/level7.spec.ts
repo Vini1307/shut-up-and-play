@@ -76,7 +76,7 @@ for (const { name, query, key, bars, bpm } of [
   { name: 'o vamp mixolídio', query: 'tom=sol&modo=maior&p=I-bVII&bpm=90', key: 'Sol maior (G)', bars: ['G', 'F'], bpm: '90' },
   {
     name: 'a marusa em Dó',
-    query: 'tom=do&modo=maior&p=IV7M-III7-vi7_v7-I7&bpm=80',
+    query: 'tom=do&modo=maior&p=IV7M-III7-vi7-v7_I7&bpm=80',
     key: 'Dó maior (C)',
     bars: ['F7M', 'E7', 'Am7', 'Gm7', 'C7'],
     bpm: '80',

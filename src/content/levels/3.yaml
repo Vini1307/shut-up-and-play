@@ -92,7 +92,7 @@ training:
   technique:
     - id: n3-tecnica-bend
       goal: "Bend de 1 tom até a nota certa"
-      how: "No Afinador, em modo Cromático, toque a casa 9 da corda 3: é o Mi. Depois toque a casa 7 e empurre a corda até aparecer Mi; a meta são 8 acertos em 10."
+      how: "No Afinador, em modo Cromático, toque a casa 9 da corda 3: é o Mi. Depois toque a casa 7 e empurre a corda até aparecer Mi; a meta são 8 acertos em 10. Entre uma tentativa e outra, solte a mão. Se a ponta do dedo arder, pare e volte amanhã."
       tool:
         label: Abrir o Afinador
         tool: afinador

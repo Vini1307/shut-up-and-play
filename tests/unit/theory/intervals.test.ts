@@ -6,6 +6,7 @@ import {
   getTuning,
   intervalNote,
   intervalShapes,
+  spelledInterval,
   noteSymbol,
   parseNote,
   toPitchClass,
@@ -48,6 +49,32 @@ describe('intervalNote', () => {
         const t = intervalNote(r.note, i.id);
         expect(Math.abs(t.alt)).toBeLessThan(2);
         expect(toPitchClass(t)).toBe((toPitchClass(r.note) + i.semitones) % 12);
+      }
+    }
+  });
+});
+
+describe('spelledInterval: a letra da nota tem de bater com o intervalo', () => {
+  it('Lá♭ + segunda menor: a tônica vira Sol♯ e a nota é Lá (não Lá → Lá)', () => {
+    const { root, target } = spelledInterval(n('Ab'), 'segunda-menor');
+    expect([noteSymbol(root), noteSymbol(target)]).toEqual(['G♯', 'A']);
+    expect(spelledInterval(n('Ab'), 'segunda-maior')).toEqual({ root: n('Ab'), target: n('Bb') });
+  });
+  it('12 raízes × 12 intervalos: a letra segue o intervalo (tritono: 4ª ou 5ª diminuta)', () => {
+    const letterSteps: Record<string, number[]> = {
+      'segunda-menor': [1], 'segunda-maior': [1], 'terca-menor': [2], 'terca-maior': [2],
+      'quarta-justa': [3], tritono: [3, 4], 'quinta-justa': [4], 'sexta-menor': [5], 'sexta-maior': [5],
+      'setima-menor': [6], 'setima-maior': [6], oitava: [0],
+    };
+    const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+    for (const r of ROOTS) {
+      for (const i of INTERVALS) {
+        const { root, target } = spelledInterval(r.note, i.id);
+        expect(Math.abs(target.alt)).toBeLessThan(2);
+        expect(Math.abs(root.alt)).toBeLessThan(2);
+        const steps = (LETTERS.indexOf(target.letter) - LETTERS.indexOf(root.letter) + 7) % 7;
+        expect(letterSteps[i.id], `${noteSymbol(root)} ${i.id}`).toContain(steps);
+        expect(toPitchClass(target)).toBe((toPitchClass(root) + i.semitones) % 12);
       }
     }
   });

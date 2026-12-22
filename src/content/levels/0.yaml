@@ -51,7 +51,7 @@ training:
   warmup:
     - id: n0-aquecimento-cromatico
       goal: "Cromático 1-2-3-4, só para baixo"
-      how: "Na corda 6, toque as casas 1, 2, 3 e 4, um dedo por casa e uma nota por clique. Siga assim até a corda 1 e recomece na 6."
+      how: "Na corda 6, toque as casas 1, 2, 3 e 4, um dedo por casa e uma nota por clique. Siga assim até a corda 1 e recomece na 6. Nas primeiras semanas a ponta dos dedos fica sensível. Treine em sessões curtas. Dor aguda, formigamento ou dor no punho: pare."
       metronome: bpm=60
       conceptId: exercicio-cromatico
   chords:
